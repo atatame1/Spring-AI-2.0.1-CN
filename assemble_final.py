@@ -136,6 +136,7 @@ NAV_TREE = [
     ]),
     ("docker-compose.html", "开发时服务", None),
     ("testcontainers.html", "Testcontainers", None),
+    ("upgrade-notes.html", "升级说明", None),
 ]
 
 
@@ -332,15 +333,30 @@ def strip_pagination(html):
 
 
 def fix_div_nesting(html):
+    """Fix extra closing divs by walking through and tracking depth."""
     opens = html.count('<div')
     closes = html.count('</div>')
-    if closes > opens:
-        excess = closes - opens
-        for _ in range(excess):
-            idx = html.rfind('</div>')
-            if idx > 0:
-                html = html[:idx] + html[idx+6:]
-    return html
+    if closes <= opens:
+        return html
+
+    result = []
+    depth = 0
+    i = 0
+    while i < len(html):
+        if html[i:i+4] == '<div':
+            depth += 1
+            result.append('<div')
+            i += 4
+        elif html[i:i+6] == '</div>':
+            if depth > 0:
+                depth -= 1
+                result.append('</div>')
+            # else: skip excess </div>
+            i += 6
+        else:
+            result.append(html[i])
+            i += 1
+    return ''.join(result)
 
 
 def build_toc_from_article(article_html):

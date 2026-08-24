@@ -1,0 +1,95 @@
+<nav><ul>
+<li class="toc-h2"><a href="#upgrading-to-2-0-1">Upgrading to 2.0.1</a></li>
+  <li class="toc-h3"><a href="#_redis_chat_memory_repository_auto_configuration_module_renaming">Redis Chat Memory Repository Auto-Configuration Module Renaming</a></li>
+  <li class="toc-h3"><a href="#_mistral_ai_moderation_categories_restructured">Mistral AI Moderation Categories Restructured</a></li>
+  <li class="toc-h3"><a href="#_mistral_ai_chat_model_enumeration_updated">Mistral AI Chat Model Enumeration Updated</a></li>
+  <li class="toc-h3"><a href="#_mcp_tool_exception_handling">MCP Tool Exception Handling</a></li>
+  <li class="toc-h3"><a href="#_tool_calling">Tool Calling</a></li>
+  <li class="toc-h3"><a href="#_openai">OpenAI</a></li>
+  <li class="toc-h3"><a href="#_transcriptionmodel_now_extends_streamingtranscriptionmodel">TranscriptionModel Now Extends StreamingTranscriptionModel</a></li>
+  <li class="toc-h3"><a href="#_media_builder_typed_data_overloads_replace_dataobject">Media Builder: Typed data() Overloads Replace data(Object)</a></li>
+  <li class="toc-h3"><a href="#_tool_resolution_fallback_disabled_by_default">Tool Resolution Fallback Disabled by Default</a></li>
+<li class="toc-h2"><a href="#upgrading-to-2-0-0">Upgrading to 2.0.0</a></li>
+  <li class="toc-h3"><a href="#_advisors">Advisors</a></li>
+  <li class="toc-h3"><a href="#tool-calling-1x-to-2x">Tool Calling</a></li>
+  <li class="toc-h3"><a href="#_jdbc_chat_memory_sequence_id_column">JDBC Chat Memory sequence_id Column</a></li>
+  <li class="toc-h3"><a href="#_options_immutability_and_default_values">Options Immutability and Default Values</a></li>
+  <li class="toc-h3"><a href="#_ollama">Ollama</a></li>
+  <li class="toc-h3"><a href="#_minimax_dedicated_support_superseded_by_anthropic_support">Minimax dedicated support superseded by Anthropic support</a></li>
+  <li class="toc-h3"><a href="#_json_utilities_refactoring">JSON Utilities Refactoring</a></li>
+  <li class="toc-h3"><a href="#_mcp_elicitation_api_typereference_replaced_by_parameterizedtypereference">MCP Elicitation API: TypeReference Replaced by ParameterizedTypeReference</a></li>
+  <li class="toc-h3"><a href="#_google_genai_embedding_googlegenaiembeddingconnectiondetails_package_change">Google GenAI Embedding: GoogleGenAiEmbeddingConnectionDetails Package Change</a></li>
+  <li class="toc-h3"><a href="#_chatclient_tool_calling">ChatClient Tool Calling</a></li>
+  <li class="toc-h3"><a href="#_cloud_bindings">Cloud Bindings</a></li>
+  <li class="toc-h3"><a href="#_beanoutputconverter_json_schema_generation">BeanOutputConverter JSON Schema Generation</a></li>
+  <li class="toc-h3"><a href="#_azure_cosmos_db_support">Azure Cosmos DB Support</a></li>
+  <li class="toc-h3"><a href="#_mcp_sdk_breaking_changes_required_fields">MCP SDK Breaking Changes: Required Fields</a></li>
+  <li class="toc-h3"><a href="#_observability">Observability</a></li>
+  <li class="toc-h3"><a href="#_removed_modules">Removed Modules</a></li>
+  <li class="toc-h3"><a href="#_chat_memory_advisors_conversation_id_is_now_required">Chat Memory Advisors: Conversation ID Is Now Required</a></li>
+  <li class="toc-h3"><a href="#_removed_promptchatmemoryadvisor">Removed: PromptChatMemoryAdvisor</a></li>
+  <li class="toc-h3"><a href="#_chatclient_options_now_require_a_builder">ChatClient Options Now Require a Builder</a></li>
+  <li class="toc-h3"><a href="#_openai_java_sdk_transition">OpenAI Java SDK Transition</a></li>
+  <li class="toc-h3"><a href="#_mcp_java_sdk_upgraded_to_2_0_0">MCP Java SDK Upgraded to 2.0.0</a></li>
+  <li class="toc-h3"><a href="#_unified_cache_usage_metrics_on_usage">Unified Cache Usage Metrics on Usage</a></li>
+  <li class="toc-h3"><a href="#_anthropic_module">Anthropic Module</a></li>
+  <li class="toc-h3"><a href="#_mcp_annotations_migrated_into_spring_ai">MCP Annotations Migrated into Spring AI</a></li>
+  <li class="toc-h3"><a href="#_mcp_spring_transport_modules_moved_to_spring_ai">MCP Spring Transport Modules Moved to Spring AI</a></li>
+  <li class="toc-h3"><a href="#_mcp_client_customizer_api_consolidated">MCP Client Customizer API Consolidated</a></li>
+  <li class="toc-h3"><a href="#_mcp_webmvc_transport_headers_normalized_to_lowercase">MCP WebMvc Transport Headers Normalized to Lowercase</a></li>
+  <li class="toc-h3"><a href="#_conversation_history_removed_from_toolcontext">Conversation History Removed from ToolContext</a></li>
+  <li class="toc-h3"><a href="#_opensearch_dependencies_upgraded">OpenSearch Dependencies Upgraded</a></li>
+  <li class="toc-h3"><a href="#_abstractfilterexpressionconverter_dosinglevalue_is_now_abstract">AbstractFilterExpressionConverter: doSingleValue is now abstract</a></li>
+  <li class="toc-h3"><a href="#_mongodb_chat_memory_message_ordering_fixed">MongoDB Chat Memory Message Ordering Fixed</a></li>
+  <li class="toc-h3"><a href="#_development_time_services">Development-time Services</a></li>
+  <li class="toc-h3"><a href="#_default_temperature_configuration_removed">Default Temperature Configuration Removed</a></li>
+<li class="toc-h2"><a href="#upgrading-to-1-1-0-RC1">Upgrading to 1.1.0-RC1</a></li>
+  <li class="toc-h3"><a href="#_breaking_changes">Breaking Changes</a></li>
+<li class="toc-h2"><a href="#upgrading-to-1-0-0-snapshot">Upgrading to 1.0.0-SNAPSHOT</a></li>
+  <li class="toc-h3"><a href="#_overview">Overview</a></li>
+  <li class="toc-h3"><a href="#_add_snapshot_repositories">Add Snapshot Repositories</a></li>
+  <li class="toc-h3"><a href="#_update_dependency_management">Update Dependency Management</a></li>
+  <li class="toc-h3"><a href="#_artifact_id_package_and_module_changes">Artifact ID, Package, and Module Changes</a></li>
+<li class="toc-h2"><a href="#upgrading-to-1-0-0-RC1">Upgrading to 1.0.0-RC1</a></li>
+  <li class="toc-h3"><a href="#_breaking_changes_2">Breaking Changes</a></li>
+  <li class="toc-h3"><a href="#_behavior_changes">Behavior Changes</a></li>
+  <li class="toc-h3"><a href="#_general_cleanup">General Cleanup</a></li>
+<li class="toc-h2"><a href="#upgrading-to-1-0-0-m8">Upgrading to 1.0.0-M8</a></li>
+  <li class="toc-h3"><a href="#_breaking_changes_3">Breaking Changes</a></li>
+  <li class="toc-h3"><a href="#_removed_implementations_and_apis">Removed Implementations and APIs</a></li>
+  <li class="toc-h3"><a href="#_behavior_changes_2">Behavior Changes</a></li>
+  <li class="toc-h3"><a href="#_general_cleanup_2">General Cleanup</a></li>
+<li class="toc-h2"><a href="#upgrading-to-1-0-0-m7">Upgrading to 1.0.0-M7</a></li>
+  <li class="toc-h3"><a href="#_overview_of_changes">Overview of Changes</a></li>
+  <li class="toc-h3"><a href="#_artifact_id_package_and_module_changes_2">Artifact ID, Package, and Module Changes</a></li>
+  <li class="toc-h3"><a href="#_mcp_java_sdk_upgrade_to_0_9_0">MCP Java SDK Upgrade to 0.9.0</a></li>
+  <li class="toc-h3"><a href="#_enablingdisabling_model_auto_configuration">Enabling/Disabling Model Auto-Configuration</a></li>
+  <li class="toc-h3"><a href="#_automating_upgrading_using_ai">Automating upgrading using AI</a></li>
+<li class="toc-h2"><a href="#common-sections">Common Changes Across Versions</a></li>
+  <li class="toc-h3"><a href="#common-artifact-id-changes">Artifact ID Changes</a></li>
+  <li class="toc-h3"><a href="#common-package-changes">Package Name Changes</a></li>
+  <li class="toc-h3"><a href="#common-module-structure">Module Structure</a></li>
+  <li class="toc-h3"><a href="#_dependency_structure">Dependency Structure</a></li>
+  <li class="toc-h3"><a href="#common-toolcontext-changes">ToolContext Changes</a></li>
+<li class="toc-h2"><a href="#upgrading-to-1-0-0-m6">Upgrading to 1.0.0-M6</a></li>
+  <li class="toc-h3"><a href="#_changes_to_usage_interface_and_defaultusage_implementation">Changes to Usage Interface and DefaultUsage Implementation</a></li>
+  <li class="toc-h3"><a href="#_changes_to_usage_of_functioncallingoptions_for_tool_calling">Changes to usage of FunctionCallingOptions for tool calling</a></li>
+  <li class="toc-h3"><a href="#_removal_of_deprecated_amazon_bedrock_chat_models">Removal of deprecated Amazon Bedrock chat models</a></li>
+  <li class="toc-h3"><a href="#_changes_to_use_spring_boot_3_4_2_for_dependency_management">Changes to use Spring Boot 3.4.2 for dependency management</a></li>
+  <li class="toc-h3"><a href="#_vector_store_api_changes">Vector Store API changes</a></li>
+<li class="toc-h2"><a href="#_upgrading_to_1_0_0_m5">Upgrading to 1.0.0.M5</a></li>
+<li class="toc-h2"><a href="#_upgrading_to_1_0_0_rc3">Upgrading to 1.0.0.RC3</a></li>
+<li class="toc-h2"><a href="#_upgrading_to_1_0_0_m2">Upgrading to 1.0.0.M2</a></li>
+<li class="toc-h2"><a href="#_upgrading_to_1_0_0_m1">Upgrading to 1.0.0.M1</a></li>
+  <li class="toc-h3"><a href="#_chatclient_changes">ChatClient changes</a></li>
+  <li class="toc-h3"><a href="#_artifact_name_changes">Artifact name changes</a></li>
+<li class="toc-h2"><a href="#_upgrading_to_0_8_1">Upgrading to 0.8.1</a></li>
+<li class="toc-h2"><a href="#_upgrading_to_0_8_0">Upgrading to 0.8.0</a></li>
+  <li class="toc-h3"><a href="#_january_24_2024_update">January 24, 2024 Update</a></li>
+  <li class="toc-h3"><a href="#_january_13_2024_update">January 13, 2024 Update</a></li>
+  <li class="toc-h3"><a href="#_december_27_2023_update">December 27, 2023 Update</a></li>
+  <li class="toc-h3"><a href="#_december_20_2023_update">December 20, 2023 Update</a></li>
+  <li class="toc-h3"><a href="#_december_19_2023_update">December 19, 2023 Update</a></li>
+  <li class="toc-h3"><a href="#_december_1_2023">December 1, 2023</a></li>
+  <li class="toc-h3"><a href="#_0_7_1_snapshot_dependencies">0.7.1-SNAPSHOT Dependencies</a></li>
+</ul></nav>

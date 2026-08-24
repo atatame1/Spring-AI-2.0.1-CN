@@ -1,0 +1,95 @@
+<nav><ul>
+<li class="toc-h2"><a href="#upgrading-to-2-0-1">升级到 2.0.1</a></li>
+  <li class="toc-h3"><a href="#_redis_chat_memory_repository_auto_configuration_module_renaming">Redis 聊天记忆仓库自动配置模块重命名</a></li>
+  <li class="toc-h3"><a href="#_mistral_ai_moderation_categories_restructured">Mistral AI 内容审核分类重构</a></li>
+  <li class="toc-h3"><a href="#_mistral_ai_chat_model_enumeration_updated">Mistral AI 聊天模型枚举更新</a></li>
+  <li class="toc-h3"><a href="#_mcp_tool_exception_handling">MCP 工具异常处理</a></li>
+  <li class="toc-h3"><a href="#_tool_calling">工具调用</a></li>
+  <li class="toc-h3"><a href="#_openai">OpenAI</a></li>
+  <li class="toc-h3"><a href="#_transcriptionmodel_now_extends_streamingtranscriptionmodel">TranscriptionModel 现在继承 StreamingTranscriptionModel</a></li>
+  <li class="toc-h3"><a href="#_media_builder_typed_data_overloads_replace_dataobject">Media 构建器：类型化 data() 重载替代 data(Object)</a></li>
+  <li class="toc-h3"><a href="#_tool_resolution_fallback_disabled_by_default">工具解析回退默认禁用</a></li>
+<li class="toc-h2"><a href="#upgrading-to-2-0-0">升级到 2.0.0</a></li>
+  <li class="toc-h3"><a href="#_advisors">顾问（Advisors）</a></li>
+  <li class="toc-h3"><a href="#tool-calling-1x-to-2x">工具调用</a></li>
+  <li class="toc-h3"><a href="#_jdbc_chat_memory_sequence_id_column">JDBC 聊天记忆 sequence_id 列</a></li>
+  <li class="toc-h3"><a href="#_options_immutability_and_default_values">选项的不可变性与默认值</a></li>
+  <li class="toc-h3"><a href="#_ollama">Ollama</a></li>
+  <li class="toc-h3"><a href="#_minimax_dedicated_support_superseded_by_anthropic_support">Minimax 专用支持被 Anthropic 支持取代</a></li>
+  <li class="toc-h3"><a href="#_json_utilities_refactoring">JSON 工具重构</a></li>
+  <li class="toc-h3"><a href="#_mcp_elicitation_api_typereference_replaced_by_parameterizedtypereference">MCP 引导式 API：TypeReference 被 ParameterizedTypeReference 取代</a></li>
+  <li class="toc-h3"><a href="#_google_genai_embedding_googlegenaiembeddingconnectiondetails_package_change">Google GenAI 嵌入：GoogleGenAiEmbeddingConnectionDetails 包变更</a></li>
+  <li class="toc-h3"><a href="#_chatclient_tool_calling">ChatClient 工具调用</a></li>
+  <li class="toc-h3"><a href="#_cloud_bindings">Cloud Bindings</a></li>
+  <li class="toc-h3"><a href="#_beanoutputconverter_json_schema_generation">BeanOutputConverter JSON Schema 生成</a></li>
+  <li class="toc-h3"><a href="#_azure_cosmos_db_support">Azure Cosmos DB 支持</a></li>
+  <li class="toc-h3"><a href="#_mcp_sdk_breaking_changes_required_fields">MCP SDK 破坏性变更：必填字段</a></li>
+  <li class="toc-h3"><a href="#_observability">可观测性</a></li>
+  <li class="toc-h3"><a href="#_removed_modules">已移除的模块</a></li>
+  <li class="toc-h3"><a href="#_chat_memory_advisors_conversation_id_is_now_required">聊天记忆 Advisor：会话 ID 现在为必填</a></li>
+  <li class="toc-h3"><a href="#_removed_promptchatmemoryadvisor">已移除：PromptChatMemoryAdvisor</a></li>
+  <li class="toc-h3"><a href="#_chatclient_options_now_require_a_builder">ChatClient 选项现在需要 Builder</a></li>
+  <li class="toc-h3"><a href="#_openai_java_sdk_transition">OpenAI Java SDK 迁移</a></li>
+  <li class="toc-h3"><a href="#_mcp_java_sdk_upgraded_to_2_0_0">MCP Java SDK 升级至 2.0.0</a></li>
+  <li class="toc-h3"><a href="#_unified_cache_usage_metrics_on_usage">Usage 上的统一缓存使用指标</a></li>
+  <li class="toc-h3"><a href="#_anthropic_module">Anthropic 模块</a></li>
+  <li class="toc-h3"><a href="#_mcp_annotations_migrated_into_spring_ai">MCP 注解已迁移至 Spring AI</a></li>
+  <li class="toc-h3"><a href="#_mcp_spring_transport_modules_moved_to_spring_ai">MCP Spring Transport 模块已迁移至 Spring AI</a></li>
+  <li class="toc-h3"><a href="#_mcp_client_customizer_api_consolidated">MCP Client Customizer API 已整合</a></li>
+  <li class="toc-h3"><a href="#_mcp_webmvc_transport_headers_normalized_to_lowercase">MCP WebMvc 传输头已标准化为小写</a></li>
+  <li class="toc-h3"><a href="#_conversation_history_removed_from_toolcontext">对话历史已从 ToolContext 中移除</a></li>
+  <li class="toc-h3"><a href="#_opensearch_dependencies_upgraded">OpenSearch 依赖已升级</a></li>
+  <li class="toc-h3"><a href="#_abstractfilterexpressionconverter_dosinglevalue_is_now_abstract">AbstractFilterExpressionConverter：doSingleValue 现在是抽象方法</a></li>
+  <li class="toc-h3"><a href="#_mongodb_chat_memory_message_ordering_fixed">MongoDB 聊天记忆消息排序已修复</a></li>
+  <li class="toc-h3"><a href="#_development_time_services">开发时服务</a></li>
+  <li class="toc-h3"><a href="#_default_temperature_configuration_removed">默认温度配置已移除</a></li>
+<li class="toc-h2"><a href="#upgrading-to-1-1-0-RC1">升级到 1.1.0-RC1</a></li>
+  <li class="toc-h3"><a href="#_breaking_changes">破坏性变更</a></li>
+<li class="toc-h2"><a href="#upgrading-to-1-0-0-snapshot">升级到 1.0.0-SNAPSHOT</a></li>
+  <li class="toc-h3"><a href="#_overview">概述</a></li>
+  <li class="toc-h3"><a href="#_add_snapshot_repositories">添加快照仓库</a></li>
+  <li class="toc-h3"><a href="#_update_dependency_management">更新依赖管理</a></li>
+  <li class="toc-h3"><a href="#_artifact_id_package_and_module_changes">工件 ID、包和模块变更</a></li>
+<li class="toc-h2"><a href="#upgrading-to-1-0-0-RC1">升级到 1.0.0-RC1</a></li>
+  <li class="toc-h3"><a href="#_breaking_changes_2">破坏性变更</a></li>
+  <li class="toc-h3"><a href="#_behavior_changes">行为变更</a></li>
+  <li class="toc-h3"><a href="#_general_cleanup">常规清理</a></li>
+<li class="toc-h2"><a href="#upgrading-to-1-0-0-m8">升级到 1.0.0-M8</a></li>
+  <li class="toc-h3"><a href="#_breaking_changes_3">破坏性变更</a></li>
+  <li class="toc-h3"><a href="#_removed_implementations_and_apis">已移除的实现和 API</a></li>
+  <li class="toc-h3"><a href="#_behavior_changes_2">行为变更</a></li>
+  <li class="toc-h3"><a href="#_general_cleanup_2">常规清理</a></li>
+<li class="toc-h2"><a href="#upgrading-to-1-0-0-m7">升级到 1.0.0-M7</a></li>
+  <li class="toc-h3"><a href="#_overview_of_changes">变更概述</a></li>
+  <li class="toc-h3"><a href="#_artifact_id_package_and_module_changes_2">工件 ID、包和模块变更</a></li>
+  <li class="toc-h3"><a href="#_mcp_java_sdk_upgrade_to_0_9_0">MCP Java SDK 升级到 0.9.0</a></li>
+  <li class="toc-h3"><a href="#_enablingdisabling_model_auto_configuration">启用/禁用模型自动配置</a></li>
+  <li class="toc-h3"><a href="#_automating_upgrading_using_ai">使用 AI 自动化升级</a></li>
+<li class="toc-h2"><a href="#common-sections">各版本通用变更</a></li>
+  <li class="toc-h3"><a href="#common-artifact-id-changes">构件 ID 变更</a></li>
+  <li class="toc-h3"><a href="#common-package-changes">包名变更</a></li>
+  <li class="toc-h3"><a href="#common-module-structure">模块结构</a></li>
+  <li class="toc-h3"><a href="#_dependency_structure">依赖结构</a></li>
+  <li class="toc-h3"><a href="#common-toolcontext-changes">ToolContext 变更</a></li>
+<li class="toc-h2"><a href="#upgrading-to-1-0-0-m6">升级到 1.0.0-M6</a></li>
+  <li class="toc-h3"><a href="#_changes_to_usage_interface_and_defaultusage_implementation">Usage 接口和 DefaultUsage 实现的变更</a></li>
+  <li class="toc-h3"><a href="#_changes_to_usage_of_functioncallingoptions_for_tool_calling">FunctionCallingOptions 用于工具调用的变更</a></li>
+  <li class="toc-h3"><a href="#_removal_of_deprecated_amazon_bedrock_chat_models">移除已弃用的 Amazon Bedrock 聊天模型</a></li>
+  <li class="toc-h3"><a href="#_changes_to_use_spring_boot_3_4_2_for_dependency_management">使用 Spring Boot 3.4.2 进行依赖管理的变更</a></li>
+  <li class="toc-h3"><a href="#_vector_store_api_changes">向量存储 API 变更</a></li>
+<li class="toc-h2"><a href="#_upgrading_to_1_0_0_m5">升级到 1.0.0.M5</a></li>
+<li class="toc-h2"><a href="#_upgrading_to_1_0_0_rc3">升级到 1.0.0.RC3</a></li>
+<li class="toc-h2"><a href="#_upgrading_to_1_0_0_m2">升级到 1.0.0.M2</a></li>
+<li class="toc-h2"><a href="#_upgrading_to_1_0_0_m1">升级到 1.0.0.M1</a></li>
+  <li class="toc-h3"><a href="#_chatclient_changes">ChatClient 变更</a></li>
+  <li class="toc-h3"><a href="#_artifact_name_changes">构件名称变更</a></li>
+<li class="toc-h2"><a href="#_upgrading_to_0_8_1">升级到 0.8.1</a></li>
+<li class="toc-h2"><a href="#_upgrading_to_0_8_0">升级到 0.8.0</a></li>
+  <li class="toc-h3"><a href="#_january_24_2024_update">2024年1月24日更新</a></li>
+  <li class="toc-h3"><a href="#_january_13_2024_update">2024年1月13日更新</a></li>
+  <li class="toc-h3"><a href="#_december_27_2023_update">2023年12月27日更新</a></li>
+  <li class="toc-h3"><a href="#_december_20_2023_update">2023年12月20日更新</a></li>
+  <li class="toc-h3"><a href="#_december_19_2023_update">2023年12月19日更新</a></li>
+  <li class="toc-h3"><a href="#_december_1_2023">2023年12月1日</a></li>
+  <li class="toc-h3"><a href="#_0_7_1_snapshot_dependencies">0.7.1-SNAPSHOT 依赖</a></li>
+</ul></nav>
