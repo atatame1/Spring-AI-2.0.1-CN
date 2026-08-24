@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure AI Service :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item is-current-page expanded" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">Azure AI Service</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section will walk you through setting up the <code>AzureVectorStore</code> to store document embeddings and perform similarity searches using the Azure AI Search Service.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://azure.microsoft.com/en-us/products/ai-services/ai-search/">Azure AI Search</a> is a versatile cloud-hosted cloud information retrieval system that is part of Microsoft&#8217;s larger AI platform. Among other features, it allows users to query information using vector-based storage and retrieval.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Azure Subscription: You will need an <a href="https://azure.microsoft.com/en-us/free/">Azure subscription</a> to use any Azure service.</p>
+</li>
+<li>
+<p>Azure AI Search Service: Create an <a href="https://portal.azure.com/#create/Microsoft.Search">AI Search service</a>. Once the service is created, obtain the admin apiKey from the <code>Keys</code> section under <code>Settings</code> and retrieve the endpoint from the <code>Url</code> field under the <code>Overview</code> section.</p>
+</li>
+<li>
+<p>(Optional) Azure OpenAI Service: Create an Azure <a href="https://portal.azure.com/#create/Microsoft.AIServicesOpenAI">OpenAI service</a>. <strong>NOTE:</strong> You may have to fill out a separate form to gain access to Azure Open AI services. Once the service is created, obtain the endpoint and apiKey from the <code>Keys and Endpoint</code> section under <code>Resource Management</code>.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration"><a class="anchor" href="#_configuration"></a>Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>On startup, the <code>AzureVectorStore</code> can  attempt to create a new index within your AI Search service instance if you&#8217;ve opted in by setting the relevant <code>initialize-schema</code> <code>boolean</code> property to <code>true</code> in the constructor or, if using Spring Boot, setting <code>&#8230;&#8203;initialize-schema=true</code>  in your <code>application.properties</code> file.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+this is a breaking change! In earlier versions of Spring AI, this schema initialization happened by default.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Alternatively, you can create the index manually.</p>
+</div>
+<div class="paragraph">
+<p>To set up an AzureVectorStore, you will need the settings retrieved from the prerequisites above along with your index name:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Azure AI Search Endpoint</p>
+</li>
+<li>
+<p>Azure AI Search Key</p>
+</li>
+<li>
+<p>(optional) Azure OpenAI API Endpoint</p>
+</li>
+<li>
+<p>(optional) Azure OpenAI API Key</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>You can provide these values as OS environment variables.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">export AZURE_AI_SEARCH_API_KEY=&lt;My AI Search API Key&gt;
+export AZURE_AI_SEARCH_ENDPOINT=&lt;My AI Search Index&gt;
+export OPENAI_API_KEY=&lt;My Azure AI API Key&gt; (Optional)</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>You can replace Azure Open AI implementation with any valid OpenAI implementation that supports the Embeddings interface. For example, you could use Spring AI&#8217;s Open AI or <code>TransformersEmbedding</code> implementations for embeddings instead of the Azure implementation.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_dependencies"><a class="anchor" href="#_dependencies"></a>Dependencies</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Add these dependencies to your project:</p>
+</div>
+<div class="sect2">
+<h3 id="_1_select_an_embeddings_interface_implementation_you_can_choose_between"><a class="anchor" href="#_1_select_an_embeddings_interface_implementation_you_can_choose_between"></a>1. Select an Embeddings interface implementation. You can choose between:</h3>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_openai_embedding" class="tab">
+<p>OpenAI Embedding</p>
+</li>
+<li id="_tabs_1_azure_ai_embedding" class="tab">
+<p>Azure AI Embedding</p>
+</li>
+<li id="_tabs_1_local_sentence_transformers_embedding" class="tab">
+<p>Local Sentence Transformers Embedding</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_openai_embedding--panel" class="tabpanel" aria-labelledby="_tabs_1_openai_embedding">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+   &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+   &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_azure_ai_embedding--panel" class="tabpanel" aria-labelledby="_tabs_1_azure_ai_embedding">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+ &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+ &lt;artifactId&gt;spring-ai-starter-model-azure-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_local_sentence_transformers_embedding--panel" class="tabpanel" aria-labelledby="_tabs_1_local_sentence_transformers_embedding">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+ &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+ &lt;artifactId&gt;spring-ai-starter-model-transformers&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_2_azure_ai_search_vector_store"><a class="anchor" href="#_2_azure_ai_search_vector_store"></a>2. Azure (AI Search) Vector Store</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-azure-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can use the following properties in your Spring Boot configuration to customize the Azure vector store.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.url</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.api-key</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.use-keyless-auth</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.index-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring_ai_azure_vector_store</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.default-top-k</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.default-similarity-threshold</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.content-field-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">content</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.embedding-field-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">embedding</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.metadata-field-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">metadata</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_code"><a class="anchor" href="#_sample_code"></a>Sample Code</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To configure an Azure <code>SearchIndexClient</code> in your application, you can use the following code:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public SearchIndexClient searchIndexClient() {
+  return new SearchIndexClientBuilder().endpoint(System.getenv("AZURE_AI_SEARCH_ENDPOINT"))
+    .credential(new AzureKeyCredential(System.getenv("AZURE_AI_SEARCH_API_KEY")))
+    .buildClient();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To create a vector store, you can use the following code by injecting the <code>SearchIndexClient</code> bean created in the above sample along with an <code>EmbeddingModel</code> provided by the Spring AI library that implements the desired Embeddings interface.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(SearchIndexClient searchIndexClient, EmbeddingModel embeddingModel) {
+
+  return AzureVectorStore.builder(searchIndexClient, embeddingModel)
+    .initializeSchema(true)
+    // Define the metadata fields to be used
+    // in the similarity search filters.
+    .filterMetadataFields(List.of(MetadataField.text("country"), MetadataField.int64("year"),
+            MetadataField.date("activationDate")))
+    .defaultTopK(5)
+    .defaultSimilarityThreshold(0.7)
+    .indexName("spring-ai-document-index")
+    .build();
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>You must list explicitly all metadata field names and types for any metadata key used in the filter expression. The list above registers filterable metadata fields: <code>country</code> of type <code>TEXT</code>, <code>year</code> of type <code>INT64</code>, and <code>active</code> of type <code>BOOLEAN</code>.</p>
+</div>
+<div class="paragraph">
+<p>If the filterable metadata fields are expanded with new entries, you have to (re)upload/update the documents with this metadata.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>In your main code, create some documents:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; documents = List.of(
+	new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("country", "BG", "year", 2020)),
+	new Document("The World is Big and Salvation Lurks Around the Corner"),
+	new Document("You walk forward facing the past and you turn back toward the future.", Map.of("country", "NL", "year", 2023)));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Add the documents to your vector store:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.add(documents);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>And finally, retrieve documents similar to a query:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; results = vectorStore.similaritySearch(
+    SearchRequest.builder()
+      .query("Spring")
+      .topK(5).build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If all goes well, you should retrieve the document containing the text "Spring AI rocks!!".</p>
+</div>
+<div class="sect2">
+<h3 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>Metadata filtering</h3>
+<div class="paragraph">
+<p>You can leverage the generic, portable <a href="https://docs.spring.io/spring-ai/reference/api/vectordbs.html#_metadata_filters">metadata filters</a> with AzureVectorStore as well.</p>
+</div>
+<div class="paragraph">
+<p>For example, you can use either the text expression language:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(
+   SearchRequest.builder()
+      .query("The World")
+      .topK(TOP_K)
+      .similarityThreshold(SIMILARITY_THRESHOLD)
+      .filterExpression("country in ['UK', 'NL'] &amp;&amp; year &gt;= 2020").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or programmatically using the expression DSL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(
+    SearchRequest.builder()
+      .query("The World")
+      .topK(TOP_K)
+      .similarityThreshold(SIMILARITY_THRESHOLD)
+      .filterExpression(b.and(
+         b.in("country", "UK", "NL"),
+         b.gte("year", 2020)).build()).build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The portable filter expressions get automatically converted into the proprietary Azure Search <a href="https://learn.microsoft.com/en-us/azure/search/search-query-odata-filter">OData filters</a>. For example, the following portable filter expression:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">country in ['UK', 'NL'] &amp;&amp; year &gt;= 2020</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>is converted into the following Azure OData <a href="https://learn.microsoft.com/en-us/azure/search/search-query-odata-filter">filter expression</a>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-graphql hljs" data-lang="graphql">$filter search.in(meta_country, 'UK,NL', ',') and meta_year ge 2020</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_custom_field_names"><a class="anchor" href="#_custom_field_names"></a>Custom Field Names</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>By default, the Azure Vector Store uses the following field names in the Azure AI Search index:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>content</code> - for document text</p>
+</li>
+<li>
+<p><code>embedding</code> - for vector embeddings</p>
+</li>
+<li>
+<p><code>metadata</code> - for document metadata</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>However, when working with existing Azure AI Search indexes that use different field names, you can configure custom field names to match your index schema. This allows you to integrate Spring AI with pre-existing indexes without needing to modify them.</p>
+</div>
+<div class="sect2">
+<h3 id="_use_cases"><a class="anchor" href="#_use_cases"></a>Use Cases</h3>
+<div class="paragraph">
+<p>Custom field names are particularly useful when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Integrating with existing indexes</strong>: Your organization already has Azure AI Search indexes with established field naming conventions (e.g., <code>chunk_text</code>, <code>vector</code>, <code>meta_data</code>).</p>
+</li>
+<li>
+<p><strong>Following naming standards</strong>: Your team follows specific naming conventions that differ from the defaults.</p>
+</li>
+<li>
+<p><strong>Migrating from other systems</strong>: You&#8217;re migrating from another vector database or search system and want to maintain consistent field names.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_via_properties"><a class="anchor" href="#_configuration_via_properties"></a>Configuration via Properties</h3>
+<div class="paragraph">
+<p>You can configure custom field names using Spring Boot application properties:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.vectorstore.azure.url=${AZURE_AI_SEARCH_ENDPOINT}
+spring.ai.vectorstore.azure.api-key=${AZURE_AI_SEARCH_API_KEY}
+spring.ai.vectorstore.azure.index-name=my-existing-index
+spring.ai.vectorstore.azure.initialize-schema=false
+
+# Custom field names to match existing index schema
+spring.ai.vectorstore.azure.content-field-name=chunk_text
+spring.ai.vectorstore.azure.embedding-field-name=vector
+spring.ai.vectorstore.azure.metadata-field-name=meta_data</code></pre>
+</div>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+When using an existing index with custom field names, set <code>initialize-schema=false</code> to prevent Spring AI from trying to create a new index with the default schema.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_via_builder_api"><a class="anchor" href="#_configuration_via_builder_api"></a>Configuration via Builder API</h3>
+<div class="paragraph">
+<p>Alternatively, you can configure custom field names programmatically using the builder API:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(SearchIndexClient searchIndexClient, EmbeddingModel embeddingModel) {
+
+	return AzureVectorStore.builder(searchIndexClient, embeddingModel)
+		.indexName("my-existing-index")
+		.initializeSchema(false) // Don't create schema - use existing index
+		// Configure custom field names to match existing index
+		.contentFieldName("chunk_text")
+		.embeddingFieldName("vector")
+		.metadataFieldName("meta_data")
+		.filterMetadataFields(List.of(
+			MetadataField.text("category"),
+			MetadataField.text("source")))
+		.build();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_complete_example_working_with_existing_index"><a class="anchor" href="#_complete_example_working_with_existing_index"></a>Complete Example: Working with Existing Index</h3>
+<div class="paragraph">
+<p>Here&#8217;s a complete example showing how to use Spring AI with an existing Azure AI Search index that has custom field names:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class VectorStoreConfig {
+
+	@Bean
+	public SearchIndexClient searchIndexClient() {
+		return new SearchIndexClientBuilder()
+			.endpoint(System.getenv("AZURE_AI_SEARCH_ENDPOINT"))
+			.credential(new AzureKeyCredential(System.getenv("AZURE_AI_SEARCH_API_KEY")))
+			.buildClient();
+	}
+
+	@Bean
+	public VectorStore vectorStore(SearchIndexClient searchIndexClient,
+			EmbeddingModel embeddingModel) {
+
+		return AzureVectorStore.builder(searchIndexClient, embeddingModel)
+			.indexName("production-documents-index")
+			.initializeSchema(false) // Use existing index
+			// Map to existing index field names
+			.contentFieldName("document_text")
+			.embeddingFieldName("text_vector")
+			.metadataFieldName("document_metadata")
+			// Define filterable metadata fields from existing schema
+			.filterMetadataFields(List.of(
+				MetadataField.text("department"),
+				MetadataField.int64("year"),
+				MetadataField.date("created_date")))
+			.defaultTopK(10)
+			.defaultSimilarityThreshold(0.75)
+			.build();
+	}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can then use the vector store as normal:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Search using the existing index with custom field names
+List&lt;Document&gt; results = vectorStore.similaritySearch(
+	SearchRequest.builder()
+		.query("artificial intelligence")
+		.topK(5)
+		.filterExpression("department == 'Engineering' &amp;&amp; year &gt;= 2023")
+		.build());
+
+// The results contain documents with text from the 'document_text' field
+results.forEach(doc -&gt; System.out.println(doc.getText()));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_creating_new_index_with_custom_field_names"><a class="anchor" href="#_creating_new_index_with_custom_field_names"></a>Creating New Index with Custom Field Names</h3>
+<div class="paragraph">
+<p>You can also create a new index with custom field names by setting <code>initializeSchema=true</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(SearchIndexClient searchIndexClient,
+		EmbeddingModel embeddingModel) {
+
+	return AzureVectorStore.builder(searchIndexClient, embeddingModel)
+		.indexName("new-custom-index")
+		.initializeSchema(true) // Create new index with custom field names
+		.contentFieldName("text_content")
+		.embeddingFieldName("content_vector")
+		.metadataFieldName("doc_metadata")
+		.filterMetadataFields(List.of(
+			MetadataField.text("category"),
+			MetadataField.text("author")))
+		.build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This will create a new Azure AI Search index with your custom field names, allowing you to establish your own naming conventions from the start.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>Accessing the Native Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Azure Vector Store implementation provides access to the underlying native Azure Search client (<code>SearchClient</code>) through the <code>getNativeClient()</code> method:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AzureVectorStore vectorStore = context.getBean(AzureVectorStore.class);
+Optional&lt;SearchClient&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    SearchClient client = nativeClient.get();
+    // Use the native client for Azure Search-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The native client gives you access to Azure Search-specific features and operations that might not be exposed through the <code>VectorStore</code> interface.</p>
+</div>
+</div>
+</div>
+
+</article>
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="vectordbs.html">‹ 向量数据库</a></span>
+  <span class="next"><a href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc-menu"><ul>
+<li class="toc-item toc-h2"><a href="#_prerequisites">Prerequisites</a></li>
+<li class="toc-item toc-h2"><a href="#_configuration">Configuration</a></li>
+<li class="toc-item toc-h2"><a href="#_dependencies">Dependencies</a></li>
+  <li class="toc-item toc-h3"><a href="#_1_select_an_embeddings_interface_implementation_you_can_choose_between">1. Select an Embeddings interface implementation. You can choose between:</a></li>
+  <li class="toc-item toc-h3"><a href="#_2_azure_ai_search_vector_store">2. Azure (AI Search) Vector Store</a></li>
+<li class="toc-item toc-h2"><a href="#_configuration_properties">Configuration Properties</a></li>
+<li class="toc-item toc-h2"><a href="#_sample_code">Sample Code</a></li>
+  <li class="toc-item toc-h3"><a href="#_metadata_filtering">Metadata filtering</a></li>
+<li class="toc-item toc-h2"><a href="#_custom_field_names">Custom Field Names</a></li>
+  <li class="toc-item toc-h3"><a href="#_use_cases">Use Cases</a></li>
+  <li class="toc-item toc-h3"><a href="#_configuration_via_properties">Configuration via Properties</a></li>
+  <li class="toc-item toc-h3"><a href="#_configuration_via_builder_api">Configuration via Builder API</a></li>
+  <li class="toc-item toc-h3"><a href="#_complete_example_working_with_existing_index">Complete Example: Working with Existing Index</a></li>
+  <li class="toc-item toc-h3"><a href="#_creating_new_index_with_custom_field_names">Creating New Index with Custom Field Names</a></li>
+<li class="toc-item toc-h2"><a href="#_accessing_the_native_client">Accessing the Native Client</a></li>
+</ul></nav>
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

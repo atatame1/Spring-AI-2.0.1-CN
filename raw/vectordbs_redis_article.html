@@ -1,0 +1,1141 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../vectordbs.html">Vector Databases</a></li>
+      <li><a href="redis.html">Redis</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Redis</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section walks you through setting up <code>RedisVectorStore</code> to store document embeddings and perform similarity searches.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://redis.io">Redis</a> is an open source (BSD licensed), in-memory data structure store used as a database, cache, message broker, and streaming engine. Redis provides data structures such as strings, hashes, lists, sets, sorted sets with range queries, bitmaps, hyperloglogs, geospatial indexes, and streams.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://redis.io/docs/interact/search-and-query/">Redis Search and Query</a> extends the core features of Redis OSS and allows you to use Redis as a vector database:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Store vectors and the associated metadata within hashes or JSON documents</p>
+</li>
+<li>
+<p>Retrieve vectors</p>
+</li>
+<li>
+<p>Perform vector similarity searches (KNN)</p>
+</li>
+<li>
+<p>Perform range-based vector searches with radius threshold</p>
+</li>
+<li>
+<p>Perform full-text searches on TEXT fields</p>
+</li>
+<li>
+<p>Support for multiple distance metrics (COSINE, L2, IP) and vector algorithms (HNSW, FLAT)</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>A Redis Stack instance</p>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://app.redislabs.com/#/">Redis Cloud</a> (recommended)</p>
+</li>
+<li>
+<p><a href="https://hub.docker.com/r/redis/redis-stack">Docker</a> image <em>redis/redis-stack:latest</em></p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><code>EmbeddingModel</code> instance to compute the document embeddings. Several options are available:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>If required, an API key for the <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> to generate the embeddings stored by the <code>RedisVectorStore</code>.</p>
+</li>
+</ul>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the Redis Vector Store.
+To enable it, add the following dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-redis&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-redis'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#artifact-repositories" class="xref page">Artifact Repositories</a> section to add Maven Central and/or Snapshot Repositories to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The vector store implementation can initialize the requisite schema for you, but you must opt-in by specifying the <code>initializeSchema</code> boolean in the appropriate constructor or by setting <code>&#8230;&#8203;initialize-schema=true</code> in the <code>application.properties</code> file.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+this is a breaking change! In earlier versions of Spring AI, this schema initialization happened by default.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Please have a look at the list of <a href="#redisvector-properties">configuration parameters</a> for the vector store to learn about the default values and configuration options.</p>
+</div>
+<div class="paragraph">
+<p>Additionally, you will need a configured <code>EmbeddingModel</code> bean. Refer to the <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> section for more information.</p>
+</div>
+<div class="paragraph">
+<p>Now you can auto-wire the <code>RedisVectorStore</code> as a vector store in your application.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired VectorStore vectorStore;
+
+// ...
+
+List &lt;Document&gt; documents = List.of(
+    new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
+    new Document("The World is Big and Salvation Lurks Around the Corner"),
+    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
+
+// Add the documents to Redis
+vectorStore.add(documents);
+
+// Retrieve documents similar to a query
+List&lt;Document&gt; results = this.vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="redisvector-properties"><a class="anchor" href="#redisvector-properties"></a>Configuration Properties</h3>
+<div class="paragraph">
+<p>To connect to Redis and use the <code>RedisVectorStore</code>, you need to provide access details for your instance.
+A simple configuration can be provided via Spring Boot&#8217;s <code>application.yml</code>,</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  data:
+    redis:
+      url: &lt;redis instance url&gt;
+  ai:
+    vectorstore:
+      redis:
+        initialize-schema: true
+        index-name: custom-index
+        prefix: custom-prefix</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For redis connection configuration, alternatively, a simple configuration can be provided via Spring Boot&#8217;s <em>application.properties</em>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.data.redis.host=localhost
+spring.data.redis.port=6379
+spring.data.redis.username=default
+spring.data.redis.password=</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Properties starting with <code>spring.ai.vectorstore.redis.*</code> are used to configure the <code>RedisVectorStore</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to initialize the required schema</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.index-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the index to store the vectors</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-index</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.prefix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The prefix for Redis keys</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>embedding:</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.distance-metric</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Distance metric for vector similarity (COSINE, L2, IP)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>COSINE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.vector-algorithm</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vector indexing algorithm (HNSW, FLAT)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>HNSW</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.hnsw-m</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HNSW: Number of maximum outgoing connections</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>16</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.hnsw-ef-construction</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HNSW: Number of maximum connections during index building</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>200</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.hnsw-ef-runtime</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HNSW: Number of connections to consider during search</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>10</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.default-range-threshold</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default radius threshold for range searches</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0.8</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.text-scorer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Text scoring algorithm (BM25, TFIDF, BM25STD, DISMAX, DOCSCORE)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>BM25</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>Metadata Filtering</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can leverage the generic, portable <a href="../vectordbs.html#metadata-filters" class="xref page">metadata filters</a> with Redis as well.</p>
+</div>
+<div class="paragraph">
+<p>For example, you can use either the text expression language:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(SearchRequest.builder()
+        .query("The World")
+        .topK(TOP_K)
+        .similarityThreshold(SIMILARITY_THRESHOLD)
+        .filterExpression("country in ['UK', 'NL'] &amp;&amp; year &gt;= 2020").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or programmatically using the <code>Filter.Expression</code> DSL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+        .query("The World")
+        .topK(TOP_K)
+        .similarityThreshold(SIMILARITY_THRESHOLD)
+        .filterExpression(b.and(
+                b.in("country", "UK", "NL"),
+                b.gte("year", 2020)).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Those (portable) filter expressions get automatically converted into <a href="https://redis.io/docs/interact/search-and-query/query/">Redis search queries</a>.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>For example, this portable filter expression:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">country in ['UK', 'NL'] &amp;&amp; year &gt;= 2020</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>is converted into the proprietary Redis filter format:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">@country:{UK | NL} @year:[2020 inf]</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Instead of using the Spring Boot auto-configuration, you can manually configure the Redis vector store. For this you need to add the <code>spring-ai-redis-store</code> to your project:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-redis-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-redis-store'
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Create a <code>RedisClient</code> bean:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public RedisClient jedisClient() {
+    return RedisClient.builder().hostAndPort("&lt;host&gt;", 6379).build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then create the <code>RedisVectorStore</code> bean using the builder pattern:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(RedisClient jedisClient, EmbeddingModel embeddingModel) {
+    return RedisVectorStore.builder(jedisClient, embeddingModel)
+        .indexName("custom-index")                // Optional: defaults to "spring-ai-index"
+        .prefix("custom-prefix")                  // Optional: defaults to "embedding:"
+        .contentFieldName("content")              // Optional: field for document content
+        .embeddingFieldName("embedding")          // Optional: field for vector embeddings
+        .vectorAlgorithm(Algorithm.HNSW)          // Optional: HNSW or FLAT (defaults to HNSW)
+        .distanceMetric(DistanceMetric.COSINE)    // Optional: COSINE, L2, or IP (defaults to COSINE)
+        .hnswM(16)                                // Optional: HNSW connections (defaults to 16)
+        .hnswEfConstruction(200)                  // Optional: HNSW build parameter (defaults to 200)
+        .hnswEfRuntime(10)                        // Optional: HNSW search parameter (defaults to 10)
+        .defaultRangeThreshold(0.8)               // Optional: default radius for range searches
+        .textScorer(TextScorer.BM25)              // Optional: text scoring algorithm (defaults to BM25)
+        .metadataFields(                          // Optional: define metadata fields for filtering
+            MetadataField.tag("country"),
+            MetadataField.numeric("year"),
+            MetadataField.text("description"))
+        .initializeSchema(true)                   // Optional: defaults to false
+        .batchingStrategy(new TokenCountBatchingStrategy()) // Optional: defaults to TokenCountBatchingStrategy
+        .build();
+}
+
+// This can be any EmbeddingModel implementation
+@Bean
+public EmbeddingModel embeddingModel() {
+    return new OpenAiEmbeddingModel(OpenAiEmbeddingOptions.builder().apiKey(System.getenv("OPENAI_API_KEY")).build());
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>You must list explicitly all metadata field names and types (<code>TAG</code>, <code>TEXT</code>, or <code>NUMERIC</code>) for any metadata field used in filter expressions.
+The <code>metadataFields</code> above registers filterable metadata fields: <code>country</code> of type <code>TAG</code>, <code>year</code> of type <code>NUMERIC</code>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>Accessing the Native Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Redis Vector Store implementation provides access to the underlying native Redis client (<code>RedisClient</code>) through the <code>getNativeClient()</code> method:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">RedisVectorStore vectorStore = context.getBean(RedisVectorStore.class);
+Optional&lt;RedisClient&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    RedisClient jedisClient = nativeClient.get();
+    // Use the native client for Redis-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The native client gives you access to Redis-specific features and operations that might not be exposed through the <code>VectorStore</code> interface.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_distance_metrics"><a class="anchor" href="#_distance_metrics"></a>Distance Metrics</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Redis Vector Store supports three distance metrics for vector similarity:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>COSINE</strong>: Cosine similarity (default) - measures the cosine of the angle between vectors</p>
+</li>
+<li>
+<p><strong>L2</strong>: Euclidean distance - measures the straight-line distance between vectors</p>
+</li>
+<li>
+<p><strong>IP</strong>: Inner Product - measures the dot product between vectors</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Each metric is automatically normalized to a 0-1 similarity score, where 1 is most similar.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">RedisVectorStore vectorStore = RedisVectorStore.builder(jedisClient, embeddingModel)
+    .distanceMetric(DistanceMetric.COSINE)  // or L2, IP
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_hnsw_algorithm_configuration"><a class="anchor" href="#_hnsw_algorithm_configuration"></a>HNSW Algorithm Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Redis Vector Store uses the HNSW (Hierarchical Navigable Small World) algorithm by default for efficient approximate nearest neighbor search. You can tune the HNSW parameters for your specific use case:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">RedisVectorStore vectorStore = RedisVectorStore.builder(jedisClient, embeddingModel)
+    .vectorAlgorithm(Algorithm.HNSW)
+    .hnswM(32)                    // Maximum outgoing connections per node (default: 16)
+    .hnswEfConstruction(100)      // Connections during index building (default: 200)
+    .hnswEfRuntime(50)            // Connections during search (default: 10)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Parameter guidelines:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>M</strong>: Higher values improve recall but increase memory usage and index time. Typical values: 12-48.</p>
+</li>
+<li>
+<p><strong>EF_CONSTRUCTION</strong>: Higher values improve index quality but increase build time. Typical values: 100-500.</p>
+</li>
+<li>
+<p><strong>EF_RUNTIME</strong>: Higher values improve search accuracy but increase latency. Typical values: 10-100.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For smaller datasets or when exact results are required, use the FLAT algorithm instead:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">RedisVectorStore vectorStore = RedisVectorStore.builder(jedisClient, embeddingModel)
+    .vectorAlgorithm(Algorithm.FLAT)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_text_search"><a class="anchor" href="#_text_search"></a>Text Search</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Redis Vector Store provides text search capabilities using Redis Query Engine&#8217;s full-text search features. This allows you to find documents based on keywords and phrases in TEXT fields:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Search for documents containing specific text
+List&lt;Document&gt; textResults = vectorStore.searchByText(
+    "machine learning",   // search query
+    "content",            // field to search (must be TEXT type)
+    10,                   // limit
+    "category == 'AI'"    // optional filter expression
+);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Text search supports:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Single word searches</p>
+</li>
+<li>
+<p>Phrase searches with exact matching when <code>inOrder</code> is true</p>
+</li>
+<li>
+<p>Term-based searches with OR semantics when <code>inOrder</code> is false</p>
+</li>
+<li>
+<p>Stopword filtering to ignore common words</p>
+</li>
+<li>
+<p>Multiple text scoring algorithms</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Configure text search behavior at construction time:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">RedisVectorStore vectorStore = RedisVectorStore.builder(jedisClient, embeddingModel)
+    .textScorer(TextScorer.TFIDF)                    // Text scoring algorithm
+    .inOrder(true)                                   // Match terms in order
+    .stopwords(Set.of("is", "a", "the", "and"))      // Ignore common words
+    .metadataFields(MetadataField.text("description")) // Define TEXT fields
+    .build();</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_text_scoring_algorithms"><a class="anchor" href="#_text_scoring_algorithms"></a>Text Scoring Algorithms</h3>
+<div class="paragraph">
+<p>Several text scoring algorithms are available:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>BM25</strong>: Modern version of TF-IDF with term saturation (default)</p>
+</li>
+<li>
+<p><strong>TFIDF</strong>: Classic term frequency-inverse document frequency</p>
+</li>
+<li>
+<p><strong>BM25STD</strong>: Standardized BM25</p>
+</li>
+<li>
+<p><strong>DISMAX</strong>: Disjunction max</p>
+</li>
+<li>
+<p><strong>DOCSCORE</strong>: Document score</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Scores are normalized to a 0-1 range for consistency with vector similarity scores.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_range_search"><a class="anchor" href="#_range_search"></a>Range Search</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The range search returns all documents within a specified radius threshold, rather than a fixed number of nearest neighbors:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Search with explicit radius
+List&lt;Document&gt; rangeResults = vectorStore.searchByRange(
+    "AI and machine learning",  // query
+    0.8,                        // radius (similarity threshold)
+    "category == 'AI'"          // optional filter expression
+);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also set a default range threshold at construction time:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">RedisVectorStore vectorStore = RedisVectorStore.builder(jedisClient, embeddingModel)
+    .defaultRangeThreshold(0.8)  // Set default threshold
+    .build();
+
+// Use default threshold
+List&lt;Document&gt; results = vectorStore.searchByRange("query");</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Range search is useful when you want to retrieve all relevant documents above a similarity threshold, rather than limiting to a specific count.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_semantic_caching"><a class="anchor" href="#_semantic_caching"></a>Semantic Caching</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Semantic caching is a powerful optimization technique that leverages Redis vector search capabilities to cache and retrieve AI chat responses based on the <strong>semantic similarity</strong> of user queries rather than exact string matching.
+This enables intelligent response reuse even when users phrase similar questions differently.</p>
+</div>
+<div class="sect2">
+<h3 id="_why_semantic_caching"><a class="anchor" href="#_why_semantic_caching"></a>Why Semantic Caching?</h3>
+<div class="paragraph">
+<p>Traditional caching relies on exact key matches, which fails when users ask semantically equivalent questions with different wording:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>"What is the capital of France?"</p>
+</li>
+<li>
+<p>"Tell me France&#8217;s capital city"</p>
+</li>
+<li>
+<p>"Which city is the capital of France?"</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>All three queries have the same answer, but traditional caching would treat them as different requests, resulting in redundant LLM API calls.
+Semantic caching solves this by comparing the <strong>meaning</strong> of queries using vector embeddings.</p>
+</div>
+<div class="paragraph">
+<p><strong>Benefits:</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Reduced API costs</strong>: Avoid redundant calls to expensive LLM APIs</p>
+</li>
+<li>
+<p><strong>Lower latency</strong>: Return cached responses instantly instead of waiting for model inference</p>
+</li>
+<li>
+<p><strong>Improved scalability</strong>: Handle higher query volumes without proportional API cost increases</p>
+</li>
+<li>
+<p><strong>Consistent responses</strong>: Return identical answers for semantically similar questions</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_auto_configuration_2"><a class="anchor" href="#_auto_configuration_2"></a>Auto-configuration</h3>
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the Redis Semantic Cache.
+To enable it, add the following dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-redis-semantic-cache&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-redis-semantic-cache'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+The auto-configuration provides a default embedding model optimized for semantic caching (<code>redis/langcache-embed-v1</code>).
+You can override this by providing your own <code>EmbeddingModel</code> bean.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="semantic-cache-properties"><a class="anchor" href="#semantic-cache-properties"></a>Configuration Properties</h3>
+<div class="paragraph">
+<p>Properties starting with <code>spring.ai.vectorstore.redis.semantic-cache.*</code> configure the semantic cache:</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.semantic-cache.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable or disable the semantic cache</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.semantic-cache.host</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Redis server host</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>localhost</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.semantic-cache.port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Redis server port</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>6379</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.semantic-cache.similarity-threshold</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Similarity threshold for cache hits (0.0-1.0). Higher values require closer semantic matches.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0.95</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.semantic-cache.index-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the Redis search index for cache entries</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>semantic-cache-index</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.semantic-cache.prefix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Key prefix for cached entries in Redis</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>semantic-cache:</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Example configuration in <code>application.yml</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    vectorstore:
+      redis:
+        semantic-cache:
+          enabled: true
+          host: localhost
+          port: 6379
+          similarity-threshold: 0.85
+          index-name: my-app-cache
+          prefix: "my-app:semantic-cache:"</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_the_semanticcacheadvisor"><a class="anchor" href="#_using_the_semanticcacheadvisor"></a>Using the SemanticCacheAdvisor</h3>
+<div class="paragraph">
+<p>The <code>SemanticCacheAdvisor</code> integrates seamlessly with Spring AI&#8217;s <code>ChatClient</code> advisor pattern.
+It automatically caches responses and returns cached results for similar queries:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+private SemanticCache semanticCache;
+
+@Autowired
+private ChatModel chatModel;
+
+public void example() {
+    // Create the cache advisor
+    SemanticCacheAdvisor cacheAdvisor = SemanticCacheAdvisor.builder()
+        .cache(semanticCache)
+        .build();
+
+    // First query - calls the LLM and caches the response
+    ChatResponse response1 = ChatClient.builder(chatModel)
+        .build()
+        .prompt("What is the capital of France?")
+        .advisors(cacheAdvisor)
+        .call()
+        .chatResponse();
+
+    // Similar query - returns cached response (no LLM call)
+    ChatResponse response2 = ChatClient.builder(chatModel)
+        .build()
+        .prompt("Tell me the capital city of France")
+        .advisors(cacheAdvisor)
+        .call()
+        .chatResponse();
+
+    // response1 and response2 contain the same cached answer
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The advisor automatically:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Checks the cache for semantically similar queries before calling the LLM</p>
+</li>
+<li>
+<p>Returns cached responses when a match is found above the similarity threshold</p>
+</li>
+<li>
+<p>Caches new responses after successful LLM calls</p>
+</li>
+<li>
+<p>Supports both synchronous and streaming chat operations</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_direct_cache_usage"><a class="anchor" href="#_direct_cache_usage"></a>Direct Cache Usage</h3>
+<div class="paragraph">
+<p>You can also interact with the <code>SemanticCache</code> directly for fine-grained control:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+private SemanticCache semanticCache;
+
+// Store a response with a query
+semanticCache.set("What is the capital of France?", chatResponse);
+
+// Store with TTL (time-to-live) for automatic expiration
+semanticCache.set("What's the weather today?", weatherResponse, Duration.ofHours(1));
+
+// Retrieve a semantically similar response
+Optional&lt;ChatResponse&gt; cached = semanticCache.get("Tell me France's capital");
+
+if (cached.isPresent()) {
+    // Use the cached response
+    String answer = cached.get().getResult().getOutput().getText();
+}
+
+// Clear all cached entries
+semanticCache.clear();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_manual_configuration_2"><a class="anchor" href="#_manual_configuration_2"></a>Manual Configuration</h3>
+<div class="paragraph">
+<p>For more control, you can manually configure the semantic cache components:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class SemanticCacheConfig {
+
+    @Bean
+    public RedisClient jedisClient() {
+        return RedisClient.builder().hostAndPort("localhost", 6379).build();
+    }
+
+    @Bean
+    public SemanticCache semanticCache(RedisClient jedisClient, EmbeddingModel embeddingModel) {
+        return DefaultSemanticCache.builder()
+            .jedisClient(jedisClient)
+            .embeddingModel(embeddingModel)
+            .distanceThreshold(0.3)           // Lower = stricter matching
+            .indexName("my-semantic-cache")
+            .prefix("cache:")
+            .build();
+    }
+
+    @Bean
+    public SemanticCacheAdvisor semanticCacheAdvisor(SemanticCache cache) {
+        return SemanticCacheAdvisor.builder()
+            .cache(cache)
+            .build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cache_isolation_with_namespaces"><a class="anchor" href="#_cache_isolation_with_namespaces"></a>Cache Isolation with Namespaces</h3>
+<div class="paragraph">
+<p>For multi-tenant applications or when you need separate cache spaces, use different index names to isolate cache entries:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Create isolated caches for different users or contexts
+SemanticCache user1Cache = DefaultSemanticCache.builder()
+    .jedisClient(jedisClient)
+    .embeddingModel(embeddingModel)
+    .indexName("user-1-cache")
+    .build();
+
+SemanticCache user2Cache = DefaultSemanticCache.builder()
+    .jedisClient(jedisClient)
+    .embeddingModel(embeddingModel)
+    .indexName("user-2-cache")
+    .build();
+
+// Each user gets their own isolated cache space
+SemanticCacheAdvisor user1Advisor = SemanticCacheAdvisor.builder()
+    .cache(user1Cache)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_system_prompt_isolation"><a class="anchor" href="#_system_prompt_isolation"></a>System Prompt Isolation</h3>
+<div class="paragraph">
+<p>The <code>SemanticCacheAdvisor</code> automatically isolates cached responses based on the system prompt.
+This ensures that the same user query with different system prompts returns different cached responses, which is essential for applications with multiple AI personas or context-dependent behavior.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">SemanticCacheAdvisor cacheAdvisor = SemanticCacheAdvisor.builder()
+    .cache(semanticCache)
+    .build();
+
+// Query with technical support persona
+ChatResponse technicalResponse = ChatClient.builder(chatModel)
+    .build()
+    .prompt()
+    .system("You are a technical support specialist. Provide detailed technical answers.")
+    .user("How do I reset my password?")
+    .advisors(cacheAdvisor)
+    .call()
+    .chatResponse();
+
+// Same query with customer service persona - cache MISS (different context)
+ChatResponse serviceResponse = ChatClient.builder(chatModel)
+    .build()
+    .prompt()
+    .system("You are a friendly customer service agent. Keep responses brief and helpful.")
+    .user("How do I reset my password?")
+    .advisors(cacheAdvisor)
+    .call()
+    .chatResponse();
+
+// Same query with technical support persona again - cache HIT
+ChatResponse technicalAgain = ChatClient.builder(chatModel)
+    .build()
+    .prompt()
+    .system("You are a technical support specialist. Provide detailed technical answers.")
+    .user("How do I reset my password?")
+    .advisors(cacheAdvisor)
+    .call()
+    .chatResponse();
+// Returns the cached technical response</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>How it works:</strong></p>
+</div>
+<div class="paragraph">
+<p>The advisor computes a deterministic hash of the system prompt and uses it as a metadata filter when storing and retrieving cached responses:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Same user question + same system prompt → cache hit</p>
+</li>
+<li>
+<p>Same user question + different system prompt → cache miss (separate cache entry)</p>
+</li>
+<li>
+<p>Queries without a system prompt share a common cache space</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_context_aware_cache_api"><a class="anchor" href="#_context_aware_cache_api"></a>Context-Aware Cache API</h3>
+<div class="paragraph">
+<p>For advanced use cases, you can use the context-aware cache methods directly:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Store with explicit context hash
+String contextHash = "technical-support-context";
+semanticCache.set("How do I reset my password?", response, contextHash);
+
+// Retrieve with context filtering
+Optional&lt;ChatResponse&gt; cached = semanticCache.get("How do I reset my password?", contextHash);
+
+// Different context hash returns empty (no match)
+Optional&lt;ChatResponse&gt; otherContext = semanticCache.get("How do I reset my password?", "billing-context");</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tuning_the_similarity_threshold"><a class="anchor" href="#_tuning_the_similarity_threshold"></a>Tuning the Similarity Threshold</h3>
+<div class="paragraph">
+<p>The similarity threshold determines how closely a query must match a cached entry to be considered a hit.
+The threshold is expressed as a value between 0.0 and 1.0:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Higher threshold (e.g., 0.95)</strong>: Requires very close semantic matches.
+Reduces false positives but may miss valid cache hits.</p>
+</li>
+<li>
+<p><strong>Lower threshold (e.g., 0.70)</strong>: Allows broader semantic matches.
+Increases cache hit rate but may return less relevant cached responses.</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Strict matching - only very similar queries hit the cache
+SemanticCache strictCache = DefaultSemanticCache.builder()
+    .jedisClient(jedisClient)
+    .embeddingModel(embeddingModel)
+    .distanceThreshold(0.2)  // Strict (distance-based, lower = stricter)
+    .build();
+
+// Lenient matching - broader semantic similarity accepted
+SemanticCache lenientCache = DefaultSemanticCache.builder()
+    .jedisClient(jedisClient)
+    .embeddingModel(embeddingModel)
+    .distanceThreshold(0.5)  // Lenient
+    .build();</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Start with a higher threshold (stricter matching) and gradually lower it based on your application&#8217;s tolerance for semantic variation.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ttl_and_cache_expiration"><a class="anchor" href="#_ttl_and_cache_expiration"></a>TTL and Cache Expiration</h3>
+<div class="paragraph">
+<p>Cached responses can be configured with a time-to-live (TTL) for automatic expiration.
+This is essential for time-sensitive data:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Cache weather data for 1 hour
+semanticCache.set("What's the weather in New York?", weatherResponse, Duration.ofHours(1));
+
+// Cache general knowledge indefinitely (no TTL)
+semanticCache.set("What is photosynthesis?", scienceResponse);
+
+// Redis automatically removes expired entries</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_how_it_works"><a class="anchor" href="#_how_it_works"></a>How It Works</h3>
+<div class="paragraph">
+<p>The semantic cache operates using the following flow:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Query embedding</strong>: When a query arrives, it is converted to a vector embedding using the configured <code>EmbeddingModel</code></p>
+</li>
+<li>
+<p><strong>Vector search</strong>: Redis performs a range-based vector search (<code>VECTOR_RANGE</code>) to find cached entries within the similarity threshold</p>
+</li>
+<li>
+<p><strong>Cache hit</strong>: If a semantically similar query is found, the cached <code>ChatResponse</code> is returned immediately</p>
+</li>
+<li>
+<p><strong>Cache miss</strong>: If no match is found, the query proceeds to the LLM, and the response is cached for future use</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The implementation leverages Redis&#8217;s efficient vector indexing (HNSW algorithm) for fast similarity searches, even with large cache sizes.</p>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="qdrant.html">Qdrant</a></span>
+  <span class="next"><a href="typesense.html">Typesense</a></span>
+</nav>
+</article>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    {nav_html}
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        {article_html}
+      </div>
+    </article>
+    {prev_next_html}
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    {toc_html}
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

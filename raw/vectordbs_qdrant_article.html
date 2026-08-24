@@ -1,0 +1,432 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../vectordbs.html">Vector Databases</a></li>
+      <li><a href="qdrant.html">Qdrant</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Qdrant</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section walks you through setting up the Qdrant <code>VectorStore</code> to store document embeddings and perform similarity searches.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://www.qdrant.tech/">Qdrant</a> is an open-source, high-performance vector search engine/database. It uses HNSW (Hierarchical Navigable Small World) algorithm for efficient k-NN search operations and provides advanced filtering capabilities for metadata-based queries.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Qdrant Instance: Set up a Qdrant instance by following the <a href="https://qdrant.tech/documentation/guides/installation/">installation instructions</a> in the Qdrant documentation.</p>
+</li>
+<li>
+<p>If required, an API key for the <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> to generate the embeddings stored by the <code>QdrantVectorStore</code>.</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+It is recommended that the Qdrant collection is <a href="https://qdrant.tech/documentation/concepts/collections/#create-a-collection">created</a> in advance with the appropriate dimensions and configurations.
+If the collection is not created, the <code>QdrantVectorStore</code> will attempt to create one using the <code>Cosine</code> similarity and the dimension of the configured <code>EmbeddingModel</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the Qdrant Vector Store.
+To enable it, add the following dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-qdrant&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-qdrant'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Please have a look at the list of <a href="#qdrant-vectorstore-properties">configuration parameters</a> for the vector store to learn about the default values and configuration options.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#artifact-repositories" class="xref page">Artifact Repositories</a> section to add Maven Central and/or Snapshot Repositories to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The vector store implementation can initialize the requisite schema for you, but you must opt-in by specifying the <code>initializeSchema</code> boolean in the builder or by setting <code>&#8230;&#8203;initialize-schema=true</code> in the <code>application.properties</code> file.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+this is a breaking change! In earlier versions of Spring AI, this schema initialization happened by default.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Additionally, you will need a configured <code>EmbeddingModel</code> bean. Refer to the <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> section for more information.</p>
+</div>
+<div class="paragraph">
+<p>Now you can auto-wire the <code>QdrantVectorStore</code> as a vector store in your application.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired VectorStore vectorStore;
+
+// ...
+
+List&lt;Document&gt; documents = List.of(
+    new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
+    new Document("The World is Big and Salvation Lurks Around the Corner"),
+    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
+
+// Add the documents to Qdrant
+vectorStore.add(documents);
+
+// Retrieve documents similar to a query
+List&lt;Document&gt; results = vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="qdrant-vectorstore-properties"><a class="anchor" href="#qdrant-vectorstore-properties"></a>Configuration Properties</h3>
+<div class="paragraph">
+<p>To connect to Qdrant and use the <code>QdrantVectorStore</code>, you need to provide access details for your instance.
+A simple configuration can be provided via Spring Boot&#8217;s <code>application.yml</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    vectorstore:
+      qdrant:
+        host: &lt;qdrant host&gt;
+        port: &lt;qdrant grpc port&gt;
+        api-key: &lt;qdrant api key&gt;
+        collection-name: &lt;collection name&gt;
+        content-field-name: &lt;content field name&gt;
+        use-tls: false
+        initialize-schema: true</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Properties starting with <code>spring.ai.vectorstore.qdrant.*</code> are used to configure the <code>QdrantVectorStore</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.host</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The host of the Qdrant server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>localhost</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The gRPC port of the Qdrant server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>6334</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.api-key</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API key to use for authentication</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.collection-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the collection to use</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>vector_store</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.content-field-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the field storing document content in Qdrant payloads. Useful when integrating with existing collections that use different field names (e.g., "page_content", "text", "content").</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>doc_content</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.use-tls</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to use TLS(HTTPS)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to initialize the schema</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Instead of using the Spring Boot auto-configuration, you can manually configure the Qdrant vector store. For this you need to add the <code>spring-ai-qdrant-store</code> to your project:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-qdrant-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-qdrant-store'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Create a Qdrant client bean:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public QdrantClient qdrantClient() {
+    QdrantGrpcClient.Builder grpcClientBuilder =
+        QdrantGrpcClient.newBuilder(
+            "&lt;QDRANT_HOSTNAME&gt;",
+            &lt;QDRANT_GRPC_PORT&gt;,
+            &lt;IS_TLS&gt;);
+    grpcClientBuilder.withApiKey("&lt;QDRANT_API_KEY&gt;");
+
+    return new QdrantClient(grpcClientBuilder.build());
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then create the <code>QdrantVectorStore</code> bean using the builder pattern:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(QdrantClient qdrantClient, EmbeddingModel embeddingModel) {
+    return QdrantVectorStore.builder(qdrantClient, embeddingModel)
+        .collectionName("custom-collection")     // Optional: defaults to "vector_store"
+        .contentFieldName("page_content")        // Optional: defaults to "doc_content"
+        .initializeSchema(true)                  // Optional: defaults to false
+        .batchingStrategy(new TokenCountBatchingStrategy()) // Optional: defaults to TokenCountBatchingStrategy
+        .build();
+}
+
+// This can be any EmbeddingModel implementation
+@Bean
+public EmbeddingModel embeddingModel() {
+    return new OpenAiEmbeddingModel(OpenAiEmbeddingOptions.builder().apiKey(System.getenv("OPENAI_API_KEY")).build());
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_working_with_existing_collections"><a class="anchor" href="#_working_with_existing_collections"></a>Working with Existing Collections</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>When integrating Spring AI with pre-existing Qdrant collections, you may need to configure the content field name to match the schema already in use.</p>
+</div>
+<div class="paragraph">
+<p>By default, <code>QdrantVectorStore</code> stores document content in a field named <code>doc_content</code>. However, existing collections might use different naming conventions such as <code>page_content</code>, <code>text</code>, <code>content</code>, or other custom names.</p>
+</div>
+<div class="sect2">
+<h3 id="_using_custom_content_field_names"><a class="anchor" href="#_using_custom_content_field_names"></a>Using Custom Content Field Names</h3>
+<div class="paragraph">
+<p>You can configure the content field name to match your existing collection schema:</p>
+</div>
+<div class="paragraph">
+<p><strong>Via Properties:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    vectorstore:
+      qdrant:
+        collection-name: my_existing_collection
+        content-field-name: page_content  # Match existing schema</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Programmatically:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(QdrantClient qdrantClient, EmbeddingModel embeddingModel) {
+    return QdrantVectorStore.builder(qdrantClient, embeddingModel)
+        .collectionName("my_existing_collection")
+        .contentFieldName("text")  // Use existing field name
+        .initializeSchema(false)   // Don't recreate existing schema
+        .build();
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>Metadata Filtering</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can leverage the generic, portable <a href="../vectordbs.html#metadata-filters" class="xref page">metadata filters</a> with Qdrant store as well.</p>
+</div>
+<div class="paragraph">
+<p>For example, you can use either the text expression language:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(
+    SearchRequest.builder()
+        .query("The World")
+        .topK(TOP_K)
+        .similarityThreshold(SIMILARITY_THRESHOLD)
+        .filterExpression("author in ['john', 'jill'] &amp;&amp; article_type == 'blog'").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or programmatically using the <code>Filter.Expression</code> DSL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+    .query("The World")
+    .topK(TOP_K)
+    .similarityThreshold(SIMILARITY_THRESHOLD)
+    .filterExpression(b.and(
+        b.in("author", "john", "jill"),
+        b.eq("article_type", "blog")).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+These (portable) filter expressions get automatically converted into the proprietary Qdrant <a href="https://qdrant.tech/documentation/concepts/filtering/">filter expressions</a>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>Accessing the Native Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Qdrant Vector Store implementation provides access to the underlying native Qdrant client (<code>QdrantClient</code>) through the <code>getNativeClient()</code> method:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">QdrantVectorStore vectorStore = context.getBean(QdrantVectorStore.class);
+Optional&lt;QdrantClient&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    QdrantClient client = nativeClient.get();
+    // Use the native client for Qdrant-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The native client gives you access to Qdrant-specific features and operations that might not be exposed through the <code>VectorStore</code> interface.</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="pinecone.html">Pinecone</a></span>
+  <span class="next"><a href="redis.html">Redis</a></span>
+</nav>
+</article>

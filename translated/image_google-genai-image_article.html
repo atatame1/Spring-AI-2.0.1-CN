@@ -1,0 +1,518 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考</li>
+      <li><a href="../index.html">模型</a></li>
+      <li><a href="../imageclient.html">图像模型</a></li>
+      <li><a href="google-genai-image.html">Google GenAI</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Google GenAI 图像</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-image">Gemini 2.5 Flash 图像模型</a>和 <a href="https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-image">Gemini 3.1 Flash 图像模型</a>通过 Gemini 开发者 API 或 Vertex AI 提供基于 Google 图像模型的图像生成功能。</p>
+</div>
+<div class="paragraph">
+<p>它们以主流价格和低延迟提供高质量的图像生成和对话式编辑。</p>
+</div>
+<div class="paragraph">
+<p>它是 <a href="https://ai.google.dev/gemini-api/docs/models/gemini-3-pro-image">Gemini 3 Pro 图像模型</a>的高效对应版本，针对速度和高并发开发者用例进行了优化。</p>
+</div>
+<div class="paragraph">
+<p>此实现提供两种认证模式：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Gemini 开发者 API</strong>：使用 API 密钥进行快速原型开发和开发</p>
+</li>
+<li>
+<p><strong>Vertex AI</strong>：使用 Google Cloud 凭据进行具有企业功能的生产部署</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前提条件</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>选择以下认证方式之一：</p>
+</div>
+<div class="sect2">
+<h3 id="_option_1_gemini_developer_api_api_key"><a class="anchor" href="#_option_1_gemini_developer_api_api_key"></a>选项 1：Gemini 开发者 API（API 密钥）</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>从 <a href="https://aistudio.google.com/app/apikey">Google AI Studio</a> 获取 API 密钥</p>
+</li>
+<li>
+<p>将 API 密钥设置为环境变量或在应用程序属性中设置</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_option_2_vertex_ai_google_cloud"><a class="anchor" href="#_option_2_vertex_ai_google_cloud"></a>选项 2：Vertex AI（Google Cloud）</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>安装适用于您操作系统的 <a href="https://cloud.google.com/sdk/docs/install">gcloud</a> CLI。</p>
+</li>
+<li>
+<p>运行以下命令进行认证。
+将 <code>PROJECT_ID</code> 替换为您的 Google Cloud 项目 ID，将 <code>ACCOUNT</code> 替换为您的 Google Cloud 用户名。</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">gcloud config set project &lt;PROJECT_ID&gt; &amp;&amp;
+gcloud auth application-default login &lt;ACCOUNT&gt;</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_add_repositories_and_bom"><a class="anchor" href="#_add_repositories_and_bom"></a>添加仓库和 BOM</h3>
+<div class="paragraph">
+<p>Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅<a href="../../getting-started.html#artifact-repositories" class="xref page">构件仓库</a>章节，将这些仓库添加到您的构建系统中。</p>
+</div>
+<div class="paragraph">
+<p>为了帮助管理依赖，Spring AI 提供了一个 BOM（物料清单），以确保在整个项目中使用一致的 Spring AI 版本。请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>章节，将 Spring AI BOM 添加到您的构建系统中。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 的自动配置和 starter 模块的 artifact 名称发生了重大变更。
+请参阅<a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a>了解更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 Google GenAI 图像模型提供了 Spring Boot 自动配置。
+要启用该功能，请将以下依赖项添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-google-genai-image&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者添加到 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-google-genai-image'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>章节，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_image_generation_properties"><a class="anchor" href="#_image_generation_properties"></a>图像生成属性</h3>
+<div class="sect3">
+<h4 id="_connection_properties"><a class="anchor" href="#_connection_properties"></a>连接属性</h4>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.google.genai.image</code> 用作连接到 Google GenAI 图像生成 API 的属性前缀。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>连接属性与 Google GenAI Chat 模块共享。如果您同时使用聊天和图像功能，只需使用 <code>spring.ai.google.genai</code> 前缀（用于聊天）或 <code>spring.ai.google.genai.image</code> 前缀（用于图像）配置一次连接即可。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gemini 开发者 API 的 API 密钥。提供后，客户端将使用 Gemini 开发者 API 而非 Vertex AI。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.project-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Google Cloud Platform 项目 ID（Vertex AI 模式必需）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.location</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Google Cloud 区域（Vertex AI 模式必需）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.credentials-uri</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Google Cloud 凭据的 URI。提供后，将用于创建 <code>GoogleCredentials</code> 实例进行认证。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>自动配置的启用和禁用现在通过带前缀 <code>spring.ai.model.image</code> 的顶级属性进行配置。</p>
+</div>
+<div class="paragraph">
+<p>要启用，spring.ai.model.image=google-genai（默认已启用）</p>
+</div>
+<div class="paragraph">
+<p>要禁用，spring.ai.model.image=none（或任何不匹配 google-genai 的值）</p>
+</div>
+<div class="paragraph">
+<p>此变更是为了允许多模型配置。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_image_generation_properties_2"><a class="anchor" href="#_image_generation_properties_2"></a>图像生成属性</h4>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.google.genai.image</code> 是用于配置 Google GenAI 图像模型实现的属性前缀。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.image</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 Google GenAI API 模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">google-genai</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.n</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要生成的图像数量。必须介于 1 到 4 之间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models">Google GenAI 模型</a>。支持的模型包括 <code>gemini-2.5-flash-image</code>、<code>gemini-3-pro-image</code> 和 <code>gemini-3.1-flash-image</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.aspect-ratio</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">生成图像的宽高比。支持的值为 1:1、3:4、4:3、9:16 和 16:9</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1:1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.seed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">图像生成的随机种子。当 <code>add-watermark</code> 设置为 true 时不可用。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.safety-filter-level</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">安全过滤的过滤级别。支持的值为 BLOCK_LOW_AND_ABOVE、BLOCK_MEDIUM_AND_ABOVE、BLOCK_ONLY_HIGH 和 BLOCK_NONE。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.person-generation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">允许模型生成人物图像。支持的值为 DONT_ALLOW、ALLOW_ADULT 和 ALLOW_ALL。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.output-mime-type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">生成图像的 MIME 类型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.output-compression-quality</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">生成图像的压缩质量（仅适用于 <code>image/jpeg</code>）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.labels</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用户指定的标签，用于跟踪计费使用情况。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.image-size</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">生成图像最大维度的大小。支持的大小为 1K 和 2K。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制 token 选择的随机程度。较低的值产生较少的开放式响应，较高的值产生更多样化或创造性的结果。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.top-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">从最可能到最不可能选择 token，直到其概率之和等于此值。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.top-k</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">对于每个 token 选择步骤，采样概率最高的 <code>top-k</code> 个 token。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.image.max-output-tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">响应中可生成的最大 token 数量。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller"><a class="anchor" href="#_sample_controller"></a>示例控制器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://start.spring.io/">创建</a>一个新的 Spring Boot 项目，并将 <code>spring-ai-starter-model-google-genai-image</code> 添加到您的 pom（或 gradle）依赖中。</p>
+</div>
+<div class="paragraph">
+<p>在 <code>src/main/resources</code> 目录下添加 <code>application.properties</code> 文件，以启用和配置 Google GenAI 图像模型：</p>
+</div>
+<div class="sect2">
+<h3 id="_using_gemini_developer_api_api_key"><a class="anchor" href="#_using_gemini_developer_api_api_key"></a>使用 Gemini 开发者 API（API 密钥）</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.google.genai.image.api-key=YOUR_API_KEY
+spring.ai.google.genai.image.model=gemini-2.5-flash-image</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_vertex_ai"><a class="anchor" href="#_using_vertex_ai"></a>使用 Vertex AI</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.google.genai.image.project-id=YOUR_PROJECT_ID
+spring.ai.google.genai.image.location=YOUR_PROJECT_LOCATION
+spring.ai.google.genai.image.model=gemini-2.5-flash-image</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这将创建一个 <code>GoogleGenAiImageModel</code> 实现，您可以将其注入到您的类中。
+下面是一个简单的 <code>@Controller</code> 类示例，使用图像模型进行图像生成。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class ImageController {
+
+    private final ImageModel imageModel;
+
+    @Autowired
+    public ImageController(ImageModel imageModel) {
+        this.imageModel = imageModel;
+    }
+
+    @GetMapping("/ai/image")
+    public Map generate(@RequestParam(value = "message", defaultValue = "A painting of a sunset over a mountain") String message) {
+        ImagePrompt imagePrompt = new ImagePrompt(message);
+        ImageResponse imageResponse = this.imageModel.call(imagePrompt);
+        return Map.of("images", imageResponse);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai-image/src/main/java/org/springframework/ai/google/genai/image/GoogleGenAiImageModel.java">GoogleGenAiImageModel</a> 实现了 <code>ImageModel</code> 接口。</p>
+</div>
+<div class="paragraph">
+<p>将 <code>spring-ai-google-genai-image</code> 依赖项添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-google-genai-image&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者添加到 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-google-genai-image'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>章节，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>接下来，创建一个 <code>GoogleGenAiImageModel</code> 并使用它生成图像：</p>
+</div>
+<div class="sect2">
+<h3 id="_using_api_key"><a class="anchor" href="#_using_api_key"></a>使用 API 密钥</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">GoogleGenAiImageConnectionDetails connectionDetails =
+    GoogleGenAiImageConnectionDetails.builder()
+        .apiKey(System.getenv("GOOGLE_API_KEY"))
+        .build();
+
+GoogleGenAiImageOptions options = GoogleGenAiImageOptions.builder()
+    .model(GoogleGenAiImageOptions.DEFAULT_MODEL_NAME)
+    .build();
+
+var imageModel = new GoogleGenAiImageModel(connectionDetails, options);
+
+ImageResponse imageResponse = imageModel
+	.call(new ImagePrompt("A painting of a sunset over a mountain"));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_vertex_ai_2"><a class="anchor" href="#_using_vertex_ai_2"></a>使用 Vertex AI</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">GoogleGenAiImageConnectionDetails connectionDetails =
+    GoogleGenAiImageConnectionDetails.builder()
+        .projectId(System.getenv("GOOGLE_CLOUD_PROJECT"))
+        .location(System.getenv("GOOGLE_CLOUD_LOCATION"))
+        .build();
+
+GoogleGenAiImageOptions options = GoogleGenAiImageOptions.builder()
+    .model(GoogleGenAiImageOptions.DEFAULT_MODEL_NAME)
+    .build();
+
+var imageModel = new GoogleGenAiImageModel(connectionDetails, options);
+
+ImageResponse imageResponse = imageModel
+	.call(new ImagePrompt("A painting of a sunset over a mountain"));</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_safety_filter_levels"><a class="anchor" href="#_safety_filter_levels"></a>安全过滤级别</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Google GenAI 图像 API 支持不同的安全过滤级别：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>BLOCK_LOW_AND_ABOVE</code>：当存在低、中或高概率的不安全内容时阻止</p>
+</li>
+<li>
+<p><code>BLOCK_MEDIUM_AND_ABOVE</code>：当存在中或高概率的不安全内容时阻止</p>
+</li>
+<li>
+<p><code>BLOCK_ONLY_HIGH</code>：当存在高概率的不安全内容时阻止</p>
+</li>
+<li>
+<p><code>BLOCK_NONE</code>：无论不安全内容的概率如何，始终显示</p>
+</li>
+<li>
+<p><code>SAFETY_FILTER_LEVEL_UNSPECIFIED</code>：阈值未指定，使用默认阈值进行阻止</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_person_generation"><a class="anchor" href="#_person_generation"></a>人物生成</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Google GenAI 图像 API 允许模型以不同级别生成人物图像：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>DONT_ALLOW</code>：阻止生成人物图像</p>
+</li>
+<li>
+<p><code>ALLOW_ADULT</code>：生成成人图像，但不生成儿童图像</p>
+</li>
+<li>
+<p><code>ALLOW_ALL</code>：生成包含成人和儿童的图像</p>
+</li>
+<li>
+<p><code>PERSON_GENERATION_UNSPECIFIED</code>：阈值未指定，使用默认阈值生成人物图像</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="stabilityai-image.html">Stability</a></span>
+  <span class="next"><a href="../audio.html">音频模型</a></span>
+</nav>
+</article>

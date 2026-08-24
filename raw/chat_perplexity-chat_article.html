@@ -1,0 +1,555 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../index.html">Models</a></li>
+      <li><a href="../chatmodel.html">Chat Models</a></li>
+      <li><a href="perplexity-chat.html">Perplexity AI</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Perplexity Chat</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://perplexity.ai/">Perplexity AI</a> provides a unique AI service that integrates its language models with real-time search capabilities. It offers a variety of models and supports streaming responses for conversational AI.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI integrates with Perplexity AI by reusing the existing <a href="openai-chat.html" class="xref page">OpenAI</a> client. To get started, you&#8217;ll need to obtain a <a href="https://docs.perplexity.ai/guides/getting-started">Perplexity API Key</a>, configure the base URL, and select one of the supported <a href="https://docs.perplexity.ai/guides/model-cards">models</a>.</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../../_images/spring-ai-perplexity-integration.jpg" alt="spring ai perplexity integration">
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The Perplexity API is not fully compatible with the OpenAI API.
+Perplexity combines realtime web search results with its language model responses.
+Unlike OpenAI, Perplexity does not expose <code>toolCalls</code> - <code>function call</code> mechanisms.
+Additionally, currently Perplexity doesn’t support multimodal messages.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Check the <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/proxy/PerplexityWithOpenAiChatModelIT.java">PerplexityWithOpenAiChatModelIT.java</a> tests for examples of using Perplexity with Spring AI.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Create an API Key</strong>:
+Visit <a href="https://docs.perplexity.ai/guides/getting-started">here</a> to create an API Key.
+Configure it using the <code>spring.ai.openai.api-key</code> property in your Spring AI project.</p>
+</li>
+<li>
+<p><strong>Set the Perplexity Base URL</strong>:
+Set the <code>spring.ai.openai.base-url</code> property to <code>https://api.perplexity.ai</code>.</p>
+</li>
+<li>
+<p><strong>Select a Perplexity Model</strong>:
+Use the <code>spring.ai.openai.chat.model=&lt;model name&gt;</code> property to specify the model.
+Refer to <a href="https://docs.perplexity.ai/guides/model-cards">Supported Models</a> for available options.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>You can set these configuration properties in your <code>application.properties</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.api-key=&lt;your-perplexity-api-key&gt;
+spring.ai.openai.base-url=https://api.perplexity.ai
+spring.ai.openai.chat.model=llama-3.1-sonar-small-128k-online</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For enhanced security when handling sensitive information like API keys, you can use Spring Expression Language (SpEL) to reference custom environment variables:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># In application.yml
+spring:
+  ai:
+    openai:
+      api-key: ${PERPLEXITY_API_KEY}
+      base-url: ${PERPLEXITY_BASE_URL}
+      chat:
+        model: ${PERPLEXITY_MODEL}</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash"># In your environment or .env file
+export PERPLEXITY_API_KEY=&lt;your-perplexity-api-key&gt;
+export PERPLEXITY_BASE_URL=https://api.perplexity.ai
+export PERPLEXITY_MODEL=llama-3.1-sonar-small-128k-online</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also set these configurations programmatically in your application code:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Retrieve configuration from secure sources or environment variables
+String apiKey = System.getenv("PERPLEXITY_API_KEY");
+String baseUrl = System.getenv("PERPLEXITY_BASE_URL");
+String model = System.getenv("PERPLEXITY_MODEL");</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_add_repositories_and_bom"><a class="anchor" href="#_add_repositories_and_bom"></a>Add Repositories and BOM</h3>
+<div class="paragraph">
+<p>Spring AI artifacts are published in Maven Central and Spring Snapshot repositories.
+Refer to the <a href="../../getting-started.html#artifact-repositories" class="xref page">Artifact Repositories</a> section to add these repositories to your build system.</p>
+</div>
+<div class="paragraph">
+<p>To help with dependency management, Spring AI provides a BOM (bill of materials) to ensure that a consistent version of Spring AI is used throughout the entire project. Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build system.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the OpenAI Chat Client.
+To enable it add the following dependency to your project&#8217;s Maven <code>pom.xml</code> or Gradle <code>build.gradle</code> build files:</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_chat_properties"><a class="anchor" href="#_chat_properties"></a>Chat Properties</h3>
+<div class="sect3">
+<h4 id="_retry_properties"><a class="anchor" href="#_retry_properties"></a>Retry Properties</h4>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.retry</code> is used as the property prefix that lets you configure the retry mechanism for the OpenAI chat model.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.max-attempts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of retry attempts.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.initial-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Initial sleep duration for the exponential backoff policy.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2 sec.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.multiplier</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Backoff interval multiplier.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.max-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum backoff duration.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 min.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-client-errors</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If false, throw a NonTransientAiException, and do not attempt retry for <code>4xx</code> client error codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.exclude-on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List of HTTP status codes that should not trigger a retry (e.g. to throw NonTransientAiException).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List of HTTP status codes that should trigger a retry (e.g. to throw TransientAiException).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_connection_properties"><a class="anchor" href="#_connection_properties"></a>Connection Properties</h4>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.openai</code> is used as the property prefix that lets you connect to OpenAI.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL to connect to. Must be set to <code>https://api.perplexity.ai</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Your Perplexity API Key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h4>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Enabling and disabling of the chat auto-configurations are now configured via top level properties with the prefix <code>spring.ai.model.chat</code>.</p>
+</div>
+<div class="paragraph">
+<p>To enable, spring.ai.model.chat=openai (It is enabled by default)</p>
+</div>
+<div class="paragraph">
+<p>To disable, spring.ai.model.chat=none (or any value which doesn&#8217;t match openai)</p>
+</div>
+<div class="paragraph">
+<p>This change is done to allow configuration of multiple models.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.openai.chat</code> is the property prefix that lets you configure the chat model implementation for OpenAI.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.chat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable OpenAI chat model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">openai</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One of the supported <a href="https://docs.perplexity.ai/guides/model-cards">Perplexity models</a>. Example: <code>llama-3.1-sonar-small-128k-online</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional overrides the spring.ai.openai.base-url to provide chat specific url. Must be set to <code>https://api.perplexity.ai</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The amount of randomness in the response, valued between 0 inclusive and 2 exclusive. Higher values are more random, and lower values are more deterministic. Required range: <code>0 &lt; x &lt; 2</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.2</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.frequency-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A multiplicative penalty greater than 0. Values greater than 1.0 penalize new tokens based on their existing frequency in the text so far, decreasing the model&#8217;s likelihood to repeat the same line verbatim. A value of 1.0 means no penalty. Incompatible with presence_penalty. Required range: <code>x &gt; 0</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.max-tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum number of completion tokens returned by the API. The total number of tokens requested in max_tokens plus the number of prompt tokens sent in messages must not exceed the context window token limit of model requested. If left unspecified, then the model will generate tokens until either it reaches its stop token or the end of its context window.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.presence-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A value between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model&#8217;s likelihood to talk about new topics. Incompatible with <code>frequency_penalty</code>. Required range: <code>-2 &lt; x &lt; 2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.top-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The nucleus sampling threshold, valued between 0 and 1 inclusive. For each subsequent token, the model considers the results of the tokens with top_p probability mass. We recommend either altering top_k or top_p, but not both. Required range: <code>0 &lt; x &lt; 1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.stream-usage</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(For streaming only) Set to add an additional chunk with token usage statistics for the entire request. The <code>choices</code> field for this chunk is an empty array and all other chunks will also include a usage field, but with a null value.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+All properties prefixed with <code>spring.ai.openai.chat</code> can be overridden at runtime by adding a request specific <a href="#chat-options">Runtime Options</a> to the <code>Prompt</code> call.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="chat-options"><a class="anchor" href="#chat-options"></a>Runtime Options</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java">OpenAiChatOptions.java</a> provides model configurations, such as the model to use, the temperature, the frequency penalty, etc.</p>
+</div>
+<div class="paragraph">
+<p>On start-up, the default options can be configured with the <code>OpenAiChatModel(api, options)</code> constructor or the <code>spring.ai.openai.chat.*</code> properties.</p>
+</div>
+<div class="paragraph">
+<p>At run-time you can override the default options by adding new, request specific, options to the <code>Prompt</code> call.
+For example to override the default model and temperature for a specific request:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate the names of 5 famous pirates.",
+        OpenAiChatOptions.builder()
+            .model("llama-3.1-sonar-large-128k-online")
+            .temperature(0.4)
+        .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+In addition to the model specific <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java">OpenAiChatOptions</a> you can use a portable <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java">ChatOptions</a> instance, created with the <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java">ChatOptions#builder()</a>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tool_calling"><a class="anchor" href="#_tool_calling"></a>Tool Calling</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Perplexity does not support explicit tool calling. Instead, it integrates search results directly into responses. See <a href="../tools.html" class="xref page">Tool Calling</a> for Spring AI&#8217;s general tool-calling architecture.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_multimodal"><a class="anchor" href="#_multimodal"></a>Multimodal</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Currently, the Perplexity API doesn&#8217;t support media content.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller"><a class="anchor" href="#_sample_controller"></a>Sample Controller</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://start.spring.io/">Create</a> a new Spring Boot project and add the <code>spring-ai-starter-model-openai</code> to your pom (or gradle) dependencies.</p>
+</div>
+<div class="paragraph">
+<p>Add a <code>application.properties</code> file, under the <code>src/main/resources</code> directory, to enable and configure the OpenAi chat model:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.openai.api-key=&lt;PERPLEXITY_API_KEY&gt;
+spring.ai.openai.base-url=https://api.perplexity.ai
+spring.ai.openai.chat.model=llama-3.1-sonar-small-128k-online
+spring.ai.openai.chat.temperature=0.7
+
+# The Perplexity API doesn't support embeddings, so we need to disable it.
+spring.ai.model.embedding=none</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+replace the <code>api-key</code> with your Perplexity Api key.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>This will create a <code>OpenAiChatModel</code> implementation that you can inject into your class.
+Here is an example of a simple <code>@Controller</code> class that uses the chat model for text generations.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class ChatController {
+
+    private final OpenAiChatModel chatModel;
+
+    @Autowired
+    public ChatController(OpenAiChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    @GetMapping("/ai/generate")
+    public Map generate(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return Map.of("generation", this.chatModel.call(message));
+    }
+
+    @GetMapping("/ai/generateStream")
+	public Flux&lt;ChatResponse&gt; generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        Prompt prompt = new Prompt(new UserMessage(message));
+        return this.chatModel.stream(prompt);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_supported_models"><a class="anchor" href="#_supported_models"></a>Supported Models</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Perplexity supports several models optimized for search-enhanced conversational AI. Refer to <a href="https://docs.perplexity.ai/guides/model-cards">Supported Models</a> for details.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_references"><a class="anchor" href="#_references"></a>References</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://docs.perplexity.ai/home">Documentation Home</a></p>
+</li>
+<li>
+<p><a href="https://docs.perplexity.ai/api-reference/chat-completions">API Reference</a></p>
+</li>
+<li>
+<p><a href="https://docs.perplexity.ai/guides/getting-started">Getting Started</a></p>
+</li>
+<li>
+<p><a href="https://docs.perplexity.ai/guides/rate-limits">Rate Limits</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="ollama-chat.html">Ollama</a></span>
+  <span class="next"><a href="oci-genai-chat.html">OCI Generative AI</a></span>
+</nav>
+</article>

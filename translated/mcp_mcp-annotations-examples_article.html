@@ -1,0 +1,942 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="mcp-overview.html">模型上下文协议 (MCP)</a></li>
+      <li><a href="mcp-annotations-overview.html">MCP 注解</a></li>
+      <li><a href="mcp-annotations-examples.html">MCP 注解示例</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">MCP 注解示例</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>本页面提供了在 Spring AI 应用中使用 MCP 注解的全面示例。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_complete_application_examples"><a class="anchor" href="#_complete_application_examples"></a>完整应用示例</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_simple_calculator_server"><a class="anchor" href="#_simple_calculator_server"></a>简单计算器服务器</h3>
+<div class="paragraph">
+<p>一个提供计算器工具的 MCP 服务器完整示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@SpringBootApplication
+public class CalculatorServerApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(CalculatorServerApplication.class, args);
+    }
+}
+
+@Component
+public class CalculatorTools {
+
+    @McpTool(name = "add", description = "Add two numbers")
+    public double add(
+            @McpToolParam(description = "First number", required = true) double a,
+            @McpToolParam(description = "Second number", required = true) double b) {
+        return a + b;
+    }
+
+    @McpTool(name = "subtract", description = "Subtract two numbers")
+    public double subtract(
+            @McpToolParam(description = "First number", required = true) double a,
+            @McpToolParam(description = "Second number", required = true) double b) {
+        return a - b;
+    }
+
+    @McpTool(name = "multiply", description = "Multiply two numbers")
+    public double multiply(
+            @McpToolParam(description = "First number", required = true) double a,
+            @McpToolParam(description = "Second number", required = true) double b) {
+        return a * b;
+    }
+
+    @McpTool(name = "divide", description = "Divide two numbers")
+    public double divide(
+            @McpToolParam(description = "Dividend", required = true) double dividend,
+            @McpToolParam(description = "Divisor", required = true) double divisor) {
+        if (divisor == 0) {
+            throw new IllegalArgumentException("Division by zero");
+        }
+        return dividend / divisor;
+    }
+
+    @McpTool(name = "calculate-expression",
+             description = "Calculate a complex mathematical expression")
+    public CallToolResult calculateExpression(
+            CallToolRequest request,
+            McpSyncRequestContext context) {
+
+        Map&lt;String, Object&gt; args = request.arguments();
+        String expression = (String) args.get("expression");
+
+        // Use convenient logging method
+        context.info("Calculating: " + expression);
+
+        try {
+            double result = evaluateExpression(expression);
+            return CallToolResult.builder()
+                .addTextContent("Result: " + result)
+                .build();
+        } catch (Exception e) {
+            return CallToolResult.builder()
+                .isError(true)
+                .addTextContent("Error: " + e.getMessage())
+                .build();
+        }
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      server:
+        name: calculator-server
+        version: 1.0.0
+        type: SYNC
+        protocol: SSE  # or STDIO, STREAMABLE
+        capabilities:
+          tool: true
+          resource: true
+          prompt: true
+          completion: true</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_document_processing_server"><a class="anchor" href="#_document_processing_server"></a>文档处理服务器</h3>
+<div class="paragraph">
+<p>一个包含资源和提示的文档处理服务器示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class DocumentServer {
+
+    private final Map&lt;String, Document&gt; documents = new ConcurrentHashMap&lt;&gt;();
+
+    @McpResource(
+        uri = "document://{id}",
+        name = "Document",
+        description = "Access stored documents")
+    public ReadResourceResult getDocument(String id, McpMeta meta) {
+        Document doc = documents.get(id);
+
+        if (doc == null) {
+            return ReadResourceResult.builder(List.of(
+                TextResourceContents.builder("document://" + id,
+                    "Document not found").mimeType("text/plain").build()
+            )).build();
+        }
+
+        // Check access permissions from metadata
+        String accessLevel = (String) meta.get("accessLevel");
+        if ("restricted".equals(doc.getClassification()) &amp;&amp;
+            !"admin".equals(accessLevel)) {
+            return ReadResourceResult.builder(List.of(
+                TextResourceContents.builder("document://" + id,
+                    "Access denied").mimeType("text/plain").build()
+            )).build();
+        }
+
+        return ReadResourceResult.builder(List.of(
+            TextResourceContents.builder("document://" + id,
+                doc.getContent()).mimeType(doc.getMimeType()).build()
+        )).build();
+    }
+
+    @McpTool(name = "analyze-document",
+             description = "Analyze document content")
+    public String analyzeDocument(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "Document ID", required = true) String docId,
+            @McpToolParam(description = "Analysis type", required = false) String type) {
+
+        Document doc = documents.get(docId);
+        if (doc == null) {
+            return "Document not found";
+        }
+
+        // Access progress token from context
+        String progressToken = context.request().progressToken();
+
+        if (progressToken != null) {
+            context.progress(p -&gt; p.progress(0.0).total(1.0).message("Starting analysis"));
+        }
+
+        // Perform analysis
+        String analysisType = type != null ? type : "summary";
+        String result = performAnalysis(doc, analysisType);
+
+        if (progressToken != null) {
+            context.progress(p -&gt; p.progress(1.0).total(1.0).message("Analysis complete"));
+        }
+
+        return result;
+    }
+
+    @McpPrompt(
+        name = "document-summary",
+        description = "Generate document summary prompt")
+    public GetPromptResult documentSummaryPrompt(
+            @McpArg(name = "docId", required = true) String docId,
+            @McpArg(name = "length", required = false) String length) {
+
+        Document doc = documents.get(docId);
+        if (doc == null) {
+            return GetPromptResult.builder(List.of(new PromptMessage(Role.SYSTEM,
+                    TextContent.builder("Document not found").build())))
+                .description("Error")
+                .build();
+        }
+
+        String promptText = String.format(
+            "Please summarize the following document in %s:\n\n%s",
+            length != null ? length : "a few paragraphs",
+            doc.getContent()
+        );
+
+        return GetPromptResult.builder(List.of(new PromptMessage(Role.USER, TextContent.builder(promptText).build())))
+            .description("Document Summary")
+            .build();
+    }
+
+    @McpComplete(prompt = "document-summary")
+    public List&lt;String&gt; completeDocumentId(String prefix) {
+        return documents.keySet().stream()
+            .filter(id -&gt; id.startsWith(prefix))
+            .sorted()
+            .limit(10)
+            .toList();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcp_client_with_handlers"><a class="anchor" href="#_mcp_client_with_handlers"></a>带处理器的 MCP 客户端</h3>
+<div class="paragraph">
+<p>一个包含各种处理器的完整 MCP 客户端应用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@SpringBootApplication
+public class McpClientApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(McpClientApplication.class, args);
+    }
+}
+
+@Component
+public class ClientHandlers {
+
+    private final Logger logger = LoggerFactory.getLogger(ClientHandlers.class);
+    private final ProgressTracker progressTracker = new ProgressTracker();
+    private final ChatModel chatModel;
+
+    public ClientHandlers(@Lazy ChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    @McpLogging(clients = "server1")
+    public void handleLogging(LoggingMessageNotification notification) {
+        switch (notification.level()) {
+            case ERROR:
+                logger.error("[MCP] {} - {}", notification.logger(), notification.data());
+                break;
+            case WARNING:
+                logger.warn("[MCP] {} - {}", notification.logger(), notification.data());
+                break;
+            case INFO:
+                logger.info("[MCP] {} - {}", notification.logger(), notification.data());
+                break;
+            default:
+                logger.debug("[MCP] {} - {}", notification.logger(), notification.data());
+        }
+    }
+
+    @McpSampling(clients = "server1")
+    public CreateMessageResult handleSampling(CreateMessageRequest request) {
+        // Use Spring AI ChatModel for sampling
+        List&lt;Message&gt; messages = request.messages().stream()
+            .map(msg -&gt; {
+                if (msg.role() == Role.USER) {
+                    return new UserMessage(((TextContent) msg.content()).text());
+                } else {
+                    return AssistantMessage.builder()
+                        .content(((TextContent) msg.content()).text())
+                        .build();
+                }
+            })
+            .toList();
+
+        ChatResponse response = chatModel.call(new Prompt(messages));
+
+        return CreateMessageResult.builder(Role.ASSISTANT,
+                response.getResult().getOutput().getText(),
+                request.modelPreferences().hints().get(0).name())
+            .build();
+    }
+
+    @McpElicitation(clients = "server1")
+    public ElicitResult handleElicitation(ElicitRequest request) {
+        // In a real application, this would show a UI dialog
+        Map&lt;String, Object&gt; userData = new HashMap&lt;&gt;();
+
+        logger.info("Elicitation requested: {}", request.message());
+
+        // Simulate user input based on schema
+        Map&lt;String, Object&gt; schema = request.requestedSchema();
+        if (schema != null &amp;&amp; schema.containsKey("properties")) {
+            Map&lt;String, Object&gt; properties = (Map&lt;String, Object&gt;) schema.get("properties");
+
+            properties.forEach((key, value) -&gt; {
+                // In real app, prompt user for each field
+                userData.put(key, getDefaultValueForProperty(key, value));
+            });
+        }
+
+        return new ElicitResult(ElicitResult.Action.ACCEPT, userData);
+    }
+
+    @McpProgress(clients = "server1")
+    public void handleProgress(ProgressNotification notification) {
+        progressTracker.update(
+            notification.progressToken(),
+            notification.progress(),
+            notification.total(),
+            notification.message()
+        );
+
+        // Update UI or send websocket notification
+        broadcastProgress(notification);
+    }
+
+    @McpToolListChanged(clients = "server1")
+    public void handleServer1ToolsChanged(List&lt;McpSchema.Tool&gt; tools) {
+        logger.info("Server1 tools updated: {} tools available", tools.size());
+
+        // Update tool registry
+        toolRegistry.updateServerTools("server1", tools);
+
+        // Notify UI to refresh tool list
+        eventBus.publish(new ToolsUpdatedEvent("server1", tools));
+    }
+
+    @McpResourceListChanged(clients = "server1")
+    public void handleServer1ResourcesChanged(List&lt;McpSchema.Resource&gt; resources) {
+        logger.info("Server1 resources updated: {} resources available", resources.size());
+
+        // Clear resource cache for this server
+        resourceCache.clearServer("server1");
+
+        // Register new resources
+        resources.forEach(resource -&gt;
+            resourceCache.register("server1", resource));
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        type: SYNC
+        initialized: true
+        request-timeout: 30s
+        annotation-scanner:
+          enabled: true
+        sse:
+          connections:
+            server1:
+              url: http://localhost:8080
+        stdio:
+          connections:
+            local-tool:
+              command: /usr/local/bin/mcp-tool
+              args:
+                - --mode=production</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_async_examples"><a class="anchor" href="#_async_examples"></a>异步示例</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_async_tool_server"><a class="anchor" href="#_async_tool_server"></a>异步工具服务器</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class AsyncDataProcessor {
+
+    @McpTool(name = "fetch-data", description = "Fetch data from external source")
+    public Mono&lt;DataResult&gt; fetchData(
+            @McpToolParam(description = "Data source URL", required = true) String url,
+            @McpToolParam(description = "Timeout in seconds", required = false) Integer timeout) {
+
+        Duration timeoutDuration = Duration.ofSeconds(timeout != null ? timeout : 30);
+
+        return WebClient.create()
+            .get()
+            .uri(url)
+            .retrieve()
+            .bodyToMono(String.class)
+            .map(data -&gt; new DataResult(url, data, System.currentTimeMillis()))
+            .timeout(timeoutDuration)
+            .onErrorReturn(new DataResult(url, "Error fetching data", 0L));
+    }
+
+    @McpTool(name = "process-stream", description = "Process data stream")
+    public Flux&lt;String&gt; processStream(
+            McpAsyncRequestContext context,
+            @McpToolParam(description = "Item count", required = true) int count) {
+
+        // Access progress token from context
+        String progressToken = context.request().progressToken();
+
+        return Flux.range(1, count)
+            .delayElements(Duration.ofMillis(100))
+            .flatMap(i -&gt; {
+                if (progressToken != null) {
+                    double progress = (double) i / count;
+                    return context.progress(p -&gt; p.progress(progress).total(1.0).message("Processing item " + i))
+                        .thenReturn("Processed item " + i);
+                }
+                return Mono.just("Processed item " + i);
+            });
+    }
+
+    @McpResource(uri = "async-data://{id}", name = "Async Data")
+    public Mono&lt;ReadResourceResult&gt; getAsyncData(String id) {
+        return Mono.fromCallable(() -&gt; loadDataAsync(id))
+            .subscribeOn(Schedulers.boundedElastic())
+            .map(data -&gt; ReadResourceResult.builder(List.of(
+                TextResourceContents.builder("async-data://" + id,
+                    data).mimeType("application/json").build()
+            )).build());
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_async_client_handlers"><a class="anchor" href="#_async_client_handlers"></a>异步客户端处理器</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class AsyncClientHandlers {
+
+    @McpSampling(clients = "async-server")
+    public Mono&lt;CreateMessageResult&gt; handleAsyncSampling(CreateMessageRequest request) {
+        return Mono.fromCallable(() -&gt; {
+            // Prepare request for LLM
+            String prompt = extractPrompt(request);
+            return prompt;
+        })
+        .flatMap(prompt -&gt; callLLMAsync(prompt))
+        .map(response -&gt; CreateMessageResult.builder(Role.ASSISTANT, response, "gpt-4")
+            .build())
+        .timeout(Duration.ofSeconds(30));
+    }
+
+    @McpProgress(clients = "async-server")
+    public Mono&lt;Void&gt; handleAsyncProgress(ProgressNotification notification) {
+        return Mono.fromRunnable(() -&gt; {
+            // Update progress tracking
+            updateProgressAsync(notification);
+        })
+        .then(broadcastProgressAsync(notification))
+        .subscribeOn(Schedulers.parallel());
+    }
+
+    @McpElicitation(clients = "async-server")
+    public Mono&lt;ElicitResult&gt; handleAsyncElicitation(ElicitRequest request) {
+        return showUserDialogAsync(request)
+            .map(userData -&gt; {
+                if (userData != null &amp;&amp; !userData.isEmpty()) {
+                    return new ElicitResult(ElicitResult.Action.ACCEPT, userData);
+                } else {
+                    return new ElicitResult(ElicitResult.Action.DECLINE, null);
+                }
+            })
+            .timeout(Duration.ofMinutes(5))
+            .onErrorReturn(new ElicitResult(ElicitResult.Action.CANCEL, null));
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_stateless_server_examples"><a class="anchor" href="#_stateless_server_examples"></a>无状态服务器示例</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class StatelessTools {
+
+    // Simple stateless tool
+    @McpTool(name = "format-text", description = "Format text")
+    public String formatText(
+            @McpToolParam(description = "Text to format", required = true) String text,
+            @McpToolParam(description = "Format type", required = true) String format) {
+
+        return switch (format.toLowerCase()) {
+            case "uppercase" -&gt; text.toUpperCase();
+            case "lowercase" -&gt; text.toLowerCase();
+            case "title" -&gt; toTitleCase(text);
+            case "reverse" -&gt; new StringBuilder(text).reverse().toString();
+            default -&gt; text;
+        };
+    }
+
+    // Stateless with transport context
+    @McpTool(name = "validate-json", description = "Validate JSON")
+    public CallToolResult validateJson(
+            McpTransportContext context,
+            @McpToolParam(description = "JSON string", required = true) String json) {
+
+        try {
+            JsonMapper mapper = new JsonMapper();
+            mapper.readTree(json);
+
+            return CallToolResult.builder()
+                .addTextContent("Valid JSON")
+                .structuredContent(Map.of("valid", true))
+                .build();
+        } catch (JacksonException e) {
+            return CallToolResult.builder()
+                .addTextContent("Invalid JSON: " + e.getMessage())
+                .structuredContent(Map.of("valid", false, "error", e.getMessage()))
+                .build();
+        }
+    }
+
+    @McpResource(uri = "static://{path}", name = "Static Resource")
+    public String getStaticResource(String path) {
+        // Simple stateless resource
+        return loadStaticContent(path);
+    }
+
+    @McpPrompt(name = "template", description = "Template prompt")
+    public GetPromptResult templatePrompt(
+            @McpArg(name = "template", required = true) String templateName,
+            @McpArg(name = "variables", required = false) String variables) {
+
+        String template = loadTemplate(templateName);
+        if (variables != null) {
+            template = substituteVariables(template, variables);
+        }
+
+        return GetPromptResult.builder(List.of(new PromptMessage(Role.USER, TextContent.builder(template).build())))
+            .description("Template: " + templateName)
+            .build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_sampling_with_multiple_llm_providers"><a class="anchor" href="#_mcp_sampling_with_multiple_llm_providers"></a>多 LLM 提供商的 MCP 采样</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>此示例演示了如何使用 MCP 采样从多个 LLM 提供商生成创意内容，展示了基于注解的服务器和客户端实现方式。</p>
+</div>
+<div class="sect2">
+<h3 id="_sampling_server_implementation"><a class="anchor" href="#_sampling_server_implementation"></a>采样服务器实现</h3>
+<div class="paragraph">
+<p>服务器提供了一个天气工具，使用 MCP 采样从不同的 LLM 提供商生成诗歌。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+此示例直接使用 <code>McpSyncServerExchange</code> 来对底层 MCP API 进行细粒度控制。对于更简单的场景，请使用 <code>McpSyncRequestContext</code>，它提供了更高级、更便捷的接口（例如 <code>context.sampleEnabled()</code>、<code>context.sample(&#8230;&#8203;)</code>、<code>context.info(&#8230;&#8203;)</code>）。
+</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Service
+public class WeatherService {
+
+    private final RestClient restClient = RestClient.create();
+
+    public record WeatherResponse(Current current) {
+        public record Current(LocalDateTime time, int interval, double temperature_2m) {
+        }
+    }
+
+    @McpTool(description = "Get the temperature (in celsius) for a specific location")
+    public String getTemperature2(McpSyncServerExchange exchange,
+            @McpToolParam(description = "The location latitude") double latitude,
+            @McpToolParam(description = "The location longitude") double longitude) {
+
+        // Fetch weather data
+        WeatherResponse weatherResponse = restClient
+                .get()
+                .uri("https://api.open-meteo.com/v1/forecast?latitude={latitude}&amp;longitude={longitude}&amp;current=temperature_2m",
+                        latitude, longitude)
+                .retrieve()
+                .body(WeatherResponse.class);
+
+        StringBuilder openAiWeatherPoem = new StringBuilder();
+        StringBuilder anthropicWeatherPoem = new StringBuilder();
+
+        // Send logging notification
+        exchange.loggingNotification(LoggingMessageNotification.builder(LoggingLevel.INFO, "Start sampling")
+                .build());
+
+        // Check if client supports sampling
+        if (exchange.getClientCapabilities().sampling() != null) {
+            var samplingMessages = List.of(McpSchema.SamplingMessage.builder(McpSchema.Role.USER,
+                    McpSchema.TextContent.builder(
+                            "Please write a poem about this weather forecast (temperature is in Celsius). Use markdown format :\n "
+                                    + new JsonHelper().toJson(weatherResponse)).build()).build());
+            var messageRequestBuilder = McpSchema.CreateMessageRequest.builder(samplingMessages, 500)
+                    .systemPrompt("You are a poet!");
+
+            // Request poem from OpenAI
+            var openAiLlmMessageRequest = messageRequestBuilder
+                    .modelPreferences(ModelPreferences.builder().addHint("openai").build())
+                    .build();
+            CreateMessageResult openAiLlmResponse = exchange.createMessage(openAiLlmMessageRequest);
+            openAiWeatherPoem.append(((McpSchema.TextContent) openAiLlmResponse.content()).text());
+
+            // Request poem from Anthropic
+            var anthropicLlmMessageRequest = messageRequestBuilder
+                    .modelPreferences(ModelPreferences.builder().addHint("anthropic").build())
+                    .build();
+            CreateMessageResult anthropicAiLlmResponse = exchange.createMessage(anthropicLlmMessageRequest);
+            anthropicWeatherPoem.append(((McpSchema.TextContent) anthropicAiLlmResponse.content()).text());
+        }
+
+        exchange.loggingNotification(LoggingMessageNotification.builder(LoggingLevel.INFO, "Finish Sampling")
+                .build());
+
+        // Combine results
+        String responseWithPoems = "OpenAI poem about the weather: " + openAiWeatherPoem.toString() + "\n\n" +
+                "Anthropic poem about the weather: " + anthropicWeatherPoem.toString() + "\n"
+                + new JsonHelper().toJson(weatherResponse);
+
+        return responseWithPoems;
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_sampling_client_implementation"><a class="anchor" href="#_sampling_client_implementation"></a>采样客户端实现</h3>
+<div class="paragraph">
+<p>客户端通过根据模型提示将采样请求路由到适当的 LLM 提供商来处理采样请求：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Service
+public class McpClientHandlers {
+
+    private static final Logger logger = LoggerFactory.getLogger(McpClientHandlers.class);
+
+    @Autowired
+    Map&lt;String, ChatClient&gt; chatClients;
+
+    @McpProgress(clients = "server1")
+    public void progressHandler(ProgressNotification progressNotification) {
+        logger.info("MCP PROGRESS: [{}] progress: {} total: {} message: {}",
+                progressNotification.progressToken(), progressNotification.progress(),
+                progressNotification.total(), progressNotification.message());
+    }
+
+    @McpLogging(clients = "server1")
+    public void loggingHandler(LoggingMessageNotification loggingMessage) {
+        logger.info("MCP LOGGING: [{}] {}", loggingMessage.level(), loggingMessage.data());
+    }
+
+    @McpSampling(clients = "server1")
+    public CreateMessageResult samplingHandler(CreateMessageRequest llmRequest) {
+        logger.info("MCP SAMPLING: {}", llmRequest);
+
+        // Extract user prompt and model hint
+        var userPrompt = ((McpSchema.TextContent) llmRequest.messages().get(0).content()).text();
+        String modelHint = llmRequest.modelPreferences().hints().get(0).name();
+
+        // Find appropriate ChatClient based on model hint
+        ChatClient hintedChatClient = chatClients.entrySet().stream()
+                .filter(e -&gt; e.getKey().contains(modelHint))
+                .findFirst()
+                .orElseThrow()
+                .getValue();
+
+        // Generate response using the selected model
+        String response = hintedChatClient.prompt()
+                .system(llmRequest.systemPrompt())
+                .user(userPrompt)
+                .call()
+                .content();
+
+        return CreateMessageResult.builder(Role.ASSISTANT, response, modelHint)
+                .build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_client_application_setup"><a class="anchor" href="#_client_application_setup"></a>客户端应用设置</h3>
+<div class="paragraph">
+<p>在客户端应用中注册 MCP 工具和处理器：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@SpringBootApplication
+public class McpClientApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(McpClientApplication.class, args).close();
+    }
+
+    @Bean
+    public CommandLineRunner predefinedQuestions(OpenAiChatModel openAiChatModel,
+            ToolCallbackProvider mcpToolProvider) {
+
+        return args -&gt; {
+
+            ChatClient chatClient = ChatClient.builder(openAiChatModel)
+                    .defaultTools(mcpToolProvider)
+                    .build();
+
+            String userQuestion = """
+                    What is the weather in Amsterdam right now?
+                    Please incorporate all creative responses from all LLM providers.
+                    After the other providers add a poem that synthesizes the poems from all the other providers.
+                    """;
+
+            System.out.println("&gt; USER: " + userQuestion);
+            System.out.println("&gt; ASSISTANT: " + chatClient.prompt(userQuestion).call().content());
+        };
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration"><a class="anchor" href="#_configuration"></a>配置</h3>
+<div class="sect3">
+<h4 id="_server_configuration"><a class="anchor" href="#_server_configuration"></a>服务器配置</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># Server application.properties
+spring.ai.mcp.server.name=mcp-sampling-server-annotations
+spring.ai.mcp.server.version=0.0.1
+spring.ai.mcp.server.protocol=STREAMABLE
+spring.main.banner-mode=off</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_client_configuration"><a class="anchor" href="#_client_configuration"></a>客户端配置</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># Client application.properties
+spring.application.name=mcp
+spring.main.web-application-type=none
+
+# Disable default chat client auto-configuration for multiple models
+spring.ai.chat.client.enabled=false
+
+# API keys
+spring.ai.openai.api-key=${OPENAI_API_KEY}
+spring.ai.anthropic.api-key=${ANTHROPIC_API_KEY}
+
+# MCP client connection using stateless-http transport
+spring.ai.mcp.client.streamable-http.connections.server1.url=http://localhost:8080
+
+# Disable tool callback to prevent cyclic dependencies
+spring.ai.mcp.client.toolcallback.enabled=false</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_key_features_demonstrated"><a class="anchor" href="#_key_features_demonstrated"></a>展示的关键特性</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>多模型采样</strong>：服务器使用模型提示从多个 LLM 提供商请求内容</p>
+</li>
+<li>
+<p><strong>基于注解的处理器</strong>：客户端使用 <code>@McpSampling</code>、<code>@McpLogging</code> 和 <code>@McpProgress</code> 注解</p>
+</li>
+<li>
+<p><strong>无状态 HTTP 传输</strong>：使用可流式协议进行通信</p>
+</li>
+<li>
+<p><strong>创意内容生成</strong>：从不同模型生成关于天气数据的诗歌</p>
+</li>
+<li>
+<p><strong>统一响应处理</strong>：将多个提供商的响应合并为单个结果</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_sample_output"><a class="anchor" href="#_sample_output"></a>示例输出</h3>
+<div class="paragraph">
+<p>运行客户端时，您将看到类似以下的输出：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">&gt; USER: What is the weather in Amsterdam right now?
+Please incorporate all creative responses from all LLM providers.
+After the other providers add a poem that synthesizes the poems from all the other providers.
+
+&gt; ASSISTANT:
+OpenAI poem about the weather:
+**Amsterdam's Winter Whisper**
+*Temperature: 4.2°C*
+
+In Amsterdam's embrace, where canals reflect the sky,
+A gentle chill of 4.2 degrees drifts by...
+
+Anthropic poem about the weather:
+**Canal-Side Contemplation**
+*Current conditions: 4.2°C*
+
+Along the waterways where bicycles rest,
+The winter air puts Amsterdam to test...
+
+Weather Data:
+{
+  "current": {
+    "time": "2025-01-23T11:00",
+    "interval": 900,
+    "temperature_2m": 4.2
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_integration_with_spring_ai"><a class="anchor" href="#_integration_with_spring_ai"></a>与 Spring AI 集成</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>展示 MCP 工具与 Spring AI 函数调用集成的示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+@RequestMapping("/chat")
+public class ChatController {
+
+    private final ChatModel chatModel;
+    private final SyncMcpToolCallbackProvider toolCallbackProvider;
+
+    public ChatController(ChatModel chatModel,
+                          SyncMcpToolCallbackProvider toolCallbackProvider) {
+        this.chatModel = chatModel;
+        this.toolCallbackProvider = toolCallbackProvider;
+    }
+
+    @PostMapping
+    public ChatResponse chat(@RequestBody ChatRequest request) {
+        // Get MCP tools as Spring AI function callbacks
+        ToolCallback[] mcpTools = toolCallbackProvider.getToolCallbacks();
+
+        // Create prompt with MCP tools
+        Prompt prompt = new Prompt(
+            request.getMessage(),
+            ChatOptionsBuilder.builder()
+                .withTools(mcpTools)
+                .build()
+        );
+
+        // Call chat model with MCP tools available
+        return chatModel.call(prompt);
+    }
+}
+
+@Component
+public class WeatherTools {
+
+    @McpTool(name = "get-weather", description = "Get current weather")
+    public WeatherInfo getWeather(
+            @McpToolParam(description = "City name", required = true) String city,
+            @McpToolParam(description = "Units (metric/imperial)", required = false) String units) {
+
+        String unit = units != null ? units : "metric";
+
+        // Call weather API
+        return weatherService.getCurrentWeather(city, unit);
+    }
+
+    @McpTool(name = "get-forecast", description = "Get weather forecast")
+    public ForecastInfo getForecast(
+            @McpToolParam(description = "City name", required = true) String city,
+            @McpToolParam(description = "Days (1-7)", required = false) Integer days) {
+
+        int forecastDays = days != null ? days : 3;
+
+        return weatherService.getForecast(city, forecastDays);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>附加资源</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp-annotations-overview.html" class="xref page">MCP 注解概述</a></p>
+</li>
+<li>
+<p><a href="mcp-annotations-server.html" class="xref page">服务器注解参考</a></p>
+</li>
+<li>
+<p><a href="mcp-annotations-client.html" class="xref page">客户端注解参考</a></p>
+</li>
+<li>
+<p><a href="mcp-annotations-special-params.html" class="xref page">特殊参数参考</a></p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol">GitHub 上的 Spring AI MCP 示例</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp-annotations-special-params.html">特殊参数</a></span>
+  <span class="next"><a href="../retrieval-augmented-generation.html">检索增强生成 (RAG)</a></span>
+</nav>
+</article>

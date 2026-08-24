@@ -1,0 +1,508 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../index.html">Models</a></li>
+      <li><a href="../chatmodel.html">Chat Models</a></li>
+      <li><a href="comparison.html">Chat Models Comparison</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Chat Models Comparison</h1>
+<div class="paragraph">
+<p>This table compares various Chat Models supported by Spring AI, detailing their capabilities:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="../multimodality.html" class="xref page">Multimodality</a>: The types of input the model can process (e.g., text, image, audio, video).</p>
+</li>
+<li>
+<p><a href="../tools.html" class="xref page">Tools/Function Calling</a>: Whether the model supports function calling or tool use.</p>
+</li>
+<li>
+<p>Streaming: If the model offers streaming responses.</p>
+</li>
+<li>
+<p>Retry: Support for retry mechanisms.</p>
+</li>
+<li>
+<p><a href="../../observability/index.html" class="xref page">Observability</a>: Features for monitoring and debugging.</p>
+</li>
+<li>
+<p><a href="../structured-output/native.html#_provider_built_in_json_mode" class="xref page">Built-in JSON</a>: Native support for JSON output.</p>
+</li>
+<li>
+<p>Local deployment: Whether the model can be run locally.</p>
+</li>
+<li>
+<p>OpenAI API Compatibility: If the model is compatible with OpenAI&#8217;s API.</p>
+</li>
+</ul>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 45.4545%;">
+<col style="width: 22.7272%;">
+<col style="width: 4.5454%;">
+<col style="width: 4.5454%;">
+<col style="width: 4.5454%;">
+<col style="width: 4.5454%;">
+<col style="width: 4.5454%;">
+<col style="width: 4.5454%;">
+<col style="width: 4.5459%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Provider</th>
+<th class="tableblock halign-left valign-top">Multimodality</th>
+<th class="tableblock halign-center valign-top">Tools/Functions</th>
+<th class="tableblock halign-center valign-top">Streaming</th>
+<th class="tableblock halign-center valign-top">Retry</th>
+<th class="tableblock halign-center valign-top">Observability</th>
+<th class="tableblock halign-center valign-top">Built-in JSON</th>
+<th class="tableblock halign-center valign-top">Local</th>
+<th class="tableblock halign-center valign-top">OpenAI API Compatible</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="anthropic-chat.html" class="xref page">Anthropic Claude</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">text, pdf, image</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="deepseek-chat.html" class="xref page">DeepSeek (OpenAI-proxy)</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">text</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="google-genai-chat.html" class="xref page">Google GenAI</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">text, pdf, image, audio, video</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="groq-chat.html" class="xref page">Groq (OpenAI-proxy)</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">text, image</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mistralai-chat.html" class="xref page">Mistral AI</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">text, image, audio</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="minimax-chat.html" class="xref page">MiniMax (Anthropic-proxy)</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">text, image</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="nvidia-chat.html" class="xref page">NVIDIA (OpenAI-proxy)</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">text, image</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="ollama-chat.html" class="xref page">Ollama</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">text, image</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="openai-chat.html" class="xref page">OpenAI</a></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>In: text, image, audio
+Out: text, audio</p>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="perplexity-chat.html" class="xref page">Perplexity (OpenAI-proxy)</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">text</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="bedrock-converse.html" class="xref page">Amazon Bedrock Converse</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">text, image, video, docs (pdf, html, md, docx &#8230;&#8203;)</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<nav class="pagination">
+  <span class="prev"><a href="../chatmodel.html">Chat Models</a></span>
+  <span class="next"><a href="bedrock-converse.html">Amazon Bedrock Converse</a></span>
+</nav>
+</article>

@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redis :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item is-current-page expanded" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">Redis</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>本节将引导你设置 <code>RedisVectorStore</code>，以存储文档嵌入向量并执行相似性搜索。</p>
+</div>
+<div class="paragraph">
+<p><a href="https://redis.io">Redis</a> 是一个开源（BSD 许可）的内存数据结构存储，可用作数据库、缓存、消息代理和流处理引擎。Redis 提供了多种数据结构，包括字符串、哈希、列表、集合、带有范围查询的有序集合、位图、HyperLogLog、地理空间索引和流。</p>
+</div>
+<div class="paragraph">
+<p><a href="https://redis.io/docs/interact/search-and-query/">Redis Search and Query</a> 扩展了 Redis OSS 的核心功能，允许你将 Redis 用作向量数据库：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>在哈希或 JSON 文档中存储向量及关联的元数据</p>
+</li>
+<li>
+<p>检索向量</p>
+</li>
+<li>
+<p>执行向量相似性搜索（KNN）</p>
+</li>
+<li>
+<p>执行基于范围的向量搜索（使用半径阈值）</p>
+</li>
+<li>
+<p>在 TEXT 字段上执行全文搜索</p>
+</li>
+<li>
+<p>支持多种距离度量（COSINE、L2、IP）和向量算法（HNSW、FLAT）</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>先决条件</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>一个 Redis Stack 实例</p>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://app.redislabs.com/#/">Redis Cloud</a>（推荐）</p>
+</li>
+<li>
+<p><a href="https://hub.docker.com/r/redis/redis-stack">Docker</a> 镜像 <em>redis/redis-stack:latest</em></p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><code>EmbeddingModel</code> 实例，用于计算文档嵌入向量。有以下几个选项：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>如有需要，提供 <a href="embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> 的 API 密钥，以生成 <code>RedisVectorStore</code> 存储的嵌入向量。</p>
+</li>
+</ul>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 的自动配置和 starter 模块的工件名称发生了重大变化。
+请参阅 <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a> 了解更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 Redis Vector Store 提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-redis&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-redis'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 章节，将 Spring AI BOM 添加到你的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#artifact-repositories" class="xref page">工件仓库</a> 章节，将 Maven Central 和/或 Snapshot 仓库添加到你的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>向量存储的实现可以为你初始化所需的 schema，但你必须通过在相应的构造函数中指定 <code>initializeSchema</code> 布尔值，或在 <code>application.properties</code> 文件中设置 <code>&#8230;&#8203;initialize-schema=true</code> 来选择启用。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+这是一个破坏性变更！在早期版本的 Spring AI 中，此 schema 初始化是默认执行的。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>请查看 <a href="#redisvector-properties">配置参数</a> 列表，了解默认值和配置选项。</p>
+</div>
+<div class="paragraph">
+<p>此外，你还需要一个已配置的 <code>EmbeddingModel</code> Bean。请参阅 <a href="embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> 章节了解更多信息。</p>
+</div>
+<div class="paragraph">
+<p>现在你可以在应用程序中自动装配 <code>RedisVectorStore</code> 作为向量存储。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired VectorStore vectorStore;
+
+// ...
+
+List &lt;Document&gt; documents = List.of(
+    new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
+    new Document("The World is Big and Salvation Lurks Around the Corner"),
+    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
+
+// Add the documents to Redis
+vectorStore.add(documents);
+
+// Retrieve documents similar to a query
+List&lt;Document&gt; results = this.vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="redisvector-properties"><a class="anchor" href="#redisvector-properties"></a>配置属性</h3>
+<div class="paragraph">
+<p>要连接到 Redis 并使用 <code>RedisVectorStore</code>，你需要提供实例的访问详细信息。
+一个简单的配置可以通过 Spring Boot 的 <code>application.yml</code> 提供：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  data:
+    redis:
+      url: &lt;redis instance url&gt;
+  ai:
+    vectorstore:
+      redis:
+        initialize-schema: true
+        index-name: custom-index
+        prefix: custom-prefix</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>对于 Redis 连接配置，也可以通过 Spring Boot 的 <em>application.properties</em> 提供简单配置。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.data.redis.host=localhost
+spring.data.redis.port=6379
+spring.data.redis.username=default
+spring.data.redis.password=</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>以 <code>spring.ai.vectorstore.redis.*</code> 开头的属性用于配置 <code>RedisVectorStore</code>：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否初始化所需的 schema</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.index-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">存储向量的索引名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-index</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.prefix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Redis 键的前缀</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>embedding:</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.distance-metric</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">向量相似性的距离度量（COSINE、L2、IP）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>COSINE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.vector-algorithm</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">向量索引算法（HNSW、FLAT）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>HNSW</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.hnsw-m</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HNSW：最大出站连接数</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>16</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.hnsw-ef-construction</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HNSW：索引构建期间的最大连接数</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>200</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.hnsw-ef-runtime</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HNSW：搜索期间考虑的连接数</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>10</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.default-range-threshold</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">范围搜索的默认半径阈值</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0.8</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.text-scorer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">文本评分算法（BM25、TFIDF、BM25STD、DISMAX、DOCSCORE）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>BM25</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>元数据过滤</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>你也可以将通用的、可移植的 <a href="vectordbs.html#metadata-filters" class="xref page">元数据过滤器</a> 与 Redis 一起使用。</p>
+</div>
+<div class="paragraph">
+<p>例如，你可以使用文本表达式语言：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(SearchRequest.builder()
+        .query("The World")
+        .topK(TOP_K)
+        .similarityThreshold(SIMILARITY_THRESHOLD)
+        .filterExpression("country in ['UK', 'NL'] &amp;&amp; year &gt;= 2020").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或使用 <code>Filter.Expression</code> DSL 进行编程式调用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+        .query("The World")
+        .topK(TOP_K)
+        .similarityThreshold(SIMILARITY_THRESHOLD)
+        .filterExpression(b.and(
+                b.in("country", "UK", "NL"),
+                b.gte("year", 2020)).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+这些（可移植的）过滤表达式会自动转换为 <a href="https://redis.io/docs/interact/search-and-query/query/">Redis 搜索查询</a>。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>例如，这个可移植的过滤表达式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">country in ['UK', 'NL'] &amp;&amp; year &gt;= 2020</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>会被转换为 Redis 专有的过滤格式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">@country:{UK | NL} @year:[2020 inf]</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>除了使用 Spring Boot 自动配置，你还可以手动配置 Redis Vector Store。为此，你需要将 <code>spring-ai-redis-store</code> 添加到项目中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-redis-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-redis-store'
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>创建一个 <code>RedisClient</code> Bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public RedisClient jedisClient() {
+    return RedisClient.builder().hostAndPort("&lt;host&gt;", 6379).build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后使用构建器模式创建 <code>RedisVectorStore</code> Bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(RedisClient jedisClient, EmbeddingModel embeddingModel) {
+    return RedisVectorStore.builder(jedisClient, embeddingModel)
+        .indexName("custom-index")                // Optional: defaults to "spring-ai-index"
+        .prefix("custom-prefix")                  // Optional: defaults to "embedding:"
+        .contentFieldName("content")              // Optional: field for document content
+        .embeddingFieldName("embedding")          // Optional: field for vector embeddings
+        .vectorAlgorithm(Algorithm.HNSW)          // Optional: HNSW or FLAT (defaults to HNSW)
+        .distanceMetric(DistanceMetric.COSINE)    // Optional: COSINE, L2, or IP (defaults to COSINE)
+        .hnswM(16)                                // Optional: HNSW connections (defaults to 16)
+        .hnswEfConstruction(200)                  // Optional: HNSW build parameter (defaults to 200)
+        .hnswEfRuntime(10)                        // Optional: HNSW search parameter (defaults to 10)
+        .defaultRangeThreshold(0.8)               // Optional: default radius for range searches
+        .textScorer(TextScorer.BM25)              // Optional: text scoring algorithm (defaults to BM25)
+        .metadataFields(                          // Optional: define metadata fields for filtering
+            MetadataField.tag("country"),
+            MetadataField.numeric("year"),
+            MetadataField.text("description"))
+        .initializeSchema(true)                   // Optional: defaults to false
+        .batchingStrategy(new TokenCountBatchingStrategy()) // Optional: defaults to TokenCountBatchingStrategy
+        .build();
+}
+
+// This can be any EmbeddingModel implementation
+@Bean
+public EmbeddingModel embeddingModel() {
+    return new OpenAiEmbeddingModel(OpenAiEmbeddingOptions.builder().apiKey(System.getenv("OPENAI_API_KEY")).build());
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>你必须明确列出所有用于过滤表达式的元数据字段名称和类型（<code>TAG</code>、<code>TEXT</code> 或 <code>NUMERIC</code>）。
+上面的 <code>metadataFields</code> 注册了可过滤的元数据字段：<code>country</code> 类型为 <code>TAG</code>，<code>year</code> 类型为 <code>NUMERIC</code>。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>访问原生客户端</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Redis Vector Store 的实现通过 <code>getNativeClient()</code> 方法提供了对底层原生 Redis 客户端（<code>RedisClient</code>）的访问：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">RedisVectorStore vectorStore = context.getBean(RedisVectorStore.class);
+Optional&lt;RedisClient&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    RedisClient jedisClient = nativeClient.get();
+    // Use the native client for Redis-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>原生客户端使你能够访问未通过 <code>VectorStore</code> 接口暴露的 Redis 特定功能和操作。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_distance_metrics"><a class="anchor" href="#_distance_metrics"></a>距离度量</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Redis Vector Store 支持三种向量相似性的距离度量：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>COSINE</strong>：余弦相似度（默认） - 衡量向量之间夹角的余弦值</p>
+</li>
+<li>
+<p><strong>L2</strong>：欧氏距离 - 衡量向量之间的直线距离</p>
+</li>
+<li>
+<p><strong>IP</strong>：内积 - 衡量向量之间的点积</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>每种度量都会自动归一化为 0-1 的相似度分数，其中 1 表示最相似。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">RedisVectorStore vectorStore = RedisVectorStore.builder(jedisClient, embeddingModel)
+    .distanceMetric(DistanceMetric.COSINE)  // or L2, IP
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_hnsw_algorithm_configuration"><a class="anchor" href="#_hnsw_algorithm_configuration"></a>HNSW 算法配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Redis Vector Store 默认使用 HNSW（分层可导航小世界）算法进行高效的近似最近邻搜索。你可以针对特定用例调整 HNSW 参数：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">RedisVectorStore vectorStore = RedisVectorStore.builder(jedisClient, embeddingModel)
+    .vectorAlgorithm(Algorithm.HNSW)
+    .hnswM(32)                    // Maximum outgoing connections per node (default: 16)
+    .hnswEfConstruction(100)      // Connections during index building (default: 200)
+    .hnswEfRuntime(50)            // Connections during search (default: 10)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>参数指南：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>M</strong>：较高的值可以提高召回率，但会增加内存使用量和索引构建时间。典型值：12-48。</p>
+</li>
+<li>
+<p><strong>EF_CONSTRUCTION</strong>：较高的值可以提高索引质量，但会增加构建时间。典型值：100-500。</p>
+</li>
+<li>
+<p><strong>EF_RUNTIME</strong>：较高的值可以提高搜索精度，但会增加延迟。典型值：10-100。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>对于较小的数据集或需要精确结果的场景，可以改用 FLAT 算法：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">RedisVectorStore vectorStore = RedisVectorStore.builder(jedisClient, embeddingModel)
+    .vectorAlgorithm(Algorithm.FLAT)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_text_search"><a class="anchor" href="#_text_search"></a>文本搜索</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Redis Vector Store 使用 Redis Query Engine 的全文搜索功能提供文本搜索能力。这允许你根据 TEXT 字段中的关键词和短语来查找文档：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Search for documents containing specific text
+List&lt;Document&gt; textResults = vectorStore.searchByText(
+    "machine learning",   // search query
+    "content",            // field to search (must be TEXT type)
+    10,                   // limit
+    "category == 'AI'"    // optional filter expression
+);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>文本搜索支持：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>单词搜索</p>
+</li>
+<li>
+<p>当 <code>inOrder</code> 为 true 时进行精确匹配的短语搜索</p>
+</li>
+<li>
+<p>当 <code>inOrder</code> 为 false 时进行基于 OR 语义的词项搜索</p>
+</li>
+<li>
+<p>停用词过滤，忽略常见词</p>
+</li>
+<li>
+<p>多种文本评分算法</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>在构建时配置文本搜索行为：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">RedisVectorStore vectorStore = RedisVectorStore.builder(jedisClient, embeddingModel)
+    .textScorer(TextScorer.TFIDF)                    // Text scoring algorithm
+    .inOrder(true)                                   // Match terms in order
+    .stopwords(Set.of("is", "a", "the", "and"))      // Ignore common words
+    .metadataFields(MetadataField.text("description")) // Define TEXT fields
+    .build();</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_text_scoring_algorithms"><a class="anchor" href="#_text_scoring_algorithms"></a>文本评分算法</h3>
+<div class="paragraph">
+<p>提供多种文本评分算法：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>BM25</strong>：带词项饱和度的现代版 TF-IDF（默认）</p>
+</li>
+<li>
+<p><strong>TFIDF</strong>：经典的词频-逆文档频率</p>
+</li>
+<li>
+<p><strong>BM25STD</strong>：标准化的 BM25</p>
+</li>
+<li>
+<p><strong>DISMAX</strong>：析取最大值</p>
+</li>
+<li>
+<p><strong>DOCSCORE</strong>：文档分数</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>分数被归一化到 0-1 范围，以与向量相似度分数保持一致。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_range_search"><a class="anchor" href="#_range_search"></a>范围搜索</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>范围搜索返回指定半径阈值内的所有文档，而非固定数量的最近邻：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Search with explicit radius
+List&lt;Document&gt; rangeResults = vectorStore.searchByRange(
+    "AI and machine learning",  // query
+    0.8,                        // radius (similarity threshold)
+    "category == 'AI'"          // optional filter expression
+);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>你也可以在构建时设置默认的范围阈值：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">RedisVectorStore vectorStore = RedisVectorStore.builder(jedisClient, embeddingModel)
+    .defaultRangeThreshold(0.8)  // Set default threshold
+    .build();
+
+// Use default threshold
+List&lt;Document&gt; results = vectorStore.searchByRange("query");</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>当你希望检索所有高于相似度阈值的相关文档，而不是限制为特定数量时，范围搜索非常有用。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_semantic_caching"><a class="anchor" href="#_semantic_caching"></a>语义缓存</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>语义缓存是一种强大的优化技术，它利用 Redis 的向量搜索能力，基于用户查询的 <strong>语义相似度</strong> 而非精确字符串匹配来缓存和检索 AI 聊天响应。
+这使得即使用户以不同的措辞提出类似的问题，也能实现智能的响应复用。</p>
+</div>
+<div class="sect2">
+<h3 id="_why_semantic_caching"><a class="anchor" href="#_why_semantic_caching"></a>为什么使用语义缓存？</h3>
+<div class="paragraph">
+<p>传统缓存依赖于精确的键匹配，当用户以不同的措辞提出语义等价的问题时就会失效：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>"法国的首都是什么？"</p>
+</li>
+<li>
+<p>"告诉我法国的首都城市"</p>
+</li>
+<li>
+<p>"哪个城市是法国的首都？"</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>这三个查询都有相同的答案，但传统缓存会将它们视为不同的请求，导致冗余的 LLM API 调用。
+语义缓存通过使用向量嵌入比较查询的 <strong>含义</strong> 来解决这个问题。</p>
+</div>
+<div class="paragraph">
+<p><strong>优势：</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>降低 API 成本</strong>：避免对昂贵的 LLM API 进行冗余调用</p>
+</li>
+<li>
+<p><strong>更低延迟</strong>：立即返回缓存的响应，而非等待模型推理</p>
+</li>
+<li>
+<p><strong>提高可扩展性</strong>：在不成比例增加 API 成本的情况下处理更高的查询量</p>
+</li>
+<li>
+<p><strong>响应一致性</strong>：对语义相似的问题返回相同的答案</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_auto_configuration_2"><a class="anchor" href="#_auto_configuration_2"></a>自动配置</h3>
+<div class="paragraph">
+<p>Spring AI 为 Redis Semantic Cache 提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-redis-semantic-cache&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到 Gradle <code>build.gradle</code> 构建文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-redis-semantic-cache'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+自动配置提供了一个针对语义缓存优化的默认嵌入模型（<code>redis/langcache-embed-v1</code>）。
+你可以通过提供自己的 <code>EmbeddingModel</code> Bean 来覆盖它。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="semantic-cache-properties"><a class="anchor" href="#semantic-cache-properties"></a>配置属性</h3>
+<div class="paragraph">
+<p>以 <code>spring.ai.vectorstore.redis.semantic-cache.*</code> 开头的属性用于配置语义缓存：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.semantic-cache.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用或禁用语义缓存</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.semantic-cache.host</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Redis 服务器主机</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>localhost</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.semantic-cache.port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Redis 服务器端口</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>6379</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.semantic-cache.similarity-threshold</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">缓存命中的相似度阈值（0.0-1.0）。较高的值要求更接近的语义匹配。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0.95</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.semantic-cache.index-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">缓存条目的 Redis 搜索索引名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>semantic-cache-index</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.redis.semantic-cache.prefix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Redis 中缓存条目的键前缀</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>semantic-cache:</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><code>application.yml</code> 中的配置示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    vectorstore:
+      redis:
+        semantic-cache:
+          enabled: true
+          host: localhost
+          port: 6379
+          similarity-threshold: 0.85
+          index-name: my-app-cache
+          prefix: "my-app:semantic-cache:"</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_the_semanticcacheadvisor"><a class="anchor" href="#_using_the_semanticcacheadvisor"></a>使用 SemanticCacheAdvisor</h3>
+<div class="paragraph">
+<p><code>SemanticCacheAdvisor</code> 与 Spring AI 的 <code>ChatClient</code> Advisor 模式无缝集成。
+它会自动缓存响应，并为相似查询返回缓存的结果：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+private SemanticCache semanticCache;
+
+@Autowired
+private ChatModel chatModel;
+
+public void example() {
+    // Create the cache advisor
+    SemanticCacheAdvisor cacheAdvisor = SemanticCacheAdvisor.builder()
+        .cache(semanticCache)
+        .build();
+
+    // First query - calls the LLM and caches the response
+    ChatResponse response1 = ChatClient.builder(chatModel)
+        .build()
+        .prompt("What is the capital of France?")
+        .advisors(cacheAdvisor)
+        .call()
+        .chatResponse();
+
+    // Similar query - returns cached response (no LLM call)
+    ChatResponse response2 = ChatClient.builder(chatModel)
+        .build()
+        .prompt("Tell me the capital city of France")
+        .advisors(cacheAdvisor)
+        .call()
+        .chatResponse();
+
+    // response1 and response2 contain the same cached answer
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>该 Advisor 会自动执行以下操作：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>在调用 LLM 之前检查缓存中是否存在语义相似的查询</p>
+</li>
+<li>
+<p>当找到高于相似度阈值的匹配时返回缓存的响应</p>
+</li>
+<li>
+<p>在成功的 LLM 调用后缓存新的响应</p>
+</li>
+<li>
+<p>支持同步和流式聊天操作</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_direct_cache_usage"><a class="anchor" href="#_direct_cache_usage"></a>直接使用缓存</h3>
+<div class="paragraph">
+<p>你也可以直接与 <code>SemanticCache</code> 交互以进行更精细的控制：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+private SemanticCache semanticCache;
+
+// Store a response with a query
+semanticCache.set("What is the capital of France?", chatResponse);
+
+// Store with TTL (time-to-live) for automatic expiration
+semanticCache.set("What's the weather today?", weatherResponse, Duration.ofHours(1));
+
+// Retrieve a semantically similar response
+Optional&lt;ChatResponse&gt; cached = semanticCache.get("Tell me France's capital");
+
+if (cached.isPresent()) {
+    // Use the cached response
+    String answer = cached.get().getResult().getOutput().getText();
+}
+
+// Clear all cached entries
+semanticCache.clear();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_manual_configuration_2"><a class="anchor" href="#_manual_configuration_2"></a>手动配置</h3>
+<div class="paragraph">
+<p>如需更多控制，你可以手动配置语义缓存组件：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class SemanticCacheConfig {
+
+    @Bean
+    public RedisClient jedisClient() {
+        return RedisClient.builder().hostAndPort("localhost", 6379).build();
+    }
+
+    @Bean
+    public SemanticCache semanticCache(RedisClient jedisClient, EmbeddingModel embeddingModel) {
+        return DefaultSemanticCache.builder()
+            .jedisClient(jedisClient)
+            .embeddingModel(embeddingModel)
+            .distanceThreshold(0.3)           // Lower = stricter matching
+            .indexName("my-semantic-cache")
+            .prefix("cache:")
+            .build();
+    }
+
+    @Bean
+    public SemanticCacheAdvisor semanticCacheAdvisor(SemanticCache cache) {
+        return SemanticCacheAdvisor.builder()
+            .cache(cache)
+            .build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cache_isolation_with_namespaces"><a class="anchor" href="#_cache_isolation_with_namespaces"></a>使用命名空间进行缓存隔离</h3>
+<div class="paragraph">
+<p>对于多租户应用或需要隔离缓存空间的场景，可以使用不同的索引名称来隔离缓存条目：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Create isolated caches for different users or contexts
+SemanticCache user1Cache = DefaultSemanticCache.builder()
+    .jedisClient(jedisClient)
+    .embeddingModel(embeddingModel)
+    .indexName("user-1-cache")
+    .build();
+
+SemanticCache user2Cache = DefaultSemanticCache.builder()
+    .jedisClient(jedisClient)
+    .embeddingModel(embeddingModel)
+    .indexName("user-2-cache")
+    .build();
+
+// Each user gets their own isolated cache space
+SemanticCacheAdvisor user1Advisor = SemanticCacheAdvisor.builder()
+    .cache(user1Cache)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_system_prompt_isolation"><a class="anchor" href="#_system_prompt_isolation"></a>系统提示词隔离</h3>
+<div class="paragraph">
+<p><code>SemanticCacheAdvisor</code> 会根据系统提示词自动隔离缓存的响应。
+这确保了相同的用户查询配合不同的系统提示词会返回不同的缓存响应，这对于具有多个 AI 人格或依赖上下文行为的应用至关重要。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">SemanticCacheAdvisor cacheAdvisor = SemanticCacheAdvisor.builder()
+    .cache(semanticCache)
+    .build();
+
+// Query with technical support persona
+ChatResponse technicalResponse = ChatClient.builder(chatModel)
+    .build()
+    .prompt()
+    .system("You are a technical support specialist. Provide detailed technical answers.")
+    .user("How do I reset my password?")
+    .advisors(cacheAdvisor)
+    .call()
+    .chatResponse();
+
+// Same query with customer service persona - cache MISS (different context)
+ChatResponse serviceResponse = ChatClient.builder(chatModel)
+    .build()
+    .prompt()
+    .system("You are a friendly customer service agent. Keep responses brief and helpful.")
+    .user("How do I reset my password?")
+    .advisors(cacheAdvisor)
+    .call()
+    .chatResponse();
+
+// Same query with technical support persona again - cache HIT
+ChatResponse technicalAgain = ChatClient.builder(chatModel)
+    .build()
+    .prompt()
+    .system("You are a technical support specialist. Provide detailed technical answers.")
+    .user("How do I reset my password?")
+    .advisors(cacheAdvisor)
+    .call()
+    .chatResponse();
+// Returns the cached technical response</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>工作原理：</strong></p>
+</div>
+<div class="paragraph">
+<p>Advisor 会计算系统提示词的确定性哈希值，并在存储和检索缓存响应时将其用作元数据过滤器：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>相同的用户问题 + 相同的系统提示词 -> 缓存命中</p>
+</li>
+<li>
+<p>相同的用户问题 + 不同的系统提示词 -> 缓存未命中（单独的缓存条目）</p>
+</li>
+<li>
+<p>没有系统提示词的查询共享一个公共缓存空间</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_context_aware_cache_api"><a class="anchor" href="#_context_aware_cache_api"></a>上下文感知缓存 API</h3>
+<div class="paragraph">
+<p>对于高级用例，你可以直接使用上下文感知的缓存方法：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Store with explicit context hash
+String contextHash = "technical-support-context";
+semanticCache.set("How do I reset my password?", response, contextHash);
+
+// Retrieve with context filtering
+Optional&lt;ChatResponse&gt; cached = semanticCache.get("How do I reset my password?", contextHash);
+
+// Different context hash returns empty (no match)
+Optional&lt;ChatResponse&gt; otherContext = semanticCache.get("How do I reset my password?", "billing-context");</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tuning_the_similarity_threshold"><a class="anchor" href="#_tuning_the_similarity_threshold"></a>调优相似度阈值</h3>
+<div class="paragraph">
+<p>相似度阈值决定了查询必须与缓存条目的匹配程度才能被视为命中。
+阈值以 0.0 到 1.0 之间的值表示：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>较高的阈值（如 0.95）</strong>：要求非常接近的语义匹配。
+减少误报，但可能错过有效的缓存命中。</p>
+</li>
+<li>
+<p><strong>较低的阈值（如 0.70）</strong>：允许更广泛的语义匹配。
+提高缓存命中率，但可能返回相关性较低的缓存响应。</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Strict matching - only very similar queries hit the cache
+SemanticCache strictCache = DefaultSemanticCache.builder()
+    .jedisClient(jedisClient)
+    .embeddingModel(embeddingModel)
+    .distanceThreshold(0.2)  // Strict (distance-based, lower = stricter)
+    .build();
+
+// Lenient matching - broader semantic similarity accepted
+SemanticCache lenientCache = DefaultSemanticCache.builder()
+    .jedisClient(jedisClient)
+    .embeddingModel(embeddingModel)
+    .distanceThreshold(0.5)  // Lenient
+    .build();</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+建议从较高的阈值（更严格的匹配）开始，然后根据应用对语义变化的容忍度逐步降低。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ttl_and_cache_expiration"><a class="anchor" href="#_ttl_and_cache_expiration"></a>TTL 和缓存过期</h3>
+<div class="paragraph">
+<p>缓存的响应可以配置生存时间（TTL）以自动过期。
+这对于时间敏感的数据至关重要：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Cache weather data for 1 hour
+semanticCache.set("What's the weather in New York?", weatherResponse, Duration.ofHours(1));
+
+// Cache general knowledge indefinitely (no TTL)
+semanticCache.set("What is photosynthesis?", scienceResponse);
+
+// Redis automatically removes expired entries</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_how_it_works"><a class="anchor" href="#_how_it_works"></a>工作原理</h3>
+<div class="paragraph">
+<p>语义缓存按以下流程运行：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>查询嵌入</strong>：当查询到达时，使用已配置的 <code>EmbeddingModel</code> 将其转换为向量嵌入</p>
+</li>
+<li>
+<p><strong>向量搜索</strong>：Redis 执行基于范围的向量搜索（<code>VECTOR_RANGE</code>），在相似度阈值内查找缓存条目</p>
+</li>
+<li>
+<p><strong>缓存命中</strong>：如果找到语义相似的查询，则立即返回缓存的 <code>ChatResponse</code></p>
+</li>
+<li>
+<p><strong>缓存未命中</strong>：如果未找到匹配项，查询将发送到 LLM，响应将被缓存以供将来使用</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>该实现利用 Redis 高效的向量索引（HNSW 算法）进行快速相似性搜索，即使在缓存规模很大时也能保持高效。</p>
+</div>
+</div>
+</div>
+</div>
+
+</article>
+
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="vectordbs_qdrant.html">‹ Qdrant</a></span>
+  <span class="next"><a href="vectordbs_typesense.html">Typesense ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav><ul>
+<li><a href="#_prerequisites">先决条件</a></li>
+<li><a href="#_auto_configuration">自动配置</a>
+<ul>
+<li><a href="#redisvector-properties">配置属性</a></li>
+</ul>
+</li>
+<li><a href="#_metadata_filtering">元数据过滤</a></li>
+<li><a href="#_manual_configuration">手动配置</a></li>
+<li><a href="#_accessing_the_native_client">访问原生客户端</a></li>
+<li><a href="#_distance_metrics">距离度量</a></li>
+<li><a href="#_hnsw_algorithm_configuration">HNSW 算法配置</a></li>
+<li><a href="#_text_search">文本搜索</a>
+<ul>
+<li><a href="#_text_scoring_algorithms">文本评分算法</a></li>
+</ul>
+</li>
+<li><a href="#_range_search">范围搜索</a></li>
+<li><a href="#_semantic_caching">语义缓存</a>
+<ul>
+<li><a href="#_why_semantic_caching">为什么使用语义缓存？</a></li>
+<li><a href="#_auto_configuration_2">自动配置</a></li>
+<li><a href="#semantic-cache-properties">配置属性</a></li>
+<li><a href="#_using_the_semanticcacheadvisor">使用 SemanticCacheAdvisor</a></li>
+<li><a href="#_direct_cache_usage">直接使用缓存</a></li>
+<li><a href="#_manual_configuration_2">手动配置</a></li>
+<li><a href="#_cache_isolation_with_namespaces">使用命名空间进行缓存隔离</a></li>
+<li><a href="#_system_prompt_isolation">系统提示词隔离</a></li>
+<li><a href="#_context_aware_cache_api">上下文感知缓存 API</a></li>
+<li><a href="#_tuning_the_similarity_threshold">调优相似度阈值</a></li>
+<li><a href="#_ttl_and_cache_expiration">TTL 和缓存过期</a></li>
+<li><a href="#_how_it_works">工作原理</a></li>
+</ul>
+</li>
+</ul></nav>
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

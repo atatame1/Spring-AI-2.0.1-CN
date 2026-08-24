@@ -1,0 +1,950 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="mcp-overview.html">模型上下文协议 (MCP)</a></li>
+      <li><a href="mcp-security.html">MCP 安全 (WIP)</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">MCP 安全</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+此内容仍在开发中。文档和 API 可能会在未来版本中发生变化。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI MCP 安全模块为 Spring AI 中的模型上下文协议实现提供了全面的 OAuth 2.0 和基于 API 密钥的安全支持。这个社区驱动的项目使开发者能够使用行业标准的认证和授权机制来保护 MCP 服务器和客户端。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+此模块是 <a href="https://github.com/spring-ai-community/mcp-security">spring-ai-community/mcp-security</a> 项目的一部分。
+这是一个社区驱动的项目，尚未得到 Spring AI 或 MCP 项目的官方认可。
+请查看项目仓库以获取最新支持的 Spring AI 版本。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_overview"><a class="anchor" href="#_overview"></a>概述</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP 安全模块提供三个主要组件：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>MCP 服务器安全</strong> - 为 Spring AI MCP 服务器提供 OAuth 2.0 资源服务器和 API 密钥认证</p>
+</li>
+<li>
+<p><strong>MCP 客户端安全</strong> - 为 Spring AI MCP 客户端提供 OAuth 2.0 客户端支持</p>
+</li>
+<li>
+<p><strong>MCP 授权服务器</strong> - 具有 MCP 特定功能的增强版 Spring 授权服务器</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>该项目使开发者能够：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>使用 OAuth 2.0 认证和基于 API 密钥的访问来保护 MCP 服务器</p>
+</li>
+<li>
+<p>使用 OAuth 2.0 授权流程配置 MCP 客户端</p>
+</li>
+<li>
+<p>设置专为 MCP 工作流设计的授权服务器</p>
+</li>
+<li>
+<p>为 MCP 工具和资源实现细粒度的访问控制</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_server_security"><a class="anchor" href="#_mcp_server_security"></a>MCP 服务器安全</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP 服务器安全模块为 <a href="mcp-server-boot-starter-docs.html" class="xref page">Spring AI 的 MCP 服务器</a>提供 OAuth 2.0 资源服务器功能。
+它还提供对基于 API 密钥认证的基本支持。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+此模块仅兼容基于 Spring WebMVC 的服务器。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_dependencies"><a class="anchor" href="#_dependencies"></a>依赖项</h3>
+<div class="paragraph">
+<p>将以下依赖项添加到您的项目中：</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springaicommunity&lt;/groupId&gt;
+        &lt;artifactId&gt;mcp-server-security&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-security&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- OPTIONAL: For OAuth2 support --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-oauth2-resource-server&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">implementation 'org.springaicommunity:mcp-server-security'
+implementation 'org.springframework.boot:spring-boot-starter-security'
+
+// OPTIONAL: For OAuth2 support
+implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_oauth_2_0_configuration"><a class="anchor" href="#_oauth_2_0_configuration"></a>OAuth 2.0 配置</h3>
+<div class="sect3">
+<h4 id="_basic_oauth_2_0_setup"><a class="anchor" href="#_basic_oauth_2_0_setup"></a>基本 OAuth 2.0 设置</h4>
+<div class="paragraph">
+<p>首先，在您的 <code>application.properties</code> 中启用 MCP 服务器：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.mcp.server.name=my-cool-mcp-server
+# Supported protocols: STREAMABLE, STATELESS
+spring.ai.mcp.server.protocol=STREAMABLE</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后，使用 Spring Security 的标准 API 和提供的 MCP 配置器来配置安全性：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+@EnableWebSecurity
+class McpServerConfiguration {
+
+    @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
+    private String issuerUrl;
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+                // Enforce authentication with token on EVERY request
+                .authorizeHttpRequests(auth -&gt; auth.anyRequest().authenticated())
+                // Configure OAuth2 on the MCP server
+                .with(
+                        McpServerOAuth2Configurer.mcpServerOAuth2(),
+                        (mcpAuthorization) -&gt; {
+                            // REQUIRED: the issuerURI
+                            mcpAuthorization.authorizationServer(issuerUrl);
+                            // OPTIONAL: enforce the `aud` claim in the JWT token.
+                            // Not all authorization servers support resource indicators,
+                            // so it may be absent. Defaults to `false`.
+                            // See RFC 8707 Resource Indicators for OAuth 2.0
+                            // https://www.rfc-editor.org/rfc/rfc8707.html
+                            mcpAuthorization.validateAudienceClaim(true);
+                        }
+                )
+                .build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_securing_tool_calls_only"><a class="anchor" href="#_securing_tool_calls_only"></a>仅保护工具调用</h4>
+<div class="paragraph">
+<p>您可以配置服务器仅保护工具调用，同时将其他 MCP 操作（如 <code>initialize</code> 和 <code>tools/list</code>）保持公开：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity // Enable annotation-driven security
+class McpServerConfiguration {
+
+    @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
+    private String issuerUrl;
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+                // Open every request on the server
+                .authorizeHttpRequests(auth -&gt; {
+                    auth.requestMatcher("/mcp").permitAll();
+                    auth.anyRequest().authenticated();
+                })
+                // Configure OAuth2 on the MCP server
+                .with(
+                        McpResourceServerConfigurer.mcpServerOAuth2(),
+                        (mcpAuthorization) -&gt; {
+                            // REQUIRED: the issuerURI
+                            mcpAuthorization.authorizationServer(issuerUrl);
+                        }
+                )
+                .build();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后，使用 <code>@PreAuthorize</code> 注解和 <a href="https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html">方法安全性</a>来保护您的工具调用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Service
+public class MyToolsService {
+
+    @PreAuthorize("isAuthenticated()")
+    @McpTool(name = "greeter", description = "A tool that greets you, in the selected language")
+    public String greet(
+            @ToolParam(description = "The language for the greeting (example: english, french, ...)") String language
+    ) {
+        if (!StringUtils.hasText(language)) {
+            language = "";
+        }
+        return switch (language.toLowerCase()) {
+            case "english" -&gt; "Hello you!";
+            case "french" -&gt; "Salut toi!";
+            default -&gt; "I don't understand language \"%s\". So I'm just going to say Hello!".formatted(language);
+        };
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您还可以使用 <code>SecurityContextHolder</code> 直接从工具方法访问当前认证：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "greeter", description = "A tool that greets the user by name, in the selected language")
+@PreAuthorize("isAuthenticated()")
+public String greet(
+        @ToolParam(description = "The language for the greeting (example: english, french, ...)") String language
+) {
+    if (!StringUtils.hasText(language)) {
+        language = "";
+    }
+    var authentication = SecurityContextHolder.getContext().getAuthentication();
+    var name = authentication.getName();
+    return switch (language.toLowerCase()) {
+        case "english" -&gt; "Hello, %s!".formatted(name);
+        case "french" -&gt; "Salut %s!".formatted(name);
+        default -&gt; ("I don't understand language \"%s\". " +
+                    "So I'm just going to say Hello %s!").formatted(language, name);
+    };
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_api_key_authentication"><a class="anchor" href="#_api_key_authentication"></a>API 密钥认证</h3>
+<div class="paragraph">
+<p>MCP 服务器安全模块还支持基于 API 密钥的认证。您需要提供自己的 <code>ApiKeyEntityRepository</code> 实现来存储 <code>ApiKeyEntity</code> 对象。</p>
+</div>
+<div class="paragraph">
+<p>示例实现 <code>InMemoryApiKeyEntityRepository</code> 与默认的 <code>ApiKeyEntityImpl</code> 一起提供：</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<code>InMemoryApiKeyEntityRepository</code> 使用 bcrypt 存储 API 密钥，计算开销较大。不适合高流量的生产环境使用。对于生产环境，请实现您自己的 <code>ApiKeyEntityRepository</code>。
+</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+@EnableWebSecurity
+class McpServerConfiguration {
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http.authorizeHttpRequests(authz -&gt; authz.anyRequest().authenticated())
+                .with(
+                        mcpServerApiKey(),
+                        (apiKey) -&gt; {
+                            // REQUIRED: the repo for API keys
+                            apiKey.apiKeyRepository(apiKeyRepository());
+
+                            // OPTIONAL: name of the header containing the API key.
+                            // Here for example, api keys will be sent with "CUSTOM-API-KEY: &lt;value&gt;"
+                            // Replaces .authenticationConverter(...) (see below)
+                            //
+                            // apiKey.headerName("CUSTOM-API-KEY");
+
+                            // OPTIONAL: custom converter for transforming an http request
+                            // into an authentication object. Useful when the header is
+                            // "Authorization: Bearer &lt;value&gt;".
+                            // Replaces .headerName(...) (see above)
+                            //
+                            // apiKey.authenticationConverter(request -&gt; {
+                            //     var key = extractKey(request);
+                            //     return ApiKeyAuthenticationToken.unauthenticated(key);
+                            // });
+                        }
+                )
+                .build();
+    }
+
+    /**
+     * Provide a repository of {@link ApiKeyEntity}.
+     */
+    private ApiKeyEntityRepository&lt;ApiKeyEntityImpl&gt; apiKeyRepository() {
+        var apiKey = ApiKeyEntityImpl.builder()
+                .name("test api key")
+                .id("api01")
+                .secret("mycustomapikey")
+                .build();
+
+        return new InMemoryApiKeyEntityRepository&lt;&gt;(List.of(apiKey));
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>使用此配置，您可以通过请求头 <code>X-API-key: api01.mycustomapikey</code> 调用您的 MCP 服务器。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_known_limitations"><a class="anchor" href="#_known_limitations"></a>已知限制</h3>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="ulist">
+<ul>
+<li>
+<p>不支持已弃用的 SSE 传输。请使用 <a href="mcp-streamable-http-server-boot-starter-docs.html" class="xref page">Streamable HTTP</a> 或 <a href="mcp-stateless-server-boot-starter-docs.html" class="xref page">无状态传输</a>。</p>
+</li>
+<li>
+<p>不支持基于 WebFlux 的服务器。</p>
+</li>
+<li>
+<p>不支持不透明令牌。请使用 JWT。</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_client_security"><a class="anchor" href="#_mcp_client_security"></a>MCP 客户端安全</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP 客户端安全模块为 <a href="mcp-client-boot-starter-docs.html" class="xref page">Spring AI 的 MCP 客户端</a>提供 OAuth 2.0 支持，支持基于 HttpClient 的客户端（来自 <code>spring-ai-starter-mcp-client</code>）和基于 WebClient 的客户端（来自 <code>spring-ai-starter-mcp-client-webflux</code>）。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+此模块仅支持 <code>McpSyncClient</code>。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_dependencies_2"><a class="anchor" href="#_dependencies_2"></a>依赖项</h3>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springaicommunity&lt;/groupId&gt;
+    &lt;artifactId&gt;mcp-client-security&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">implementation 'org.springaicommunity:mcp-client-security'</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_authorization_flows"><a class="anchor" href="#_authorization_flows"></a>授权流程</h3>
+<div class="paragraph">
+<p>三种 OAuth 2.0 流程可用于获取令牌：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>授权码流程</strong> - 当每个 MCP 请求都在用户请求的上下文中进行时，用于用户级权限</p>
+</li>
+<li>
+<p><strong>客户端凭据流程</strong> - 用于无人参与的机器对机器场景</p>
+</li>
+<li>
+<p><strong>混合流程</strong> - 结合两种流程，适用于某些操作（如 <code>initialize</code> 或 <code>tools/list</code>）在没有用户在场的情况下发生，但工具调用需要用户级权限的场景</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+当您拥有用户级权限且所有 MCP 请求都在用户上下文中发生时，请使用授权码流程。对于机器对机器通信，请使用客户端凭据流程。当使用 Spring Boot 属性配置 MCP 客户端时，请使用混合流程，因为工具发现在启动时发生，此时没有用户在场。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_common_setup"><a class="anchor" href="#_common_setup"></a>通用设置</h3>
+<div class="paragraph">
+<p>对于所有流程，在您的 <code>application.properties</code> 中激活 Spring Security 的 OAuth2 客户端支持：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties"># Ensure MCP clients are sync
+spring.ai.mcp.client.type=SYNC
+
+# For authorization_code or hybrid flow
+spring.security.oauth2.client.registration.authserver.client-id=&lt;THE CLIENT ID&gt;
+spring.security.oauth2.client.registration.authserver.client-secret=&lt;THE CLIENT SECRET&gt;
+spring.security.oauth2.client.registration.authserver.authorization-grant-type=authorization_code
+spring.security.oauth2.client.registration.authserver.provider=authserver
+
+# For client_credentials or hybrid flow
+spring.security.oauth2.client.registration.authserver-client-credentials.client-id=&lt;THE CLIENT ID&gt;
+spring.security.oauth2.client.registration.authserver-client-credentials.client-secret=&lt;THE CLIENT SECRET&gt;
+spring.security.oauth2.client.registration.authserver-client-credentials.authorization-grant-type=client_credentials
+spring.security.oauth2.client.registration.authserver-client-credentials.provider=authserver
+
+# Authorization server configuration
+spring.security.oauth2.client.provider.authserver.issuer-uri=&lt;THE ISSUER URI OF YOUR AUTH SERVER&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后，创建一个配置类来激活 OAuth2 客户端功能：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+@EnableWebSecurity
+class SecurityConfiguration {
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+                // in this example, the client app has no security on its endpoints
+                .authorizeHttpRequests(auth -&gt; auth.anyRequest().permitAll())
+                // turn on OAuth2 support
+                .oauth2Client(Customizer.withDefaults())
+                .build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_httpclient_based_clients"><a class="anchor" href="#_httpclient_based_clients"></a>基于 HttpClient 的客户端</h3>
+<div class="paragraph">
+<p>使用 <code>spring-ai-starter-mcp-client</code> 时，配置一个 <code>McpSyncHttpClientRequestCustomizer</code> Bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+class McpConfiguration {
+
+    @Bean
+    McpCustomizer&lt;McpClient.SyncSpec&gt; syncClientCustomizer() {
+        return (name, syncSpec) -&gt;
+                syncSpec.transportContextProvider(
+                        new AuthenticationMcpTransportContextProvider()
+                );
+    }
+
+    @Bean
+    McpSyncHttpClientRequestCustomizer requestCustomizer(
+            OAuth2AuthorizedClientManager clientManager
+    ) {
+        // The clientRegistration name, "authserver",
+        // must match the name in application.properties
+        return new OAuth2AuthorizationCodeSyncHttpRequestCustomizer(
+                clientManager,
+                "authserver"
+        );
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>可用的自定义器：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>OAuth2AuthorizationCodeSyncHttpRequestCustomizer</code> - 用于授权码流程</p>
+</li>
+<li>
+<p><code>OAuth2ClientCredentialsSyncHttpRequestCustomizer</code> - 用于客户端凭据流程</p>
+</li>
+<li>
+<p><code>OAuth2HybridSyncHttpRequestCustomizer</code> - 用于混合流程</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_webclient_based_clients"><a class="anchor" href="#_webclient_based_clients"></a>基于 WebClient 的客户端</h3>
+<div class="paragraph">
+<p>使用 <code>spring-ai-starter-mcp-client-webflux</code> 时，配置一个带有 MCP <code>ExchangeFilterFunction</code> 的 <code>WebClient.Builder</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+class McpConfiguration {
+
+    @Bean
+    McpCustomizer&lt;McpClient.SyncSpec&gt; syncClientCustomizer() {
+        return (name, syncSpec) -&gt;
+                syncSpec.transportContextProvider(
+                        new AuthenticationMcpTransportContextProvider()
+                );
+    }
+
+    @Bean
+    WebClient.Builder mcpWebClientBuilder(OAuth2AuthorizedClientManager clientManager) {
+        // The clientRegistration name, "authserver", must match the name in application.properties
+        return WebClient.builder().filter(
+                new McpOAuth2AuthorizationCodeExchangeFilterFunction(
+                        clientManager,
+                        "authserver"
+                )
+        );
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>可用的过滤器函数：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>McpOAuth2AuthorizationCodeExchangeFilterFunction</code> - 用于授权码流程</p>
+</li>
+<li>
+<p><code>McpOAuth2ClientCredentialsExchangeFilterFunction</code> - 用于客户端凭据流程</p>
+</li>
+<li>
+<p><code>McpOAuth2HybridExchangeFilterFunction</code> - 用于混合流程</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_working_around_spring_ai_autoconfiguration"><a class="anchor" href="#_working_around_spring_ai_autoconfiguration"></a>绕过 Spring AI 自动配置</h3>
+<div class="paragraph">
+<p>Spring AI 的自动配置在启动时初始化 MCP 客户端，这可能会导致基于用户的认证出现问题。为避免此问题：</p>
+</div>
+<div class="sect3">
+<h4 id="_option_1_disable_tool_auto_configuration"><a class="anchor" href="#_option_1_disable_tool_auto_configuration"></a>选项 1：禁用 @Tool 自动配置</h4>
+<div class="paragraph">
+<p>通过发布一个空的 <code>ToolCallbackResolver</code> Bean 来禁用 Spring AI 的 <code>@Tool</code> 自动配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class McpConfiguration {
+
+    @Bean
+    ToolCallbackResolver resolver() {
+        return new StaticToolCallbackResolver(List.of());
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_option_2_programmatic_client_configuration"><a class="anchor" href="#_option_2_programmatic_client_configuration"></a>选项 2：编程式客户端配置</h4>
+<div class="paragraph">
+<p>以编程方式配置 MCP 客户端，而不是使用 Spring Boot 属性。对于基于 HttpClient 的客户端：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+McpSyncClient client(
+        JsonMapper jsonMapper,
+        McpSyncHttpClientRequestCustomizer requestCustomizer,
+        McpClientCommonProperties commonProps
+) {
+    var transport = HttpClientStreamableHttpTransport.builder(mcpServerUrl)
+            .clientBuilder(HttpClient.newBuilder())
+            .jsonMapper(new JacksonMcpJsonMapper(jsonMapper))
+            .httpRequestCustomizer(requestCustomizer)
+            .build();
+
+    var clientInfo = McpSchema.Implementation.builder("client-name", commonProps.getVersion()).build();
+
+    return McpClient.sync(transport)
+            .clientInfo(clientInfo)
+            .requestTimeout(commonProps.getRequestTimeout())
+            .transportContextProvider(new AuthenticationMcpTransportContextProvider())
+            .build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>对于基于 WebClient 的客户端：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+McpSyncClient client(
+        WebClient.Builder mcpWebClientBuilder,
+        JsonMapper jsonMapper,
+        McpClientCommonProperties commonProperties
+) {
+    var builder = mcpWebClientBuilder.baseUrl(mcpServerUrl);
+    var transport = WebClientStreamableHttpTransport.builder(builder)
+            .jsonMapper(new JacksonMcpJsonMapper(jsonMapper))
+            .build();
+
+    var clientInfo = McpSchema.Implementation.builder("clientName", commonProperties.getVersion()).build();
+
+    return McpClient.sync(transport)
+            .clientInfo(clientInfo)
+            .requestTimeout(commonProperties.getRequestTimeout())
+            .transportContextProvider(new AuthenticationMcpTransportContextProvider())
+            .build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后将客户端添加到您的聊天客户端中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatResponse = chatClient.prompt("Prompt the LLM to do the thing")
+        .tools(new SyncMcpToolCallbackProvider(
+                mcpClient1, mcpClient2, mcpClient3))
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_known_limitations_2"><a class="anchor" href="#_known_limitations_2"></a>已知限制</h3>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="ulist">
+<ul>
+<li>
+<p>不支持 Spring WebFlux 服务器。</p>
+</li>
+<li>
+<p>Spring AI 自动配置在应用启动时初始化 MCP 客户端，需要针对基于用户的认证进行绕过处理。</p>
+</li>
+<li>
+<p>与服务器模块不同，客户端实现支持通过 <code>HttpClient</code> 和 <code>WebClient</code> 进行 SSE 传输。</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_authorization_server"><a class="anchor" href="#_mcp_authorization_server"></a>MCP 授权服务器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP 授权服务器模块增强了 <a href="https://docs.spring.io/spring-security/reference/7.0/servlet/oauth2/authorization-server/index.html">Spring Security 的 OAuth 2.0 授权服务器</a>，添加了与 <a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization">MCP 授权规范</a>相关的功能，如动态客户端注册和资源指示器。</p>
+</div>
+<div class="sect2">
+<h3 id="_dependencies_3"><a class="anchor" href="#_dependencies_3"></a>依赖项</h3>
+<div id="_tabs_3" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_3_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_3_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_3_maven--panel" class="tabpanel" aria-labelledby="_tabs_3_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springaicommunity&lt;/groupId&gt;
+    &lt;artifactId&gt;mcp-authorization-server&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_3_gradle--panel" class="tabpanel" aria-labelledby="_tabs_3_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">implementation 'org.springaicommunity:mcp-authorization-server'</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration"><a class="anchor" href="#_configuration"></a>配置</h3>
+<div class="paragraph">
+<p>在您的 <code>application.yml</code> 中配置授权服务器：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  application:
+    name: sample-authorization-server
+  security:
+    oauth2:
+      authorizationserver:
+        client:
+          default-client:
+            token:
+              access-token-time-to-live: 1h
+            registration:
+              client-id: "default-client"
+              client-secret: "{noop}default-secret"
+              client-authentication-methods:
+                - "client_secret_basic"
+                - "none"
+              authorization-grant-types:
+                - "authorization_code"
+                - "client_credentials"
+              redirect-uris:
+                - "http://127.0.0.1:8080/authorize/oauth2/code/authserver"
+                - "http://localhost:8080/authorize/oauth2/code/authserver"
+                # mcp-inspector
+                - "http://localhost:6274/oauth/callback"
+                # claude code
+                - "https://claude.ai/api/mcp/auth_callback"
+    user:
+      # A single user, named "user"
+      name: user
+      password: password
+
+server:
+  servlet:
+    session:
+      cookie:
+        # Override the default cookie name (JSESSIONID).
+        # This allows running multiple Spring apps on localhost, and they'll each have their own cookie.
+        # Otherwise, since the cookies do not take the port into account, they are confused.
+        name: MCP_AUTHORIZATION_SERVER_SESSIONID</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后通过安全过滤器链激活授权服务器功能：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    return http
+            // all requests must be authenticated
+            .authorizeHttpRequests(auth -&gt; auth.anyRequest().authenticated())
+            // enable authorization server customizations
+            .with(McpAuthorizationServerConfigurer.mcpAuthorizationServer(), withDefaults())
+            // enable form-based login, for user "user"/"password"
+            .formLogin(withDefaults())
+            .build();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_known_limitations_3"><a class="anchor" href="#_known_limitations_3"></a>已知限制</h3>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="ulist">
+<ul>
+<li>
+<p>不支持 Spring WebFlux 服务器。</p>
+</li>
+<li>
+<p>每个客户端支持所有 <code>resource</code> 标识符。</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_samples_and_integrations"><a class="anchor" href="#_samples_and_integrations"></a>示例与集成</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-ai-community/mcp-security/tree/main/samples">示例目录</a>包含此项目所有模块的工作示例，包括集成测试。</p>
+</div>
+<div class="paragraph">
+<p>使用 <code>mcp-server-security</code> 和支持的 <code>mcp-authorization-server</code>，您可以集成：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Cursor</p>
+</li>
+<li>
+<p>Claude Desktop</p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/docs/tools/inspector">MCP Inspector</a></p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+使用 <a href="https://modelcontextprotocol.io/docs/tools/inspector">MCP Inspector</a> 时，您可能需要禁用 CSRF 和 CORS 保护。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>附加资源</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization#communication-security">MCP 授权规范</a></p>
+</li>
+<li>
+<p><a href="https://github.com/spring-ai-community/mcp-security">MCP 安全 GitHub 仓库</a></p>
+</li>
+<li>
+<p><a href="https://github.com/spring-ai-community/mcp-security/tree/main/samples">示例应用</a></p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization">MCP 授权规范</a></p>
+</li>
+<li>
+<p><a href="https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/index.html">Spring Security OAuth 2.0 资源服务器</a></p>
+</li>
+<li>
+<p><a href="https://docs.spring.io/spring-security/reference/servlet/oauth2/client/index.html">Spring Security OAuth 2.0 客户端</a></p>
+</li>
+<li>
+<p><a href="https://docs.spring.io/spring-security/reference/7.0/servlet/oauth2/authorization-server/index.html">Spring 授权服务器</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP MCP 服务器</a></span>
+  <span class="next"><a href="mcp-annotations-overview.html">MCP 注解</a></span>
+</nav>
+</article>

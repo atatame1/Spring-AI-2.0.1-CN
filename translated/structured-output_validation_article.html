@@ -1,0 +1,169 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../structured-output.html">Structured Output</a></li>
+      <li><a href="validation.html">Schema Validation &amp; Self-Correction</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Schema Validation &amp; Self-Correction</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>默认的 <a href="../structured-output.html" class="xref page"><code>.entity(&#8230;&#8203;)</code></a> 调用只是<em>请求</em>模型生成符合 schema 的 JSON，但无法<em>强制</em>它这样做。
+当模型返回了额外的字段、遗漏了必需的字段，或者将 JSON 包裹在散文中时，解析器就会抛出异常。</p>
+</div>
+<div class="paragraph">
+<p>处理格式错误的输出最简单的方法是检测到错误然后重试。
+Spring AI 通过在 <code>EntityParamSpec</code> 消费者上设置一个开关来自动完成此操作：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms films = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorsFilms.class, spec -&gt; spec.validateSchema());</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_how_the_self_correcting_loop_works"><a class="anchor" href="#_how_the_self_correcting_loop_works"></a>Self-Correcting Loop 的工作原理</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>spec &#8594; spec.validateSchema()</code> 消费者会开启一个自我纠正的重试循环：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>模型进行响应。</p>
+</li>
+<li>
+<p>Spring AI 根据目标类型的 JSON schema 验证响应。</p>
+</li>
+<li>
+<p>如果验证通过，你将获得类型化记录作为返回值。</p>
+</li>
+<li>
+<p>如果验证失败，验证错误信息（例如，"missing required field <code>actor`", "expected `array</code>, got `string`"）会被附加到用户提示中，并重新发起调用——默认最多重试 3 次。</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>模型在每次重试时都能看到<em>具体的</em>错误信息，因此第二次尝试不是盲目的重试：模型知道哪里出了问题，可以进行纠正。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../../_images/structured-output-self-correction.png" alt="Structured Output Self-Correction Loop" width="800">
+</div>
+</div>
+<div class="paragraph">
+<p>这由 <code>StructuredOutputValidationAdvisor</code> 提供支持，它是一个<a href="../advisors-recursive.html" class="xref page">递归 advisor</a>，当你调用 <code>validateSchema()</code> 时会自动注册。
+你不需要手动配置任何东西；这个开关就是全部的配置。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+当 <code>validateSchema()</code> 处于激活状态时，不支持流式（Streaming）输出。
+advisor 需要完整的响应来进行验证。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_customizing_the_advisor"><a class="anchor" href="#_customizing_the_advisor"></a>自定义 Advisor</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>StructuredOutputValidationAdvisor</code> 默认进行 <strong>3 次重试</strong>，并使用 Spring AI 的默认 <code>JsonMapper</code>。
+如需自定义——例如，增加重试次数、提供预定义的 schema，或使用不同的 mapper——可以构建自己的实例并将其注册到 <code>ChatClient</code> 上。
+显式注册的 advisor 会替换自动注册的 advisor：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var validationAdvisor = StructuredOutputValidationAdvisor.builder()
+    .outputType(ActorsFilms.class)
+    .maxRepeatAttempts(5)
+    .build();
+
+ChatClient chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(validationAdvisor)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>advisor 可以通过 <code>outputType</code>（自动派生 schema）或 <code>outputJsonSchema</code>（提供预定义的 schema 字符串）进行配置；这两个选项是互斥的。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var validationAdvisor = StructuredOutputValidationAdvisor.builder()
+    .outputJsonSchema(myConverter.getJsonSchema())
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>关键行为：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>从期望的输出类型派生 JSON schema，或接受预定义的 schema 字符串。</p>
+</li>
+<li>
+<p>使用 JSON Schema <code>DRAFT_2020_12</code> 对 LLM 响应进行 schema 验证。</p>
+</li>
+<li>
+<p>验证失败时重试调用（默认最多 3 次尝试）。</p>
+</li>
+<li>
+<p>在重试时将验证错误信息附加到提示中，以帮助模型进行自我纠正。</p>
+</li>
+<li>
+<p>累积每次验证尝试的 token 使用量，因此返回的 <code>ChatResponse</code> 报告的是所有重试的累计使用量，而不仅仅是最后一次尝试的使用量（参见 <a href="../usage-handling.html#_cumulative_usage_across_multi_step_flows" class="xref page">多步流程中的累计使用量</a>）。</p>
+</li>
+<li>
+<p>可选地支持自定义 <code>JsonMapper</code>。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>有关此 advisor 背后的递归 advisor 机制的详细信息，请参阅 <a href="../advisors-recursive.html#structured-output-validation-advisor" class="xref page"><code>StructuredOutputValidationAdvisor</code></a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_combining_with_provider_native_output"><a class="anchor" href="#_combining_with_provider_native_output"></a>与 Provider-Native Output 结合使用</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>validateSchema()</code> 是一个<em>响应端</em>的安全网——它在事后捕获错误输出并进行重试。
+<a href="native.html" class="xref page"><code>useProviderStructuredOutput()</code></a> 是一个互补的<em>请求端</em>约束。
+两者可以自然地组合使用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms films = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorsFilms.class, spec -&gt; spec
+        .useProviderStructuredOutput()
+        .validateSchema());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这在 provider 边界情况中特别有用，例如当原生强制执行仅部分生效时——例如 Ollama 推理模型可能会发出纯文本推理跟踪而不是 JSON。
+参见 <a href="native.html#_known_limitations" class="xref page">已知限制</a>。</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../structured-output.html">Structured Output</a></span>
+  <span class="next"><a href="native.html">Provider-Native Structured Output</a></span>
+</nav>
+</article>

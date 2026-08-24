@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP 注解 :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item is-current-page has-children expanded" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">MCP Annotations</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI MCP Annotations 模块为 <a href="https://github.com/modelcontextprotocol/spec">Model Context Protocol (MCP)</a> 服务器和客户端提供了基于注解的 Java 方法处理能力。
+它通过使用 Java 注解实现简洁的声明式方法，简化了 MCP 服务器方法和客户端处理器的创建与注册过程。</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre> The MCP Annotations enable developers to create and register MCP operation handlers using declarative annotations.
+This approach simplifies implementing MCP server and client functionality by reducing boilerplate code and improving maintainability.</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>该库基于 <a href="https://github.com/modelcontextprotocol/java-sdk">MCP Java SDK</a> 构建，提供了更高级别的基于注解的编程模型，用于实现 MCP 服务器和客户端。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_architecture"><a class="anchor" href="#_architecture"></a>架构</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP Annotations 模块由以下部分组成：</p>
+</div>
+<div class="sect2">
+<h3 id="_server_annotations"><a class="anchor" href="#_server_annotations"></a>服务器注解</h3>
+<div class="paragraph">
+<p>对于 MCP 服务器，提供了以下注解：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>@McpTool</code> - 实现 MCP 工具，并自动生成 JSON schema</p>
+</li>
+<li>
+<p><code>@McpResource</code> - 通过 URI 模板提供对资源的访问</p>
+</li>
+<li>
+<p><code>@McpPrompt</code> - 生成提示消息</p>
+</li>
+<li>
+<p><code>@McpComplete</code> - 提供自动补全功能</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_client_annotations"><a class="anchor" href="#_client_annotations"></a>客户端注解</h3>
+<div class="paragraph">
+<p>对于 MCP 客户端，提供了以下注解：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>@McpLogging</code> - 处理日志消息通知</p>
+</li>
+<li>
+<p><code>@McpSampling</code> - 处理采样请求</p>
+</li>
+<li>
+<p><code>@McpElicitation</code> - 处理用于收集额外信息的引出请求</p>
+</li>
+<li>
+<p><code>@McpProgress</code> - 处理长时间运行操作期间的进度通知</p>
+</li>
+<li>
+<p><code>@McpToolListChanged</code> - 处理工具列表变更通知</p>
+</li>
+<li>
+<p><code>@McpResourceListChanged</code> - 处理资源列表变更通知</p>
+</li>
+<li>
+<p><code>@McpPromptListChanged</code> - 处理提示列表变更通知</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_special_parameters_and_annotations"><a class="anchor" href="#_special_parameters_and_annotations"></a>特殊参数和注解</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><code>McpSyncRequestContext</code> - 用于同步操作的特殊参数类型，提供了统一接口来访问 MCP 请求上下文，包括原始请求、服务器交换（用于有状态操作）、传输上下文（用于无状态操作），以及用于日志记录、进度跟踪、采样、引出和 roots 访问的便捷方法。此参数会自动注入，并从 JSON schema 生成中排除。<strong>支持在 Complete、Prompt、Resource 和 Tool 方法中使用。</strong></p>
+</li>
+<li>
+<p><code>McpAsyncRequestContext</code> - 用于异步操作的特殊参数类型，提供了与 <code>McpSyncRequestContext</code> 相同的统一接口，但使用响应式（基于 Mono 的）返回类型。此参数会自动注入，并从 JSON schema 生成中排除。<strong>支持在 Complete、Prompt、Resource 和 Tool 方法中使用。</strong></p>
+</li>
+<li>
+<p><code>McpTransportContext</code> - 用于无状态操作的特殊参数类型，提供了对传输层上下文的轻量级访问，无需完整的服务器交换功能。此参数会自动注入，并从 JSON schema 生成中排除。</p>
+</li>
+<li>
+<p><code>@McpProgressToken</code> - 标记方法参数以接收来自请求的进度令牌。此参数会自动注入，并从生成的 JSON schema 中排除。<strong>注意：</strong>当使用 <code>McpSyncRequestContext</code> 或 <code>McpAsyncRequestContext</code> 时，可以通过 <code>ctx.request().progressToken()</code> 访问进度令牌，而无需使用此注解。</p>
+</li>
+<li>
+<p><code>McpMeta</code> - 提供对 MCP 请求、通知和结果中元数据访问的特殊参数类型。此参数会自动注入，并从参数数量限制和 JSON schema 生成中排除。<strong>注意：</strong>当使用 <code>McpSyncRequestContext</code> 或 <code>McpAsyncRequestContext</code> 时，可以通过 <code>ctx.requestMeta()</code> 获取元数据。</p>
+</li>
+<li>
+<p><code>MetaProvider</code> - 实现此接口以提供工具、提示和资源声明的 <code>_meta</code> 字段数据。通过 <code>@McpTool</code>、<code>@McpPrompt</code> 和 <code>@McpResource</code> 的 <code>metaProvider</code> 属性引用。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_getting_started"><a class="anchor" href="#_getting_started"></a>快速入门</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_dependencies"><a class="anchor" href="#_dependencies"></a>依赖</h3>
+<div class="paragraph">
+<p>将 MCP annotations 依赖添加到你的项目中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-mcp-annotations&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>当你使用任何 MCP Boot Starter 时，MCP annotations 会自动包含：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>spring-ai-starter-mcp-client</code></p>
+</li>
+<li>
+<p><code>spring-ai-starter-mcp-client-webflux</code></p>
+</li>
+<li>
+<p><code>spring-ai-starter-mcp-server</code></p>
+</li>
+<li>
+<p><code>spring-ai-starter-mcp-server-webflux</code></p>
+</li>
+<li>
+<p><code>spring-ai-starter-mcp-server-webmvc</code></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration"><a class="anchor" href="#_configuration"></a>配置</h3>
+<div class="paragraph">
+<p>使用 MCP Boot Starter 时，注解扫描默认启用。你可以使用以下属性配置扫描行为：</p>
+</div>
+<div class="sect3">
+<h4 id="_client_annotation_scanner"><a class="anchor" href="#_client_annotation_scanner"></a>客户端注解扫描器</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        annotation-scanner:
+          enabled: true  # Enable/disable annotation scanning</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_server_annotation_scanner"><a class="anchor" href="#_server_annotation_scanner"></a>服务器注解扫描器</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      server:
+        annotation-scanner:
+          enabled: true  # Enable/disable annotation scanning</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_quick_example"><a class="anchor" href="#_quick_example"></a>快速示例</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>以下是使用 MCP annotations 创建计算器工具的简单示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CalculatorTools {
+
+    @McpTool(name = "add", description = "Add two numbers together")
+    public int add(
+            @McpToolParam(description = "First number", required = true) int a,
+            @McpToolParam(description = "Second number", required = true) int b) {
+        return a + b;
+    }
+
+    @McpTool(name = "multiply", description = "Multiply two numbers")
+    public double multiply(
+            @McpToolParam(description = "First number", required = true) double x,
+            @McpToolParam(description = "Second number", required = true) double y) {
+        return x * y;
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>以及一个用于日志处理的简单客户端处理器：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class LoggingHandler {
+
+    @McpLogging(clients = "my-server")
+    public void handleLoggingMessage(LoggingMessageNotification notification) {
+        System.out.println("Received log: " + notification.level() +
+                          " - " + notification.data());
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>通过 Spring Boot 自动配置，这些带注解的 Bean 会被自动检测并注册到 MCP 服务器或客户端。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_documentation"><a class="anchor" href="#_documentation"></a>文档</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp_mcp-annotations-client.html" class="xref page">Client Annotations</a> - 客户端注解详细指南</p>
+</li>
+<li>
+<p><a href="mcp_mcp-annotations-server.html" class="xref page">Server Annotations</a> - 服务端注解详细指南</p>
+</li>
+<li>
+<p><a href="mcp_mcp-annotations-special-params.html" class="xref page">Special Parameters</a> - 特殊参数类型指南</p>
+</li>
+<li>
+<p><a href="mcp_mcp-annotations-examples.html" class="xref page">Examples</a> - 综合示例和用例</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>其他资源</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp_mcp-overview.html" class="xref page">MCP Overview</a></p>
+</li>
+<li>
+<p><a href="mcp_mcp-client-boot-starter-docs.html" class="xref page">MCP Client Boot Starter</a></p>
+</li>
+<li>
+<p><a href="mcp_mcp-server-boot-starter-docs.html" class="xref page">MCP Server Boot Starter</a></p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.github.io/specification/">Model Context Protocol Specification</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+
+</article>
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="mcp_mcp-security.html">‹ MCP 安全</a></span>
+  <span class="next"><a href="mcp_mcp-annotations-client.html">客户端注解 ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc-menu"><ul>
+<li class="toc-item toc-h2"><a href="#_architecture">架构</a></li>
+  <li class="toc-item toc-h3"><a href="#_server_annotations">服务器注解</a></li>
+  <li class="toc-item toc-h3"><a href="#_client_annotations">客户端注解</a></li>
+  <li class="toc-item toc-h3"><a href="#_special_parameters_and_annotations">特殊参数和注解</a></li>
+<li class="toc-item toc-h2"><a href="#_getting_started">快速入门</a></li>
+  <li class="toc-item toc-h3"><a href="#_dependencies">依赖</a></li>
+  <li class="toc-item toc-h3"><a href="#_configuration">配置</a></li>
+<li class="toc-item toc-h2"><a href="#_quick_example">快速示例</a></li>
+<li class="toc-item toc-h2"><a href="#_documentation">文档</a></li>
+<li class="toc-item toc-h2"><a href="#_additional_resources">其他资源</a></li>
+</ul></nav>
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,580 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="retrieval-augmented-generation.html">Retrieval Augmented Generation (RAG)</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Retrieval Augmented Generation</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Retrieval Augmented Generation (RAG) 是一种技术，用于克服大语言模型在处理长文本、事实准确性和上下文感知方面的局限性。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 通过提供模块化架构来支持 RAG，允许你自行构建自定义 RAG 流程，或使用开箱即用的 RAG 流程，通过 <code>Advisor</code> API 实现。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+在 <a href="../concepts.html#concept-rag" class="xref page">概念</a> 章节中了解更多关于 Retrieval Augmented Generation 的内容。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_advisors"><a class="anchor" href="#_advisors"></a>Advisors</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 使用 <code>Advisor</code> API 为常见的 RAG 流程提供开箱即用的支持。</p>
+</div>
+<div class="paragraph">
+<p>要使用 <code>QuestionAnswerAdvisor</code> 或 <code>VectorStoreChatMemoryAdvisor</code>，你需要在项目中添加 <code>spring-ai-vector-store-advisor</code> 依赖：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+   &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+   &lt;artifactId&gt;spring-ai-vector-store-advisor&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_questionansweradvisor"><a class="anchor" href="#_questionansweradvisor"></a>QuestionAnswerAdvisor</h3>
+<div class="paragraph">
+<p>向量数据库存储了 AI 模型不知道的数据。当用户问题发送给 AI 模型时，<code>QuestionAnswerAdvisor</code> 会查询向量数据库中与用户问题相关的文档。</p>
+</div>
+<div class="paragraph">
+<p>来自向量数据库的响应会被附加到用户文本中，为 AI 模型生成响应提供上下文。</p>
+</div>
+<div class="paragraph">
+<p>假设你已经将数据加载到 <code>VectorStore</code> 中，你可以通过向 <code>ChatClient</code> 提供一个 <code>QuestionAnswerAdvisor</code> 实例来执行 Retrieval Augmented Generation (RAG)。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = ChatClient.builder(chatModel)
+        .build().prompt()
+        .advisors(QuestionAnswerAdvisor.builder(vectorStore).build())
+        .user(userText)
+        .call()
+        .chatResponse();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在此示例中，<code>QuestionAnswerAdvisor</code> 将对向量数据库中的所有文档执行相似性搜索。要限制搜索的文档类型，<code>SearchRequest</code> 接受一个类似 SQL 的过滤表达式，该表达式可在所有 <code>VectorStore</code> 之间移植。</p>
+</div>
+<div class="paragraph">
+<p>此过滤表达式可以在创建 <code>QuestionAnswerAdvisor</code> 时配置，因此将始终应用于所有 <code>ChatClient</code> 请求，也可以在运行时按每个请求提供。</p>
+</div>
+<div class="paragraph">
+<p>以下是创建一个阈值为 <code>0.8</code> 并返回前 <code>6</code> 个结果的 <code>QuestionAnswerAdvisor</code> 实例的方法。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var qaAdvisor = QuestionAnswerAdvisor.builder(vectorStore)
+        .searchRequest(SearchRequest.builder().similarityThreshold(0.8d).topK(6).build())
+        .build();</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_dynamic_filter_expressions"><a class="anchor" href="#_dynamic_filter_expressions"></a>动态过滤表达式</h4>
+<div class="paragraph">
+<p>使用 <code>FILTER_EXPRESSION</code> advisor 上下文参数在运行时更新 <code>SearchRequest</code> 过滤表达式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatClient chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(QuestionAnswerAdvisor.builder(vectorStore)
+        .searchRequest(SearchRequest.builder().build())
+        .build())
+    .build();
+
+// Update filter expression at runtime
+String content = this.chatClient.prompt()
+    .user("Please answer my question XYZ")
+    .advisors(a -&gt; a.param(QuestionAnswerAdvisor.FILTER_EXPRESSION, "type == 'Spring'"))
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>FILTER_EXPRESSION</code> 参数允许你根据提供的表达式动态过滤搜索结果。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_custom_template"><a class="anchor" href="#_custom_template"></a>自定义模板</h4>
+<div class="paragraph">
+<p><code>QuestionAnswerAdvisor</code> 使用默认模板来使用检索到的文档增强用户问题。你可以通过 <code>.promptTemplate()</code> 构建方法提供自己的 <code>PromptTemplate</code> 对象来自定义此行为。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+此处提供的 <code>PromptTemplate</code> 自定义的是 advisor 如何将检索到的上下文与用户查询合并。这与在 <code>ChatClient</code> 本身上配置 <code>TemplateRenderer</code>（使用 <code>.templateRenderer()</code>）不同，后者影响的是 advisor 运行<strong>之前</strong>的初始用户/系统提示内容的渲染。有关客户端级别模板渲染的更多详细信息，请参阅 <a href="chatclient.html#_prompt_templates" class="xref page">ChatClient Prompt Templates</a>。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>自定义 <code>PromptTemplate</code> 可以使用任何 <code>TemplateRenderer</code> 实现（默认情况下，它使用基于 <a href="https://www.stringtemplate.org/">StringTemplate</a> 引擎的 <code>StPromptTemplate</code>）。重要要求是模板必须包含以下两个占位符：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>一个 <code>query</code> 占位符，用于接收用户问题。</p>
+</li>
+<li>
+<p>一个 <code>question_answer_context</code> 占位符，用于接收检索到的上下文。</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">PromptTemplate customPromptTemplate = PromptTemplate.builder()
+    .renderer(StTemplateRenderer.builder().startDelimiterToken('&lt;').endDelimiterToken('&gt;').build())
+    .template("""
+            &lt;query&gt;
+
+            Context information is below.
+
+			---------------------
+			&lt;question_answer_context&gt;
+			---------------------
+
+			Given the context information and no prior knowledge, answer the query.
+
+			Follow these rules:
+
+			1. If the answer is not in the context, just say that you don't know.
+			2. Avoid statements like "Based on the context..." or "The provided information...".
+            """)
+    .build();
+
+    String question = "Where does the adventure of Anacletus and Birba take place?";
+
+    QuestionAnswerAdvisor qaAdvisor = QuestionAnswerAdvisor.builder(vectorStore)
+        .promptTemplate(customPromptTemplate)
+        .build();
+
+    String response = ChatClient.builder(chatModel).build()
+        .prompt(question)
+        .advisors(qaAdvisor)
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<code>QuestionAnswerAdvisor.Builder.userTextAdvise()</code> 方法已弃用，推荐使用 <code>.promptTemplate()</code> 进行更灵活的自定义。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_retrievalaugmentationadvisor"><a class="anchor" href="#_retrievalaugmentationadvisor"></a>RetrievalAugmentationAdvisor</h3>
+<div class="paragraph">
+<p>Spring AI 包含一个 <a href="#modules">RAG 模块库</a>，你可以使用它来构建自己的 RAG 流程。
+<code>RetrievalAugmentationAdvisor</code> 是一个 <code>Advisor</code>，基于模块化架构为最常见的 RAG 流程提供开箱即用的实现。</p>
+</div>
+<div class="paragraph">
+<p>要使用 <code>RetrievalAugmentationAdvisor</code>，你需要在项目中添加 <code>spring-ai-rag</code> 依赖：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+   &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+   &lt;artifactId&gt;spring-ai-rag&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_sequential_rag_flows"><a class="anchor" href="#_sequential_rag_flows"></a>顺序 RAG 流程</h4>
+<div class="sect4">
+<h5 id="_naive_rag"><a class="anchor" href="#_naive_rag"></a>Naive RAG</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Advisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor.builder()
+        .documentRetriever(VectorStoreDocumentRetriever.builder()
+                .similarityThreshold(0.50)
+                .vectorStore(vectorStore)
+                .build())
+        .build();
+
+String answer = chatClient.prompt()
+        .advisors(retrievalAugmentationAdvisor)
+        .user(question)
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>默认情况下，<code>RetrievalAugmentationAdvisor</code> 不允许检索到的上下文为空。当出现这种情况时，它会指示模型不要回答用户查询。你可以按如下方式允许空上下文。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Advisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor.builder()
+        .documentRetriever(VectorStoreDocumentRetriever.builder()
+                .similarityThreshold(0.50)
+                .vectorStore(vectorStore)
+                .build())
+        .queryAugmenter(ContextualQueryAugmenter.builder()
+                .allowEmptyContext(true)
+                .build())
+        .build();
+
+String answer = chatClient.prompt()
+        .advisors(retrievalAugmentationAdvisor)
+        .user(question)
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>VectorStoreDocumentRetriever</code> 接受一个 <code>FilterExpression</code> 来根据元数据过滤搜索结果。
+你可以在实例化 <code>VectorStoreDocumentRetriever</code> 时提供，也可以在运行时按每个请求提供，使用 <code>FILTER_EXPRESSION</code> advisor 上下文参数。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Advisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor.builder()
+        .documentRetriever(VectorStoreDocumentRetriever.builder()
+                .similarityThreshold(0.50)
+                .vectorStore(vectorStore)
+                .build())
+        .build();
+
+String answer = chatClient.prompt()
+        .advisors(retrievalAugmentationAdvisor)
+        .advisors(a -&gt; a.param(VectorStoreDocumentRetriever.FILTER_EXPRESSION, "type == 'Spring'"))
+        .user(question)
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>有关更多信息，请参阅 <a href="#_vectorstoredocumentretriever">VectorStoreDocumentRetriever</a>。</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_advanced_rag"><a class="anchor" href="#_advanced_rag"></a>Advanced RAG</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Advisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor.builder()
+        .queryTransformers(RewriteQueryTransformer.builder()
+                .chatClientBuilder(chatClientBuilder.build().mutate())
+                .build())
+        .documentRetriever(VectorStoreDocumentRetriever.builder()
+                .similarityThreshold(0.50)
+                .vectorStore(vectorStore)
+                .build())
+        .build();
+
+String answer = chatClient.prompt()
+        .advisors(retrievalAugmentationAdvisor)
+        .user(question)
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>你还可以使用 <code>DocumentPostProcessor</code> API 在将检索到的文档传递给模型之前对其进行后处理。例如，你可以使用此接口根据文档与查询的相关性对检索到的文档进行重新排序，删除不相关或冗余的文档，或压缩每个文档的内容以减少噪声和冗余。</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="modules"><a class="anchor" href="#modules"></a>模块</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 实现了一种模块化 RAG 架构，灵感来源于论文 "<a href="https://arxiv.org/abs/2407.21059">Modular RAG: Transforming RAG Systems into LEGO-like Reconfigurable Frameworks</a>" 中详述的模块化概念。</p>
+</div>
+<div class="sect2">
+<h3 id="_pre_retrieval"><a class="anchor" href="#_pre_retrieval"></a>Pre-Retrieval</h3>
+<div class="paragraph">
+<p>Pre-Retrieval 模块负责处理用户查询，以实现最佳的检索结果。</p>
+</div>
+<div class="sect3">
+<h4 id="_query_transformation"><a class="anchor" href="#_query_transformation"></a>Query Transformation</h4>
+<div class="paragraph">
+<p>一个用于转换输入查询的组件，使其更适合检索任务，解决诸如查询格式不当、术语歧义、词汇复杂或不支持的语言等挑战。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+使用 <code>QueryTransformer</code> 时，建议将 <code>ChatClient.Builder</code> 配置为较低的温度（例如 0.0），以确保更确定性和准确的结果，提高检索质量。大多数聊天模型的默认温度对于最佳查询转换来说通常过高，会降低检索效果。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_compressionquerytransformer"><a class="anchor" href="#_compressionquerytransformer"></a>CompressionQueryTransformer</h5>
+<div class="paragraph">
+<p><code>CompressionQueryTransformer</code> 使用大语言模型将对话历史和后续查询压缩为一个独立的查询，以捕获对话的精髓。</p>
+</div>
+<div class="paragraph">
+<p>当对话历史较长且后续查询与对话上下文相关时，此转换器非常有用。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Query query = Query.builder()
+        .text("And what is its second largest city?")
+        .history(new UserMessage("What is the capital of Denmark?"),
+                new AssistantMessage("Copenhagen is the capital of Denmark."))
+        .build();
+
+QueryTransformer queryTransformer = CompressionQueryTransformer.builder()
+        .chatClientBuilder(chatClientBuilder)
+        .build();
+
+Query transformedQuery = queryTransformer.transform(query);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此组件使用的提示可以通过构建器中可用的 <code>promptTemplate()</code> 方法进行自定义。</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_rewritequerytransformer"><a class="anchor" href="#_rewritequerytransformer"></a>RewriteQueryTransformer</h5>
+<div class="paragraph">
+<p><code>RewriteQueryTransformer</code> 使用大语言模型重写用户查询，以便在查询目标系统（如向量存储或网络搜索引擎）时提供更好的结果。</p>
+</div>
+<div class="paragraph">
+<p>当用户查询冗长、歧义或包含可能影响搜索结果质量的不相关信息时，此转换器非常有用。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Query query = new Query("I'm studying machine learning. What is an LLM?");
+
+QueryTransformer queryTransformer = RewriteQueryTransformer.builder()
+        .chatClientBuilder(chatClientBuilder)
+        .build();
+
+Query transformedQuery = queryTransformer.transform(query);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此组件使用的提示可以通过构建器中可用的 <code>promptTemplate()</code> 方法进行自定义。</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_translationquerytransformer"><a class="anchor" href="#_translationquerytransformer"></a>TranslationQueryTransformer</h5>
+<div class="paragraph">
+<p><code>TranslationQueryTransformer</code> 使用大语言模型将查询翻译为嵌入模型支持的目标语言，该嵌入模型用于生成文档嵌入。如果查询已经是目标语言，则原样返回。如果查询的语言未知，也原样返回。</p>
+</div>
+<div class="paragraph">
+<p>当嵌入模型在特定语言上训练而用户查询使用不同语言时，此转换器非常有用。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Query query = new Query("Hvad er Danmarks hovedstad?");
+
+QueryTransformer queryTransformer = TranslationQueryTransformer.builder()
+        .chatClientBuilder(chatClientBuilder)
+        .targetLanguage("english")
+        .build();
+
+Query transformedQuery = queryTransformer.transform(query);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此组件使用的提示可以通过构建器中可用的 <code>promptTemplate()</code> 方法进行自定义。</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_query_expansion"><a class="anchor" href="#_query_expansion"></a>Query Expansion</h4>
+<div class="paragraph">
+<p>一个用于将输入查询扩展为查询列表的组件，通过提供替代查询表述或将复杂问题分解为更简单的子查询来解决查询格式不当等挑战。</p>
+</div>
+<div class="sect4">
+<h5 id="_multiqueryexpander"><a class="anchor" href="#_multiqueryexpander"></a>MultiQueryExpander</h5>
+<div class="paragraph">
+<p><code>MultiQueryExpander</code> 使用大语言模型将查询扩展为多个语义多样的变体，以捕获不同的视角，有助于检索额外的上下文信息并增加找到相关结果的机会。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MultiQueryExpander queryExpander = MultiQueryExpander.builder()
+    .chatClientBuilder(chatClientBuilder)
+    .numberOfQueries(3)
+    .build();
+List&lt;Query&gt; queries = queryExpander.expand(new Query("How to run a Spring Boot app?"));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>默认情况下，<code>MultiQueryExpander</code> 会在扩展查询列表中包含原始查询。你可以通过构建器中的 <code>includeOriginal</code> 方法禁用此行为。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MultiQueryExpander queryExpander = MultiQueryExpander.builder()
+    .chatClientBuilder(chatClientBuilder)
+    .includeOriginal(false)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此组件使用的提示可以通过构建器中可用的 <code>promptTemplate()</code> 方法进行自定义。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_retrieval"><a class="anchor" href="#_retrieval"></a>Retrieval</h3>
+<div class="paragraph">
+<p>Retrieval 模块负责查询数据系统（如向量存储）并检索最相关的文档。</p>
+</div>
+<div class="sect3">
+<h4 id="_document_search"><a class="anchor" href="#_document_search"></a>Document Search</h4>
+<div class="paragraph">
+<p>负责从底层数据源（如搜索引擎、向量存储、数据库或知识图谱）检索 <code>Documents</code> 的组件。</p>
+</div>
+<div class="sect4">
+<h5 id="_vectorstoredocumentretriever"><a class="anchor" href="#_vectorstoredocumentretriever"></a>VectorStoreDocumentRetriever</h5>
+<div class="paragraph">
+<p><code>VectorStoreDocumentRetriever</code> 从向量存储中检索与输入查询语义相似的文档。它支持基于元数据、相似性阈值和 top-k 结果的过滤。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">DocumentRetriever retriever = VectorStoreDocumentRetriever.builder()
+    .vectorStore(vectorStore)
+    .similarityThreshold(0.73)
+    .topK(5)
+    .filterExpression(new FilterExpressionBuilder()
+        .eq("genre", "fairytale")
+        .build())
+    .build();
+List&lt;Document&gt; documents = retriever.retrieve(new Query("What is the main character of the story?"));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>过滤表达式可以是静态的或动态的。对于动态过滤表达式，你可以传递一个 <code>Supplier</code>。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">DocumentRetriever retriever = VectorStoreDocumentRetriever.builder()
+    .vectorStore(vectorStore)
+    .filterExpression(() -&gt; new FilterExpressionBuilder()
+        .eq("tenant", TenantContextHolder.getTenantIdentifier())
+        .build())
+    .build();
+List&lt;Document&gt; documents = retriever.retrieve(new Query("What are the KPIs for the next semester?"));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>你还可以通过 <code>Query</code> API 使用 <code>FILTER_EXPRESSION</code> 参数提供请求特定的过滤表达式。
+如果同时提供了请求特定和检索器特定的过滤表达式，则请求特定的过滤表达式优先。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Query query = Query.builder()
+    .text("Who is Anacletus?")
+    .context(Map.of(VectorStoreDocumentRetriever.FILTER_EXPRESSION, "location == 'Whispering Woods'"))
+    .build();
+List&lt;Document&gt; retrievedDocuments = documentRetriever.retrieve(query);</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_document_join"><a class="anchor" href="#_document_join"></a>Document Join</h4>
+<div class="paragraph">
+<p>一个用于将基于多个查询和多个数据源检索到的文档合并为单一文档集合的组件。在合并过程中，它还可以处理重复文档和互逆排序策略。</p>
+</div>
+<div class="sect4">
+<h5 id="_concatenationdocumentjoiner"><a class="anchor" href="#_concatenationdocumentjoiner"></a>ConcatenationDocumentJoiner</h5>
+<div class="paragraph">
+<p><code>ConcatenationDocumentJoiner</code> 通过将基于多个查询和多个数据源检索到的文档连接到一个单一的文档集合中来合并它们。对于重复文档，保留第一次出现的文档。每个文档的分数保持不变。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Map&lt;Query, List&lt;List&lt;Document&gt;&gt;&gt; documentsForQuery = ...
+DocumentJoiner documentJoiner = new ConcatenationDocumentJoiner();
+List&lt;Document&gt; documents = documentJoiner.join(documentsForQuery);</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_post_retrieval"><a class="anchor" href="#_post_retrieval"></a>Post-Retrieval</h3>
+<div class="paragraph">
+<p>Post-Retrieval 模块负责处理检索到的文档，以实现最佳的生成结果。</p>
+</div>
+<div class="sect3">
+<h4 id="_document_post_processing"><a class="anchor" href="#_document_post_processing"></a>Document Post-Processing</h4>
+<div class="paragraph">
+<p>一个用于根据查询对检索到的文档进行后处理的组件，解决诸如<em>中间丢失</em>、模型的上下文长度限制以及需要减少检索信息中的噪声和冗余等挑战。</p>
+</div>
+<div class="paragraph">
+<p>例如，它可以基于文档与查询的相关性对文档进行排序，删除不相关或冗余的文档，或压缩每个文档的内容以减少噪声和冗余。</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_generation"><a class="anchor" href="#_generation"></a>Generation</h3>
+<div class="paragraph">
+<p>Generation 模块负责基于用户查询和检索到的文档生成最终响应。</p>
+</div>
+<div class="sect3">
+<h4 id="_query_augmentation"><a class="anchor" href="#_query_augmentation"></a>Query Augmentation</h4>
+<div class="paragraph">
+<p>一个用于使用额外数据增强输入查询的组件，有助于为大语言模型提供回答用户查询所需的上下文。</p>
+</div>
+<div class="sect4">
+<h5 id="_contextualqueryaugmenter"><a class="anchor" href="#_contextualqueryaugmenter"></a>ContextualQueryAugmenter</h5>
+<div class="paragraph">
+<p><code>ContextualQueryAugmenter</code> 使用所提供文档内容中的上下文数据来增强用户查询。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">QueryAugmenter queryAugmenter = ContextualQueryAugmenter.builder().build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>默认情况下，<code>ContextualQueryAugmenter</code> 不允许检索到的上下文为空。当出现这种情况时，它会指示模型不要回答用户查询。</p>
+</div>
+<div class="paragraph">
+<p>你可以启用 <code>allowEmptyContext</code> 选项，以允许模型即使在检索到的上下文为空时也能生成响应。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">QueryAugmenter queryAugmenter = ContextualQueryAugmenter.builder()
+        .allowEmptyContext(true)
+        .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此组件使用的提示可以通过构建器中可用的 <code>promptTemplate()</code> 和 <code>emptyContextPromptTemplate()</code> 方法进行自定义。</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp/mcp-annotations-examples.html">MCP Annotations Examples</a></span>
+  <span class="next"><a href="etl-pipeline.html">ETL Pipeline</a></span>
+</nav>
+</article>

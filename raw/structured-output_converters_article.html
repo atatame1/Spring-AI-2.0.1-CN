@@ -1,0 +1,441 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../structured-output.html">Structured Output</a></li>
+      <li><a href="converters.html">Output Converters</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Output Converters</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="../structured-output.html" class="xref page">high-level <code>.entity(&#8230;&#8203;)</code> API</a> is built on top of the <code>StructuredOutputConverter</code> abstraction.
+Most applications never touch it directly.
+Reach for this lower-level API when you need to:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>parse output the built-in converters reject (for example, JSON wrapped in markdown code fences);</p>
+</li>
+<li>
+<p>produce a non-JSON format such as YAML or CSV;</p>
+</li>
+<li>
+<p>use a converter directly against the low-level <a href="../chatmodel.html" class="xref page"><code>ChatModel</code></a> API.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Spring AI <code>Structured Output Converters</code> convert the LLM output into a structured format.
+As shown in the following diagram, this approach operates around the LLM text completion endpoint:</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../../_images/structured-output-architecture.jpg" alt="Structured Output Converter Architecture" width="900">
+</div>
+</div>
+<div class="paragraph">
+<p>The structured output converter plays a role before and after the LLM call.
+Before the call, the converter appends format instructions to the prompt, guiding the model to generate the desired output structure.
+After the call, the converter parses the model&#8217;s text output and maps it into instances of the structured type.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+The <code>StructuredOutputConverter</code> is a best effort to convert the model output into a structured output.
+The AI Model is not guaranteed to return the structured output as requested.
+Consider combining it with <a href="validation.html" class="xref page">schema validation</a> to ensure the model output is as expected.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+The <code>StructuredOutputConverter</code> is not used for LLM <a href="../tools.html" class="xref page">Tool Calling</a>, as this feature inherently provides structured outputs by default.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_structured_output_api"><a class="anchor" href="#_structured_output_api"></a>Structured Output API</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>StructuredOutputConverter</code> interface allows you to obtain structured output, such as mapping the output to a Java class or an array of values from the text-based AI Model output.
+The interface definition is:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface StructuredOutputConverter&lt;T&gt; extends Converter&lt;String, T&gt;, FormatProvider {
+
+    /**
+     * Returns the JSON schema for the structured output of an LLM call,
+     * or NO_JSON_SCHEMA ("") if not available.
+     */
+    default String getJsonSchema() {
+        return NO_JSON_SCHEMA;
+    }
+
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It combines the Spring <a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/convert/converter/Converter.html">Converter&lt;String, T&gt;</a> interface and the <code>FormatProvider</code> interface:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface FormatProvider {
+    String getFormat();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The following diagram shows the data flow when using the structured output API.</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../../_images/structured-output-api.jpg" alt="Structured Output API" width="900">
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>FormatProvider</code> supplies specific formatting guidelines to the AI Model, enabling it to produce text outputs that can be converted into the designated target type <code>T</code> using the <code>Converter</code>.
+Here is an example of such formatting instructions:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>  Your response should be in JSON format.
+  The data structure for the JSON should match this Java class: java.util.HashMap
+  Do not include any explanations, only provide a RFC8259 compliant JSON response following this format without deviation.</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The format instructions are most often appended to the end of the user input using the <a href="../prompt.html#_prompttemplate" class="xref page">PromptTemplate</a> like this:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">    StructuredOutputConverter outputConverter = ...
+    String userInputTemplate = """
+        ... user text input ....
+        {format}
+        """; // user input with a "format" placeholder.
+    Prompt prompt = new Prompt(
+            PromptTemplate.builder()
+                    .template(this.userInputTemplate)
+                    .variables(Map.of(..., "format", this.outputConverter.getFormat())) // replace the "format" placeholder with the converter's format.
+                    .build().createMessage()
+    );</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>Converter&lt;String, T&gt;</code> is responsible for transforming output text from the model into instances of the specified type <code>T</code>.</p>
+</div>
+<div class="sect2">
+<h3 id="_getjsonschema"><a class="anchor" href="#_getjsonschema"></a>The Role of <code>getJsonSchema()</code></h3>
+<div class="paragraph">
+<p>Added in 2.0 as a default method on <code>StructuredOutputConverter</code>, <code>getJsonSchema()</code> is the bridge that lets a converter participate in <a href="native.html" class="xref page"><code>useProviderStructuredOutput()</code></a> and <a href="validation.html" class="xref page"><code>validateSchema()</code></a>.
+Implement it to return your schema (typically by delegating to a <code>BeanOutputConverter</code>) and both switches work; leave it at the default and both switches become no-ops for that converter.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_available_converters"><a class="anchor" href="#_available_converters"></a>Available Converters</h3>
+<div class="paragraph">
+<p>Spring AI provides <code>AbstractConversionServiceOutputConverter</code>, <code>AbstractMessageOutputConverter</code>, <code>BeanOutputConverter</code>, <code>MapOutputConverter</code> and <code>ListOutputConverter</code> implementations:</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../../_images/structured-output-hierarchy4.jpg" alt="Structured Output Class Hierarchy" width="900">
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>AbstractConversionServiceOutputConverter&lt;T&gt;</code> - Offers a pre-configured <a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/convert/support/GenericConversionService.html">GenericConversionService</a> for transforming LLM output into the desired format. No default <code>FormatProvider</code> implementation is provided.</p>
+</li>
+<li>
+<p><code>AbstractMessageOutputConverter&lt;T&gt;</code> - Supplies a pre-configured <a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/jms/support/converter/MessageConverter.html">MessageConverter</a> for converting LLM output into the desired format. No default <code>FormatProvider</code> implementation is provided.</p>
+</li>
+<li>
+<p><code>BeanOutputConverter&lt;T&gt;</code> - Configured with a designated Java class (e.g., Bean) or a <a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/ParameterizedTypeReference.html">ParameterizedTypeReference</a>, this converter employs a <code>FormatProvider</code> implementation that directs the AI Model to produce a JSON response compliant with a <code>DRAFT_2020_12</code> JSON Schema derived from the specified Java class. Subsequently, it utilizes a <code>JsonMapper</code> to deserialize the JSON output into a Java object instance of the target class.</p>
+</li>
+<li>
+<p><code>MapOutputConverter</code> - Extends the functionality of <code>AbstractMessageOutputConverter</code> with a <code>FormatProvider</code> implementation that guides the AI Model to generate an RFC8259 compliant JSON response. Additionally, it incorporates a converter implementation that utilizes the provided <code>MessageConverter</code> to translate the JSON payload into a <code>java.util.Map&lt;String, Object&gt;</code> instance.</p>
+</li>
+<li>
+<p><code>ListOutputConverter</code> - Extends the <code>AbstractConversionServiceOutputConverter</code> and includes a <code>FormatProvider</code> implementation tailored for comma-delimited list output. The converter implementation employs the provided <code>ConversionService</code> to transform the model text output into a <code>java.util.List</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_using_converters"><a class="anchor" href="#_using_converters"></a>Using Converters</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The following sections show how to use the available converters to generate structured outputs.
+Each is shown both with the high-level <code>ChatClient</code> API and the low-level <code>ChatModel</code> API.</p>
+</div>
+<div class="sect2">
+<h3 id="_bean_output_converter"><a class="anchor" href="#_bean_output_converter"></a>Bean Output Converter</h3>
+<div class="paragraph">
+<p>The following example shows how to use <code>BeanOutputConverter</code> to generate the filmography for an actor.</p>
+</div>
+<div class="paragraph">
+<p>The target record representing the actor&#8217;s filmography:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">record ActorsFilms(String actor, List&lt;String&gt; movies) {
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Here is how to apply the <code>BeanOutputConverter</code> using the high-level, fluent <code>ChatClient</code> API:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms actorsFilms = ChatClient.create(chatModel).prompt()
+        .user(u -&gt; u.text("Generate the filmography of 5 movies for {actor}.")
+                    .param("actor", "Tom Hanks"))
+        .call()
+        .entity(ActorsFilms.class);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or using the low-level <code>ChatModel</code> API directly:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">BeanOutputConverter&lt;ActorsFilms&gt; beanOutputConverter =
+    new BeanOutputConverter&lt;&gt;(ActorsFilms.class);
+
+String format = this.beanOutputConverter.getFormat();
+
+String actor = "Tom Hanks";
+
+String template = """
+        Generate the filmography of 5 movies for {actor}.
+        {format}
+        """;
+
+Generation generation = chatModel.call(
+    PromptTemplate.builder().template(this.template).variables(Map.of("actor", this.actor, "format", this.format)).build().create()).getResult();
+
+ActorsFilms actorsFilms = this.beanOutputConverter.convert(this.generation.getOutput().getText());</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_property_ordering_in_generated_schema"><a class="anchor" href="#_property_ordering_in_generated_schema"></a>Property Ordering in Generated Schema</h4>
+<div class="paragraph">
+<p>The <code>BeanOutputConverter</code> supports custom property ordering in the generated JSON schema through the <code>@JsonPropertyOrder</code> annotation.
+This annotation allows you to specify the exact sequence in which properties should appear in the schema, regardless of their declaration order in the class or record.</p>
+</div>
+<div class="paragraph">
+<p>For example, to ensure specific ordering of properties in the <code>ActorsFilms</code> record:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@JsonPropertyOrder({"actor", "movies"})
+record ActorsFilms(String actor, List&lt;String&gt; movies) {}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This annotation works with both records and regular Java classes.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_generic_bean_types"><a class="anchor" href="#_generic_bean_types"></a>Generic Bean Types</h4>
+<div class="paragraph">
+<p>Use the <code>ParameterizedTypeReference</code> constructor to specify a more complex target class structure.
+For example, to represent a list of actors and their filmographies:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;ActorsFilms&gt; actorsFilms = ChatClient.create(chatModel).prompt()
+        .user("Generate the filmography of 5 movies for Tom Hanks and Bill Murray.")
+        .call()
+        .entity(new ParameterizedTypeReference&lt;List&lt;ActorsFilms&gt;&gt;() {});</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or using the low-level <code>ChatModel</code> API directly:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">BeanOutputConverter&lt;List&lt;ActorsFilms&gt;&gt; outputConverter = new BeanOutputConverter&lt;&gt;(
+        new ParameterizedTypeReference&lt;List&lt;ActorsFilms&gt;&gt;() { });
+
+String format = this.outputConverter.getFormat();
+String template = """
+        Generate the filmography of 5 movies for Tom Hanks and Bill Murray.
+        {format}
+        """;
+
+Prompt prompt = PromptTemplate.builder().template(this.template).variables(Map.of("format", this.format)).build().create();
+
+Generation generation = chatModel.call(this.prompt).getResult();
+
+List&lt;ActorsFilms&gt; actorsFilms = this.outputConverter.convert(this.generation.getOutput().getText());</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_map_output_converter"><a class="anchor" href="#_map_output_converter"></a>Map Output Converter</h3>
+<div class="paragraph">
+<p>The following snippet shows how to use <code>MapOutputConverter</code> to convert the model output to a list of numbers in a map.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Map&lt;String, Object&gt; result = ChatClient.create(chatModel).prompt()
+        .user(u -&gt; u.text("Provide me a List of {subject}")
+                    .param("subject", "an array of numbers from 1 to 9 under they key name 'numbers'"))
+        .call()
+        .entity(new ParameterizedTypeReference&lt;Map&lt;String, Object&gt;&gt;() {});</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or using the low-level <code>ChatModel</code> API directly:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MapOutputConverter mapOutputConverter = new MapOutputConverter();
+
+String format = this.mapOutputConverter.getFormat();
+String template = """
+        Provide me a List of {subject}
+        {format}
+        """;
+
+Prompt prompt = PromptTemplate.builder().template(this.template)
+.variables(Map.of("subject", "an array of numbers from 1 to 9 under they key name 'numbers'", "format", this.format)).build().create();
+
+Generation generation = chatModel.call(this.prompt).getResult();
+
+Map&lt;String, Object&gt; result = this.mapOutputConverter.convert(this.generation.getOutput().getText());</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_list_output_converter"><a class="anchor" href="#_list_output_converter"></a>List Output Converter</h3>
+<div class="paragraph">
+<p>The following snippet shows how to use <code>ListOutputConverter</code> to convert the model output into a list of ice cream flavors.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;String&gt; flavors = ChatClient.create(chatModel).prompt()
+                .user(u -&gt; u.text("List five {subject}")
+                            .param("subject", "ice cream flavors"))
+                .call()
+                .entity(new ListOutputConverter(new DefaultConversionService()));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or using the low-level <code>ChatModel</code> API directly:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ListOutputConverter listOutputConverter = new ListOutputConverter(new DefaultConversionService());
+
+String format = this.listOutputConverter.getFormat();
+String template = """
+        List five {subject}
+        {format}
+        """;
+
+Prompt prompt = PromptTemplate.builder().template(this.template).variables(Map.of("subject", "ice cream flavors", "format", this.format)).build().create();
+
+Generation generation = this.chatModel.call(this.prompt).getResult();
+
+List&lt;String&gt; list = this.listOutputConverter.convert(this.generation.getOutput().getText());</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_custom_converters"><a class="anchor" href="#_custom_converters"></a>Custom Converters</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The built-in <code>BeanOutputConverter</code> is strict: it expects the model&#8217;s response to be parseable JSON, full stop.
+But models often wrap their JSON in markdown code fences:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">Here's the filmography:
+```json
+{ "actor": "Tom Hanks", "movies": ["Forrest Gump", "Cast Away"] }
+```</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>BeanOutputConverter</code> will throw on the first <code>H</code> of "Here&#8217;s".
+The common fix is a custom converter that strips fences and extracts the JSON before delegating to the default parser:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class LenientJsonOutputConverter&lt;T&gt; implements StructuredOutputConverter&lt;T&gt; {
+
+    private static final Pattern FENCE = Pattern.compile("```(?:json)?\\s*([\\s\\S]*?)```");
+
+    private final BeanOutputConverter&lt;T&gt; delegate;
+
+    public LenientJsonOutputConverter(Class&lt;T&gt; targetType) {
+        this.delegate = new BeanOutputConverter&lt;&gt;(targetType);
+    }
+
+    @Override public String getFormat()     { return delegate.getFormat(); }
+    @Override public String getJsonSchema() { return delegate.getJsonSchema(); }
+
+    @Override
+    public T convert(String source) {
+        var matcher = FENCE.matcher(source);
+        String json = matcher.find() ? matcher.group(1).trim() : source.trim();
+        return delegate.convert(json);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Pass it to <code>.entity(&#8230;&#8203;)</code> instead of a <code>Class</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms films = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(new LenientJsonOutputConverter&lt;&gt;(ActorsFilms.class));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Because this converter delegates <code>getJsonSchema()</code> to the underlying <code>BeanOutputConverter</code>, both reliability switches still work&#8201;&#8212;&#8201;<a href="validation.html" class="xref page"><code>validateSchema()</code></a> and <a href="native.html" class="xref page"><code>useProviderStructuredOutput()</code></a> operate against the same schema the default converter would use.
+See <a href="#_getjsonschema">The Role of <code>getJsonSchema()</code></a>.</p>
+</div>
+<div class="sect2">
+<h3 id="_non_json_formats"><a class="anchor" href="#_non_json_formats"></a>Non-JSON Formats</h3>
+<div class="paragraph">
+<p>For formats outside JSON&#8217;s reach&#8201;&#8212;&#8201;YAML for config generators, CSV for data extraction&#8201;&#8212;&#8201;implement <code>StructuredOutputConverter</code> from scratch: write your own <code>getFormat()</code> prompt and your own <code>convert(&#8230;&#8203;)</code> parser.
+Leave <code>getJsonSchema()</code> at its default, and both reliability switches sit out&#8201;&#8212;&#8201;the prompt-based path runs as it does for the built-ins.</p>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="native.html">Provider-Native Structured Output</a></span>
+  <span class="next"><a href="../multimodality.html">Multimodality</a></span>
+</nav>
+</article>

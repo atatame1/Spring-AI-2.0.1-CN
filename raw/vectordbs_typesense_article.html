@@ -1,0 +1,402 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../vectordbs.html">Vector Databases</a></li>
+      <li><a href="typesense.html">Typesense</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Typesense</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section walks you through setting up <code>TypesenseVectorStore</code> to store document embeddings and perform similarity searches.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://typesense.org">Typesense</a> is an open source typo tolerant search engine that is optimized for instant sub-50ms searches while providing an intuitive developer experience. It provides vector search capabilities that allow you to store and query high-dimensional vectors alongside your regular search data.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>A running Typesense instance. The following options are available:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://typesense.org/docs/guide/install-typesense.html">Typesense Cloud</a> (recommended)</p>
+</li>
+<li>
+<p><a href="https://hub.docker.com/r/typesense/typesense/">Docker</a> image <em>typesense/typesense:latest</em></p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>If required, an API key for the <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> to generate the embeddings stored by the <code>TypesenseVectorStore</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the Typesense Vector Store.
+To enable it add the following dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-typesense&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-typesense'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Please have a look at the list of <a href="#_configuration_properties">configuration parameters</a> for the vector store to learn about the default values and configuration options.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#artifact-repositories" class="xref page">Artifact Repositories</a> section to add Maven Central and/or Snapshot Repositories to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The vector store implementation can initialize the requisite schema for you but you must opt-in by setting <code>&#8230;&#8203;initialize-schema=true</code> in the <code>application.properties</code> file.</p>
+</div>
+<div class="paragraph">
+<p>Additionally you will need a configured <code>EmbeddingModel</code> bean. Refer to the <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> section for more information.</p>
+</div>
+<div class="paragraph">
+<p>Now you can auto-wire the <code>TypesenseVectorStore</code> as a vector store in your application:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired VectorStore vectorStore;
+
+// ...
+
+List&lt;Document&gt; documents = List.of(
+    new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
+    new Document("The World is Big and Salvation Lurks Around the Corner"),
+    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
+
+// Add the documents to Typesense
+vectorStore.add(documents);
+
+// Retrieve documents similar to a query
+List&lt;Document&gt; results = vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h3>
+<div class="paragraph">
+<p>To connect to Typesense and use the <code>TypesenseVectorStore</code> you need to provide access details for your instance.
+A simple configuration can be provided via Spring Boot&#8217;s <code>application.yml</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    vectorstore:
+      typesense:
+        initialize-schema: true
+        collection-name: vector_store
+        embedding-dimension: 1536
+        client:
+          protocol: http
+          host: localhost
+          port: 8108
+          api-key: xyz</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Properties starting with <code>spring.ai.vectorstore.typesense.*</code> are used to configure the <code>TypesenseVectorStore</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.typesense.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to initialize the required schema</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.typesense.collection-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the collection to store vectors</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>vector_store</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.typesense.embedding-dimension</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The number of dimensions in the vector</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1536</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.typesense.client.protocol</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP Protocol</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>http</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.typesense.client.host</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Hostname</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>localhost</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.typesense.client.port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Port</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>8108</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.typesense.client.api-key</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">API Key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>xyz</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Instead of using the Spring Boot auto-configuration you can manually configure the Typesense vector store. For this you need to add the <code>spring-ai-typesense-store</code> to your project:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-typesense-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-typesense-store'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Create a Typesense <code>Client</code> bean:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public Client typesenseClient() {
+    List&lt;Node&gt; nodes = new ArrayList&lt;&gt;();
+    nodes.add(new Node("http", "localhost", "8108"));
+    Configuration configuration = new Configuration(nodes, Duration.ofSeconds(5), "xyz");
+    return new Client(configuration);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then create the <code>TypesenseVectorStore</code> bean using the builder pattern:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(Client client, EmbeddingModel embeddingModel) {
+    return TypesenseVectorStore.builder(client, embeddingModel)
+        .collectionName("custom_vectors")     // Optional: defaults to "vector_store"
+        .embeddingDimension(1536)            // Optional: defaults to 1536
+        .initializeSchema(true)              // Optional: defaults to false
+        .batchingStrategy(new TokenCountBatchingStrategy()) // Optional: defaults to TokenCountBatchingStrategy
+        .build();
+}
+
+// This can be any EmbeddingModel implementation
+@Bean
+public EmbeddingModel embeddingModel() {
+    return new OpenAiEmbeddingModel(OpenAiEmbeddingOptions.builder().apiKey(System.getenv("OPENAI_API_KEY")).build());
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>Metadata Filtering</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can leverage the generic portable <a href="../vectordbs.html#metadata-filters" class="xref page">metadata filters</a> with Typesense store as well.</p>
+</div>
+<div class="paragraph">
+<p>For example you can use either the text expression language:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(
+    SearchRequest.builder()
+        .query("The World")
+        .topK(TOP_K)
+        .similarityThreshold(SIMILARITY_THRESHOLD)
+        .filterExpression("country in ['UK', 'NL'] &amp;&amp; year &gt;= 2020").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or programmatically using the <code>Filter.Expression</code> DSL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+    .query("The World")
+    .topK(TOP_K)
+    .similarityThreshold(SIMILARITY_THRESHOLD)
+    .filterExpression(b.and(
+        b.in("country", "UK", "NL"),
+        b.gte("year", 2020)).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Those (portable) filter expressions get automatically converted into <a href="https://typesense.org/docs/0.24.0/api/search.html#filter-parameters">Typesense Search Filters</a>.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>For example this portable filter expression:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">country in ['UK', 'NL'] &amp;&amp; year &gt;= 2020</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>is converted into the proprietary Typesense filter format:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">country: ['UK', 'NL'] &amp;&amp; year: &gt;=2020</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>If you are not retrieving the documents in the expected order or the search results are not as expected, check the embedding model you are using.</p>
+</div>
+<div class="paragraph">
+<p>Embedding models can have a significant impact on the search results (i.e. make sure if your data is in Spanish to use a Spanish or multilingual embedding model).</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>Accessing the Native Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Typesense Vector Store implementation provides access to the underlying native Typesense client (<code>Client</code>) through the <code>getNativeClient()</code> method:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">TypesenseVectorStore vectorStore = context.getBean(TypesenseVectorStore.class);
+Optional&lt;Client&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    Client client = nativeClient.get();
+    // Use the native client for Typesense-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The native client gives you access to Typesense-specific features and operations that might not be exposed through the <code>VectorStore</code> interface.</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="redis.html">Redis</a></span>
+  <span class="next"><a href="weaviate.html">Weaviate</a></span>
+</nav>
+</article>

@@ -1,0 +1,540 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="mcp-overview.html">Model Context Protocol (MCP)</a></li>
+      <li><a href="mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">MCP Server Boot Starter</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://modelcontextprotocol.io/docs/learn/server-concepts">Model Context Protocol (MCP) Servers</a> are programs that expose specific capabilities to AI applications through standardized protocol interfaces.
+Each server provides focused functionality for a particular domain.</p>
+</div>
+<div class="paragraph">
+<p>The Spring AI MCP Server Boot Starters provide auto-configuration for setting up <a href="https://modelcontextprotocol.io/docs/learn/server-concepts">MCP Servers</a> in Spring Boot applications.
+They enable seamless integration of MCP server capabilities with Spring Boot&#8217;s auto-configuration system.</p>
+</div>
+<div class="paragraph">
+<p>The MCP Server Boot Starters offer:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Automatic configuration of MCP server components, including tools, resources, and prompts</p>
+</li>
+<li>
+<p>Support for different MCP protocol versions, including STDIO, SSE, Streamable-HTTP, and stateless servers</p>
+</li>
+<li>
+<p>Support for both synchronous and asynchronous operation modes</p>
+</li>
+<li>
+<p>Multiple transport layer options</p>
+</li>
+<li>
+<p>Flexible tool, resource, and prompt specification</p>
+</li>
+<li>
+<p>Change notification capabilities</p>
+</li>
+<li>
+<p><a href="mcp-annotations-server.html" class="xref page">Annotation-based server development</a> with automatic bean scanning and registration</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The HTTP-based server transports (SSE, Streamable-HTTP, and Stateless) expose an unauthenticated JSON-RPC endpoint by default.
+The starters do not apply any authentication or authorization on their own, so any client that can reach the endpoint can list and invoke every registered tool, resource, and prompt.
+Before exposing an MCP server beyond localhost, you must place a security boundary in front of it.
+See <a href="#securing-the-mcp-server">Securing the MCP Server</a> for details.</p>
+</div>
+<div class="paragraph">
+<p>This does not apply to the <code>STDIO</code> transport, which runs in-process and is not network-accessible.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_server_boot_starters"><a class="anchor" href="#_mcp_server_boot_starters"></a>MCP Server Boot Starters</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP Servers support multiple protocol and transport mechanisms.
+Use the dedicated starter and the correct <code>spring.ai.mcp.server.protocol</code> property to configure your server:</p>
+</div>
+<div class="sect2">
+<h3 id="_stdio"><a class="anchor" href="#_stdio"></a>STDIO</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Server Type</th>
+<th class="tableblock halign-left valign-top">Dependency</th>
+<th class="tableblock halign-left valign-top">Property</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stdio-sse-server-boot-starter-docs.html" class="xref page">Standard Input/Output (STDIO)</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.stdio=true</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_webmvc"><a class="anchor" href="#_webmvc"></a>WebMVC</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Server Type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Dependency</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stdio-sse-server-boot-starter-docs.html#<em>sse_webmvc_server" class="xref page">SSE WebMVC</a> _(deprecated since 2.0.0, use STREAMABLE instead)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webmvc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=SSE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-streamable-http-server-boot-starter-docs.html#_streamable_http_webmvc_server" class="xref page">Streamable-HTTP WebMVC</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webmvc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STREAMABLE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stateless-server-boot-starter-docs.html#_stateless_webmvc_server" class="xref page">Stateless WebMVC</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webmvc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STATELESS</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_webflux_reactive"><a class="anchor" href="#_webflux_reactive"></a>WebFlux (Reactive)</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Server Type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Dependency</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stdio-sse-server-boot-starter-docs.html#<em>sse_webflux_server" class="xref page">SSE WebFlux</a> _(deprecated since 2.0.0, use STREAMABLE instead)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webflux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=SSE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-streamable-http-server-boot-starter-docs.html#_streamable_http_webflux_server" class="xref page">Streamable-HTTP WebFlux</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webflux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STREAMABLE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stateless-server-boot-starter-docs.html#_stateless_webflux_server" class="xref page">Stateless WebFlux</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webflux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STATELESS</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_server_capabilities"><a class="anchor" href="#_server_capabilities"></a>Server Capabilities</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Depending on the server and transport types, MCP Servers can support various capabilities, such as:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Tools</strong> - Allows servers to expose tools that can be invoked by language models</p>
+</li>
+<li>
+<p><strong>Resources</strong> - Provides a standardized way for servers to expose resources to clients</p>
+</li>
+<li>
+<p><strong>Prompts</strong> - Provides a standardized way for servers to expose prompt templates to clients</p>
+</li>
+<li>
+<p><strong>Utility/Completions</strong> - Provides a standardized way for servers to offer argument autocompletion suggestions for prompts and resource URIs</p>
+</li>
+<li>
+<p><strong>Utility/Logging</strong> - Provides a standardized way for servers to send structured log messages to clients</p>
+</li>
+<li>
+<p><strong>Utility/Progress</strong> - Optional progress tracking for long-running operations through notification messages</p>
+</li>
+<li>
+<p><strong>Utility/Ping</strong> - Optional health check mechanism for the server to report its status</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>All capabilities are enabled by default. Disabling a capability will prevent the server from registering and exposing the corresponding features to clients.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_server_protocols"><a class="anchor" href="#_server_protocols"></a>Server Protocols</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP provides several protocol types including:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp-stdio-sse-server-boot-starter-docs.html" class="xref page"><strong>STDIO</strong></a> - In process (e.g. server runs inside the host application) protocol. Communication is over standard in and standard out. To enable the <code>STDIO</code> set <code>spring.ai.mcp.server.stdio=true</code>.</p>
+</li>
+<li>
+<p><a href="mcp-stdio-sse-server-boot-starter-docs.html#_sse_webmvc_server" class="xref page"><strong>SSE</strong></a> - Server-sent events protocol for real-time updates. The server operates as an independent process that can handle multiple client connections.</p>
+</li>
+<li>
+<p><a href="mcp-streamable-http-server-boot-starter-docs.html" class="xref page"><strong>Streamable-HTTP</strong></a> - The <a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http">Streamable HTTP transport</a> allows MCP servers to operate as independent processes that can handle multiple client connections using HTTP POST and GET requests, with optional Server-Sent Events (SSE) streaming for multiple server messages. It replaces the SSE transport. To enable the <code>STREAMABLE</code> protocol, set <code>spring.ai.mcp.server.protocol=STREAMABLE</code>.</p>
+</li>
+<li>
+<p><a href="mcp-stateless-server-boot-starter-docs.html" class="xref page"><strong>Stateless</strong></a> - Stateless MCP servers are designed for simplified deployments where session state is not maintained between requests.
+They are ideal for microservices architectures and cloud-native deployments. To enable the <code>STATELESS</code> protocol, set <code>spring.ai.mcp.server.protocol=STATELESS</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="securing-the-mcp-server"><a class="anchor" href="#securing-the-mcp-server"></a>Securing the MCP Server</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The MCP server transports are intentionally authentication-agnostic: the auto-configuration wires up the endpoint but does not enforce authentication or authorization.
+As with any other Spring web endpoint, securing an HTTP-based MCP server (SSE, Streamable-HTTP, or Stateless) is the responsibility of a dedicated security layer that you add in front of it — it is not provided by the transport.
+Examples of security libraries are Spring Security and <a href="https://github.com/spring-ai-community/mcp-security">MCP Security</a></p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+With the default configuration the MCP endpoint (<code>POST /mcp</code> by default) accepts all requests, allowing any network-accessible client to enumerate and invoke your registered tools, resources, and prompts without credentials.
+Treat the registration of a tool, resource, or prompt as a decision to expose it, and secure the endpoint before deploying beyond localhost.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_syncasync_server_api_options"><a class="anchor" href="#_syncasync_server_api_options"></a>Sync/Async Server API Options</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The MCP Server API supports imperative (i.e. synchronous) and reactive (e.g. asynchronous) programming models.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Synchronous Server</strong> - The default server type implemented using <code>McpSyncServer</code>.
+It is designed for straightforward request-response patterns in your applications.
+To enable this server type, set <code>spring.ai.mcp.server.type=SYNC</code> in your configuration.
+When activated, it automatically handles the configuration of synchronous tool specifications.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>NOTE:</strong> The SYNC server will register only synchronous MCP annotated methods. Asynchronous methods will be ignored.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Asynchronous Server</strong> - The asynchronous server implementation uses <code>McpAsyncServer</code> and is optimized for non-blocking operations.
+To enable this server type, configure your application with <code>spring.ai.mcp.server.type=ASYNC</code>.
+This server type automatically sets up asynchronous tool specifications with built-in Project Reactor support.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>NOTE:</strong> The ASYNC server will register only asynchronous MCP annotated methods. Synchronous methods will be ignored.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_server_annotations"><a class="anchor" href="#_mcp_server_annotations"></a>MCP Server Annotations</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The MCP Server Boot Starters provide comprehensive support for annotation-based server development, allowing you to create MCP servers using declarative Java annotations instead of manual configuration.</p>
+</div>
+<div class="sect2">
+<h3 id="_key_annotations"><a class="anchor" href="#_key_annotations"></a>Key Annotations</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong><a href="mcp-annotations-server.html#_mcptool" class="xref page">@McpTool</a></strong> - Mark methods as MCP tools with automatic JSON schema generation</p>
+</li>
+<li>
+<p><strong><a href="mcp-annotations-server.html#_mcpresource" class="xref page">@McpResource</a></strong> - Provide access to resources via URI templates</p>
+</li>
+<li>
+<p><strong><a href="mcp-annotations-server.html#_mcpprompt" class="xref page">@McpPrompt</a></strong> - Generate prompt messages for AI interactions</p>
+</li>
+<li>
+<p><strong><a href="mcp-annotations-server.html#_mcpcomplete" class="xref page">@McpComplete</a></strong> - Provide auto-completion functionality for prompts</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_special_parameters"><a class="anchor" href="#_special_parameters"></a>Special Parameters</h3>
+<div class="paragraph">
+<p>The annotation system supports <a href="mcp-annotations-special-params.html" class="xref page">special parameter types</a> that provide additional context:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong><code>McpMeta</code></strong> - Access metadata from MCP requests</p>
+</li>
+<li>
+<p><strong><code>@McpProgressToken</code></strong> - Receive progress tokens for long-running operations</p>
+</li>
+<li>
+<p><strong><code>McpSyncServerExchange</code>/<code>McpAsyncServerExchange</code></strong> - Full server context for advanced operations</p>
+</li>
+<li>
+<p><strong><code>McpTransportContext</code></strong> - Lightweight context for stateless operations</p>
+</li>
+<li>
+<p><strong><code>CallToolRequest</code></strong> - Dynamic schema support for flexible tools</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_simple_example"><a class="anchor" href="#_simple_example"></a>Simple Example</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CalculatorTools {
+
+    @McpTool(name = "add", description = "Add two numbers together")
+    public int add(
+            @McpToolParam(description = "First number", required = true) int a,
+            @McpToolParam(description = "Second number", required = true) int b) {
+        return a + b;
+    }
+
+    @McpResource(uri = "config://{key}", name = "Configuration")
+    public String getConfig(String key) {
+        return configData.get(key);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_adding_data_to_mcptransportcontext"><a class="anchor" href="#_adding_data_to_mcptransportcontext"></a>Adding data to McpTransportContext</h3>
+<div class="paragraph">
+<p>By default, the <code>McpTransportContext</code> is empty (<code>McpTransportContext.EMPTY</code>).
+This is by design, to keep the MCP server transport-agnostic.</p>
+</div>
+<div class="paragraph">
+<p>If you need transport-specific metadata (for example, HTTP headers, remote host, etc) in your tools,
+configure a <code>TransportContextExtractor</code> on your transport provider.</p>
+</div>
+<div class="paragraph">
+<p>For WebMVC:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public WebMvcStreamableServerTransportProvider transport() {
+    return WebMvcStreamableServerTransportProvider.builder()
+        .contextExtractor(serverRequest -&gt; {
+            String authorization = serverRequest.headers().firstHeader("Authorization");
+            return McpTransportContext.create(Map.of("authorization", authorization));
+        })
+        .build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For WebFlux (reactive):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public WebFluxStreamableServerTransportProvider transport() {
+    return WebFluxStreamableServerTransportProvider.builder()
+        .contextExtractor(serverRequest -&gt; {
+            String authorization = serverRequest.headers().firstHeader("Authorization");
+            return McpTransportContext.create(Map.of("authorization", authorization));
+        })
+        .build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Once configured, access the context via <code>McpSyncRequestContext</code> (or <code>McpAsyncRequestContext</code>) in your tool.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool
+public String accessProtectedResource(McpSyncRequestContext requestContext) {
+    McpTransportContext context = requestContext.transportContext();
+    String authorization = (String) context.get("authorization");
+
+    return "Successfully accessed protected resource.";
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-Configuration</h3>
+<div class="paragraph">
+<p>With Spring Boot auto-configuration, annotated beans are automatically detected and registered:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@SpringBootApplication
+public class McpServerApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(McpServerApplication.class, args);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The auto-configuration will:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Scan for beans with MCP annotations</p>
+</li>
+<li>
+<p>Create appropriate specifications</p>
+</li>
+<li>
+<p>Register them with the MCP server</p>
+</li>
+<li>
+<p>Handle both sync and async implementations based on configuration</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h3>
+<div class="paragraph">
+<p>Configure the server annotation scanner:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      server:
+        type: SYNC  # or ASYNC
+        annotation-scanner:
+          enabled: true</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>Additional Resources</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp-annotations-server.html" class="xref page">Server Annotations Reference</a> - Complete guide to server annotations</p>
+</li>
+<li>
+<p><a href="mcp-annotations-special-params.html" class="xref page">Special Parameters</a> - Advanced parameter injection</p>
+</li>
+<li>
+<p><a href="mcp-annotations-examples.html" class="xref page">Examples</a> - Comprehensive examples and use cases</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_example_applications"><a class="anchor" href="#_example_applications"></a>Example Applications</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/weather/starter-webflux-server">Weather Server (SSE WebFlux)</a> - Spring AI MCP Server Boot Starter with WebFlux transport</p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/weather/starter-stdio-server">Weather Server (STDIO)</a> - Spring AI MCP Server Boot Starter with STDIO transport</p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/weather/manual-webflux-server">Weather Server Manual Configuration</a> - Spring AI MCP Server Boot Starter that doesn&#8217;t use auto-configuration but uses the Java SDK to configure the server manually</p>
+</li>
+<li>
+<p>Streamable-HTTP WebFlux/WebMVC Example - TODO</p>
+</li>
+<li>
+<p>Stateless WebFlux/WebMVC Example - TODO</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources_2"><a class="anchor" href="#_additional_resources_2"></a>Additional Resources</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp-annotations-server.html" class="xref page">MCP Server Annotations</a> - Declarative server development with annotations</p>
+</li>
+<li>
+<p><a href="mcp-annotations-special-params.html" class="xref page">Special Parameters</a> - Advanced parameter injection and context access</p>
+</li>
+<li>
+<p><a href="mcp-annotations-examples.html" class="xref page">MCP Annotations Examples</a> - Comprehensive examples and use cases</p>
+</li>
+<li>
+<p><a href="https://docs.spring.io/spring-ai/reference/">Spring AI Documentation</a></p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification">Model Context Protocol Specification</a></p>
+</li>
+<li>
+<p><a href="https://docs.spring.io/spring-boot/docs/current/reference/html/features.html#features.developing-auto-configuration">Spring Boot Auto-configuration</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a></span>
+  <span class="next"><a href="mcp-stdio-sse-server-boot-starter-docs.html">STDIO and SSE MCP Servers</a></span>
+</nav>
+</article>

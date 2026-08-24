@@ -1,0 +1,3238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anthropic :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children expanded" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item is-current-page expanded" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">Anthropic 聊天</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 通过官方 <a href="https://github.com/anthropics/anthropic-sdk-java">Anthropic Java SDK</a> 支持 Anthropic 的 Claude 模型，提供通过 Anthropic API 访问 Claude 的能力。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前提条件</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>在 <a href="https://console.anthropic.com/">Anthropic 控制台</a> 创建账户，并在 <a href="https://console.anthropic.com/settings/keys">API 密钥页面</a> 生成 API 密钥。</p>
+</div>
+<div class="sect2">
+<h3 id="_add_repositories_and_bom"><a class="anchor" href="#_add_repositories_and_bom"></a>添加仓库和 BOM</h3>
+<div class="paragraph">
+<p>Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅 <a href="getting-started.html#artifact-repositories" class="xref page">构件仓库</a> 部分，将这些仓库添加到您的构建系统中。</p>
+</div>
+<div class="paragraph">
+<p>为了帮助管理依赖，Spring AI 提供了 BOM（物料清单），以确保在整个项目中使用一致的 Spring AI 版本。请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 部分，将 Spring AI BOM 添加到您的构建系统中。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring Boot 自动配置可通过 <code>spring-ai-starter-model-anthropic</code> 启动器使用。</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="paragraph">
+<p>将其添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-anthropic&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="paragraph">
+<p>或添加到 Gradle <code>build.gradle</code> 构建文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-anthropic'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 部分，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>配置属性</h3>
+<div class="paragraph">
+<p>使用 <code>spring.ai.anthropic.*</code> 属性配置 Anthropic 连接和聊天选项：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.api-key</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Anthropic API 密钥</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.base-url</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">API 基础 URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code><a href="https://api.anthropic.com" class="bare">api.anthropic.com</a></code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启动时内置到共享 HTTP 客户端中的构造时默认超时时间。
+可通过在 <code>ChatClient</code> 上设置的 <code>AnthropicChatOptions.timeout()</code> 或按请求的提示选项在每次调用时覆盖。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>60s</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.max-retries</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">失败请求的最大重试次数</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>2</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.custom-headers.*</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">添加到所有 Anthropic 客户端请求的自定义 HTTP 头</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.model</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>claude-haiku-4-5</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.max-tokens</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">最大 token 数</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>4096</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.temperature</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">采样温度</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.top-p</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Top-p 采样</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.top-k</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Top-k 采样</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.cache-options.strategy</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">使用的缓存策略</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NONE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.cache-options.multi-block-system-caching</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">为每条系统消息使用单独的块</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.http-headers</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">传递给单个 API 调用的按请求 HTTP 头。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.inference-geo</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">请求处理的地理区域（<code>us</code> 或 <code>eu</code>）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.web-search-tool.max-uses</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">每次请求的最大网络搜索次数</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.web-search-tool.allowed-domains</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">限制搜索结果的域名逗号分隔列表</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.web-search-tool.blocked-domains</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">从搜索结果中排除的域名逗号分隔列表</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.web-search-tool.user-location.city</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于本地化搜索结果的城市</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.web-search-tool.user-location.country</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ISO 3166-1 alpha-2 国家代码</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.web-search-tool.user-location.region</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">地区或州</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.web-search-tool.user-location.timezone</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IANA 时区标识符</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.anthropic.chat.service-tier</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">容量路由：<code>auto</code>（如果可用则使用优先级）或 <code>standard_only</code>（始终使用标准容量）。参见 <a href="https://docs.claude.com/en/api/service-tiers">服务层级</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-anthropic/src/main/java/org/springframework/ai/anthropic/AnthropicChatModel.java">AnthropicChatModel</a> 实现了 <code>ChatModel</code> 接口，并使用官方 Anthropic Java SDK 连接到 Claude。</p>
+</div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="paragraph">
+<p>将 <code>spring-ai-anthropic</code> 依赖添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-anthropic&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="paragraph">
+<p>或添加到 Gradle <code>build.gradle</code> 构建文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-anthropic'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 部分，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_authentication"><a class="anchor" href="#_authentication"></a>身份验证</h3>
+<div class="paragraph">
+<p>通过编程方式或环境变量配置您的 API 密钥：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatOptions = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-20250514")
+    .maxTokens(1024)
+    .apiKey(System.getenv("ANTHROPIC_API_KEY"))
+    .build();
+
+var chatModel = AnthropicChatModel.builder()
+    .options(chatOptions)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或设置环境变量，让 SDK 自动检测：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">export ANTHROPIC_API_KEY=&lt;your-api-key&gt;</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// API key will be detected from ANTHROPIC_API_KEY environment variable
+var chatModel = AnthropicChatModel.builder()
+    .options(AnthropicChatOptions.builder()
+        .model("claude-sonnet-4-20250514")
+        .maxTokens(1024)
+        .build())
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_basic_usage"><a class="anchor" href="#_basic_usage"></a>基本用法</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt("Generate the names of 5 famous pirates."));
+
+// Or with streaming responses
+Flux&lt;ChatResponse&gt; stream = chatModel.stream(
+    new Prompt("Generate the names of 5 famous pirates."));</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="chat-options"><a class="anchor" href="#chat-options"></a>运行时选项</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-anthropic/src/main/java/org/springframework/ai/anthropic/AnthropicChatOptions.java">AnthropicChatOptions.java</a> 类提供了模型配置，如使用的模型、温度、最大 token 数等。</p>
+</div>
+<div class="paragraph">
+<p>启动时，使用 <code>AnthropicChatModel.builder().defaultOptions(options).build()</code> 构造函数配置默认选项。</p>
+</div>
+<div class="paragraph">
+<p>运行时，您可以通过在 <code>Prompt</code> 调用中添加新的请求特定选项来覆盖默认选项。
+例如，覆盖特定请求的默认模型和温度：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate the names of 5 famous pirates.",
+        AnthropicChatOptions.builder()
+            .model("claude-sonnet-4-20250514")
+            .temperature(0.4)
+        .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_chat_options"><a class="anchor" href="#_chat_options"></a>聊天选项</h3>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">选项</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的 Claude 模型名称。模型包括：<code>claude-sonnet-4-20250514</code>、<code>claude-opus-4-20250514</code>、<code>claude-3-5-sonnet-20241022</code>、<code>claude-3-5-haiku-20241022</code> 等。参见 <a href="https://docs.anthropic.com/en/docs/about-claude/models">Claude 模型</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>claude-sonnet-4-20250514</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">maxTokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">响应中生成的最大 token 数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4096</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制响应的随机性。较高的值使输出更随机，较低的值使输出更具确定性。范围：0.0-1.0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">topP</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">核采样参数。模型考虑具有 top_p 概率质量的 token。<strong>仅支持 Claude Opus 4.6 及更早版本的模型。Anthropic 已在 Claude Opus 4.6 之后发布的模型（如 <code>claude-opus-4-7</code>）中弃用此参数；<code>&lt; 0.99</code> 的值将被 HTTP 400 拒绝，<code>&gt;= 0.99</code> 的值将作为向后兼容的无操作被接受（不应用实际过滤）。</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">topK</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">仅从每个 token 的前 K 个选项中采样。<strong>仅支持 Claude Opus 4.6 及更早版本的模型。Anthropic 已在 Claude Opus 4.6 之后发布的模型（如 <code>claude-opus-4-7</code>）中弃用此参数；在这些模型上任何值都将被 HTTP 400 拒绝。</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">stopSequences</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">将导致模型停止生成的自定义序列。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">apiKey</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于身份验证的 API 密钥。如果未设置，将自动从 <code>ANTHROPIC_API_KEY</code> 环境变量检测。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">baseUrl</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Anthropic API 的基础 URL。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://api.anthropic.com" class="bare">api.anthropic.com</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">按调用的超时覆盖。
+通过 <code>ChatClient.Builder.defaultOptions()</code> 或按请求的 <code>ChatClient.prompt().options(&#8230;&#8203;)</code> 设置时，它仅限制该调用并覆盖 <code>spring.ai.anthropic.timeout</code> 构造时默认值。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">60 秒</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">maxRetries</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">失败请求的最大重试次数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">proxy</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 客户端的代理设置。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">customHeaders</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">包含在所有请求中的自定义 HTTP 头（客户端级别）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">httpHeaders</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">按请求的 HTTP 头。这些通过 <code>MessageCreateParams.putAdditionalHeader()</code> 添加到单个 API 调用。适用于请求级跟踪、测试版 API 头或路由。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cacheOptions</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">配置提示缓存行为的选项。包括缓存策略、多块缓存、TTL 和内容长度要求。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">thinking</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">思考配置。使用便捷构建器 <code>thinkingEnabled(budgetTokens)</code>、<code>thinkingEnabled(budgetTokens, display)</code>、<code>thinkingAdaptive()</code>、<code>thinkingAdaptive(display)</code> 或 <code>thinkingDisabled()</code>，或传递原始 <code>ThinkingConfigParam</code>。<code>display</code> 参数控制思考内容在响应中的显示方式：<code>SUMMARIZED</code>（压缩摘要）或 <code>OMITTED</code>（已编辑，仅签名）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">outputConfig</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">结构化输出（JSON schema）和努力控制的输出配置。使用 <code>outputConfig(OutputConfig)</code> 进行完全控制，或使用便捷方法 <code>outputSchema(String)</code> 和 <code>effort(OutputConfig.Effort)</code>。需要 <code>claude-sonnet-4-6</code> 或更新版本。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">inferenceGeo</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制请求处理的地理区域。支持的值：<code>us</code>、<code>eu</code>。用于数据驻留合规性。可通过 <code>spring.ai.anthropic.chat.inference-geo</code> 配置。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">serviceTier</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制请求的容量路由。使用 <code>MessageCreateParams.ServiceTier.AUTO</code> 机会性地使用优先级容量，或使用 <code>STANDARD_ONLY</code> 始终使用标准容量。参见 <a href="https://docs.claude.com/en/api/service-tiers">服务层级</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_tool_calling_options"><a class="anchor" href="#_tool_calling_options"></a>工具调用选项</h3>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">选项</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">toolChoice</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制模型调用哪个工具（如果有）。使用 <code>ToolChoiceAuto</code>、<code>ToolChoiceAny</code>、<code>ToolChoiceTool</code> 或 <code>ToolChoiceNone</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AUTO</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">toolCallbacks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">注册到模型的工具回调列表。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">disableParallelToolUse</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置为 true 时，模型每次响应最多使用一个工具。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+除了特定于模型的 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-anthropic/src/main/java/org/springframework/ai/anthropic/AnthropicChatOptions.java">AnthropicChatOptions</a>，您还可以使用可移植的 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java">ChatOptions</a> 实例，通过 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java">ChatOptions#builder()</a> 创建。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_rate_limit_metadata"><a class="anchor" href="#_rate_limit_metadata"></a>速率限制元数据</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Anthropic API 在每个响应中都包含<a href="https://docs.anthropic.com/en/api/rate-limits#response-headers">速率限制头信息</a>，报告您当前的请求和令牌预算以及每个窗口的重置时间。
+Spring AI 通过标准的 <code>ChatResponseMetadata#getRateLimit()</code> 访问器暴露此数据，该访问器返回一个由响应头填充的 <code>AnthropicRateLimit</code> 对象。</p>
+</div>
+<div class="paragraph">
+<p>可移植的 <code>RateLimit</code> 接口暴露了请求和令牌两类信息：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(prompt);
+
+RateLimit rateLimit = response.getMetadata().getRateLimit();
+rateLimit.getRequestsLimit();      // overall request ceiling
+rateLimit.getRequestsRemaining();  // requests left in the current window
+rateLimit.getRequestsReset();      // time until the request window resets
+
+rateLimit.getTokensLimit();        // overall token ceiling
+rateLimit.getTokensRemaining();    // tokens left in the current window
+rateLimit.getTokensReset();        // time until the token window resets</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Anthropic 还为输入令牌和输出令牌分别报告了独立的桶。
+这些通过 <code>AnthropicRateLimit</code> 具体类型暴露：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">if (response.getMetadata().getRateLimit() instanceof AnthropicRateLimit anthropic) {
+    anthropic.getInputTokensLimit();
+    anthropic.getInputTokensRemaining();
+    anthropic.getInputTokensReset();
+
+    anthropic.getOutputTokensLimit();
+    anthropic.getOutputTokensRemaining();
+    anthropic.getOutputTokensReset();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果 Anthropic 在给定响应上未返回任何速率限制头信息，<code>getRateLimit()</code> 将返回一个 <code>EmptyRateLimit</code> 实例，这与其他 Spring AI 提供者使用的约定一致。</p>
+</div>
+<div class="paragraph">
+<p>速率限制元数据在同步 <code>call(Prompt)</code> 和流式 <code>stream(Prompt)</code> 路径上都会填充。
+对于流式响应，头信息在流开始时读取一次，并附加到携带最终使用量的响应块上，因此 <code>getRateLimit()</code> 在那里会解析为一个填充的 <code>AnthropicRateLimit</code>。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+要读取响应头信息，流式路径会在 <code>Schedulers.boundedElastic()</code> 工作线程上消费 Anthropic SDK 的阻塞流，因此流式调用会在流的持续时间内持有工作线程。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tool_calling"><a class="anchor" href="#_tool_calling"></a>工具调用</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>AnthropicChatModel</code> 支持工具调用。Claude 可以请求工具执行，但不会自行运行工具——Spring AI 负责处理执行。</p>
+</div>
+<div class="paragraph">
+<p>对于大多数应用，请使用带有自动注册的 <code>ToolCallingAdvisor</code> 的 <code>ChatClient</code>——参见<a href="tools.html" class="xref page">工具调用</a>。如果您需要自行驱动循环的低级控制（例如，将工具调用与<a href="#_prompt_caching">提示缓存</a>结合使用时），请参见<a href="tools_chatmodel-tool-calling.html" class="xref page">ChatModel 工具调用</a>。</p>
+</div>
+<div class="sect2">
+<h3 id="_tool_choice_options"><a class="anchor" href="#_tool_choice_options"></a>工具选择选项</h3>
+<div class="paragraph">
+<p>使用 <code>toolChoice</code> 选项控制 Claude 选择哪个工具：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import com.anthropic.models.messages.ToolChoiceAny;
+import com.anthropic.models.messages.ToolChoiceTool;
+import com.anthropic.models.messages.ToolChoiceNone;
+
+</span><span class="fold-block">// Force Claude to use any available tool
+var options = AnthropicChatOptions.builder()
+    .toolChoice(ToolChoiceAny.builder().build())
+    .toolCallbacks(...)
+    .build();
+
+// Force Claude to use a specific tool
+var options = AnthropicChatOptions.builder()
+    .toolChoice(ToolChoiceTool.builder().name("getCurrentWeather").build())
+    .toolCallbacks(...)
+    .build();
+
+// Prevent tool use entirely
+var options = AnthropicChatOptions.builder()
+    .toolChoice(ToolChoiceNone.builder().build())
+    .toolCallbacks(...)
+    .build();</span></code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Anthropic Java SDK 为常用工具选择提供了便捷的静态工厂方法，可以使您的代码更加简洁：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>ToolChoice.auto()</code> 可以替代 <code>ToolChoice.ofAuto(&#8230;&#8203;)</code>。</p>
+</li>
+<li>
+<p><code>ToolChoice.any()</code> 可以替代 <code>ToolChoice.ofAny(&#8230;&#8203;)</code>。</p>
+</li>
+<li>
+<p><code>ToolChoice.none()</code> 可以替代 <code>ToolChoice.ofNone(&#8230;&#8203;)</code>。</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_streaming"><a class="anchor" href="#_streaming"></a>流式响应</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Anthropic SDK 模块支持同步和流式响应。流式响应允许 Claude 在生成过程中逐步返回结果。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Flux&lt;ChatResponse&gt; stream = chatModel.stream(new Prompt("Tell me a story"));
+
+stream.subscribe(response -&gt; {
+    String content = response.getResult().getOutput().getContent();
+    if (content != null) {
+        System.out.print(content);
+    }
+});</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_extended_thinking"><a class="anchor" href="#_extended_thinking"></a>扩展思维</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Anthropic Claude 模型支持"思维"功能，允许模型在提供最终答案之前展示其推理过程。这对于需要逐步推理的复杂问题特别有用，例如数学、逻辑和分析任务。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>支持的模型</strong></p>
+</div>
+<div class="paragraph">
+<p>以下 Claude 模型支持思维功能：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Claude 4 模型（<code>claude-opus-4-20250514</code>、<code>claude-sonnet-4-20250514</code>）</p>
+</li>
+<li>
+<p>Claude 3.7 Sonnet（<code>claude-3-7-sonnet-20250219</code>）</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>模型能力：</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Claude 3.7 Sonnet</strong>：返回完整的思维输出。</p>
+</li>
+<li>
+<p><strong>Claude 4 模型</strong>：支持摘要思维和增强的工具集成。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>所有支持的模型的 API 请求结构相同，但输出行为有所不同。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_thinking_configuration"><a class="anchor" href="#_thinking_configuration"></a>思维配置</h3>
+<div class="paragraph">
+<p>要启用思维功能，请配置以下内容：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>设置思维预算</strong>：<code>budgetTokens</code> 必须 &gt;= 1024 且小于 <code>maxTokens</code>。</p>
+</li>
+<li>
+<p><strong>将温度设置为 1.0</strong>：启用思维功能时必须设置。</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_convenience_builder_methods"><a class="anchor" href="#_convenience_builder_methods"></a>便捷构建方法</h3>
+<div class="paragraph">
+<p><code>AnthropicChatOptions.Builder</code> 提供了思维配置的便捷方法：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Enable thinking with a specific token budget
+var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-20250514")
+    .temperature(1.0)
+    .maxTokens(16000)
+    .thinkingEnabled(10000L)    // budget must be &gt;= 1024 and &lt; maxTokens
+    .build();
+
+// Let Claude adaptively decide whether to think
+var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-20250514")
+    .thinkingAdaptive()
+    .build();
+
+// Explicitly disable thinking
+var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-20250514")
+    .thinkingDisabled()
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您也可以直接使用原始 SDK 的 <code>ThinkingConfigParam</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import com.anthropic.models.messages.ThinkingConfigParam;
+import com.anthropic.models.messages.ThinkingConfigEnabled;
+
+</span><span class="fold-block">var options = AnthropicChatOptions.builder()
+    .thinking(ThinkingConfigParam.ofEnabled(
+        ThinkingConfigEnabled.builder().budgetTokens(10000L).build()))
+    .build();</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_thinking_display_setting"><a class="anchor" href="#_thinking_display_setting"></a>思维显示设置</h3>
+<div class="paragraph">
+<p>默认情况下，完整的思维输出会在响应中返回。您可以使用 <code>display</code> 参数来控制此行为以减少令牌成本：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong><code>SUMMARIZED</code></strong> — Claude 仍会完整思考，但返回精简摘要而非原始思维链。减少输出令牌的同时仍提供推理洞察。</p>
+</li>
+<li>
+<p><strong><code>OMITTED</code></strong> — 思维过程已执行但从响应中完全删除。仅返回加密签名（多轮连续性所需）。输出令牌成本最低。</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import com.anthropic.models.messages.ThinkingConfigEnabled;
+import com.anthropic.models.messages.ThinkingConfigAdaptive;
+
+</span><span class="fold-block">// Enabled thinking with summarized display
+var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-20250514")
+    .temperature(1.0)
+    .maxTokens(16000)
+    .thinkingEnabled(10000L, ThinkingConfigEnabled.Display.SUMMARIZED)
+    .build();
+
+// Enabled thinking with omitted display
+var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-20250514")
+    .temperature(1.0)
+    .maxTokens(16000)
+    .thinkingEnabled(10000L, ThinkingConfigEnabled.Display.OMITTED)
+    .build();
+
+// Adaptive thinking with summarized display
+var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-20250514")
+    .temperature(1.0)
+    .maxTokens(16000)
+    .thinkingAdaptive(ThinkingConfigAdaptive.Display.SUMMARIZED)
+    .build();</span></code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+显示设置不影响最终答案的质量——无论设置如何，Claude 都会执行相同数量的思维。它仅控制响应中返回的思维内容。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_non_streaming_example"><a class="anchor" href="#_non_streaming_example"></a>非流式示例</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-20250514")
+    .temperature(1.0)
+    .maxTokens(16000)
+    .thinkingEnabled(10000L)
+    .build();
+
+ChatResponse response = chatModel.call(
+    new Prompt("Are there an infinite number of prime numbers such that n mod 4 == 3?", options));
+
+// The response contains multiple generations:
+// - ThinkingBlock generations (with "signature" in metadata)
+// - TextBlock generations (with the final answer)
+for (Generation generation : response.getResults()) {
+    AssistantMessage message = generation.getOutput();
+    if (message.getMetadata().containsKey("signature")) {
+        // This is a thinking block - contains Claude's reasoning
+        System.out.println("Thinking: " + message.getText());
+        System.out.println("Signature: " + message.getMetadata().get("signature"));
+    }
+    else if (message.getMetadata().containsKey("data")) {
+        // This is a redacted thinking block (safety-redacted reasoning)
+        System.out.println("Redacted thinking data: " + message.getMetadata().get("data"));
+    }
+    else if (message.getText() != null &amp;&amp; !message.getText().isBlank()) {
+        // This is the final text response
+        System.out.println("Answer: " + message.getText());
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_streaming_example"><a class="anchor" href="#_streaming_example"></a>流式示例</h3>
+<div class="paragraph">
+<p>流式模式完全支持思维功能。思维增量和签名增量会在到达时发出：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-20250514")
+    .temperature(1.0)
+    .maxTokens(16000)
+    .thinkingEnabled(10000L)
+    .build();
+
+Flux&lt;ChatResponse&gt; stream = chatModel.stream(
+    new Prompt("Are there an infinite number of prime numbers such that n mod 4 == 3?", options));
+
+stream.subscribe(response -&gt; {
+    Generation generation = response.getResult();
+    AssistantMessage message = generation.getOutput();
+
+    if (message.getMetadata().containsKey("thinking")) {
+        // Thinking delta — getText() returns null; the full accumulated thinking text
+        // is available via AnthropicAssistantMessage.getThinkingContents() on the
+        // aggregated response after streaming completes.
+        System.out.println("[thinking...]");
+    }
+    else if (message.getMetadata().containsKey("signature")) {
+        // Thinking block signature (emitted at end of thinking)
+        System.out.println("\nSignature: " + message.getMetadata().get("signature"));
+    }
+    else if (message.getText() != null) {
+        // Final text content
+        System.out.print(message.getText());
+    }
+});</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_response_structure"><a class="anchor" href="#_response_structure"></a>响应结构</h3>
+<div class="paragraph">
+<p>启用思维功能后，响应包含不同类型的内容：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">内容类型</th>
+<th class="tableblock halign-left valign-top">元数据键</th>
+<th class="tableblock halign-left valign-top">描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>思维块</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>signature</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Claude 的推理文本及加密签名。在同步模式下，思维文本在 <code>getText()</code> 中，签名在 <code>getMetadata().get("signature")</code> 中。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>已编辑的思维</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>data</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">出于安全原因编辑的推理。仅包含 <code>data</code> 标记，没有可见文本。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>签名（流式）</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>signature</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在流式模式下，签名作为思维块结束时的单独增量到达。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>思维增量（流式）</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>thinking</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">流式过程中的增量思维块。<code>thinking</code> 元数据键设置为 <code>true</code>。这些块的 <code>getText()</code> 返回 null；完整思维文本可通过聚合响应上的 <code>AnthropicAssistantMessage.getThinkingContents()</code> 获取。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>文本块</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>（无）</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>getText()</code> 中的最终答案文本。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_thinking_with_tool_calls"><a class="anchor" href="#_thinking_with_tool_calls"></a>带工具调用的思维</h3>
+<div class="paragraph">
+<p>当启用思维功能且 Claude 决定调用工具时，该响应中的思维块会自动保留并在后续请求中与工具结果一起重放。
+这是 Anthropic API 的要求——在重放中省略思维块会导致 API 错误。</p>
+</div>
+<div class="paragraph">
+<p>无需特殊配置。
+无论您使用自动管理的工具循环（带有 <code>ToolCallingAdvisor</code> 的 <code>ChatClient</code>）还是通过 <code>ToolCallingManager</code> 手动驱动循环，Spring AI 都会透明地处理重放。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_multi_modal_support"><a class="anchor" href="#_multi_modal_support"></a>多模态支持</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Anthropic SDK 模块支持多模态输入，允许您在提示中将图像和 PDF 文档与文本一起发送。</p>
+</div>
+<div class="sect2">
+<h3 id="_image_input"><a class="anchor" href="#_image_input"></a>图像输入</h3>
+<div class="paragraph">
+<p>使用 <code>Media</code> 类将图像发送给 Claude 进行分析：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var imageResource = new ClassPathResource("/test-image.png");
+
+var userMessage = UserMessage.builder()
+    .text("What do you see in this image?")
+    .media(List.of(new Media(MimeTypeUtils.IMAGE_PNG, imageResource)))
+    .build();
+
+ChatResponse response = chatModel.call(new Prompt(List.of(userMessage)));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>支持的图像格式：PNG、JPEG、GIF、WebP。图像可通过以下方式提供：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>字节数组（自动 base64 编码）</p>
+</li>
+<li>
+<p>HTTPS URL（直接传递给 API）</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_pdf_document_input"><a class="anchor" href="#_pdf_document_input"></a>PDF 文档输入</h3>
+<div class="paragraph">
+<p>发送 PDF 文档供 Claude 分析：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var pdfResource = new ClassPathResource("/document.pdf");
+
+var userMessage = UserMessage.builder()
+    .text("Please summarize this document.")
+    .media(List.of(new Media(new MimeType("application", "pdf"), pdfResource)))
+    .build();
+
+ChatResponse response = chatModel.call(new Prompt(List.of(userMessage)));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_multiple_media_items"><a class="anchor" href="#_multiple_media_items"></a>多个媒体项</h3>
+<div class="paragraph">
+<p>您可以在单条消息中包含多个图像或文档：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var userMessage = UserMessage.builder()
+    .text("Compare these two images.")
+    .media(List.of(
+        new Media(MimeTypeUtils.IMAGE_PNG, image1Resource),
+        new Media(MimeTypeUtils.IMAGE_PNG, image2Resource)))
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_citations"><a class="anchor" href="#_citations"></a>引用</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Anthropic 的<a href="https://docs.anthropic.com/en/docs/build-with-claude/citations">引用 API</a> 允许 Claude 在生成响应时引用所提供文档的特定部分。
+当提示中包含引用文档时，Claude 可以引用原始材料，引用元数据（字符范围、页码或内容块）将在响应元数据中返回。</p>
+</div>
+<div class="paragraph">
+<p>引用有助于提高：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>准确性验证</strong>：用户可以根据原始材料验证 Claude 的响应</p>
+</li>
+<li>
+<p><strong>透明度</strong>：准确查看文档的哪些部分为响应提供了信息</p>
+</li>
+<li>
+<p><strong>合规性</strong>：满足受监管行业对来源归属的要求</p>
+</li>
+<li>
+<p><strong>信任度</strong>：通过展示信息来源建立信心</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>支持的模型</strong></p>
+</div>
+<div class="paragraph">
+<p>Claude 3.7 Sonnet 和 Claude 4 模型（Opus 和 Sonnet）支持引用功能。</p>
+</div>
+<div class="paragraph">
+<p><strong>文档类型</strong></p>
+</div>
+<div class="paragraph">
+<p>支持三种类型的引用文档：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>纯文本</strong>：带字符级引用的文本内容</p>
+</li>
+<li>
+<p><strong>PDF</strong>：带页面级引用的 PDF 文档</p>
+</li>
+<li>
+<p><strong>自定义内容</strong>：带块级引用的用户自定义内容块</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_creating_citation_documents"><a class="anchor" href="#_creating_citation_documents"></a>创建引用文档</h3>
+<div class="paragraph">
+<p>使用 <code>AnthropicCitationDocument</code> 构建器创建可被引用的文档：</p>
+</div>
+<div class="sect3">
+<h4 id="_plain_text_documents"><a class="anchor" href="#_plain_text_documents"></a>纯文本文档</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AnthropicCitationDocument document = AnthropicCitationDocument.builder()
+    .plainText("The Eiffel Tower was completed in 1889 in Paris, France. " +
+               "It stands 330 meters tall and was designed by Gustave Eiffel.")
+    .title("Eiffel Tower Facts")
+    .citationsEnabled(true)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_pdf_documents"><a class="anchor" href="#_pdf_documents"></a>PDF 文档</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// From file path
+AnthropicCitationDocument document = AnthropicCitationDocument.builder()
+    .pdfFile("path/to/document.pdf")
+    .title("Technical Specification")
+    .citationsEnabled(true)
+    .build();
+
+// From byte array
+byte[] pdfBytes = loadPdfBytes();
+AnthropicCitationDocument document = AnthropicCitationDocument.builder()
+    .pdf(pdfBytes)
+    .title("Product Manual")
+    .citationsEnabled(true)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_custom_content_blocks"><a class="anchor" href="#_custom_content_blocks"></a>自定义内容块</h4>
+<div class="paragraph">
+<p>要进行细粒度的引用控制，请使用自定义内容块：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AnthropicCitationDocument document = AnthropicCitationDocument.builder()
+    .customContent(
+        "The Great Wall of China is approximately 21,196 kilometers long.",
+        "It was built over many centuries, starting in the 7th century BC.",
+        "The wall was constructed to protect Chinese states from invasions."
+    )
+    .title("Great Wall Facts")
+    .citationsEnabled(true)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_citations_in_requests"><a class="anchor" href="#_using_citations_in_requests"></a>在请求中使用引用</h3>
+<div class="paragraph">
+<p>在聊天选项中包含引用文档：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "When was the Eiffel Tower built and how tall is it?",
+        AnthropicChatOptions.builder()
+            .model("claude-sonnet-4-20250514")
+            .maxTokens(1024)
+            .citationDocuments(document)
+            .build()
+    )
+);</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_multiple_documents"><a class="anchor" href="#_multiple_documents"></a>多个文档</h4>
+<div class="paragraph">
+<p>您可以提供多个文档供 Claude 引用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AnthropicCitationDocument parisDoc = AnthropicCitationDocument.builder()
+    .plainText("Paris is the capital city of France with a population of 2.1 million.")
+    .title("Paris Information")
+    .citationsEnabled(true)
+    .build();
+
+AnthropicCitationDocument eiffelDoc = AnthropicCitationDocument.builder()
+    .plainText("The Eiffel Tower was designed by Gustave Eiffel for the 1889 World's Fair.")
+    .title("Eiffel Tower History")
+    .citationsEnabled(true)
+    .build();
+
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "What is the capital of France and who designed the Eiffel Tower?",
+        AnthropicChatOptions.builder()
+            .model("claude-sonnet-4-20250514")
+            .citationDocuments(parisDoc, eiffelDoc)
+            .build()
+    )
+);</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_accessing_citations"><a class="anchor" href="#_accessing_citations"></a>访问引用</h3>
+<div class="paragraph">
+<p>引用在响应元数据中返回：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(prompt);
+
+// Get citations from metadata
+List&lt;Citation&gt; citations = (List&lt;Citation&gt;) response.getMetadata().get("citations");
+
+// Optional: Get citation count directly from metadata
+Integer citationCount = (Integer) response.getMetadata().get("citationCount");
+System.out.println("Total citations: " + citationCount);
+
+// Process each citation
+for (Citation citation : citations) {
+    System.out.println("Document: " + citation.getDocumentTitle());
+    System.out.println("Location: " + citation.getLocationDescription());
+    System.out.println("Cited text: " + citation.getCitedText());
+    System.out.println("Document index: " + citation.getDocumentIndex());
+    System.out.println();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_citation_types"><a class="anchor" href="#_citation_types"></a>引用类型</h3>
+<div class="paragraph">
+<p>引用根据文档类型包含不同的位置信息：</p>
+</div>
+<div class="sect3">
+<h4 id="_character_location_plain_text"><a class="anchor" href="#_character_location_plain_text"></a>字符位置（纯文本）</h4>
+<div class="paragraph">
+<p>对于纯文本文档，引用包含字符索引：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Citation citation = citations.get(0);
+if (citation.getType() == Citation.LocationType.CHAR_LOCATION) {
+    int start = citation.getStartCharIndex();
+    int end = citation.getEndCharIndex();
+    String text = citation.getCitedText();
+    System.out.println("Characters " + start + "-" + end + ": " + text);
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_page_location_pdf"><a class="anchor" href="#_page_location_pdf"></a>页面位置（PDF）</h4>
+<div class="paragraph">
+<p>对于 PDF 文档，引用包含页码：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Citation citation = citations.get(0);
+if (citation.getType() == Citation.LocationType.PAGE_LOCATION) {
+    int startPage = citation.getStartPageNumber();
+    int endPage = citation.getEndPageNumber();
+    System.out.println("Pages " + startPage + "-" + endPage);
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_content_block_location_custom_content"><a class="anchor" href="#_content_block_location_custom_content"></a>内容块位置（自定义内容）</h4>
+<div class="paragraph">
+<p>对于自定义内容，引用引用特定的内容块：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Citation citation = citations.get(0);
+if (citation.getType() == Citation.LocationType.CONTENT_BLOCK_LOCATION) {
+    int startBlock = citation.getStartBlockIndex();
+    int endBlock = citation.getEndBlockIndex();
+    System.out.println("Content blocks " + startBlock + "-" + endBlock);
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_complete_example"><a class="anchor" href="#_complete_example"></a>完整示例</h3>
+<div class="paragraph">
+<p>以下是演示引用用法的完整示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Create a citation document
+AnthropicCitationDocument document = AnthropicCitationDocument.builder()
+    .plainText("Spring AI is an application framework for AI engineering. " +
+               "It provides a Spring-friendly API for developing AI applications. " +
+               "The framework includes abstractions for chat models, embedding models, " +
+               "and vector databases.")
+    .title("Spring AI Overview")
+    .citationsEnabled(true)
+    .build();
+
+// Call the model with the document
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "What is Spring AI?",
+        AnthropicChatOptions.builder()
+            .model("claude-sonnet-4-20250514")
+            .maxTokens(1024)
+            .citationDocuments(document)
+            .build()
+    )
+);
+
+// Display the response
+System.out.println("Response: " + response.getResult().getOutput().getText());
+System.out.println("\nCitations:");
+
+// Process citations
+List&lt;Citation&gt; citations = (List&lt;Citation&gt;) response.getMetadata().get("citations");
+
+if (citations != null &amp;&amp; !citations.isEmpty()) {
+    for (int i = 0; i &lt; citations.size(); i++) {
+        Citation citation = citations.get(i);
+        System.out.println("\n[" + (i + 1) + "] " + citation.getDocumentTitle());
+        System.out.println("    Location: " + citation.getLocationDescription());
+        System.out.println("    Text: " + citation.getCitedText());
+    }
+} else {
+    System.out.println("No citations were provided in the response.");
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_best_practices"><a class="anchor" href="#_best_practices"></a>最佳实践</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>使用描述性标题</strong>：为引用文档提供有意义的标题，帮助用户在引用中识别来源。</p>
+</li>
+<li>
+<p><strong>检查空引用</strong>：并非所有响应都包含引用，因此在访问引用元数据之前始终验证其是否存在。</p>
+</li>
+<li>
+<p><strong>考虑文档大小</strong>：较大的文档提供更多上下文，但会消耗更多输入令牌并可能影响响应时间。</p>
+</li>
+<li>
+<p><strong>利用多个文档</strong>：当回答涉及多个来源的问题时，在单个请求中提供所有相关文档，而不是进行多次调用。</p>
+</li>
+<li>
+<p><strong>使用适当的文档类型</strong>：对简单内容选择纯文本，对现有文档选择 PDF，当需要对引用粒度进行细粒度控制时选择自定义内容块。</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_citation_document_options"><a class="anchor" href="#_citation_document_options"></a>引用文档选项</h3>
+<div class="sect3">
+<h4 id="_context_field"><a class="anchor" href="#_context_field"></a>上下文字段</h4>
+<div class="paragraph">
+<p>可选地提供关于文档的上下文信息，这些信息不会被引用，但可以引导 Claude 的理解：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AnthropicCitationDocument document = AnthropicCitationDocument.builder()
+    .plainText("...")
+    .title("Legal Contract")
+    .context("This is a merger agreement dated January 2024 between Company A and Company B")
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_controlling_citations"><a class="anchor" href="#_controlling_citations"></a>控制引用</h4>
+<div class="paragraph">
+<p>默认情况下，所有文档的引用都是禁用的（需要主动选择启用）。
+要启用引用，请显式设置 <code>citationsEnabled(true)</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AnthropicCitationDocument document = AnthropicCitationDocument.builder()
+    .plainText("The Eiffel Tower was completed in 1889...")
+    .title("Historical Facts")
+    .citationsEnabled(true)  // Explicitly enable citations for this document
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您也可以提供不带引用的文档作为背景上下文：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AnthropicCitationDocument backgroundDoc = AnthropicCitationDocument.builder()
+    .plainText("Background information about the industry...")
+    .title("Context Document")
+    // citationsEnabled defaults to false - Claude will use this but not cite it
+    .build();</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Anthropic 要求在同一请求中的所有文档保持一致的引用设置。
+您不能在同一请求中混合使用启用引用和禁用引用的文档。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prompt_caching"><a class="anchor" href="#_prompt_caching"></a>提示缓存</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Anthropic 的<a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching">提示缓存</a>功能通过在多次 API 调用之间缓存重复的上下文来降低成本和延迟。Anthropic SDK 模块支持可配置的缓存策略、TTL 和按消息类型设置的提示缓存。</p>
+</div>
+<div class="sect2">
+<h3 id="_caching_strategies"><a class="anchor" href="#_caching_strategies"></a>缓存策略</h3>
+<div class="paragraph">
+<p>通过 <code>AnthropicCacheStrategy</code> 提供五种缓存策略：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 71.4286%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">策略</th>
+<th class="tableblock halign-left valign-top">描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NONE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">无缓存（默认）。不添加缓存控制头。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SYSTEM_ONLY</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">缓存系统消息内容。使用 1 个缓存断点。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TOOLS_ONLY</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">仅缓存工具定义。使用 1 个缓存断点。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SYSTEM_AND_TOOLS</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">同时缓存系统消息和工具定义。使用 2 个缓存断点。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>CONVERSATION_HISTORY</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">缓存系统消息、工具定义和会话消息。最多使用 4 个缓存断点。</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Anthropic 每个请求最多允许 4 个缓存断点。实现中会跟踪断点使用情况，达到上限后将停止添加缓存控制。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_basic_usage_2"><a class="anchor" href="#_basic_usage_2"></a>基本用法</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-20250514")
+    .maxTokens(1024)
+    .cacheOptions(AnthropicCacheOptions.builder()
+        .strategy(AnthropicCacheStrategy.SYSTEM_ONLY)
+        .build())
+    .build();
+
+ChatResponse response = chatModel.call(
+    new Prompt(List.of(
+        new SystemMessage("You are an expert assistant with deep domain knowledge..."),
+        new UserMessage("What is the capital of France?")),
+        options));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cache_configuration_options"><a class="anchor" href="#_cache_configuration_options"></a>缓存配置选项</h3>
+<div class="paragraph">
+<p><code>AnthropicCacheOptions</code> 提供对缓存行为的精细控制：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var cacheOptions = AnthropicCacheOptions.builder()
+    .strategy(AnthropicCacheStrategy.SYSTEM_AND_TOOLS)
+    .messageTypeTtl(MessageType.SYSTEM, AnthropicCacheTtl.ONE_HOUR)     // 1 hour TTL
+    .messageTypeMinContentLength(MessageType.SYSTEM, 100)                   // Min 100 chars
+    .multiBlockSystemCaching(true)                                          // Per-block caching
+    .build();</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">选项</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>strategy</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的缓存策略。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NONE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>messageTypeTtl</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">按消息类型设置的 TTL。可选值：<code>FIVE_MINUTES</code>、<code>ONE_HOUR</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">所有类型均为 <code>FIVE_MINUTES</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>messageTypeMinContentLength</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">缓存某种消息类型前所需的最小内容长度。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>contentLengthFunction</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于计算内容长度的自定义函数（例如令牌计数）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String::length</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>multiBlockSystemCaching</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设为 <code>true</code> 时，每条系统消息成为一个独立的可缓存块；缓存控制应用于倒数第二个块（静态前缀模式）。设为 <code>false</code> 时，所有系统消息合并为一个块。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cacheToolResults</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设为 <code>true</code> 时，缓存断点将放置在请求的最后一个工具结果消息上，以便工具输出在多轮工具调用之间被缓存。与 <code>CONVERSATION_HISTORY</code> 配合使用时生效。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_caching_tool_results"><a class="anchor" href="#_caching_tool_results"></a>缓存工具结果</h3>
+<div class="paragraph">
+<p>当一轮对话触发工具调用时，每轮会追加一条助手 <code>tool_use</code> 消息和一条用户 <code>tool_result</code> 消息，不断增长的历史记录在每一轮都会发送回 Anthropic。默认情况下，<code>CONVERSATION_HISTORY</code> 断点位于最后一条用户消息上，因此在其之后追加的工具结果处于所有断点之外，每轮都会作为未缓存的输入进行计费。当工具输出较大时，这会造成浪费。</p>
+</div>
+<div class="paragraph">
+<p>启用 <code>cacheToolResults</code> 可以在请求的最后一个工具结果块上放置断点。在下一轮中，Anthropic 将从缓存中读取上一轮的工具结果，而不是重新处理：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var cacheOptions = AnthropicCacheOptions.builder()
+    .strategy(AnthropicCacheStrategy.CONVERSATION_HISTORY)
+    .cacheToolResults(true)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>断点在每一轮移动到最新的工具结果上，因此之前轮次的工具输出从缓存中读取，而最新的则被写入缓存。这会消耗一个额外的缓存断点（Anthropic 每个请求最多允许四个），在 <code>CONVERSATION_HISTORY</code> 下仍为工具、系统和最后用户消息断点留出空间。TTL 和最小内容长度可通过 <code>messageTypeTtl(MessageType.TOOL, ...)</code> 和 <code>messageTypeMinContentLength(MessageType.TOOL, ...)</code> 进行配置。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_multi_block_system_caching"><a class="anchor" href="#_multi_block_system_caching"></a>多块系统缓存</h3>
+<div class="paragraph">
+<p>当您同时拥有静态系统提示和动态指令时，可以使用多块系统缓存来仅缓存静态部分：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var cacheOptions = AnthropicCacheOptions.builder()
+    .strategy(AnthropicCacheStrategy.SYSTEM_ONLY)
+    .multiBlockSystemCaching(true)
+    .build();
+
+ChatResponse response = chatModel.call(
+    new Prompt(List.of(
+        new SystemMessage("You are an expert knowledge base assistant..."),  // Static (cached)
+        new SystemMessage("Today's date is 2025-02-23. User timezone: PST"), // Dynamic
+        new UserMessage("What are the latest updates?")),
+        AnthropicChatOptions.builder()
+            .model("claude-sonnet-4-20250514")
+            .cacheOptions(cacheOptions)
+            .build()));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_spring_boot_configuration"><a class="anchor" href="#_spring_boot_configuration"></a>Spring Boot 配置</h3>
+<div class="paragraph">
+<p>通过 <code>application.properties</code> 或 <code>application.yml</code> 配置提示缓存：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.anthropic.chat.cache-options.strategy=SYSTEM_AND_TOOLS
+spring.ai.anthropic.chat.cache-options.multi-block-system-caching=true</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_accessing_cache_token_usage"><a class="anchor" href="#_accessing_cache_token_usage"></a>访问缓存令牌使用量</h3>
+<div class="paragraph">
+<p>缓存令牌指标可通过原生 SDK 的 <code>Usage</code> 对象获取：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(prompt);
+
+com.anthropic.models.messages.Usage sdkUsage =
+    (com.anthropic.models.messages.Usage) response.getMetadata().getUsage().getNativeUsage();
+long cacheCreation = sdkUsage.cacheCreationInputTokens().orElse(0L);
+long cacheRead = sdkUsage.cacheReadInputTokens().orElse(0L);
+
+System.out.println("Cache creation tokens: " + cacheCreation);
+System.out.println("Cache read tokens: " + cacheRead);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在首次请求时，<code>cacheCreationInputTokens</code> 将为非零值（令牌被写入缓存）。在后续具有相同缓存前缀的请求中，<code>cacheReadInputTokens</code> 将为非零值（以更低的成本从缓存中读取令牌）。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_conversation_history_caching"><a class="anchor" href="#_conversation_history_caching"></a>会话历史缓存</h3>
+<div class="paragraph">
+<p><code>CONVERSATION_HISTORY</code> 策略缓存整个会话上下文，包括系统消息、工具定义和最后一条用户消息。这对于多轮对话非常有用，因为不断增长的上下文在每次请求时都会被重新处理：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var cacheOptions = AnthropicCacheOptions.builder()
+    .strategy(AnthropicCacheStrategy.CONVERSATION_HISTORY)
+    .build();
+
+var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-20250514")
+    .cacheOptions(cacheOptions)
+    .build();
+
+// First turn
+ChatResponse response1 = chatModel.call(
+    new Prompt(List.of(
+        new SystemMessage("You are a helpful assistant."),
+        new UserMessage("What is machine learning?")),
+        options));
+
+// Second turn - previous context is cached
+ChatResponse response2 = chatModel.call(
+    new Prompt(List.of(
+        new SystemMessage("You are a helpful assistant."),
+        new UserMessage("What is machine learning?"),
+        new AssistantMessage(response1.getResult().getOutput().getText()),
+        new UserMessage("Can you give me an example?")),
+        options));</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_structured_output"><a class="anchor" href="#_structured_output"></a>结构化输出</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>结构化输出将 Claude 的响应约束为符合 JSON schema 的格式。Anthropic SDK 模块还支持 Anthropic 的 effort 控制功能，用于调节响应质量与速度之间的平衡。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>模型要求</strong></p>
+</div>
+<div class="paragraph">
+<p>结构化输出和 effort 控制需要 <code>claude-sonnet-4-6</code> 或更新版本。较旧的模型如 <code>claude-sonnet-4-20250514</code> 不支持这些功能。</p>
+</div>
+<div class="paragraph">
+<p><strong>Schema 要求</strong></p>
+</div>
+<div class="paragraph">
+<p>使用 JSON schema 输出时，Anthropic 要求 schema 中所有对象类型都必须包含 <code>"additionalProperties": false</code>。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_json_schema_output"><a class="anchor" href="#_json_schema_output"></a>JSON Schema 输出</h3>
+<div class="paragraph">
+<p>使用 <code>outputSchema</code> 便捷方法将 Claude 的响应约束为特定的 JSON schema：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-6")
+    .outputSchema("""
+        {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "capital": {"type": "string"},
+                "population": {"type": "integer"}
+            },
+            "required": ["name", "capital"],
+            "additionalProperties": false
+        }
+        """)
+    .build();
+
+ChatResponse response = chatModel.call(new Prompt("Tell me about France.", options));
+// Response text will be valid JSON conforming to the schema</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_effort_control"><a class="anchor" href="#_effort_control"></a>Effort 控制</h3>
+<div class="paragraph">
+<p>控制 Claude 在生成响应时使用的计算量。较低的 effort 意味着更快、更便宜的响应；较高的 effort 意味着更深入的推理。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 71.4286%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Effort 级别</th>
+<th class="tableblock halign-left valign-top">描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>LOW</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">快速且简洁的响应，最少的推理</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MEDIUM</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">速度与全面性之间的平衡折中</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>HIGH</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">更深入的推理和更详细的响应</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MAX</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">最大计算量，用于获得尽可能全面的响应</p></td>
+</tr>
+</tbody>
+</table>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-6")
+    .effort(OutputConfig.Effort.LOW)
+    .build();
+
+ChatResponse response = chatModel.call(new Prompt("What is the capital of France?", options));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_combined_schema_and_effort"><a class="anchor" href="#_combined_schema_and_effort"></a>组合使用 Schema 和 Effort</h3>
+<div class="paragraph">
+<p>您可以将 JSON schema 输出与 effort 控制组合使用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-6")
+    .outputSchema("""
+        {
+            "type": "object",
+            "properties": {
+                "answer": {"type": "integer"},
+                "explanation": {"type": "string"}
+            },
+            "required": ["answer", "explanation"],
+            "additionalProperties": false
+        }
+        """)
+    .effort(OutputConfig.Effort.HIGH)
+    .build();
+
+ChatResponse response = chatModel.call(
+    new Prompt("What is 15 * 23? Show your reasoning.", options));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_direct_outputconfig"><a class="anchor" href="#_direct_outputconfig"></a>直接使用 OutputConfig</h3>
+<div class="paragraph">
+<p>如需完全控制，可以直接使用 SDK 的 <code>OutputConfig</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import com.anthropic.models.messages.OutputConfig;
+import com.anthropic.models.messages.JsonOutputFormat;
+import com.anthropic.core.JsonValue;
+
+</span><span class="fold-block">var outputConfig = OutputConfig.builder()
+    .effort(OutputConfig.Effort.HIGH)
+    .format(JsonOutputFormat.builder()
+        .schema(JsonOutputFormat.Schema.builder()
+            .putAdditionalProperty("type", JsonValue.from("object"))
+            .putAdditionalProperty("properties", JsonValue.from(Map.of(
+                "name", Map.of("type", "string"))))
+            .putAdditionalProperty("additionalProperties", JsonValue.from(false))
+            .build())
+        .build())
+    .build();
+
+var options = AnthropicChatOptions.builder()
+    .model("claude-sonnet-4-6")
+    .outputConfig(outputConfig)
+    .build();
+
+ChatResponse response = chatModel.call(new Prompt("Tell me about France.", options));</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_structuredoutputchatoptions_interface"><a class="anchor" href="#_structuredoutputchatoptions_interface"></a>StructuredOutputChatOptions 接口</h3>
+<div class="paragraph">
+<p><code>AnthropicChatOptions</code> 实现了 <code>StructuredOutputChatOptions</code> 接口，该接口提供了可移植的 <code>getOutputSchema()</code> 方法。这使得结构化输出能够与 Spring AI 的通用结构化输出基础设施配合工作。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_service_tier"><a class="anchor" href="#_service_tier"></a>服务层级</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Anthropic 提供不同的<a href="https://docs.claude.com/en/api/service-tiers">服务层级</a>来控制 API 请求的容量路由。您可以使用 <code>AnthropicServiceTier.AUTO</code> 来在可用时优先使用优先级容量（更低延迟），或使用 <code>STANDARD_ONLY</code> 来始终使用标准容量。</p>
+</div>
+<div class="paragraph">
+<p>通过 Spring Boot 属性配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.anthropic.chat.service-tier=auto</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或通过编程方式按请求配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var options = AnthropicChatOptions.builder()
+    .serviceTier(AnthropicServiceTier.AUTO)
+    .build();
+
+ChatResponse response = chatModel.call(new Prompt("Hello", options));</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_per_request_http_headers"><a class="anchor" href="#_per_request_http_headers"></a>按请求设置 HTTP 头</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Anthropic SDK 模块支持按请求设置 HTTP 头，这些头部会被注入到各个 API 调用中。这与 <code>customHeaders</code>（在客户端级别设置，适用于所有请求）不同。</p>
+</div>
+<div class="paragraph">
+<p>按请求设置头部适用于以下场景：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>请求跟踪</strong>：为每个请求添加关联 ID 或跟踪头部</p>
+</li>
+<li>
+<p><strong>Beta API 访问</strong>：为特定请求包含 beta 功能头部</p>
+</li>
+<li>
+<p><strong>路由</strong>：为负载均衡添加路由或优先级头部</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var options = AnthropicChatOptions.builder()
+    .httpHeaders(Map.of(
+        "X-Request-Id", "req-12345",
+        "X-Custom-Tracking", "my-tracking-value"))
+    .build();
+
+ChatResponse response = chatModel.call(new Prompt("Hello", options));</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<code>httpHeaders</code> 是按请求设置的，通过 <code>MessageCreateParams.putAdditionalHeader()</code> 设置。它们不会影响其他请求。如需设置适用于所有请求的头部，请使用 <code>customHeaders</code>。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller"><a class="anchor" href="#_sample_controller"></a>示例控制器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>以下是一个简单的 <code>@RestController</code> 类示例，使用聊天模型进行文本生成：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class ChatController {
+
+    private final AnthropicChatModel chatModel;
+
+    public ChatController() {
+        var options = AnthropicChatOptions.builder()
+            .model("claude-sonnet-4-20250514")
+            .maxTokens(1024)
+            .apiKey(System.getenv("ANTHROPIC_API_KEY"))
+            .build();
+        this.chatModel = AnthropicChatModel.builder()
+            .options(options)
+            .build();
+    }
+
+    @GetMapping("/ai/generate")
+    public Map&lt;String, String&gt; generate(
+            @RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return Map.of("generation", chatModel.call(message));
+    }
+
+    @GetMapping("/ai/generateStream")
+    public Flux&lt;ChatResponse&gt; generateStream(
+            @RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        Prompt prompt = new Prompt(new UserMessage(message));
+        return chatModel.stream(prompt);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_raw_response"><a class="anchor" href="#_accessing_the_raw_response"></a>访问原始响应</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>完整的 Anthropic SDK <code>Message</code> 对象可在响应元数据中通过 <code>"anthropic-response"</code> 键获取。这提供了对 Spring AI 抽象层未显式映射的任何字段的访问：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(new Prompt("Hello"));
+
+com.anthropic.models.messages.Message rawMessage =
+    (com.anthropic.models.messages.Message) response.getMetadata().get("anthropic-response");
+
+// Access native SDK fields
+rawMessage.stopReason();    // Optional&lt;StopReason&gt;
+rawMessage.content();       // List&lt;ContentBlock&gt;
+rawMessage.usage();         // Usage with cache token details</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+原始响应仅在同步调用中可用。流式响应不包含此内容。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_skills"><a class="anchor" href="#_skills"></a>技能（Skills）</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Anthropic 的 <a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview">Skills API</a> 通过专门的、预打包的能力扩展了 Claude 的文档生成功能。
+技能使 Claude 能够创建实际可下载的文件——Excel 电子表格、PowerPoint 演示文稿、Word 文档和 PDF——而不仅仅是描述这些文档可能包含的内容。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>支持的模型</strong></p>
+</div>
+<div class="paragraph">
+<p>技能支持 Claude Sonnet 4、Claude Sonnet 4.5、Claude Opus 4 及更新的模型。</p>
+</div>
+<div class="paragraph">
+<p><strong>要求</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>技能需要代码执行能力（Spring AI 在配置技能时会自动启用）</p>
+</li>
+<li>
+<p>每个请求最多 8 个技能</p>
+</li>
+<li>
+<p>生成的文件可通过 Files API 下载，有效期 24 小时</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_pre_built_anthropic_skills"><a class="anchor" href="#_pre_built_anthropic_skills"></a>预构建的 Anthropic 技能</h3>
+<div class="paragraph">
+<p>Spring AI 通过 <code>AnthropicSkill</code> 枚举提供了对 Anthropic 预构建技能的类型安全访问：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 22.2222%;">
+<col style="width: 33.3333%;">
+<col style="width: 44.4445%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">技能</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">生成的文件类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>XLSX</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Excel 电子表格生成和操作</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.xlsx</code> (Microsoft Excel)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>PPTX</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PowerPoint 演示文稿创建</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.pptx</code> (Microsoft PowerPoint)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DOCX</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Word 文档生成</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.docx</code> (Microsoft Word)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>PDF</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PDF 文档创建</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.pdf</code> (Portable Document Format)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_basic_usage_3"><a class="anchor" href="#_basic_usage_3"></a>基本用法</h3>
+<div class="paragraph">
+<p>通过将技能添加到 <code>AnthropicChatOptions</code> 来启用技能：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Create an Excel spreadsheet with Q1 2025 sales data. " +
+        "Include columns for Month, Revenue, and Expenses with 3 rows of sample data.",
+        AnthropicChatOptions.builder()
+            .model(Model.CLAUDE_SONNET_4_5)
+            .maxTokens(4096)
+            .skill(AnthropicSkill.XLSX)
+            .build()
+    )
+);
+
+// Claude will generate an actual Excel file
+String responseText = response.getResult().getOutput().getText();
+System.out.println(responseText);
+// Output: "I've created an Excel spreadsheet with your Q1 2025 sales data..."</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_multiple_skills"><a class="anchor" href="#_multiple_skills"></a>多个技能</h3>
+<div class="paragraph">
+<p>您可以在单个请求中启用多个技能（最多 8 个）：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Create a sales report with both an Excel file containing the raw data " +
+        "and a PowerPoint presentation summarizing the key findings.",
+        AnthropicChatOptions.builder()
+            .model(Model.CLAUDE_SONNET_4_5)
+            .maxTokens(8192)
+            .skill(AnthropicSkill.XLSX)
+            .skill(AnthropicSkill.PPTX)
+            .build()
+    )
+);</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_anthropicskillcontainer_for_advanced_configuration"><a class="anchor" href="#_using_anthropicskillcontainer_for_advanced_configuration"></a>使用 AnthropicSkillContainer 进行高级配置</h3>
+<div class="paragraph">
+<p>如需对技能类型和版本进行更多控制，可以直接使用 <code>AnthropicSkillContainer</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AnthropicSkillContainer container = AnthropicSkillContainer.builder()
+    .skill(AnthropicSkill.XLSX)
+    .skill(AnthropicSkill.PPTX, "20251013") // Specific version
+    .build();
+
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate the quarterly report",
+        AnthropicChatOptions.builder()
+            .model(Model.CLAUDE_SONNET_4_5)
+            .maxTokens(4096)
+            .skillContainer(container)
+            .build()
+    )
+);</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_downloading_generated_files"><a class="anchor" href="#_downloading_generated_files"></a>下载生成的文件</h3>
+<div class="paragraph">
+<p>当 Claude 使用技能生成文件时，响应中包含文件 ID，可用于通过 Files API 下载实际文件。
+Spring AI 提供了 <code>AnthropicSkillsResponseHelper</code> 工具类，用于提取文件 ID 和下载文件。</p>
+</div>
+<div class="sect3">
+<h4 id="_extracting_file_ids"><a class="anchor" href="#_extracting_file_ids"></a>提取文件 ID</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import org.springframework.ai.anthropic.AnthropicSkillsResponseHelper;
+
+</span><span class="fold-block">ChatResponse response = chatModel.call(prompt);
+
+// Extract all file IDs from the response
+List&lt;String&gt; fileIds = AnthropicSkillsResponseHelper.extractFileIds(response);
+
+for (String fileId : fileIds) {
+    System.out.println("Generated file ID: " + fileId);
+}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_downloading_all_files"><a class="anchor" href="#_downloading_all_files"></a>下载所有文件</h4>
+<div class="paragraph">
+<p><code>AnthropicSkillsResponseHelper</code> 提供了一个便捷方法来一次下载所有生成的文件。
+这需要 <code>AnthropicClient</code> 实例（与创建聊天模型时使用的相同）：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import com.anthropic.client.AnthropicClient;
+
+</span><span class="fold-block">@Autowired
+private AnthropicClient anthropicClient;
+
+// Download all files to a target directory
+Path targetDir = Path.of("generated-files");
+Files.createDirectories(targetDir);
+
+List&lt;Path&gt; savedFiles = AnthropicSkillsResponseHelper.downloadAllFiles(
+        response, anthropicClient, targetDir);
+
+for (Path file : savedFiles) {
+    System.out.println("Downloaded: " + file.getFileName() +
+                       " (" + Files.size(file) + " bytes)");
+}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_extracting_container_id"><a class="anchor" href="#_extracting_container_id"></a>提取容器 ID</h4>
+<div class="paragraph">
+<p>对于使用技能的多轮对话，您可以提取容器 ID 以便复用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String containerId = AnthropicSkillsResponseHelper.extractContainerId(response);
+
+if (containerId != null) {
+    System.out.println("Container ID for reuse: " + containerId);
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_complete_example_2"><a class="anchor" href="#_complete_example_2"></a>完整示例</h3>
+<div class="paragraph">
+<p>以下是一个展示技能使用和文件下载的完整示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Service
+public class DocumentGenerationService {
+
+    private final AnthropicChatModel chatModel;
+    private final AnthropicClient anthropicClient;
+
+    public DocumentGenerationService(AnthropicChatModel chatModel,
+                                     AnthropicClient anthropicClient) {
+        this.chatModel = chatModel;
+        this.anthropicClient = anthropicClient;
+    }
+
+    public Path generateSalesReport(String quarter, Path outputDir) throws IOException {
+        // Generate Excel report using Skills
+        ChatResponse response = chatModel.call(
+            new Prompt(
+                "Create an Excel spreadsheet with " + quarter + " sales data. " +
+                "Include Month, Revenue, Expenses, and Profit columns.",
+                AnthropicChatOptions.builder()
+                    .model(Model.CLAUDE_SONNET_4_5)
+                    .maxTokens(4096)
+                    .skill(AnthropicSkill.XLSX)
+                    .build()
+            )
+        );
+
+        // Extract file IDs from the response
+        List&lt;String&gt; fileIds = AnthropicSkillsResponseHelper.extractFileIds(response);
+
+        if (fileIds.isEmpty()) {
+            throw new RuntimeException("No file was generated");
+        }
+
+        // Download all generated files
+        List&lt;Path&gt; savedFiles = AnthropicSkillsResponseHelper.downloadAllFiles(
+                response, anthropicClient, outputDir);
+
+        return savedFiles.get(0);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_best_practices_2"><a class="anchor" href="#_best_practices_2"></a>最佳实践</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>使用合适的模型</strong>：技能在 Claude Sonnet 4 及更新的模型上效果最好。请确保您使用的是受支持的模型。</p>
+</li>
+<li>
+<p><strong>设置足够的 max tokens</strong>：文档生成可能需要大量 tokens。对于复杂文档，请使用 <code>maxTokens(4096)</code> 或更高值。</p>
+</li>
+<li>
+<p><strong>在提示中提供具体信息</strong>：提供清晰、详细的文档结构、内容和格式说明。</p>
+</li>
+<li>
+<p><strong>及时下载文件</strong>：生成的文件在 24 小时后过期。请在生成后尽快下载文件。</p>
+</li>
+<li>
+<p><strong>检查文件 ID</strong>：在尝试下载之前，请始终验证是否返回了文件 ID。某些提示可能会导致文本响应而没有生成文件。</p>
+</li>
+<li>
+<p><strong>使用防御性错误处理</strong>：将文件操作包装在 try-catch 块中，以优雅地处理网络问题或过期文件。</p>
+</li>
+</ol>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;String&gt; fileIds = AnthropicSkillsResponseHelper.extractFileIds(response);
+
+if (fileIds.isEmpty()) {
+    // Claude may have responded with text instead of generating a file
+    String text = response.getResult().getOutput().getText();
+    log.warn("No files generated. Response: {}", text);
+    return;
+}
+
+try {
+    List&lt;Path&gt; files = AnthropicSkillsResponseHelper.downloadAllFiles(
+            response, anthropicClient, targetDir);
+    // Process files...
+} catch (IOException e) {
+    log.error("Failed to download file: {}", e.getMessage());
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_web_search"><a class="anchor" href="#_web_search"></a>网络搜索</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Anthropic 的 <a href="https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/web-search">网络搜索</a> 工具允许 Claude 在对话过程中搜索网络，并使用搜索结果生成带有引用的响应。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="ulist">
+<ul>
+<li>
+<p>网络搜索是一个内置的服务端工具——不需要外部工具回调</p>
+</li>
+<li>
+<p>网络搜索结果自动包含带 URL 的引用</p>
+</li>
+<li>
+<p>您可以在同一个请求中将网络搜索与其他工具（函数调用、代码执行、技能）组合使用</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_basic_usage_4"><a class="anchor" href="#_basic_usage_4"></a>基本用法</h3>
+<div class="paragraph">
+<p>通过将 <code>AnthropicWebSearchTool</code> 添加到聊天选项来启用网络搜索：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var webSearch = AnthropicWebSearchTool.builder().build();
+
+ChatResponse response = chatModel.call(
+    new Prompt("What is the latest released version of Spring AI?",
+        AnthropicChatOptions.builder()
+            .webSearchTool(webSearch)
+            .build()));
+
+String answer = response.getResult().getOutput().getText();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_options"><a class="anchor" href="#_configuration_options"></a>配置选项</h3>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">选项</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">maxUses</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">每个请求中 Claude 可以执行的最大网络搜索次数</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">allowedDomains</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">将搜索结果限制为仅包含这些域名</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">blockedDomains</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">从搜索结果中排除这些域名</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">userLocation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于本地化结果的大致用户位置（城市、国家、地区、时区）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_domain_filtering"><a class="anchor" href="#_domain_filtering"></a>域名过滤</h3>
+<div class="paragraph">
+<p>限制或排除搜索结果中的特定域名：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var webSearch = AnthropicWebSearchTool.builder()
+    .allowedDomains(List.of("docs.spring.io", "github.com"))
+    .blockedDomains(List.of("example.com"))
+    .maxUses(5)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_user_location"><a class="anchor" href="#_user_location"></a>用户位置</h3>
+<div class="paragraph">
+<p>提供大致位置以本地化搜索结果：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var webSearch = AnthropicWebSearchTool.builder()
+    .userLocation("San Francisco", "US", "California", "America/Los_Angeles")
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_accessing_web_search_results"><a class="anchor" href="#_accessing_web_search_results"></a>访问网络搜索结果</h3>
+<div class="paragraph">
+<p>网络搜索结果和引用可在响应元数据中获取：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt("What happened in tech news today?",
+        AnthropicChatOptions.builder()
+            .webSearchTool(AnthropicWebSearchTool.builder().build())
+            .build()));
+
+// Get web search results
+List&lt;AnthropicWebSearchResult&gt; results =
+    (List&lt;AnthropicWebSearchResult&gt;) response.getMetadata().get("web-search-results");
+
+if (results != null) {
+    for (AnthropicWebSearchResult result : results) {
+        System.out.println("Title: " + result.title());
+        System.out.println("URL: " + result.url());
+        System.out.println("Page age: " + result.pageAge());
+    }
+}
+
+// Get web search citations
+List&lt;Citation&gt; citations =
+    (List&lt;Citation&gt;) response.getMetadata().get("citations");
+
+if (citations != null) {
+    for (Citation citation : citations) {
+        if (citation.getType() == Citation.LocationType.WEB_SEARCH_RESULT_LOCATION) {
+            System.out.println("Source: " + citation.getUrl());
+            System.out.println("Title: " + citation.getDocumentTitle());
+            System.out.println("Cited text: " + citation.getCitedText());
+        }
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_spring_boot_configuration_2"><a class="anchor" href="#_spring_boot_configuration_2"></a>Spring Boot 配置</h3>
+<div class="paragraph">
+<p>通过 <code>application.properties</code> 或 <code>application.yml</code> 配置网络搜索：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.anthropic.chat.web-search-tool.max-uses=5
+spring.ai.anthropic.chat.web-search-tool.allowed-domains=docs.spring.io,github.com
+spring.ai.anthropic.chat.web-search-tool.user-location.city=San Francisco
+spring.ai.anthropic.chat.web-search-tool.user-location.country=US</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_observability"><a class="anchor" href="#_observability"></a>可观测性</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 在每个 Anthropic 调用的两个层面发出 Micrometer 观测数据：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>聊天模型层。</strong> <code>gen_ai.client.operation</code> 观测包裹了对 <code>AnthropicChatModel.call(&#8230;&#8203;)</code> 或 <code>.stream(&#8230;&#8203;)</code> 的每次调用，携带请求参数、响应元数据和 token 使用量。有关完整的标签和指标集合，请参阅<a href="observability_index.html" class="xref page">可观测性参考</a>。</p>
+</li>
+<li>
+<p><strong>HTTP 层。</strong> <code>okhttp.requests</code> 观测包裹了对 Anthropic API 的每次 HTTP 请求，携带 HTTP 方法、URI、状态码和异常标签。每个请求还会在传输过程中向任何下游服务（AI 网关、兼容 OpenAI 的推理服务器、代理）传播 <code>traceparent</code>。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>在具有 <code>spring-boot-starter-actuator</code> 和跟踪桥接器（<code>micrometer-tracing-bridge-otel</code> 或 <code>micrometer-tracing-bridge-brave</code>）的 Spring Boot 应用程序中，这两个层会自动连接——无需手动启用。
+对于非 Boot 应用程序，请将 <code>ObservationRegistry</code> 传递给 <code>AnthropicChatModel.builder()</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AnthropicChatModel chatModel = AnthropicChatModel.builder()
+    .options(...)
+    .observationRegistry(observationRegistry)
+    .build();</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_connection_pool_metrics_opt_in"><a class="anchor" href="#_connection_pool_metrics_opt_in"></a>连接池指标（可选启用）</h3>
+<div class="paragraph">
+<p>Spring AI 还可以将 OkHttp 连接池指标（<code>okhttp.pool.connection.count</code>，包含 <code>state=active|idle</code> 和 <code>client.kind=sync|async</code>）绑定到应用程序的 <code>MeterRegistry</code>。
+这些是辅助遥测数据——对容量调优有用，但对跟踪或按请求延迟不是必需的——因此默认禁用。</p>
+</div>
+<div class="paragraph">
+<p>在 Spring Boot 应用程序中启用它们：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.anthropic.chat.connection-pool-metrics-enabled=true</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>对于非 Boot 应用程序，请直接将 <code>MeterRegistry</code> 传递给构建器；当提供了注册表时，指标会自动绑定：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AnthropicChatModel chatModel = AnthropicChatModel.builder()
+    .options(...)
+    .observationRegistry(observationRegistry)
+    .meterRegistry(meterRegistry)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_http_dispatcher_executor_advanced"><a class="anchor" href="#_http_dispatcher_executor_advanced"></a>HTTP 调度器执行器（高级）</h3>
+<div class="paragraph">
+<p>默认情况下，Spring AI 管理 OkHttp 调度器的执行器——一个无界的平台线程池，复制了 SDK 的默认行为。
+对于具有高 HTTP 并发量的工作负载，或要利用 Java 21+ 的虚拟线程，您可以提供自己的 <code>ExecutorService</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AnthropicChatModel chatModel = AnthropicChatModel.builder()
+    .options(...)
+    .dispatcherExecutor(Executors.newVirtualThreadPerTaskExecutor())
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>同一个执行器同时支持同步和异步（流式）客户端。
+当您提供自己的执行器时，您负责其生命周期——Spring AI 永远不会对其调用 <code>shutdown()</code>。
+当省略时，内部执行器会自动创建和清理。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>流式 HTTP 观测不会嵌套在聊天模型观测下</strong></p>
+</div>
+<div class="paragraph">
+<p>对于同步调用，<code>okhttp.requests</code> span 会正确地嵌套在 <code>gen_ai.client.operation</code> span 下——完整的跟踪树按预期形成。</p>
+</div>
+<div class="paragraph">
+<p>对于流式调用，<code>okhttp.requests</code> span 会触发并记录在注册表中，计时器记录在 <code>MeterRegistry</code> 中，<code>traceparent</code> 仍然在出站请求中传播——但该 span <strong>不会</strong>嵌套在聊天模型 span 下。
+这是因为 Anthropic SDK 的异步流式实现在调用 Spring AI 的 HTTP 客户端之前会切换到 <code>ForkJoinPool.commonPool()</code>，在该边界处丢弃了调用线程的观测上下文。
+Spring AI 无法从其 HTTP 客户端包装器中恢复上下文。</p>
+</div>
+<div class="paragraph">
+<p>如果您需要在跟踪 UI 中将流式 HTTP span 与其父聊天模型 span 关联起来，请按 span 名称 <code>okhttp.requests</code>（主机为 <code>api.anthropic.com</code>）进行筛选，并通过 trace ID 或时间戳范围关联到对应的 <code>gen_ai.client.operation</code> span。
+Anthropic Java SDK 上游正在开发流式的内置父级关联功能。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_logging"><a class="anchor" href="#_logging"></a>日志记录</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>通过设置环境变量启用 SDK 日志记录：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">export ANTHROPIC_LOG=debug</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_limitations"><a class="anchor" href="#_limitations"></a>限制</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>以下功能尚不支持：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Amazon Bedrock 后端</p>
+</li>
+<li>
+<p>Google Vertex AI 后端</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>这些功能计划在未来版本中发布。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_customizing_the_http_client"><a class="anchor" href="#_customizing_the_http_client"></a>自定义 HTTP 客户端</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 底层使用官方的 <code>anthropic-java</code> SDK，并通过 <code>SpringAiAnthropicHttpClient.Builder</code> 构建的自定义 OkHttp 客户端来配置其 HTTP 传输。
+您可以通过暴露一个或多个 <code>AnthropicHttpClientBuilderCustomizer</code> bean 来在底层 <code>OkHttpClient</code> 创建之前拦截该构建器。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@FunctionalInterface
+public interface AnthropicHttpClientBuilderCustomizer {
+    void customize(SpringAiAnthropicHttpClient.Builder builder);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>典型用例包括：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>注册 OkHttp <code>Interceptor</code> 实例（认证、传播头部、自定义日志记录）；</p>
+</li>
+<li>
+<p>替换调度器 <code>ExecutorService</code>（例如，将异步 I/O 路由到虚拟线程）；</p>
+</li>
+<li>
+<p>配置代理、SSL、主机名验证或构建器暴露的连接池大小。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>当应用程序上下文中存在多个自定义器 bean 时，它们按 <code>@Order</code> / <code>@Priority</code> 顺序应用，在 Spring AI 自身的默认值之后，因此用户代码优先。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+每个自定义器在每个 <code>AnthropicChatModel</code> 上被调用<strong>两次</strong>——一次用于同步客户端，一次用于支持该模型的异步客户端。
+实现应该是幂等的（即可以安全地多次调用）。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>通过 <code>AnthropicChatModel.Builder</code> 手动装配模型时也可以使用相同的钩子。
+在这种情况下，自定义器按注册顺序应用；<code>@Order</code> 注解在 Spring 的 bean 容器之外无效：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatModel = AnthropicChatModel.builder()
+    .options(AnthropicChatOptions.builder().model("claude-sonnet-4-20250514").build())
+    .httpClientBuilderCustomizer(myCustomizer)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>更多资源</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://github.com/anthropics/anthropic-sdk-java">官方 Anthropic Java SDK</a></p>
+</li>
+<li>
+<p><a href="https://docs.anthropic.com/">Anthropic API 文档</a></p>
+</li>
+<li>
+<p><a href="https://docs.anthropic.com/en/docs/about-claude/models">Claude 模型</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+
+</article>
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="chat_bedrock-converse.html">‹ Amazon Bedrock</a></span>
+  <span class="next"><a href="chat_azure-openai-chat.html">Azure OpenAI ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc-menu"><ul>
+<li class="toc-item toc-h2"><a href="#_prerequisites">前提条件</a></li>
+  <li class="toc-item toc-h3"><a href="#_add_repositories_and_bom">添加仓库和 BOM</a></li>
+<li class="toc-item toc-h2"><a href="#_auto_configuration">自动配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_configuration_properties">配置属性</a></li>
+<li class="toc-item toc-h2"><a href="#_manual_configuration">手动配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_authentication">身份验证</a></li>
+  <li class="toc-item toc-h3"><a href="#_basic_usage">基本用法</a></li>
+<li class="toc-item toc-h2"><a href="#chat-options">运行时选项</a></li>
+  <li class="toc-item toc-h3"><a href="#_chat_options">聊天选项</a></li>
+  <li class="toc-item toc-h3"><a href="#_tool_calling_options">工具调用选项</a></li>
+<li class="toc-item toc-h2"><a href="#_rate_limit_metadata">速率限制元数据</a></li>
+<li class="toc-item toc-h2"><a href="#_tool_calling">工具调用</a></li>
+  <li class="toc-item toc-h3"><a href="#_tool_choice_options">工具选择选项</a></li>
+<li class="toc-item toc-h2"><a href="#_streaming">流式响应</a></li>
+<li class="toc-item toc-h2"><a href="#_extended_thinking">扩展思维</a></li>
+  <li class="toc-item toc-h3"><a href="#_thinking_configuration">思维配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_convenience_builder_methods">便捷构建方法</a></li>
+  <li class="toc-item toc-h3"><a href="#_thinking_display_setting">思维显示设置</a></li>
+  <li class="toc-item toc-h3"><a href="#_non_streaming_example">非流式示例</a></li>
+  <li class="toc-item toc-h3"><a href="#_streaming_example">流式示例</a></li>
+  <li class="toc-item toc-h3"><a href="#_response_structure">响应结构</a></li>
+  <li class="toc-item toc-h3"><a href="#_thinking_with_tool_calls">带工具调用的思维</a></li>
+<li class="toc-item toc-h2"><a href="#_multi_modal_support">多模态支持</a></li>
+  <li class="toc-item toc-h3"><a href="#_image_input">图像输入</a></li>
+  <li class="toc-item toc-h3"><a href="#_pdf_document_input">PDF 文档输入</a></li>
+  <li class="toc-item toc-h3"><a href="#_multiple_media_items">多个媒体项</a></li>
+<li class="toc-item toc-h2"><a href="#_citations">引用</a></li>
+  <li class="toc-item toc-h3"><a href="#_creating_citation_documents">创建引用文档</a></li>
+  <li class="toc-item toc-h3"><a href="#_using_citations_in_requests">在请求中使用引用</a></li>
+  <li class="toc-item toc-h3"><a href="#_accessing_citations">访问引用</a></li>
+  <li class="toc-item toc-h3"><a href="#_citation_types">引用类型</a></li>
+  <li class="toc-item toc-h3"><a href="#_complete_example">完整示例</a></li>
+  <li class="toc-item toc-h3"><a href="#_best_practices">最佳实践</a></li>
+  <li class="toc-item toc-h3"><a href="#_citation_document_options">引用文档选项</a></li>
+<li class="toc-item toc-h2"><a href="#_prompt_caching">提示缓存</a></li>
+  <li class="toc-item toc-h3"><a href="#_caching_strategies">缓存策略</a></li>
+  <li class="toc-item toc-h3"><a href="#_basic_usage_2">基本用法</a></li>
+  <li class="toc-item toc-h3"><a href="#_cache_configuration_options">缓存配置选项</a></li>
+  <li class="toc-item toc-h3"><a href="#_caching_tool_results">缓存工具结果</a></li>
+  <li class="toc-item toc-h3"><a href="#_multi_block_system_caching">多块系统缓存</a></li>
+  <li class="toc-item toc-h3"><a href="#_spring_boot_configuration">Spring Boot 配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_accessing_cache_token_usage">访问缓存令牌使用量</a></li>
+  <li class="toc-item toc-h3"><a href="#_conversation_history_caching">会话历史缓存</a></li>
+<li class="toc-item toc-h2"><a href="#_structured_output">结构化输出</a></li>
+  <li class="toc-item toc-h3"><a href="#_json_schema_output">JSON Schema 输出</a></li>
+  <li class="toc-item toc-h3"><a href="#_effort_control">Effort 控制</a></li>
+  <li class="toc-item toc-h3"><a href="#_combined_schema_and_effort">组合使用 Schema 和 Effort</a></li>
+  <li class="toc-item toc-h3"><a href="#_direct_outputconfig">直接使用 OutputConfig</a></li>
+  <li class="toc-item toc-h3"><a href="#_structuredoutputchatoptions_interface">StructuredOutputChatOptions 接口</a></li>
+<li class="toc-item toc-h2"><a href="#_service_tier">服务层级</a></li>
+<li class="toc-item toc-h2"><a href="#_per_request_http_headers">按请求设置 HTTP 头</a></li>
+<li class="toc-item toc-h2"><a href="#_sample_controller">示例控制器</a></li>
+<li class="toc-item toc-h2"><a href="#_accessing_the_raw_response">访问原始响应</a></li>
+<li class="toc-item toc-h2"><a href="#_skills">技能（Skills）</a></li>
+  <li class="toc-item toc-h3"><a href="#_pre_built_anthropic_skills">预构建的 Anthropic 技能</a></li>
+  <li class="toc-item toc-h3"><a href="#_basic_usage_3">基本用法</a></li>
+  <li class="toc-item toc-h3"><a href="#_multiple_skills">多个技能</a></li>
+  <li class="toc-item toc-h3"><a href="#_using_anthropicskillcontainer_for_advanced_configuration">使用 AnthropicSkillContainer 进行高级配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_downloading_generated_files">下载生成的文件</a></li>
+  <li class="toc-item toc-h3"><a href="#_complete_example_2">完整示例</a></li>
+  <li class="toc-item toc-h3"><a href="#_best_practices_2">最佳实践</a></li>
+<li class="toc-item toc-h2"><a href="#_web_search">网络搜索</a></li>
+  <li class="toc-item toc-h3"><a href="#_basic_usage_4">基本用法</a></li>
+  <li class="toc-item toc-h3"><a href="#_configuration_options">配置选项</a></li>
+  <li class="toc-item toc-h3"><a href="#_domain_filtering">域名过滤</a></li>
+  <li class="toc-item toc-h3"><a href="#_user_location">用户位置</a></li>
+  <li class="toc-item toc-h3"><a href="#_accessing_web_search_results">访问网络搜索结果</a></li>
+  <li class="toc-item toc-h3"><a href="#_spring_boot_configuration_2">Spring Boot 配置</a></li>
+<li class="toc-item toc-h2"><a href="#_observability">可观测性</a></li>
+  <li class="toc-item toc-h3"><a href="#_connection_pool_metrics_opt_in">连接池指标（可选启用）</a></li>
+  <li class="toc-item toc-h3"><a href="#_http_dispatcher_executor_advanced">HTTP 调度器执行器（高级）</a></li>
+<li class="toc-item toc-h2"><a href="#_logging">日志记录</a></li>
+<li class="toc-item toc-h2"><a href="#_limitations">限制</a></li>
+<li class="toc-item toc-h2"><a href="#_customizing_the_http_client">自定义 HTTP 客户端</a></li>
+<li class="toc-item toc-h2"><a href="#_additional_resources">更多资源</a></li>
+</ul></nav>
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

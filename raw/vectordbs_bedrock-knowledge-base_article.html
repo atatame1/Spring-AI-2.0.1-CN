@@ -1,0 +1,549 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../vectordbs.html">Vector Databases</a></li>
+      <li><a href="bedrock-knowledge-base.html">Amazon Bedrock Knowledge Base</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Amazon Bedrock Knowledge Base</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section walks you through setting up the Amazon Bedrock Knowledge Base <code>VectorStore</code> to perform similarity searches against a pre-configured Knowledge Base.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html">Amazon Bedrock Knowledge Bases</a> is a fully managed RAG (Retrieval-Augmented Generation) capability that allows you to connect foundation models to your data sources. Unlike other vector stores, Bedrock Knowledge Base handles document ingestion, chunking, and embedding internally.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>AWS Account with Bedrock access enabled</p>
+</li>
+<li>
+<p>A configured Bedrock Knowledge Base with at least one data source synced</p>
+</li>
+<li>
+<p>AWS credentials configured (via environment variables, AWS config file, or IAM role)</p>
+</li>
+</ol>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>This vector store is read-only. Documents are managed through the Knowledge Base&#8217;s data source sync process, not through the <code>add()</code> or <code>delete()</code> methods.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the Bedrock Knowledge Base Vector Store.
+To enable it, add the following dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-bedrock-knowledgebase&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-bedrock-knowledgebase'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Unlike other vector stores, Bedrock Knowledge Base does not require an <code>EmbeddingModel</code> bean. The Knowledge Base handles embeddings internally during data source synchronization.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>To connect to your Knowledge Base, provide the Knowledge Base ID via Spring Boot&#8217;s <code>application.properties</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.vectorstore.bedrock-knowledge-base.knowledge-base-id=YOUR_KNOWLEDGE_BASE_ID
+spring.ai.vectorstore.bedrock-knowledge-base.region=us-east-1</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Or via environment variables:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">export SPRING_AI_VECTORSTORE_BEDROCK_KNOWLEDGE_BASE_KNOWLEDGE_BASE_ID=YOUR_KNOWLEDGE_BASE_ID</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Now you can auto-wire the Vector Store in your application:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired VectorStore vectorStore;
+
+// ...
+
+// Retrieve documents similar to a query
+List&lt;Document&gt; results = vectorStore.similaritySearch(
+    SearchRequest.builder()
+        .query("What is the return policy?")
+        .topK(5)
+        .build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h3>
+<div class="paragraph">
+<p>You can use the following properties in your Spring Boot configuration to customize the Bedrock Knowledge Base vector store.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.bedrock-knowledge-base.knowledge-base-id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The ID of the Bedrock Knowledge Base to query</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.bedrock-knowledge-base.region</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS region for the Bedrock service</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SDK default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.bedrock-knowledge-base.top-k</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of results to return</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.bedrock-knowledge-base.similarity-threshold</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Minimum similarity score (0.0 to 1.0)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.bedrock-knowledge-base.search-type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Search type: SEMANTIC or HYBRID</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">null (KB default)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.bedrock-knowledge-base.reranking-model-arn</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ARN of Bedrock reranking model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">null (disabled)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_search_types"><a class="anchor" href="#_search_types"></a>Search Types</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Bedrock Knowledge Base supports two search types:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>SEMANTIC</code> - Vector similarity search only (default)</p>
+</li>
+<li>
+<p><code>HYBRID</code> - Combines semantic search with keyword search</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>HYBRID search is only available with OpenSearch-based vector stores. S3 Vectors, Aurora PostgreSQL, and other vector store types only support SEMANTIC search.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.vectorstore.bedrock-knowledge-base.search-type=HYBRID</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_reranking"><a class="anchor" href="#_reranking"></a>Reranking</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can improve search relevance by enabling a Bedrock reranking model:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.vectorstore.bedrock-knowledge-base.reranking-model-arn=arn:aws:bedrock:us-west-2::foundation-model/amazon.rerank-v1:0</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Available reranking models:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Amazon Rerank 1.0 - Available in us-west-2, ap-northeast-1, ca-central-1, eu-central-1</p>
+</li>
+<li>
+<p>Cohere Rerank 3.5 - Requires AWS Marketplace subscription</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>Metadata Filtering</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can leverage the generic, portable <a href="https://docs.spring.io/spring-ai/reference/api/vectordbs.html#_metadata_filters">metadata filters</a> with the Bedrock Knowledge Base store.</p>
+</div>
+<div class="paragraph">
+<p>For example, you can use the text expression language:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(
+    SearchRequest.builder()
+        .query("travel policy")
+        .topK(5)
+        .similarityThreshold(0.5)
+        .filterExpression("department == 'HR' &amp;&amp; year &gt;= 2024")
+        .build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or programmatically using the <code>Filter.Expression</code> DSL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(
+    SearchRequest.builder()
+        .query("travel policy")
+        .topK(5)
+        .filterExpression(b.and(
+            b.eq("department", "HR"),
+            b.gte("year", 2024)).build())
+        .build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_supported_filter_operators"><a class="anchor" href="#_supported_filter_operators"></a>Supported Filter Operators</h3>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Spring AI</th>
+<th class="tableblock halign-left valign-top">Bedrock</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EQ</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">equals</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Equal to</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">NE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">notEquals</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Not equal to</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GT</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">greaterThan</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Greater than</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">GTE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">greaterThanOrEquals</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Greater than or equal</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">LT</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">lessThan</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Less than</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">LTE</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">lessThanOrEquals</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Less than or equal</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IN</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">in</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Value in list</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">NIN</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">notIn</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Value not in list</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AND</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">andAll</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Logical AND</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OR</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">orAll</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Logical OR</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">NOT</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(negation)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Logical NOT</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Metadata filtering requires documents in your Knowledge Base to have metadata attributes. For S3 data sources, create <code>.metadata.json</code> files alongside your documents.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>If you prefer to configure the vector store manually, you can do so by creating the beans directly.</p>
+</div>
+<div class="paragraph">
+<p>Add this dependency to your project:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-bedrock-knowledgebase-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_sample_code"><a class="anchor" href="#_sample_code"></a>Sample Code</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public BedrockAgentRuntimeClient bedrockAgentRuntimeClient() {
+    return BedrockAgentRuntimeClient.builder()
+        .region(Region.US_EAST_1)
+        .build();
+}
+
+@Bean
+public VectorStore vectorStore(BedrockAgentRuntimeClient client) {
+    return BedrockKnowledgeBaseVectorStore.builder(client, "YOUR_KNOWLEDGE_BASE_ID")
+        .topK(10)
+        .similarityThreshold(0.5)
+        .searchType(SearchType.SEMANTIC)
+        .build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then use the vector store:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; results = vectorStore.similaritySearch(
+    SearchRequest.builder()
+        .query("What are the company holidays?")
+        .topK(3)
+        .build());
+
+for (Document doc : results) {
+    System.out.println("Content: " + doc.getText());
+    System.out.println("Score: " + doc.getScore());
+    System.out.println("Source: " + doc.getMetadata().get("source"));
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>Accessing the Native Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Bedrock Knowledge Base Vector Store provides access to the underlying native client through the <code>getNativeClient()</code> method:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">BedrockKnowledgeBaseVectorStore vectorStore = context.getBean(BedrockKnowledgeBaseVectorStore.class);
+Optional&lt;BedrockAgentRuntimeClient&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    BedrockAgentRuntimeClient client = nativeClient.get();
+    // Use the native client for Bedrock-specific operations
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_limitations"><a class="anchor" href="#_limitations"></a>Limitations</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Read-only</strong>: The <code>add()</code> and <code>delete()</code> methods throw <code>UnsupportedOperationException</code>. Documents are managed through the Knowledge Base&#8217;s data source sync process.</p>
+</li>
+<li>
+<p><strong>HYBRID search</strong>: Only available with OpenSearch-based vector stores.</p>
+</li>
+<li>
+<p><strong>Reranking availability</strong>: Model availability varies by AWS region.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_supported_data_sources"><a class="anchor" href="#_supported_data_sources"></a>Supported Data Sources</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Bedrock Knowledge Base supports multiple data source types. The source location is included in document metadata:</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Data Source</th>
+<th class="tableblock halign-left valign-top">Metadata Field</th>
+<th class="tableblock halign-left valign-top">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">S3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>source</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>s3://bucket/path/document.pdf</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Confluence</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>source</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code><a href="https://confluence.example.com/page/123" class="bare">confluence.example.com/page/123</a></code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SharePoint</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>source</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code><a href="https://sharepoint.example.com/doc/456" class="bare">sharepoint.example.com/doc/456</a></code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Salesforce</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>source</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code><a href="https://salesforce.example.com/record/789" class="bare">salesforce.example.com/record/789</a></code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Web Crawler</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>source</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code><a href="https://example.com/page" class="bare">example.com/page</a></code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Custom</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>source</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Custom document ID</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="azure-cosmos-db.html">Azure Cosmos DB</a></span>
+  <span class="next"><a href="apache-cassandra.html">Apache Cassandra Vector Store</a></span>
+</nav>
+</article>

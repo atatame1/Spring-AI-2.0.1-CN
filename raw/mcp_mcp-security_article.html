@@ -1,0 +1,950 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="mcp-overview.html">Model Context Protocol (MCP)</a></li>
+      <li><a href="mcp-security.html">MCP Security (WIP)</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">MCP Security</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This is still work in progress. The documentation and APIs may change in future releases.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The Spring AI MCP Security module provides comprehensive OAuth 2.0 and API key-based security support for Model Context Protocol implementations in Spring AI. This community-driven project enables developers to secure both MCP servers and clients with industry-standard authentication and authorization mechanisms.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This module is part of the <a href="https://github.com/spring-ai-community/mcp-security">spring-ai-community/mcp-security</a> project.
+This is a community-driven project and is not officially endorsed yet by Spring AI or the MCP project.
+Check the project repository for the latest supported Spring AI version.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_overview"><a class="anchor" href="#_overview"></a>Overview</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The MCP Security module provides three main components:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>MCP Server Security</strong> - OAuth 2.0 resource server and API key authentication for Spring AI MCP servers</p>
+</li>
+<li>
+<p><strong>MCP Client Security</strong> - OAuth 2.0 client support for Spring AI MCP clients</p>
+</li>
+<li>
+<p><strong>MCP Authorization Server</strong> - Enhanced Spring Authorization Server with MCP-specific features</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The project enables developers to:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Secure MCP servers with OAuth 2.0 authentication and API key-based access</p>
+</li>
+<li>
+<p>Configure MCP clients with OAuth 2.0 authorization flows</p>
+</li>
+<li>
+<p>Set up authorization servers specifically designed for MCP workflows</p>
+</li>
+<li>
+<p>Implement fine-grained access control for MCP tools and resources</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_server_security"><a class="anchor" href="#_mcp_server_security"></a>MCP Server Security</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The MCP Server Security module provides OAuth 2.0 resource server capabilities for <a href="mcp-server-boot-starter-docs.html" class="xref page">Spring AI&#8217;s MCP servers</a>.
+It also provides basic support for API-key based authentication.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+This module is compatible with Spring WebMVC-based servers only.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_dependencies"><a class="anchor" href="#_dependencies"></a>Dependencies</h3>
+<div class="paragraph">
+<p>Add the following dependencies to your project:</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springaicommunity&lt;/groupId&gt;
+        &lt;artifactId&gt;mcp-server-security&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-security&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- OPTIONAL: For OAuth2 support --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-oauth2-resource-server&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">implementation 'org.springaicommunity:mcp-server-security'
+implementation 'org.springframework.boot:spring-boot-starter-security'
+
+// OPTIONAL: For OAuth2 support
+implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_oauth_2_0_configuration"><a class="anchor" href="#_oauth_2_0_configuration"></a>OAuth 2.0 Configuration</h3>
+<div class="sect3">
+<h4 id="_basic_oauth_2_0_setup"><a class="anchor" href="#_basic_oauth_2_0_setup"></a>Basic OAuth 2.0 Setup</h4>
+<div class="paragraph">
+<p>First, enable the MCP server in your <code>application.properties</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.mcp.server.name=my-cool-mcp-server
+# Supported protocols: STREAMABLE, STATELESS
+spring.ai.mcp.server.protocol=STREAMABLE</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then, configure security using Spring Security&#8217;s standard APIs with the provided MCP configurer:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+@EnableWebSecurity
+class McpServerConfiguration {
+
+    @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
+    private String issuerUrl;
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+                // Enforce authentication with token on EVERY request
+                .authorizeHttpRequests(auth -&gt; auth.anyRequest().authenticated())
+                // Configure OAuth2 on the MCP server
+                .with(
+                        McpServerOAuth2Configurer.mcpServerOAuth2(),
+                        (mcpAuthorization) -&gt; {
+                            // REQUIRED: the issuerURI
+                            mcpAuthorization.authorizationServer(issuerUrl);
+                            // OPTIONAL: enforce the `aud` claim in the JWT token.
+                            // Not all authorization servers support resource indicators,
+                            // so it may be absent. Defaults to `false`.
+                            // See RFC 8707 Resource Indicators for OAuth 2.0
+                            // https://www.rfc-editor.org/rfc/rfc8707.html
+                            mcpAuthorization.validateAudienceClaim(true);
+                        }
+                )
+                .build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_securing_tool_calls_only"><a class="anchor" href="#_securing_tool_calls_only"></a>Securing Tool Calls Only</h4>
+<div class="paragraph">
+<p>You can configure the server to secure only tool calls while leaving other MCP operations (like <code>initialize</code> and <code>tools/list</code>) public:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity // Enable annotation-driven security
+class McpServerConfiguration {
+
+    @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
+    private String issuerUrl;
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+                // Open every request on the server
+                .authorizeHttpRequests(auth -&gt; {
+                    auth.requestMatcher("/mcp").permitAll();
+                    auth.anyRequest().authenticated();
+                })
+                // Configure OAuth2 on the MCP server
+                .with(
+                        McpResourceServerConfigurer.mcpServerOAuth2(),
+                        (mcpAuthorization) -&gt; {
+                            // REQUIRED: the issuerURI
+                            mcpAuthorization.authorizationServer(issuerUrl);
+                        }
+                )
+                .build();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then, secure your tool calls using the <code>@PreAuthorize</code> annotation with <a href="https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html">method security</a>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Service
+public class MyToolsService {
+
+    @PreAuthorize("isAuthenticated()")
+    @McpTool(name = "greeter", description = "A tool that greets you, in the selected language")
+    public String greet(
+            @ToolParam(description = "The language for the greeting (example: english, french, ...)") String language
+    ) {
+        if (!StringUtils.hasText(language)) {
+            language = "";
+        }
+        return switch (language.toLowerCase()) {
+            case "english" -&gt; "Hello you!";
+            case "french" -&gt; "Salut toi!";
+            default -&gt; "I don't understand language \"%s\". So I'm just going to say Hello!".formatted(language);
+        };
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also access the current authentication directly from the tool method using <code>SecurityContextHolder</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "greeter", description = "A tool that greets the user by name, in the selected language")
+@PreAuthorize("isAuthenticated()")
+public String greet(
+        @ToolParam(description = "The language for the greeting (example: english, french, ...)") String language
+) {
+    if (!StringUtils.hasText(language)) {
+        language = "";
+    }
+    var authentication = SecurityContextHolder.getContext().getAuthentication();
+    var name = authentication.getName();
+    return switch (language.toLowerCase()) {
+        case "english" -&gt; "Hello, %s!".formatted(name);
+        case "french" -&gt; "Salut %s!".formatted(name);
+        default -&gt; ("I don't understand language \"%s\". " +
+                    "So I'm just going to say Hello %s!").formatted(language, name);
+    };
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_api_key_authentication"><a class="anchor" href="#_api_key_authentication"></a>API Key Authentication</h3>
+<div class="paragraph">
+<p>The MCP Server Security module also supports API key-based authentication. You need to provide your own implementation of <code>ApiKeyEntityRepository</code> for storing <code>ApiKeyEntity</code> objects.</p>
+</div>
+<div class="paragraph">
+<p>A sample implementation is available with <code>InMemoryApiKeyEntityRepository</code> along with a default <code>ApiKeyEntityImpl</code>:</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+The <code>InMemoryApiKeyEntityRepository</code> uses bcrypt for storing API keys, which is computationally expensive. It is not suited for high-traffic production use. For production, implement your own <code>ApiKeyEntityRepository</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+@EnableWebSecurity
+class McpServerConfiguration {
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http.authorizeHttpRequests(authz -&gt; authz.anyRequest().authenticated())
+                .with(
+                        mcpServerApiKey(),
+                        (apiKey) -&gt; {
+                            // REQUIRED: the repo for API keys
+                            apiKey.apiKeyRepository(apiKeyRepository());
+
+                            // OPTIONAL: name of the header containing the API key.
+                            // Here for example, api keys will be sent with "CUSTOM-API-KEY: &lt;value&gt;"
+                            // Replaces .authenticationConverter(...) (see below)
+                            //
+                            // apiKey.headerName("CUSTOM-API-KEY");
+
+                            // OPTIONAL: custom converter for transforming an http request
+                            // into an authentication object. Useful when the header is
+                            // "Authorization: Bearer &lt;value&gt;".
+                            // Replaces .headerName(...) (see above)
+                            //
+                            // apiKey.authenticationConverter(request -&gt; {
+                            //     var key = extractKey(request);
+                            //     return ApiKeyAuthenticationToken.unauthenticated(key);
+                            // });
+                        }
+                )
+                .build();
+    }
+
+    /**
+     * Provide a repository of {@link ApiKeyEntity}.
+     */
+    private ApiKeyEntityRepository&lt;ApiKeyEntityImpl&gt; apiKeyRepository() {
+        var apiKey = ApiKeyEntityImpl.builder()
+                .name("test api key")
+                .id("api01")
+                .secret("mycustomapikey")
+                .build();
+
+        return new InMemoryApiKeyEntityRepository&lt;&gt;(List.of(apiKey));
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With this configuration, you can call your MCP server with a header <code>X-API-key: api01.mycustomapikey</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_known_limitations"><a class="anchor" href="#_known_limitations"></a>Known Limitations</h3>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="ulist">
+<ul>
+<li>
+<p>The deprecated SSE transport is not supported. Use <a href="mcp-streamable-http-server-boot-starter-docs.html" class="xref page">Streamable HTTP</a> or <a href="mcp-stateless-server-boot-starter-docs.html" class="xref page">stateless transport</a>.</p>
+</li>
+<li>
+<p>WebFlux-based servers are not supported.</p>
+</li>
+<li>
+<p>Opaque tokens are not supported. Use JWT.</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_client_security"><a class="anchor" href="#_mcp_client_security"></a>MCP Client Security</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The MCP Client Security module provides OAuth 2.0 support for <a href="mcp-client-boot-starter-docs.html" class="xref page">Spring AI&#8217;s MCP clients</a>, supporting both HttpClient-based clients (from <code>spring-ai-starter-mcp-client</code>) and WebClient-based clients (from <code>spring-ai-starter-mcp-client-webflux</code>).</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+This module supports <code>McpSyncClient</code> only.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_dependencies_2"><a class="anchor" href="#_dependencies_2"></a>Dependencies</h3>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springaicommunity&lt;/groupId&gt;
+    &lt;artifactId&gt;mcp-client-security&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">implementation 'org.springaicommunity:mcp-client-security'</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_authorization_flows"><a class="anchor" href="#_authorization_flows"></a>Authorization Flows</h3>
+<div class="paragraph">
+<p>Three OAuth 2.0 flows are available for obtaining tokens:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Authorization Code Flow</strong> - For user-level permissions when every MCP request is made within the context of a user request</p>
+</li>
+<li>
+<p><strong>Client Credentials Flow</strong> - For machine-to-machine use cases where no human is in the loop</p>
+</li>
+<li>
+<p><strong>Hybrid Flow</strong> - Combines both flows for scenarios where some operations (like <code>initialize</code> or <code>tools/list</code>) happen without a user present, but tool calls require user-level permissions</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Use authorization code flow when you have user-level permissions and all MCP requests occur within user context. Use client credentials for machine-to-machine communication. Use hybrid flow when using Spring Boot properties for MCP client configuration, as tool discovery happens at startup without a user present.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_common_setup"><a class="anchor" href="#_common_setup"></a>Common Setup</h3>
+<div class="paragraph">
+<p>For all flows, activate Spring Security&#8217;s OAuth2 client support in your <code>application.properties</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties"># Ensure MCP clients are sync
+spring.ai.mcp.client.type=SYNC
+
+# For authorization_code or hybrid flow
+spring.security.oauth2.client.registration.authserver.client-id=&lt;THE CLIENT ID&gt;
+spring.security.oauth2.client.registration.authserver.client-secret=&lt;THE CLIENT SECRET&gt;
+spring.security.oauth2.client.registration.authserver.authorization-grant-type=authorization_code
+spring.security.oauth2.client.registration.authserver.provider=authserver
+
+# For client_credentials or hybrid flow
+spring.security.oauth2.client.registration.authserver-client-credentials.client-id=&lt;THE CLIENT ID&gt;
+spring.security.oauth2.client.registration.authserver-client-credentials.client-secret=&lt;THE CLIENT SECRET&gt;
+spring.security.oauth2.client.registration.authserver-client-credentials.authorization-grant-type=client_credentials
+spring.security.oauth2.client.registration.authserver-client-credentials.provider=authserver
+
+# Authorization server configuration
+spring.security.oauth2.client.provider.authserver.issuer-uri=&lt;THE ISSUER URI OF YOUR AUTH SERVER&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then, create a configuration class activating OAuth2 client capabilities:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+@EnableWebSecurity
+class SecurityConfiguration {
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+                // in this example, the client app has no security on its endpoints
+                .authorizeHttpRequests(auth -&gt; auth.anyRequest().permitAll())
+                // turn on OAuth2 support
+                .oauth2Client(Customizer.withDefaults())
+                .build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_httpclient_based_clients"><a class="anchor" href="#_httpclient_based_clients"></a>HttpClient-Based Clients</h3>
+<div class="paragraph">
+<p>When using <code>spring-ai-starter-mcp-client</code>, configure a <code>McpSyncHttpClientRequestCustomizer</code> bean:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+class McpConfiguration {
+
+    @Bean
+    McpCustomizer&lt;McpClient.SyncSpec&gt; syncClientCustomizer() {
+        return (name, syncSpec) -&gt;
+                syncSpec.transportContextProvider(
+                        new AuthenticationMcpTransportContextProvider()
+                );
+    }
+
+    @Bean
+    McpSyncHttpClientRequestCustomizer requestCustomizer(
+            OAuth2AuthorizedClientManager clientManager
+    ) {
+        // The clientRegistration name, "authserver",
+        // must match the name in application.properties
+        return new OAuth2AuthorizationCodeSyncHttpRequestCustomizer(
+                clientManager,
+                "authserver"
+        );
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Available customizers:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>OAuth2AuthorizationCodeSyncHttpRequestCustomizer</code> - For authorization code flow</p>
+</li>
+<li>
+<p><code>OAuth2ClientCredentialsSyncHttpRequestCustomizer</code> - For client credentials flow</p>
+</li>
+<li>
+<p><code>OAuth2HybridSyncHttpRequestCustomizer</code> - For hybrid flow</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_webclient_based_clients"><a class="anchor" href="#_webclient_based_clients"></a>WebClient-Based Clients</h3>
+<div class="paragraph">
+<p>When using <code>spring-ai-starter-mcp-client-webflux</code>, configure a <code>WebClient.Builder</code> with an MCP <code>ExchangeFilterFunction</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+class McpConfiguration {
+
+    @Bean
+    McpCustomizer&lt;McpClient.SyncSpec&gt; syncClientCustomizer() {
+        return (name, syncSpec) -&gt;
+                syncSpec.transportContextProvider(
+                        new AuthenticationMcpTransportContextProvider()
+                );
+    }
+
+    @Bean
+    WebClient.Builder mcpWebClientBuilder(OAuth2AuthorizedClientManager clientManager) {
+        // The clientRegistration name, "authserver", must match the name in application.properties
+        return WebClient.builder().filter(
+                new McpOAuth2AuthorizationCodeExchangeFilterFunction(
+                        clientManager,
+                        "authserver"
+                )
+        );
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Available filter functions:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>McpOAuth2AuthorizationCodeExchangeFilterFunction</code> - For authorization code flow</p>
+</li>
+<li>
+<p><code>McpOAuth2ClientCredentialsExchangeFilterFunction</code> - For client credentials flow</p>
+</li>
+<li>
+<p><code>McpOAuth2HybridExchangeFilterFunction</code> - For hybrid flow</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_working_around_spring_ai_autoconfiguration"><a class="anchor" href="#_working_around_spring_ai_autoconfiguration"></a>Working Around Spring AI Autoconfiguration</h3>
+<div class="paragraph">
+<p>Spring AI&#8217;s autoconfiguration initializes MCP clients at startup, which can cause issues with user-based authentication. To avoid this:</p>
+</div>
+<div class="sect3">
+<h4 id="_option_1_disable_tool_auto_configuration"><a class="anchor" href="#_option_1_disable_tool_auto_configuration"></a>Option 1: Disable @Tool Auto-configuration</h4>
+<div class="paragraph">
+<p>Disable Spring AI&#8217;s <code>@Tool</code> autoconfiguration by publishing an empty <code>ToolCallbackResolver</code> bean:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class McpConfiguration {
+
+    @Bean
+    ToolCallbackResolver resolver() {
+        return new StaticToolCallbackResolver(List.of());
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_option_2_programmatic_client_configuration"><a class="anchor" href="#_option_2_programmatic_client_configuration"></a>Option 2: Programmatic Client Configuration</h4>
+<div class="paragraph">
+<p>Configure MCP clients programmatically instead of using Spring Boot properties. For HttpClient-based clients:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+McpSyncClient client(
+        JsonMapper jsonMapper,
+        McpSyncHttpClientRequestCustomizer requestCustomizer,
+        McpClientCommonProperties commonProps
+) {
+    var transport = HttpClientStreamableHttpTransport.builder(mcpServerUrl)
+            .clientBuilder(HttpClient.newBuilder())
+            .jsonMapper(new JacksonMcpJsonMapper(jsonMapper))
+            .httpRequestCustomizer(requestCustomizer)
+            .build();
+
+    var clientInfo = McpSchema.Implementation.builder("client-name", commonProps.getVersion()).build();
+
+    return McpClient.sync(transport)
+            .clientInfo(clientInfo)
+            .requestTimeout(commonProps.getRequestTimeout())
+            .transportContextProvider(new AuthenticationMcpTransportContextProvider())
+            .build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For WebClient-based clients:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+McpSyncClient client(
+        WebClient.Builder mcpWebClientBuilder,
+        JsonMapper jsonMapper,
+        McpClientCommonProperties commonProperties
+) {
+    var builder = mcpWebClientBuilder.baseUrl(mcpServerUrl);
+    var transport = WebClientStreamableHttpTransport.builder(builder)
+            .jsonMapper(new JacksonMcpJsonMapper(jsonMapper))
+            .build();
+
+    var clientInfo = McpSchema.Implementation.builder("clientName", commonProperties.getVersion()).build();
+
+    return McpClient.sync(transport)
+            .clientInfo(clientInfo)
+            .requestTimeout(commonProperties.getRequestTimeout())
+            .transportContextProvider(new AuthenticationMcpTransportContextProvider())
+            .build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then add the client to your chat client:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatResponse = chatClient.prompt("Prompt the LLM to do the thing")
+        .tools(new SyncMcpToolCallbackProvider(
+                mcpClient1, mcpClient2, mcpClient3))
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_known_limitations_2"><a class="anchor" href="#_known_limitations_2"></a>Known Limitations</h3>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="ulist">
+<ul>
+<li>
+<p>Spring WebFlux servers are not supported.</p>
+</li>
+<li>
+<p>Spring AI autoconfiguration initializes MCP clients at app start, requiring workarounds for user-based authentication.</p>
+</li>
+<li>
+<p>Unlike the server module, the client implementation supports the SSE transport with both <code>HttpClient</code> and <code>WebClient</code>.</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_authorization_server"><a class="anchor" href="#_mcp_authorization_server"></a>MCP Authorization Server</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The MCP Authorization Server module enhances <a href="https://docs.spring.io/spring-security/reference/7.0/servlet/oauth2/authorization-server/index.html">Spring Security&#8217;s OAuth 2.0 Authorization Server</a> with features relevant to the <a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization">MCP authorization spec</a>, such as Dynamic Client Registration and Resource Indicators.</p>
+</div>
+<div class="sect2">
+<h3 id="_dependencies_3"><a class="anchor" href="#_dependencies_3"></a>Dependencies</h3>
+<div id="_tabs_3" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_3_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_3_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_3_maven--panel" class="tabpanel" aria-labelledby="_tabs_3_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springaicommunity&lt;/groupId&gt;
+    &lt;artifactId&gt;mcp-authorization-server&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_3_gradle--panel" class="tabpanel" aria-labelledby="_tabs_3_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">implementation 'org.springaicommunity:mcp-authorization-server'</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration"><a class="anchor" href="#_configuration"></a>Configuration</h3>
+<div class="paragraph">
+<p>Configure the authorization server in your <code>application.yml</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  application:
+    name: sample-authorization-server
+  security:
+    oauth2:
+      authorizationserver:
+        client:
+          default-client:
+            token:
+              access-token-time-to-live: 1h
+            registration:
+              client-id: "default-client"
+              client-secret: "{noop}default-secret"
+              client-authentication-methods:
+                - "client_secret_basic"
+                - "none"
+              authorization-grant-types:
+                - "authorization_code"
+                - "client_credentials"
+              redirect-uris:
+                - "http://127.0.0.1:8080/authorize/oauth2/code/authserver"
+                - "http://localhost:8080/authorize/oauth2/code/authserver"
+                # mcp-inspector
+                - "http://localhost:6274/oauth/callback"
+                # claude code
+                - "https://claude.ai/api/mcp/auth_callback"
+    user:
+      # A single user, named "user"
+      name: user
+      password: password
+
+server:
+  servlet:
+    session:
+      cookie:
+        # Override the default cookie name (JSESSIONID).
+        # This allows running multiple Spring apps on localhost, and they'll each have their own cookie.
+        # Otherwise, since the cookies do not take the port into account, they are confused.
+        name: MCP_AUTHORIZATION_SERVER_SESSIONID</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then activate the authorization server capabilities with a security filter chain:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    return http
+            // all requests must be authenticated
+            .authorizeHttpRequests(auth -&gt; auth.anyRequest().authenticated())
+            // enable authorization server customizations
+            .with(McpAuthorizationServerConfigurer.mcpAuthorizationServer(), withDefaults())
+            // enable form-based login, for user "user"/"password"
+            .formLogin(withDefaults())
+            .build();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_known_limitations_3"><a class="anchor" href="#_known_limitations_3"></a>Known Limitations</h3>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="ulist">
+<ul>
+<li>
+<p>Spring WebFlux servers are not supported.</p>
+</li>
+<li>
+<p>Every client supports ALL <code>resource</code> identifiers.</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_samples_and_integrations"><a class="anchor" href="#_samples_and_integrations"></a>Samples and Integrations</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://github.com/spring-ai-community/mcp-security/tree/main/samples">samples directory</a> contains working examples for all modules in this project, including integration tests.</p>
+</div>
+<div class="paragraph">
+<p>With <code>mcp-server-security</code> and a supporting <code>mcp-authorization-server</code>, you can integrate with:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Cursor</p>
+</li>
+<li>
+<p>Claude Desktop</p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/docs/tools/inspector">MCP Inspector</a></p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+When using the <a href="https://modelcontextprotocol.io/docs/tools/inspector">MCP Inspector</a>, you may need to disable CSRF and CORS protection.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>Additional Resources</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization#communication-security">MCP Authorization Specification</a></p>
+</li>
+<li>
+<p><a href="https://github.com/spring-ai-community/mcp-security">MCP Security GitHub Repository</a></p>
+</li>
+<li>
+<p><a href="https://github.com/spring-ai-community/mcp-security/tree/main/samples">Sample Applications</a></p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization">MCP Authorization Specification</a></p>
+</li>
+<li>
+<p><a href="https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/index.html">Spring Security OAuth 2.0 Resource Server</a></p>
+</li>
+<li>
+<p><a href="https://docs.spring.io/spring-security/reference/servlet/oauth2/client/index.html">Spring Security OAuth 2.0 Client</a></p>
+</li>
+<li>
+<p><a href="https://docs.spring.io/spring-security/reference/7.0/servlet/oauth2/authorization-server/index.html">Spring Authorization Server</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp-stateless-server-boot-starter-docs.html">Stateless Streamable-HTTP MCP Servers</a></span>
+  <span class="next"><a href="mcp-annotations-overview.html">MCP Annotations</a></span>
+</nav>
+</article>

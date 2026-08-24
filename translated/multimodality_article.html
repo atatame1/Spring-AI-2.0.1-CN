@@ -1,0 +1,154 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>参考</li>
+      <li><a href="multimodality.html">Multimodality</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Multimodality API</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>"所有自然关联的事物都应当结合起来教授" - 约翰·阿摩司·夸美纽斯，《世界图解》，1658年</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>人类同时通过多种数据输入模式来处理知识。
+我们学习的方式、我们的经验都是多模态的。
+我们不仅仅有视觉、听觉和文本。</p>
+</div>
+<div class="paragraph">
+<p>与这些原则相反，机器学习往往专注于为处理单一模态而定制的专门模型。
+例如，我们开发了用于文本转语音或语音转文本等任务的音频模型，以及用于目标检测和分类等任务的计算机视觉模型。</p>
+</div>
+<div class="paragraph">
+<p>然而，新一波的多模态大语言模型开始涌现。
+例如 OpenAI 的 GPT、Google 的 Gemini、Anthropic 的 Claude，以及开源产品 Llama、LLaVA 和 BakLLaVA，它们能够接受多种输入，包括文本、图像、音频和视频，并通过整合这些输入来生成文本响应。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+多模态大语言模型（LLM）功能使模型能够处理和生成文本，并与其他模态（如图像、音频或视频）结合使用。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_spring_ai_multimodality"><a class="anchor" href="#_spring_ai_multimodality"></a>Spring AI Multimodality</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Multimodality 指的是模型同时理解和处理来自各种来源的信息的能力，包括文本、图像、音频和其他数据格式。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI Message API 提供了支持多模态 LLM 所需的所有必要抽象。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/spring-ai-message-api.jpg" alt="Spring AI Message API" width="800">
+</div>
+</div>
+<div class="paragraph">
+<p>UserMessage 的 <code>content</code> 字段主要用于文本输入，而可选的 <code>media</code> 字段允许添加一个或多个不同模态的附加内容，如图像、音频和视频。
+<code>MimeType</code> 指定模态类型。
+根据所使用的 LLM，<code>Media</code> 数据字段可以是作为 <code>Resource</code> 对象的原始媒体内容，也可以是指向内容的 <code>URI</code>。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+media 字段目前仅适用于用户输入消息（例如 <code>UserMessage</code>）。它对系统消息没有意义。包含 LLM 响应的 <code>AssistantMessage</code> 仅提供文本内容。要生成非文本媒体输出，您应该使用专用的单模态模型之一。*
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>例如，我们可以将以下图片（<code>multimodal.test.png</code>）作为输入，并要求 LLM 解释它所看到的内容。</p>
+</div>
+<div class="imageblock text-left">
+<div class="content">
+<img src="../_images/multimodal.test.png" alt="Multimodal Test Image" width="200" height="200">
+</div>
+</div>
+<div class="paragraph">
+<p>对于大多数多模态 LLM，Spring AI 代码如下所示：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var imageResource = new ClassPathResource("/multimodal.test.png");
+
+var userMessage = UserMessage.builder()
+    .text("Explain what do you see in this picture?") // content
+    .media(new Media(MimeTypeUtils.IMAGE_PNG, this.imageResource)) // media
+    .build();
+
+ChatResponse response = chatModel.call(new Prompt(this.userMessage));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或使用流畅的 <a href="chatclient.html" class="xref page">ChatClient</a> API：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String response = ChatClient.create(chatModel).prompt()
+			.user(u -&gt; u.text("Explain what do you see on this picture?")
+					    .media(MimeTypeUtils.IMAGE_PNG, new ClassPathResource("/multimodal.test.png")))
+			.call()
+			.content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>并生成如下响应：</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>这是一个简单设计的水果碗的图片。碗由金属制成，具有弯曲的金属丝边缘，形成开放式结构，使水果可以从各个角度看到。碗内有两根黄色的香蕉放在一个看起来是红色苹果的东西上面。香蕉略微过熟，这从其果皮上的棕色斑点可以看出。碗的顶部有一个金属环，可能用作携带的手柄。碗放置在一个平坦的表面上，背景为中性颜色，可以清晰地看到碗内的水果。</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>Spring AI 为以下聊天模型提供多模态支持：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="chat/anthropic-chat.html#_multi_modal_support" class="xref page">Anthropic Claude</a></p>
+</li>
+<li>
+<p><a href="chat/bedrock-converse.html#_multimodal" class="xref page">AWS Bedrock Converse</a></p>
+</li>
+<li>
+<p><a href="chat/mistralai-chat.html#_multimodal" class="xref page">Mistral AI（例如 Mistral Pixtral 模型）</a></p>
+</li>
+<li>
+<p><a href="chat/ollama-chat.html#_multimodal" class="xref page">Ollama（例如 LLaVA、BakLLaVA、Llama 模型）</a></p>
+</li>
+<li>
+<p><a href="chat/openai-chat.html#_multimodal" class="xref page">OpenAI（例如 GPT 模型）</a></p>
+</li>
+<li>
+<p><a href="chat/google-genai-chat.html#_multimodal" class="xref page">Google Gemini</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="structured-output/converters.html">Output Converters</a></span>
+  <span class="next"><a href="index.html">Models</a></span>
+</nav>
+</article>

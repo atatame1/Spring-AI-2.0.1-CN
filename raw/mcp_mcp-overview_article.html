@@ -1,0 +1,627 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="mcp-overview.html">Model Context Protocol (MCP)</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Model Context Protocol (MCP)</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+<strong>New to MCP?</strong> Start with our <a href="../../guides/getting-started-mcp.html" class="xref page">Getting Started with MCP</a> guide for a quick introduction and hands-on examples.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The <a href="https://modelcontextprotocol.org/docs/concepts/architecture">Model Context Protocol</a> (MCP) is a standardized protocol that enables AI models to interact with external tools and resources in a structured way.
+Think of it as a bridge between your AI models and the real world - allowing them to access databases, APIs, file systems, and other external services through a consistent interface.
+It supports multiple transport mechanisms to provide flexibility across different environments.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="https://modelcontextprotocol.io/sdk/java/mcp-overview">MCP Java SDK</a> provides a Java implementation of the Model Context Protocol, enabling standardized interaction with AI models and tools through both synchronous and asynchronous communication patterns.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI embraces MCP with comprehensive support through dedicated Boot Starters and MCP Java Annotations, making it easier than ever to build sophisticated AI-powered applications that can seamlessly connect to external systems.
+This means Spring developers can participate in both sides of the MCP ecosystem - building AI applications that consume MCP servers and creating MCP servers that expose Spring-based services to the wider AI community.
+Bootstrap your AI applications with MCP support using <a href="https://start.spring.io">Spring Initializer</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_java_sdk_architecture"><a class="anchor" href="#_mcp_java_sdk_architecture"></a>MCP Java SDK Architecture</h2>
+<div class="sectionbody">
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+This section provides an overview for the <a href="https://modelcontextprotocol.io/sdk/java/mcp-overview">MCP Java SDK architecture</a>.
+For the Spring AI MCP integration, refer to the <a href="#_spring_ai_mcp_integration">Spring AI MCP Boot Starters</a> documentation.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The Java MCP implementation follows a three-layer architecture that separates concerns for maintainability and flexibility:</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../../_images/mcp/mcp-stack.svg" alt="MCP Stack Architecture">
+</div>
+<div class="title">Figure 1. MCP Stack Architecture</div>
+</div>
+<div class="sect2">
+<h3 id="_clientserver_layer_top"><a class="anchor" href="#_clientserver_layer_top"></a>Client/Server Layer (Top)</h3>
+<div class="paragraph">
+<p>The top layer handles the main application logic and protocol operations:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>McpClient</strong> - Manages client-side operations and server connections</p>
+</li>
+<li>
+<p><strong>McpServer</strong> - Handles server-side protocol operations and client requests</p>
+</li>
+<li>
+<p>Both components utilize the session layer below for communication management</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_session_layer_middle"><a class="anchor" href="#_session_layer_middle"></a>Session Layer (Middle)</h3>
+<div class="paragraph">
+<p>The middle layer manages communication patterns and maintains connection state:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>McpSession</strong> - Core session management interface</p>
+</li>
+<li>
+<p><strong>McpClientSession</strong> - Client-specific session implementation</p>
+</li>
+<li>
+<p><strong>McpServerSession</strong> - Server-specific session implementation</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_transport_layer_bottom"><a class="anchor" href="#_transport_layer_bottom"></a>Transport Layer (Bottom)</h3>
+<div class="paragraph">
+<p>The bottom layer handles the actual message transport and serialization:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>McpTransport</strong> - Manages JSON-RPC message serialization and deserialization</p>
+</li>
+<li>
+<p>Supports multiple transport implementations (STDIO, HTTP/SSE, Streamable-HTTP, etc.)</p>
+</li>
+<li>
+<p>Provides the foundation for all higher-level communication</p>
+</li>
+</ul>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><a href="https://modelcontextprotocol.io/sdk/java/mcp-client">MCP Client</a></th>
+<th class="tableblock halign-left valign-top"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The MCP Client is a key component in the Model Context Protocol (MCP) architecture, responsible for establishing and managing connections with MCP servers. It implements the client-side of the protocol, handling:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Protocol version negotiation to ensure compatibility with servers</p>
+</li>
+<li>
+<p>Capability negotiation to determine available features</p>
+</li>
+<li>
+<p>Message transport and JSON-RPC communication</p>
+</li>
+<li>
+<p>Tool discovery and execution</p>
+</li>
+<li>
+<p>Resource access and management</p>
+</li>
+<li>
+<p>Prompt system interactions</p>
+</li>
+<li>
+<p>Optional features:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Roots management</p>
+</li>
+<li>
+<p>Sampling support</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Synchronous and asynchronous operations</p>
+</li>
+<li>
+<p>Transport options:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Stdio-based transport for process-based communication</p>
+</li>
+<li>
+<p>Java HttpClient-based SSE client transport</p>
+</li>
+<li>
+<p>WebFlux SSE client transport for reactive HTTP streaming</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/mcp/java-mcp-client-architecture.jpg" alt="Java MCP Client Architecture" width="500">
+</div>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><a href="https://modelcontextprotocol.io/sdk/java/mcp-server">MCP Server</a></th>
+<th class="tableblock halign-left valign-top"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The MCP Server is a foundational component in the Model Context Protocol (MCP) architecture that provides tools, resources, and capabilities to clients. It implements the server-side of the protocol, responsible for:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Server-side protocol operations implementation</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Tool exposure and discovery</p>
+</li>
+<li>
+<p>Resource management with URI-based access</p>
+</li>
+<li>
+<p>Prompt template provision and handling</p>
+</li>
+<li>
+<p>Capability negotiation with clients</p>
+</li>
+<li>
+<p>Structured logging and notifications</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Concurrent client connection management</p>
+</li>
+<li>
+<p>Synchronous and Asynchronous API support</p>
+</li>
+<li>
+<p>Transport implementations:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Stdio, Streamable-HTTP, Stateless Streamable-HTTP, SSE</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/mcp/java-mcp-server-architecture.jpg" alt="Java MCP Server Architecture" width="600">
+</div>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>For detailed implementation guidance, using the low-level MCP Client/Server APIs, refer to the <a href="https://modelcontextprotocol.io/sdk/java/mcp-overview">MCP Java SDK documentation</a>.
+For simplified setup using Spring Boot, use the MCP Boot Starters described below.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_spring_ai_mcp_integration"><a class="anchor" href="#_spring_ai_mcp_integration"></a>Spring AI MCP Integration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI provides MCP integration through the following Spring Boot starters:</p>
+</div>
+<div class="sect2">
+<h3 id="_client_starters"><a class="anchor" href="#_client_starters"></a><a href="mcp-client-boot-starter-docs.html">Client Starters</a></h3>
+<div class="ulist">
+<ul>
+<li>
+<p><code>spring-ai-starter-mcp-client</code> - Core starter providing <code>STDIO</code>, Servlet-based <code>Streamable-HTTP</code>, <code>Stateless Streamable-HTTP</code> and <code>SSE</code> support</p>
+</li>
+<li>
+<p><code>spring-ai-starter-mcp-client-webflux</code> - WebFlux-based  <code>Streamable-HTTP</code>, <code>Stateless Streamable-HTTP</code> and <code>SSE</code> transport implementation</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_server_starters"><a class="anchor" href="#_server_starters"></a><a href="mcp-server-boot-starter-docs.html">Server Starters</a></h3>
+<div class="sect3">
+<h4 id="_stdio"><a class="anchor" href="#_stdio"></a>STDIO</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Server Type</th>
+<th class="tableblock halign-left valign-top">Dependency</th>
+<th class="tableblock halign-left valign-top">Property</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stdio-sse-server-boot-starter-docs.html" class="xref page">Standard Input/Output (STDIO)</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.stdio=true</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_webmvc"><a class="anchor" href="#_webmvc"></a>WebMVC</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Server Type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Dependency</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stdio-sse-server-boot-starter-docs.html#_sse_webmvc_server" class="xref page">SSE WebMVC</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webmvc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=SSE</code> or empty</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-streamable-http-server-boot-starter-docs.html#_streamable_http_webmvc_server" class="xref page">Streamable-HTTP WebMVC</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webmvc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STREAMABLE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stateless-server-boot-starter-docs.html#_stateless_webmvc_server" class="xref page">Stateless Streamable-HTTP WebMVC</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webmvc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STATELESS</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_webflux_reactive"><a class="anchor" href="#_webflux_reactive"></a>WebFlux (Reactive)</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Server Type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Dependency</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stdio-sse-server-boot-starter-docs.html#_sse_webflux_server" class="xref page">SSE WebFlux</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webflux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=SSE</code> or empty</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-streamable-http-server-boot-starter-docs.html#_streamable_http_webflux_server" class="xref page">Streamable-HTTP WebFlux</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webflux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STREAMABLE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stateless-server-boot-starter-docs.html#_stateless_webflux_server" class="xref page">Stateless Streamable-HTTP WebFlux</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webflux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STATELESS</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_spring_ai_mcp_annotations"><a class="anchor" href="#_spring_ai_mcp_annotations"></a><a href="mcp-annotations-overview.html" class="xref page">Spring AI MCP Annotations</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In addition to the programmatic MCP client &amp; server configuration, Spring AI provides annotation-based method handling for MCP servers and clients through the <a href="mcp-annotations-overview.html" class="xref page">MCP Annotations</a> module.
+This approach simplifies the creation and registration of MCP operations using a clean, declarative programming model with Java annotations.</p>
+</div>
+<div class="paragraph">
+<p>The MCP Annotations module enables developers to:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Create MCP tools, resources, and prompts using simple annotations</p>
+</li>
+<li>
+<p>Handle client-side notifications and requests declaratively</p>
+</li>
+<li>
+<p>Reduce boilerplate code and improve maintainability</p>
+</li>
+<li>
+<p>Automatically generate JSON schemas for tool parameters</p>
+</li>
+<li>
+<p>Access special parameters and context information</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Key features include:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp-annotations-server.html" class="xref page">Server Annotations</a>: <code>@McpTool</code>, <code>@McpResource</code>, <code>@McpPrompt</code>, <code>@McpComplete</code></p>
+</li>
+<li>
+<p><a href="mcp-annotations-client.html" class="xref page">Client Annotations</a>: <code>@McpLogging</code>, <code>@McpSampling</code>, <code>@McpElicitation</code>, <code>@McpProgress</code></p>
+</li>
+<li>
+<p><a href="mcp-annotations-special-params.html" class="xref page">Special Parameters</a>: <code>McpSyncServerExchange</code>, <code>McpAsyncServerExchange</code>, <code>McpTransportContext</code>, <code>McpMeta</code></p>
+</li>
+<li>
+<p><strong>Automatic Discovery</strong>: Annotation scanning with configurable package inclusion/exclusion</p>
+</li>
+<li>
+<p><strong>Spring Boot Integration</strong>: Seamless integration with MCP Boot Starters</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_upgrading_to_spring_ai_2_0"><a class="anchor" href="#_upgrading_to_spring_ai_2_0"></a>Upgrading to Spring AI 2.0</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Starting with <strong>Spring AI 2.0</strong>, the Spring-specific MCP transport implementations (<code>mcp-spring-webflux</code> and <code>mcp-spring-webmvc</code>) are no longer shipped by the MCP Java SDK. They have been moved into the Spring AI project itself. This is a breaking change that requires dependency and import updates for applications that directly reference these transport artifacts or classes.</p>
+</div>
+<div class="sect2">
+<h3 id="_maven_dependency_group_id_change"><a class="anchor" href="#_maven_dependency_group_id_change"></a>Maven Dependency Group ID Change</h3>
+<div class="paragraph">
+<p>The <code>mcp-spring-webflux</code> and <code>mcp-spring-webmvc</code> artifacts have moved from the <code>io.modelcontextprotocol.sdk</code> group to <code>org.springframework.ai</code>.</p>
+</div>
+<div class="listingblock">
+<div class="title">Before (MCP Java SDK &lt; 1.0.x and Spring AI &lt; 2.0.x)</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;io.modelcontextprotocol.sdk&lt;/groupId&gt;
+    &lt;artifactId&gt;mcp-spring-webflux&lt;/artifactId&gt;
+&lt;/dependency&gt;
+
+&lt;dependency&gt;
+    &lt;groupId&gt;io.modelcontextprotocol.sdk&lt;/groupId&gt;
+    &lt;artifactId&gt;mcp-spring-webmvc&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">After (MCP Java SDK &gt;= 1.0.x and Spring AI &gt;= 2.0.x)</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;mcp-spring-webflux&lt;/artifactId&gt;
+&lt;/dependency&gt;
+
+&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;mcp-spring-webmvc&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+When using the <code>spring-ai-bom</code> or the Spring AI starter dependencies (<code>spring-ai-starter-mcp-server-webflux</code>, <code>spring-ai-starter-mcp-server-webmvc</code>, <code>spring-ai-starter-mcp-client-webflux</code>) <strong>no explicit version is needed</strong> — the BOM manages it automatically.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_java_package_relocation"><a class="anchor" href="#_java_package_relocation"></a>Java Package Relocation</h3>
+<div class="paragraph">
+<p>All transport classes have been relocated to <code>org.springframework.ai</code> packages.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Server transport classes</caption>
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Class</th>
+<th class="tableblock halign-left valign-top">Old package (MCP SDK)</th>
+<th class="tableblock halign-left valign-top">New package (Spring AI)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebFluxSseServerTransportProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.server.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.server.webflux.transport</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebFluxStreamableServerTransportProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.server.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.server.webflux.transport</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebFluxStatelessServerTransport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.server.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.server.webflux.transport</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebMvcSseServerTransportProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.server.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.server.webmvc.transport</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebMvcStreamableServerTransportProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.server.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.server.webmvc.transport</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebMvcStatelessServerTransport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.server.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.server.webmvc.transport</code></p></td>
+</tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 2. Client transport classes</caption>
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Class</th>
+<th class="tableblock halign-left valign-top">Old package (MCP SDK)</th>
+<th class="tableblock halign-left valign-top">New package (Spring AI)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebFluxSseClientTransport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.client.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.client.webflux.transport</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebClientStreamableHttpTransport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.client.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.client.webflux.transport</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="listingblock">
+<div class="title">Example import update</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block">// Before
+</span><span class="fold-block is-hidden-folded">import io.modelcontextprotocol.server.transport.WebFluxSseServerTransportProvider;
+import io.modelcontextprotocol.server.transport.WebMvcSseServerTransportProvider;
+import io.modelcontextprotocol.client.transport.WebFluxSseClientTransport;
+import io.modelcontextprotocol.client.transport.WebClientStreamableHttpTransport;
+
+</span><span class="fold-block">// After
+</span><span class="fold-block is-hidden-folded">import org.springframework.ai.mcp.server.webflux.transport.WebFluxSseServerTransportProvider;
+import org.springframework.ai.mcp.server.webmvc.transport.WebMvcSseServerTransportProvider;
+import org.springframework.ai.mcp.client.webflux.transport.WebFluxSseClientTransport;
+import org.springframework.ai.mcp.client.webflux.transport.WebClientStreamableHttpTransport;</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcp_sdk_version_requirement"><a class="anchor" href="#_mcp_sdk_version_requirement"></a>MCP SDK Version Requirement</h3>
+<div class="paragraph">
+<p>Spring AI 2.0 requires <strong>MCP Java SDK 1.0.0</strong> (RC1 or later). The SDK version has been bumped from <code>0.18.x</code> to the <code>1.0.x</code> release line. Update your BOM or explicit version accordingly.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_spring_boot_auto_configuration_users"><a class="anchor" href="#_spring_boot_auto_configuration_users"></a>Spring Boot Auto-configuration Users</h3>
+<div class="paragraph">
+<p>If you rely <strong>exclusively on Spring Boot auto-configuration</strong> via the Spring AI starters, you do <strong>not</strong> need to change any Java code. The auto-configurations have already been updated internally to reference the new packages. Only update your <code>pom.xml</code>/<code>build.gradle</code> dependency coordinates as described above.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>Additional Resources</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp-annotations-overview.html" class="xref page">MCP Annotations Documentation</a></p>
+</li>
+<li>
+<p><a href="mcp-client-boot-starter-docs.html">MCP Client Boot Starters Documentation</a></p>
+</li>
+<li>
+<p><a href="mcp-server-boot-starter-docs.html">MCP Server Boot Starters Documentation</a></p>
+</li>
+<li>
+<p><a href="mcp-helpers.html">MCP Utilities Documentation</a></p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.github.io/specification/">Model Context Protocol Specification</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../tools/chatmodel-tool-calling.html">ChatModel Tool Calling</a></span>
+  <span class="next"><a href="mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a></span>
+</nav>
+</article>

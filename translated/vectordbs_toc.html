@@ -1,0 +1,66 @@
+<nav class="toc" data-depth="3">
+  <ul class="toc-menu">
+    <li>
+      <a href="#api-overview">API 概览</a>
+      <ul class="toc-menu">
+        <li><a href="#_vectorstoreretriever_interface">VectorStoreRetriever 接口</a></li>
+        <li><a href="#_vectorstore_interface">VectorStore 接口</a></li>
+        <li><a href="#_searchrequest_builder">SearchRequest 构建器</a></li>
+      </ul>
+    </li>
+    <li><a href="#_schema_initialization">Schema 初始化</a></li>
+    <li>
+      <a href="#_batching_strategy">批处理策略</a>
+      <ul class="toc-menu">
+        <li><a href="#_default_implementation">默认实现</a></li>
+        <li>
+          <a href="#_working_with_auto_truncation">使用自动截断</a>
+          <ul class="toc-menu">
+            <li><a href="#_configuration_for_auto_truncation">自动截断配置</a></li>
+            <li><a href="#_why_this_works">为什么这样可行</a></li>
+            <li><a href="#_best_practices">最佳实践</a></li>
+            <li><a href="#_spring_boot_auto_configuration">Spring Boot 自动配置</a></li>
+          </ul>
+        </li>
+        <li><a href="#_custom_implementation">自定义实现</a></li>
+      </ul>
+    </li>
+    <li><a href="#_vectorstore_implementations">VectorStore 实现</a></li>
+    <li>
+      <a href="#_example_usage">示例用法</a>
+      <ul class="toc-menu">
+        <li><a href="#_writing_to_a_vector_store">写入 Vector 存储</a></li>
+        <li><a href="#_reading_from_a_vector_store">从 Vector 存储读取</a></li>
+        <li><a href="#_separation_of_read_and_write_operations">读写操作分离</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#_retrieval_operations_with_vectorstoreretriever">使用 VectorStoreRetriever 的检索操作</a>
+      <ul class="toc-menu">
+        <li><a href="#_benefits_of_using_vectorstoreretriever">使用 VectorStoreRetriever 的优势</a></li>
+        <li><a href="#_example_usage_2">示例用法</a></li>
+        <li><a href="#_integration_with_rag_applications">与 RAG 应用集成</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#metadata-filters">元数据过滤器</a>
+      <ul class="toc-menu">
+        <li><a href="#_filter_string">过滤字符串</a></li>
+        <li><a href="#_filter_expression">Filter.Expression</a></li>
+        <li><a href="#_partitioning_a_shared_index">共享索引分区</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#_deleting_documents_from_vector_store">从 Vector 存储删除文档</a>
+      <ul class="toc-menu">
+        <li><a href="#_delete_by_document_ids">按文档 ID 删除</a></li>
+        <li><a href="#_delete_by_filter_expression">按过滤表达式删除</a></li>
+        <li><a href="#_delete_by_string_filter_expression">按字符串过滤表达式删除</a></li>
+        <li><a href="#_error_handling_when_calling_the_delete_api">调用删除 API 时的错误处理</a></li>
+        <li><a href="#_document_versioning_use_case">文档版本控制用例</a></li>
+        <li><a href="#_performance_considerations_while_deleting_documents">删除文档时的性能考虑</a></li>
+      </ul>
+    </li>
+    <li><a href="#_understanding_vectors">理解向量</a></li>
+  </ul>
+</nav>

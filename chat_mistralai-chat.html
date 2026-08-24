@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mistral AI :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children expanded" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item is-current-page expanded" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">Mistral AI 聊天</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 支持来自 Mistral AI 的各种 AI 语言模型。您可以与 Mistral AI 语言模型进行交互，并基于 Mistral 模型创建多语言对话助手。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Mistral AI 也提供兼容 OpenAI API 的端点。
+请查看 <a href="#_openai_api_compatibility">OpenAI API 兼容性</a> 部分，了解如何使用 <a href="chat_openai-chat.html" class="xref page">Spring AI OpenAI</a> 集成来连接 Mistral 端点。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前置条件</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您需要在 Mistral AI 创建 API 以访问 Mistral AI 语言模型。</p>
+</div>
+<div class="paragraph">
+<p>在 <a href="https://auth.mistral.ai/ui/registration">Mistral AI 注册页面</a> 创建账户，并在 <a href="https://console.mistral.ai/api-keys/">API 密钥页面</a> 生成令牌。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 项目定义了一个名为 <code>spring.ai.mistralai.api-key</code> 的配置属性，您应将其设置为从 console.mistral.ai 获取的 <code>API Key</code> 值。</p>
+</div>
+<div class="paragraph">
+<p>您可以在 <code>application.properties</code> 文件中设置此配置属性：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.mistralai.api-key=&lt;your-mistralai-api-key&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>为了在处理 API 密钥等敏感信息时增强安全性，您可以使用 Spring 表达式语言（SpEL）来引用自定义环境变量：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># In application.yml
+spring:
+  ai:
+    mistralai:
+      api-key: ${MISTRALAI_API_KEY}</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash"># In your environment or .env file
+export MISTRALAI_API_KEY=&lt;your-mistralai-api-key&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您也可以在应用程序代码中以编程方式设置此配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Retrieve API key from a secure source or environment variable
+String apiKey = System.getenv("MISTRALAI_API_KEY");</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_add_repositories_and_bom"><a class="anchor" href="#_add_repositories_and_bom"></a>添加仓库和 BOM</h3>
+<div class="paragraph">
+<p>Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅 <a href="getting-started.html#artifact-repositories" class="xref page">构件仓库</a> 部分，将这些仓库添加到您的构建系统中。</p>
+</div>
+<div class="paragraph">
+<p>为了帮助管理依赖，Spring AI 提供了 BOM（物料清单），以确保在整个项目中使用一致的 Spring AI 版本。请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 部分，将 Spring AI BOM 添加到您的构建系统中。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 自动配置和 starter 模块的构件名称发生了重大变化。
+请参阅 <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a> 了解更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 Mistral AI 聊天客户端提供 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-mistral-ai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到您的 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-mistral-ai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 部分，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_chat_properties"><a class="anchor" href="#_chat_properties"></a>聊天属性</h3>
+<div class="sect3">
+<h4 id="_retry_properties"><a class="anchor" href="#_retry_properties"></a>重试属性</h4>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.retry</code> 用作属性前缀，允许您配置 Mistral AI 聊天模型的重试机制。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.max-attempts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">最大重试次数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.initial-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">指数退避策略的初始休眠时长。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2 秒</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.multiplier</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">退避间隔乘数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.max-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">最大退避时长。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 分钟</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-client-errors</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">如果为 false，则抛出 NonTransientAiException，并且不对 <code>4xx</code> 客户端错误代码尝试重试</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.exclude-on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">不应触发重试的 HTTP 状态代码列表（例如抛出 NonTransientAiException）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">空</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">应触发重试的 HTTP 状态代码列表（例如抛出 TransientAiException）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">空</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_connection_properties"><a class="anchor" href="#_connection_properties"></a>连接属性</h4>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.mistralai</code> 用作属性前缀，允许您连接到 OpenAI。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要连接的 URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://api.mistral.ai" class="bare">api.mistral.ai</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">API 密钥</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>配置属性</h4>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>聊天自动配置的启用和禁用现在通过带前缀 <code>spring.ai.model.chat</code> 的顶级属性进行配置。</p>
+</div>
+<div class="paragraph">
+<p>要启用，spring.ai.model.chat=mistral（默认已启用）</p>
+</div>
+<div class="paragraph">
+<p>要禁用，spring.ai.model.chat=none（或任何不匹配 mistral 的值）</p>
+</div>
+<div class="paragraph">
+<p>此更改是为了允许多个模型的配置。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.mistralai.chat</code> 是允许您配置 Mistral AI 聊天模型实现的属性前缀。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.enabled（已移除，不再有效）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 Mistral AI 聊天模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.chat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 Mistral AI 聊天模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mistral</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选覆盖 <code>spring.ai.mistralai.base-url</code> 属性，提供聊天专用 URL。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选覆盖 <code>spring.ai.mistralai.api-key</code>，提供聊天专用 API 密钥。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的 Mistral AI 聊天模型</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>open-mistral-7b</code>, <code>open-mixtral-8x7b</code>, <code>open-mixtral-8x22b</code>, <code>mistral-small-latest</code>, <code>mistral-large-latest</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">采样温度，用于控制生成补全的创造性。较高的值会使输出更随机，而较低值会使结果更集中和确定。不建议在同一补全请求中同时修改 <code>temperature</code> 和 <code>top_p</code>，因为这两个设置的交互难以预测。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.8</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.max-tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">聊天补全中生成的最大令牌数。输入令牌和生成令牌的总长度受模型上下文长度限制。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.safe-prompt</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">指示是否在所有对话前注入安全提示。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.random-seed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">此功能处于 Beta 阶段。如果指定，系统将尽力进行确定性采样，使得使用相同种子和参数的重复请求应返回相同结果。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.stop</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">如果检测到此令牌则停止生成。或者在提供数组时，如果检测到其中一个令牌则停止。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.top-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">温度采样的替代方案，称为核采样，模型考虑具有 top_p 概率质量的令牌结果。因此 0.1 表示仅考虑构成前 10% 概率质量的令牌。我们通常建议修改此参数或 <code>temperature</code>，但不要同时修改两者。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.response-format</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">指定模型必须输出的格式的对象。设置为 <code>{ "type": "json_object" }</code> 启用 JSON 模式，保证模型生成的消息是有效的 JSON。设置为 <code>{ "type": "json_schema" }</code> 并提供架构可启用原生结构化输出，保证模型将匹配您提供的 JSON 架构。详见 <a href="#structured-output">结构化输出</a> 部分。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.reasoning-effort</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制可调节推理模型的推理强度级别。有效值包括 <code>high</code> 或 <code>none</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型可调用的工具列表。目前仅支持函数作为工具。使用此属性提供模型可为其生成 JSON 输入的函数列表。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.tool-choice</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制模型调用哪个函数（如果有）。<code>none</code> 表示模型不会调用函数，而是生成消息。<code>auto</code> 表示模型可以在生成消息或调用函数之间选择。通过 <code>{"type: "function", "function": {"name": "my_function"}}</code> 指定特定函数会强制模型调用该函数。当没有函数时，默认为 <code>none</code>。如果有函数存在，默认为 <code>auto</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.mistralai.chat.tool-callbacks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">注册到 ChatModel 的工具回调。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+您可以覆盖 <code>ChatModel</code> 和 <code>EmbeddingModel</code> 实现的通用 <code>spring.ai.mistralai.base-url</code> 和 <code>spring.ai.mistralai.api-key</code>。
+如果设置了 <code>spring.ai.mistralai.chat.base-url</code> 和 <code>spring.ai.mistralai.chat.api-key</code> 属性，它们将优先于通用属性。
+如果您想为不同的模型和不同的模型端点使用不同的 Mistral AI 账户，这很有用。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+所有以 <code>spring.ai.mistralai.chat</code> 为前缀的属性都可以在运行时通过向 <code>Prompt</code> 调用添加请求特定的 <a href="#chat-options">运行时选项</a> 来覆盖。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="chat-options"><a class="anchor" href="#chat-options"></a>运行时选项</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/MistralAiChatOptions.java">MistralAiChatOptions.java</a> 提供模型配置，如要使用的模型、温度、频率惩罚等。</p>
+</div>
+<div class="paragraph">
+<p>启动时，可以通过 <code>MistralAiChatModel(api, options)</code> 构造函数或 <code>spring.ai.mistralai.chat.*</code> 属性配置默认选项。</p>
+</div>
+<div class="paragraph">
+<p>在运行时，您可以通过向 <code>Prompt</code> 调用添加新的、请求特定的选项来覆盖默认选项。
+例如，要为特定请求覆盖默认模型和温度：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate the names of 5 famous pirates.",
+        MistralAiChatOptions.builder()
+            .model(MistralAiApi.ChatModel.MISTRAL_LARGE.getValue())
+            .temperature(0.5)
+        .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+除了模型特定的 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/MistralAiChatOptions.java">MistralAiChatOptions</a>，您还可以使用可移植的 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java">ChatOptions</a> 实例，通过 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java">ChatOptions#builder()</a> 创建。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tool_calling"><a class="anchor" href="#_tool_calling"></a>工具调用</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>MistralAiChatModel</code> 支持工具调用。模型可以请求工具执行，但不会自行运行工具 -- Spring AI 负责执行。</p>
+</div>
+<div class="paragraph">
+<p>对于大多数应用程序，请使用带有自动注册的 <code>ToolCallingAdvisor</code> 的 <code>ChatClient</code> -- 参见 <a href="tools.html" class="xref page">工具调用</a>。对于需要自行驱动循环的底层控制，请参见 <a href="tools_chatmodel-tool-calling.html" class="xref page">ChatModel 工具调用</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="structured-output"><a class="anchor" href="#structured-output"></a>结构化输出</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Mistral AI 通过 JSON Schema 支持原生结构化输出，确保模型生成严格符合您指定结构的响应。
+此功能适用于 Mistral Small 及更高版本的模型。</p>
+</div>
+<div class="sect2">
+<h3 id="_using_chatclient_with_native_structured_output"><a class="anchor" href="#_using_chatclient_with_native_structured_output"></a>使用 ChatClient 的原生结构化输出</h3>
+<div class="paragraph">
+<p>使用结构化输出最简单的方式是通过 <code>ChatClient</code> 高级 API 和 <code>ENABLE_NATIVE_STRUCTURED_OUTPUT</code> 顾问：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">record ActorsFilms(String actor, List&lt;String&gt; movies) {}
+
+ActorsFilms actorsFilms = ChatClient.create(chatModel).prompt()
+    .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
+    .user("Generate the filmography of 5 movies for Tom Hanks.")
+    .call()
+    .entity(ActorsFilms.class);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此方法会自动：
+- 从您的 Java 类生成 JSON 架构
+- 配置模型使用原生结构化输出
+- 将响应解析为指定类型</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_responseformat_directly"><a class="anchor" href="#_using_responseformat_directly"></a>直接使用 ResponseFormat</h3>
+<div class="paragraph">
+<p>如需更多控制，可以将 <code>ResponseFormat</code> 类与 <code>MistralAiChatOptions</code> 一起使用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">record MovieRecommendation(String title, String director, int year, String plotSummary) {}
+
+var options = MistralAiChatOptions.builder()
+    .model(MistralAiApi.ChatModel.MISTRAL_SMALL.getValue())
+    .responseFormat(ResponseFormat.jsonSchema(MovieRecommendation.class))
+    .build();
+
+ChatResponse response = chatModel.call(
+    new Prompt("Recommend a classic science fiction movie.", options));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>ResponseFormat</code> 类提供了多种工厂方法：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>ResponseFormat.text()</code> - 返回纯文本输出（默认）</p>
+</li>
+<li>
+<p><code>ResponseFormat.jsonObject()</code> - 返回有效 JSON（无架构强制）</p>
+</li>
+<li>
+<p><code>ResponseFormat.jsonSchema(Class&lt;?&gt;)</code> - 从 Java 类生成架构</p>
+</li>
+<li>
+<p><code>ResponseFormat.jsonSchema(String)</code> - 使用 JSON 架构字符串</p>
+</li>
+<li>
+<p><code>ResponseFormat.jsonSchema(Map)</code> - 使用 JSON 架构 Map</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_json_mode_vs_structured_output"><a class="anchor" href="#_json_mode_vs_structured_output"></a>JSON 模式与结构化输出</h3>
+<div class="paragraph">
+<p>Mistral AI 支持两种 JSON 相关模式：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>JSON 模式</strong>（<code>json_object</code>）：保证有效 JSON 输出，但不强制特定结构</p>
+</li>
+<li>
+<p><strong>结构化输出</strong>（<code>json_schema</code>）：保证输出匹配您的 JSON 架构</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// JSON Mode - any valid JSON
+var jsonMode = MistralAiChatOptions.builder()
+    .responseFormat(ResponseFormat.jsonObject())
+    .build();
+
+// Structured Output - specific schema enforced
+var structuredOutput = MistralAiChatOptions.builder()
+    .responseFormat(ResponseFormat.jsonSchema(MyClass.class))
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>有关结构化输出的更多信息，请参见 <a href="structured-output.html" class="xref page">结构化输出</a> 文档。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_reasoning_models"><a class="anchor" href="#_reasoning_models"></a>推理模型</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Mistral 提供两种推理方式：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>可调节：适用于 Mistral Small 4 和 Mistral Medium 3.5，通过 <code>reasoning_effort</code> 参数控制。使模型能够进行不同程度的思考。</p>
+</li>
+<li>
+<p>原生：适用于 Magistral 模型系列。这些模型始终生成推理轨迹，专为深度推理任务而构建。</p>
+</li>
+</ul>
+</div>
+<div class="sect2">
+<h3 id="_reasoning_effort"><a class="anchor" href="#_reasoning_effort"></a>推理强度</h3>
+<div class="paragraph">
+<p>您可以使用 <code>MistralAiChatOptions</code> 中的 <code>reasoningEffort</code> 属性配置推理强度。
+这允许您调整模型在生成响应前用于推理的计算量。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var options = MistralAiChatOptions.builder()
+    .model(MistralAiApi.ChatModel.MISTRAL_SMALL.getValue()) // Or any adjustable reasoning model
+    .reasoningEffort(MistralAiApi.ChatCompletionRequest.ReasoningEffort.HIGH)
+    .build();
+
+ChatResponse response = chatModel.call(
+    new Prompt("Solve this complex math problem...", options));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_reasoning_content"><a class="anchor" href="#_reasoning_content"></a>推理内容</h3>
+<div class="paragraph">
+<p>Mistral 推理模型公开其内部思维链和引用。
+Spring AI 将这些从 API 响应映射到消息元数据。</p>
+</div>
+<div class="paragraph">
+<p>您可以从 <code>AssistantMessage</code> 访问以下元数据键：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>reference_content</code>：将模型响应链接到其源文档的唯一键，用于可追溯性和引用。</p>
+</li>
+<li>
+<p><code>thinking_content</code>：模型用于得出最终答案的逐步推理过程（仅推理模型可访问）。</p>
+</li>
+<li>
+<p><code>reference_thinking_content</code>：将模型推理步骤链接到其源文档的唯一键，用于可追溯性和引用（可能仅推理模型可访问）。</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(new Prompt("Solve this complex math problem..."));
+
+AssistantMessage message = response.getResult().getOutput();
+
+// Access the thinking content from metadata
+String thinking = (String) message.getMetadata().get(MistralAiChatModel.THINKING_CONTENT_METADATA);
+if (thinking != null &amp;&amp; !thinking.isEmpty()) {
+    System.out.println("Model's thinking process:");
+    System.out.println(thinking);
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_multimodal"><a class="anchor" href="#_multimodal"></a>多模态</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>多模态是指模型同时理解和处理来自各种来源的信息的能力，包括文本、图像、音频和其他数据格式。
+Mistral AI 支持文本和视觉模态。</p>
+</div>
+<div class="sect2">
+<h3 id="_vision"><a class="anchor" href="#_vision"></a>视觉</h3>
+<div class="paragraph">
+<p>Mistral AI 模型提供视觉多模态支持。
+有关更多信息，请参阅 <a href="https://docs.mistral.ai/capabilities/vision/">视觉</a> 指南。</p>
+</div>
+<div class="paragraph">
+<p>Mistral AI <a href="https://docs.mistral.ai/api/#tag/chat/operation/chat_completion_v1_chat_completions_post">用户消息 API</a> 可以在消息中包含 base64 编码的图像列表或图像 URL。
+Spring AI 的 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/messages/Message.java">Message</a> 接口通过引入 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-commons/src/main/java/org/springframework/ai/content/Media.java">Media</a> 类型来支持多模态 AI 模型。
+此类型包含消息中媒体附件的数据和详细信息，使用 Spring 的 <code>org.springframework.util.MimeType</code> 和 <code>org.springframework.core.io.Resource</code> 表示原始媒体数据。</p>
+</div>
+<div class="paragraph">
+<p>下面是从 <code>MistralAiChatModelIT.java</code> 中摘录的代码示例，展示了用户文本与图像的融合。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var imageResource = new ClassPathResource("/multimodal.test.png");
+
+var userMessage = new UserMessage("Explain what do you see on this picture?",
+        new Media(MimeTypeUtils.IMAGE_PNG, this.imageResource));
+
+ChatResponse response = chatModel.call(new Prompt(this.userMessage,
+        ChatOptions.builder().model(MistralAiApi.ChatModel.MISTRAL_LARGE.getValue()).build()));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或等效的图像 URL：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var userMessage = new UserMessage("Explain what do you see on this picture?",
+        new Media(MimeTypeUtils.IMAGE_PNG,
+                URI.create("https://docs.spring.io/spring-ai/reference/_images/multimodal.test.png")));
+
+ChatResponse response = chatModel.call(new Prompt(this.userMessage,
+        ChatOptions.builder().model(MistralAiApi.ChatModel.MISTRAL_LARGE.getValue()).build()));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+您也可以传递多张图像。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>该示例展示了模型将 <code>multimodal.test.png</code> 图像作为输入：</p>
+</div>
+<div class="imageblock text-left">
+<div class="content">
+<img src="img/multimodal.test.png" alt="Multimodal Test Image" width="200" height="200">
+</div>
+</div>
+<div class="paragraph">
+<p>连同文本消息"请解释你在这张图片中看到了什么？"一起输入，并生成如下响应：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>This is an image of a fruit bowl with a simple design. The bowl is made of metal with curved wire edges that
+create an open structure, allowing the fruit to be visible from all angles. Inside the bowl, there are two
+yellow bananas resting on top of what appears to be a red apple. The bananas are slightly overripe, as
+indicated by the brown spots on their peels. The bowl has a metal ring at the top, likely to serve as a handle
+for carrying. The bowl is placed on a flat surface with a neutral-colored background that provides a clear
+view of the fruit inside.</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_openai_api_compatibility"><a class="anchor" href="#_openai_api_compatibility"></a>OpenAI API 兼容性</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Mistral 兼容 OpenAI API，您可以使用 <a href="chat_openai-chat.html" class="xref page">Spring AI OpenAI</a> 客户端连接 Mistral。
+为此，您需要将 OpenAI 基础 URL 配置为 Mistral AI 平台：<code>spring.ai.openai.chat.base-url=https://api.mistral.ai/v1</code>，选择 Mistral 模型：<code>spring.ai.openai.chat.model=mistral-small-latest</code>，并设置 Mistral AI API 密钥：<code>spring.ai.openai.chat.api-key=&lt;YOUR MISTRAL API KEY</code>。</p>
+</div>
+<div class="paragraph">
+<p>请查看 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/proxy/MistralWithOpenAiChatModelIT.java">MistralWithOpenAiChatModelIT.java</a> 测试，了解通过 Spring AI OpenAI 使用 Mistral 的示例。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller_auto_configuration"><a class="anchor" href="#_sample_controller_auto_configuration"></a>示例控制器（自动配置）</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://start.spring.io/">创建</a> 一个新的 Spring Boot 项目，并将 <code>spring-ai-starter-model-mistral-ai</code> 添加到您的 pom（或 gradle）依赖中。</p>
+</div>
+<div class="paragraph">
+<p>在 <code>src/main/resources</code> 目录下添加 <code>application.properties</code> 文件，以启用和配置 Mistral AI 聊天模型：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.mistralai.api-key=YOUR_API_KEY
+spring.ai.mistralai.chat.model=mistral-small-latest
+spring.ai.mistralai.chat.temperature=0.7</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请将 <code>api-key</code> 替换为您的 Mistral AI 凭据。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>这将创建一个 <code>MistralAiChatModel</code> 实现，您可以将其注入到类中。
+以下是一个简单的 <code>@RestController</code> 类示例，使用聊天模型进行文本生成。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class ChatController {
+
+    private final MistralAiChatModel chatModel;
+
+    @Autowired
+    public ChatController(MistralAiChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    @GetMapping("/ai/generate")
+    public Map&lt;String,String&gt; generate(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return Map.of("generation", this.chatModel.call(message));
+    }
+
+    @GetMapping("/ai/generateStream")
+	public Flux&lt;ChatResponse&gt; generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        var prompt = new Prompt(new UserMessage(message));
+        return this.chatModel.stream(prompt);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/MistralAiChatModel.java">MistralAiChatModel</a> 实现了 <code>ChatModel</code> 和 <code>StreamingChatModel</code>，并使用 <a href="#low-level-api">底层 MistralAiApi 客户端</a> 连接到 Mistral AI 服务。</p>
+</div>
+<div class="paragraph">
+<p>将 <code>spring-ai-mistral-ai</code> 依赖添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-mistral-ai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到您的 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-mistral-ai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 部分，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>接下来，创建 <code>MistralAiChatModel</code> 并使用它进行文本生成：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var mistralAiApi = new MistralAiApi(System.getenv("MISTRAL_AI_API_KEY"));
+
+var chatModel = new MistralAiChatModel(this.mistralAiApi, MistralAiChatOptions.builder()
+                .model(MistralAiApi.ChatModel.MISTRAL_LARGE.getValue())
+                .temperature(0.4)
+                .maxTokens(200)
+                .build());
+
+ChatResponse response = this.chatModel.call(
+    new Prompt("Generate the names of 5 famous pirates."));
+
+// Or with streaming responses
+Flux&lt;ChatResponse&gt; response = this.chatModel.stream(
+    new Prompt("Generate the names of 5 famous pirates."));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>MistralAiChatOptions</code> 提供聊天请求的配置信息。
+<code>MistralAiChatOptions.Builder</code> 是一个流式选项构建器。</p>
+</div>
+<div class="sect2">
+<h3 id="low-level-api"><a class="anchor" href="#low-level-api"></a>底层 MistralAiApi 客户端</h3>
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/api/MistralAiApi.java">MistralAiApi</a> 为 <a href="https://docs.mistral.ai/api/">Mistral AI API</a> 提供轻量级 Java 客户端。</p>
+</div>
+<div class="paragraph">
+<p>以下是展示如何以编程方式使用 API 的简单代码片段：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MistralAiApi mistralAiApi = new MistralAiApi(System.getenv("MISTRAL_AI_API_KEY"));
+
+ChatCompletionMessage chatCompletionMessage =
+    new ChatCompletionMessage("Hello world", Role.USER);
+
+// Sync request
+ResponseEntity&lt;ChatCompletion&gt; response = this.mistralAiApi.chatCompletionEntity(
+    new ChatCompletionRequest(List.of(this.chatCompletionMessage), MistralAiApi.ChatModel.MISTRAL_LARGE.getValue(), 0.8, false));
+
+// Streaming request
+Flux&lt;ChatCompletionChunk&gt; streamResponse = this.mistralAiApi.chatCompletionStream(
+        new ChatCompletionRequest(List.of(this.chatCompletionMessage), MistralAiApi.ChatModel.MISTRAL_LARGE.getValue(), 0.8, true));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>请参阅 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/api/MistralAiApi.java">MistralAiApi.java</a> 的 JavaDoc 获取更多信息。</p>
+</div>
+<div class="sect3">
+<h4 id="_mistralaiapi_samples"><a class="anchor" href="#_mistralaiapi_samples"></a>MistralAiApi 示例</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/test/java/org/springframework/ai/mistralai/api/MistralAiApiIT.java">MistralAiApiIT.java</a> 测试提供了如何使用轻量级库的一些通用示例。</p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/test/java/org/springframework/ai/mistralai/api/tool/PaymentStatusFunctionCallingIT.java">PaymentStatusFunctionCallingIT.java</a> 测试展示了如何使用底层 API 调用工具函数。
+基于 <a href="https://docs.mistral.ai/guides/function-calling/">Mistral AI 函数调用</a> 教程。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mistral_ai_ocr"><a class="anchor" href="#_mistral_ai_ocr"></a>Mistral AI OCR</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 支持使用 Mistral AI 进行光学字符识别（OCR）。这允许您从文档中提取文本和图像数据。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites_2"><a class="anchor" href="#_prerequisites_2"></a>前置条件</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您需要在 Mistral AI 创建 API 以访问 Mistral AI 语言模型。
+在 <a href="https://auth.mistral.ai/ui/registration">Mistral AI 注册页面</a> 创建账户，并在 <a href="https://console.mistral.ai/api-keys/">API 密钥页面</a> 生成令牌。</p>
+</div>
+<div class="sect2">
+<h3 id="_add_dependencies"><a class="anchor" href="#_add_dependencies"></a>添加依赖</h3>
+<div class="paragraph">
+<p>要使用 Mistral AI OCR API，您需要将 <code>spring-ai-mistral-ai</code> 依赖添加到项目中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-mistral-ai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到您的 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-mistral-ai'
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_low_level_mistralocrapi_client"><a class="anchor" href="#_low_level_mistralocrapi_client"></a>底层 MistralOcrApi 客户端</h3>
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/api/MistralOcrApi.java">MistralOcrApi</a> 为 <a href="https://docs.mistral.ai/api/#tag/OCR">Mistral AI OCR API</a> 提供轻量级 Java 客户端。</p>
+</div>
+<div class="paragraph">
+<p>以下是展示如何以编程方式使用 API 的简单代码片段：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MistralOcrApi mistralAiApi = new MistralOcrApi(System.getenv("MISTRAL_AI_API_KEY"));
+
+String documentUrl = "https://arxiv.org/pdf/2201.04234";
+MistralOcrApi.OCRRequest request = new MistralOcrApi.OCRRequest(
+        MistralOcrApi.OCRModel.MISTRAL_OCR_LATEST.getValue(), "test_id",
+        new MistralOcrApi.OCRRequest.DocumentURLChunk(documentUrl), List.of(0, 1, 2), true, 5, 50);
+
+ResponseEntity&lt;MistralOcrApi.OCRResponse&gt; response = mistralAiApi.ocr(request);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>请参阅 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/api/MistralOcrApi.java">MistralOcrApi.java</a> 的 JavaDoc 获取更多信息。</p>
+</div>
+<div class="sect3">
+<h4 id="_mistralocrapi_sample"><a class="anchor" href="#_mistralocrapi_sample"></a>MistralOcrApi 示例</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/test/java/org/springframework/ai/mistralai/api/MistralOcrApiIT.java">MistralOcrApiIT.java</a> 测试提供了如何使用轻量级库的一些通用示例。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</article>
+
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="chat_groq-chat.html">‹ Groq</a></span>
+  <span class="next"><a href="chat_minimax-chat.html">MiniMax ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc-menu"><ul>
+<li class="toc-item toc-h2"><a href="#_prerequisites">前置条件</a></li>
+  <li class="toc-item toc-h3"><a href="#_add_repositories_and_bom">添加仓库和 BOM</a></li>
+<li class="toc-item toc-h2"><a href="#_auto_configuration">自动配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_chat_properties">聊天属性</a></li>
+<li class="toc-item toc-h2"><a href="#chat-options">运行时选项</a></li>
+<li class="toc-item toc-h2"><a href="#_tool_calling">工具调用</a></li>
+<li class="toc-item toc-h2"><a href="#structured-output">结构化输出</a></li>
+  <li class="toc-item toc-h3"><a href="#_using_chatclient_with_native_structured_output">使用 ChatClient 的原生结构化输出</a></li>
+  <li class="toc-item toc-h3"><a href="#_using_responseformat_directly">直接使用 ResponseFormat</a></li>
+  <li class="toc-item toc-h3"><a href="#_json_mode_vs_structured_output">JSON 模式与结构化输出</a></li>
+<li class="toc-item toc-h2"><a href="#_reasoning_models">推理模型</a></li>
+  <li class="toc-item toc-h3"><a href="#_reasoning_effort">推理强度</a></li>
+  <li class="toc-item toc-h3"><a href="#_reasoning_content">推理内容</a></li>
+<li class="toc-item toc-h2"><a href="#_multimodal">多模态</a></li>
+  <li class="toc-item toc-h3"><a href="#_vision">视觉</a></li>
+<li class="toc-item toc-h2"><a href="#_openai_api_compatibility">OpenAI API 兼容性</a></li>
+<li class="toc-item toc-h2"><a href="#_sample_controller_auto_configuration">示例控制器（自动配置）</a></li>
+<li class="toc-item toc-h2"><a href="#_manual_configuration">手动配置</a></li>
+  <li class="toc-item toc-h3"><a href="#low-level-api">底层 MistralAiApi 客户端</a></li>
+<li class="toc-item toc-h2"><a href="#_mistral_ai_ocr">Mistral AI OCR</a></li>
+<li class="toc-item toc-h2"><a href="#_prerequisites_2">前置条件</a></li>
+  <li class="toc-item toc-h3"><a href="#_add_dependencies">添加依赖</a></li>
+  <li class="toc-item toc-h3"><a href="#_low_level_mistralocrapi_client">底层 MistralOcrApi 客户端</a></li>
+</ul></nav>
+
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

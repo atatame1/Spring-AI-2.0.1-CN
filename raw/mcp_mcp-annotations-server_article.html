@@ -1,0 +1,1261 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="mcp-overview.html">Model Context Protocol (MCP)</a></li>
+      <li><a href="mcp-annotations-overview.html">MCP Annotations</a></li>
+      <li><a href="mcp-annotations-server.html">Server Annotations</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">MCP Server Annotations</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The MCP Server Annotations provide a declarative way to implement MCP server functionality using Java annotations.
+These annotations simplify the creation of tools, resources, prompts, and completion handlers.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_server_annotations"><a class="anchor" href="#_server_annotations"></a>Server Annotations</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_mcptool"><a class="anchor" href="#_mcptool"></a>@McpTool</h3>
+<div class="paragraph">
+<p>The <code>@McpTool</code> annotation marks a method as an MCP tool implementation with automatic JSON schema generation.</p>
+</div>
+<div class="sect3">
+<h4 id="_basic_usage"><a class="anchor" href="#_basic_usage"></a>Basic Usage</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CalculatorTools {
+
+    @McpTool(name = "add", description = "Add two numbers together")
+    public int add(
+            @McpToolParam(description = "First number", required = true) int a,
+            @McpToolParam(description = "Second number", required = true) int b) {
+        return a + b;
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_annotation_attributes"><a class="anchor" href="#_annotation_attributes"></a>Annotation Attributes</h4>
+<div class="paragraph">
+<p>The <code>@McpTool</code> annotation supports the following attributes:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Attribute</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">method name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The tool identifier. Defaults to the method name if not provided.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>description</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">method name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Human-readable description of the tool.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>title</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Intended for UI and end-user contexts — optimized to be human-readable. If not provided, <code>name</code> is used for display. (Precedence: <code>annotations.title</code> &gt; <code>title</code> &gt; <code>name</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>generateOutputSchema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If <code>true</code>, automatically generates a JSON output schema for non-primitive return types.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>annotations</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>@McpAnnotations</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Additional hints for clients (see tool annotations below).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>metaProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DefaultMetaProvider.class</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Class implementing <code>MetaProvider</code> that supplies data for the <code>_meta</code> field in the tool declaration.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_tool_annotations_hints"><a class="anchor" href="#_tool_annotations_hints"></a>Tool Annotations (Hints)</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "calculate-area",
+         description = "Calculate the area of a rectangle",
+         title = "Rectangle Area Calculator",
+         generateOutputSchema = true,
+         annotations = @McpTool.McpAnnotations(
+             title = "Rectangle Area Calculator",
+             readOnlyHint = true,
+             destructiveHint = false,
+             idempotentHint = true
+         ))
+public AreaResult calculateRectangleArea(
+        @McpToolParam(description = "Width", required = true) double width,
+        @McpToolParam(description = "Height", required = true) double height) {
+
+    return new AreaResult(width * height, "square units");
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>McpAnnotations</code> nested annotation provides client hints:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Hint</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>title</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Human-readable title for the tool.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>readOnlyHint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If <code>true</code>, the tool does not modify its environment.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>destructiveHint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If <code>true</code>, the tool may perform destructive updates (meaningful only when <code>readOnlyHint == false</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>idempotentHint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If <code>true</code>, calling with the same arguments has no additional effect (meaningful only when <code>readOnlyHint == false</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>openWorldHint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If <code>true</code>, the tool may interact with external entities (e.g., web search). If <code>false</code>, the domain is closed.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_with_request_context"><a class="anchor" href="#_with_request_context"></a>With Request Context</h4>
+<div class="paragraph">
+<p>Tools can access the request context for advanced operations:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "process-data", description = "Process data with request context")
+public String processData(
+        McpSyncRequestContext context,
+        @McpToolParam(description = "Data to process", required = true) String data) {
+
+    // Send logging notification
+    context.info("Processing data: " + data);
+
+    // Send progress notification (using convenient method)
+    context.progress(p -&gt; p.progress(0.5).total(1.0).message("Processing..."));
+
+    // Ping the client
+    context.ping();
+
+    return "Processed: " + data.toUpperCase();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_dynamic_schema_support"><a class="anchor" href="#_dynamic_schema_support"></a>Dynamic Schema Support</h4>
+<div class="paragraph">
+<p>Tools can accept <code>CallToolRequest</code> for runtime schema handling:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "flexible-tool", description = "Process dynamic schema")
+public CallToolResult processDynamic(CallToolRequest request) {
+    Map&lt;String, Object&gt; args = request.arguments();
+
+    // Process based on runtime schema
+    String result = "Processed " + args.size() + " arguments dynamically";
+
+    return CallToolResult.builder()
+        .addTextContent(result)
+        .build();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_progress_tracking"><a class="anchor" href="#_progress_tracking"></a>Progress Tracking</h4>
+<div class="paragraph">
+<p>Tools can receive progress tokens for tracking long-running operations:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "long-task", description = "Long-running task with progress")
+public String performLongTask(
+        McpSyncRequestContext context,
+        @McpToolParam(description = "Task name", required = true) String taskName) {
+
+    // Access progress token from context
+    String progressToken = context.request().progressToken();
+
+    if (progressToken != null) {
+        context.progress(p -&gt; p.progress(0.0).total(1.0).message("Starting task"));
+
+        // Perform work...
+
+        context.progress(p -&gt; p.progress(1.0).total(1.0).message("Task completed"));
+    }
+
+    return "Task " + taskName + " completed";
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_exception_handling"><a class="anchor" href="#_exception_handling"></a>Exception Handling</h4>
+<div class="paragraph">
+<p>Exceptions thrown by an <code>@McpTool</code> method follow the same contract as regular <a href="../tools.html#exception-handling" class="xref page">Spring AI <code>@Tool</code> methods</a>.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A <code>RuntimeException</code> is converted to an error <code>CallToolResult</code> and conveyed to the model, which can reason about it or retry.</p>
+</li>
+<li>
+<p>A declared checked exception or an <code>Error</code> bubbles up and fails the tool call, so it is not conveyed to the model.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>In other words, if you do not want a failure to reach the model, declare a checked exception in the tool method signature and throw it.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "read-file", description = "Read a file from disk")
+public String readFile(@McpToolParam(description = "Path", required = true) String path) throws IOException {
+    // An IOException bubbles up and fails the tool call instead of being
+    // sent back to the model as an error result.
+    return Files.readString(Path.of(path));
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A <code>RuntimeException</code>, by contrast, is reported to the model as an error result so it can recover.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "divide", description = "Divide two numbers")
+public double divide(int a, int b) {
+    if (b == 0) {
+        // Conveyed to the model as an error result.
+        throw new IllegalArgumentException("Cannot divide by zero");
+    }
+    return (double) a / b;
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Protocol-level <code>McpError</code> exceptions (for example, those used for URL elicitation and other MCP protocol flows) always propagate to the MCP protocol layer rather than being converted to an error <code>CallToolResult</code>.
+This applies whether the <code>McpError</code> is thrown directly or emitted through a reactive return type (<code>Mono</code> or <code>Flux</code>).
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcpresource"><a class="anchor" href="#_mcpresource"></a>@McpResource</h3>
+<div class="paragraph">
+<p>The <code>@McpResource</code> annotation provides access to resources via URI templates.</p>
+</div>
+<div class="sect3">
+<h4 id="_annotation_attributes_2"><a class="anchor" href="#_annotation_attributes_2"></a>Annotation Attributes</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Attribute</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>uri</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URI (or URI template) of the resource. Use <code>{varName}</code> for template variables.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Programmatic identifier. Also used as display name when <code>title</code> is absent.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>title</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional human-readable name for display purposes.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>description</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description of what the resource represents.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mimeType</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"text/plain"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The MIME type of the resource content.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>metaProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DefaultMetaProvider.class</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Class implementing <code>MetaProvider</code> that supplies data for the <code>_meta</code> field.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>annotations</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>@McpAnnotations(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client annotations for audience, priority, and last-modified metadata.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The nested <code>McpAnnotations</code> for resources supports:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Attribute</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>audience</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{Role.USER}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Describes intended consumers (<code>Role.USER</code>, <code>Role.ASSISTANT</code>, or both).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>priority</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0.5</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Importance from <code>0.0</code> (least) to <code>1.0</code> (most). A value of <code>1.0</code> indicates effectively required.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lastModified</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ISO 8601 date-time when the resource was last modified.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_basic_usage_2"><a class="anchor" href="#_basic_usage_2"></a>Basic Usage</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class ResourceProvider {
+
+    @McpResource(
+        uri = "config://{key}",
+        name = "Configuration",
+        title = "App Configuration",
+        description = "Provides configuration data")
+    public String getConfig(String key) {
+        return configData.get(key);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_readresourceresult"><a class="anchor" href="#_with_readresourceresult"></a>With ReadResourceResult</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpResource(
+    uri = "user-profile://{username}",
+    name = "User Profile",
+    description = "Provides user profile information")
+public ReadResourceResult getUserProfile(String username) {
+    String profileData = loadUserProfile(username);
+
+    return ReadResourceResult.builder(List.of(
+        TextResourceContents.builder(
+            "user-profile://" + username,
+            profileData).mimeType("application/json").build()
+    )).build();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_request_context_2"><a class="anchor" href="#_with_request_context_2"></a>With Request Context</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpResource(
+    uri = "data://{id}",
+    name = "Data Resource",
+    description = "Resource with request context")
+public ReadResourceResult getData(
+        McpSyncRequestContext context,
+        String id) {
+
+    // Send logging notification using convenient method
+    context.info("Accessing resource: " + id);
+
+    // Ping the client
+    context.ping();
+
+    String data = fetchData(id);
+
+    return ReadResourceResult.builder(List.of(
+        TextResourceContents.builder("data://" + id, data).mimeType("text/plain").build()
+    )).build();
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcpprompt"><a class="anchor" href="#_mcpprompt"></a>@McpPrompt</h3>
+<div class="paragraph">
+<p>The <code>@McpPrompt</code> annotation generates prompt messages for AI interactions.</p>
+</div>
+<div class="sect3">
+<h4 id="_annotation_attributes_3"><a class="anchor" href="#_annotation_attributes_3"></a>Annotation Attributes</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Attribute</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unique identifier for the prompt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>title</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional human-readable name for display purposes.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>description</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional human-readable description.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>metaProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DefaultMetaProvider.class</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Class implementing <code>MetaProvider</code> that supplies data for the <code>_meta</code> field.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_basic_usage_3"><a class="anchor" href="#_basic_usage_3"></a>Basic Usage</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class PromptProvider {
+
+    @McpPrompt(
+        name = "greeting",
+        description = "Generate a greeting message")
+    public GetPromptResult greeting(
+            @McpArg(name = "name", description = "User's name", required = true)
+            String name) {
+
+        String message = "Hello, " + name + "! How can I help you today?";
+
+        return GetPromptResult.builder(List.of(new PromptMessage(Role.ASSISTANT, TextContent.builder(message).build())))
+            .description("Greeting")
+            .build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_optional_arguments"><a class="anchor" href="#_with_optional_arguments"></a>With Optional Arguments</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpPrompt(
+    name = "personalized-message",
+    description = "Generate a personalized message")
+public GetPromptResult personalizedMessage(
+        @McpArg(name = "name", required = true) String name,
+        @McpArg(name = "age", required = false) Integer age,
+        @McpArg(name = "interests", required = false) String interests) {
+
+    StringBuilder message = new StringBuilder();
+    message.append("Hello, ").append(name).append("!\n\n");
+
+    if (age != null) {
+        message.append("At ").append(age).append(" years old, ");
+        // Add age-specific content
+    }
+
+    if (interests != null &amp;&amp; !interests.isEmpty()) {
+        message.append("Your interest in ").append(interests);
+        // Add interest-specific content
+    }
+
+    return GetPromptResult.builder(List.of(new PromptMessage(Role.ASSISTANT, TextContent.builder(message.toString()).build())))
+        .description("Personalized Message")
+        .build();
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcpcomplete"><a class="anchor" href="#_mcpcomplete"></a>@McpComplete</h3>
+<div class="paragraph">
+<p>The <code>@McpComplete</code> annotation provides auto-completion functionality for prompts and resource URI templates.</p>
+</div>
+<div class="paragraph">
+<p>Use either the <code>prompt</code> or <code>uri</code> attribute — not both simultaneously:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>prompt</code> — completes an argument of the named prompt</p>
+</li>
+<li>
+<p><code>uri</code> — completes a URI template expression of the named resource URI</p>
+</li>
+</ul>
+</div>
+<div class="sect3">
+<h4 id="_prompt_argument_completion"><a class="anchor" href="#_prompt_argument_completion"></a>Prompt Argument Completion</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CompletionProvider {
+
+    @McpComplete(prompt = "city-search")
+    public List&lt;String&gt; completeCityName(String prefix) {
+        return cities.stream()
+            .filter(city -&gt; city.toLowerCase().startsWith(prefix.toLowerCase()))
+            .limit(10)
+            .toList();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_resource_uri_completion"><a class="anchor" href="#_resource_uri_completion"></a>Resource URI Completion</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpComplete(uri = "config://{key}")
+public List&lt;String&gt; completeConfigKey(String prefix) {
+    return configKeys.stream()
+        .filter(key -&gt; key.startsWith(prefix))
+        .limit(10)
+        .toList();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_completerequest_completeargument"><a class="anchor" href="#_with_completerequest_completeargument"></a>With CompleteRequest.CompleteArgument</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpComplete(prompt = "travel-planner")
+public List&lt;String&gt; completeTravelDestination(CompleteRequest.CompleteArgument argument) {
+    String prefix = argument.value().toLowerCase();
+    String argumentName = argument.name();
+
+    // Different completions based on argument name
+    if ("city".equals(argumentName)) {
+        return completeCities(prefix);
+    } else if ("country".equals(argumentName)) {
+        return completeCountries(prefix);
+    }
+
+    return List.of();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_completeresult"><a class="anchor" href="#_with_completeresult"></a>With CompleteResult</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpComplete(prompt = "code-completion")
+public CompleteResult completeCode(String prefix) {
+    List&lt;String&gt; completions = generateCodeCompletions(prefix);
+
+    return new CompleteResult(
+        new CompleteResult.CompleteCompletion(
+            completions,
+            completions.size(),  // total
+            hasMoreCompletions   // hasMore flag
+        )
+    );
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_stateless_vs_stateful_implementations"><a class="anchor" href="#_stateless_vs_stateful_implementations"></a>Stateless vs Stateful Implementations</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_unified_request_context_recommended"><a class="anchor" href="#_unified_request_context_recommended"></a>Unified Request Context (Recommended)</h3>
+<div class="paragraph">
+<p>Use <code>McpSyncRequestContext</code> or <code>McpAsyncRequestContext</code> for a unified interface that works with both stateful and stateless operations:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public record UserInfo(String name, String email, int age) {}
+
+@McpTool(name = "unified-tool", description = "Tool with unified request context")
+public String unifiedTool(
+        McpSyncRequestContext context,
+        @McpToolParam(description = "Input", required = true) String input) {
+
+    // Access request and metadata
+    String progressToken = context.request().progressToken();
+
+    // Logging with convenient methods
+    context.info("Processing: " + input);
+
+    // Progress notifications (Note client should set a progress token
+    // with its request to be able to receive progress updates)
+    context.progress(50); // Simple percentage
+
+    // Ping client
+    context.ping();
+
+    // Check capabilities before using
+    if (context.elicitEnabled()) {
+        // Request user input (only in stateful mode)
+        StructuredElicitResult&lt;UserInfo&gt; elicitResult = context.elicit(UserInfo.class);
+        if (elicitResult.action() == ElicitResult.Action.ACCEPT) {
+            // Use elicited data
+        }
+    }
+
+    if (context.sampleEnabled()) {
+        // Request LLM sampling (only in stateful mode)
+        CreateMessageResult samplingResult = context.sample("Generate response");
+        // Use sampling result
+    }
+
+    // Access root directories (only in stateful mode)
+    if (context.rootsEnabled()) {
+        ListRootsResult roots = context.roots();
+        roots.roots().forEach(root -&gt; context.info("Root: " + root.uri()));
+    }
+
+    return "Processed with unified context";
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_simple_operations_no_context"><a class="anchor" href="#_simple_operations_no_context"></a>Simple Operations (No Context)</h3>
+<div class="paragraph">
+<p>For simple operations, you can omit context parameters entirely:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "simple-add", description = "Simple addition")
+public int simpleAdd(
+        @McpToolParam(description = "First number", required = true) int a,
+        @McpToolParam(description = "Second number", required = true) int b) {
+    return a + b;
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_lightweight_stateless_with_mcptransportcontext"><a class="anchor" href="#_lightweight_stateless_with_mcptransportcontext"></a>Lightweight Stateless (with McpTransportContext)</h3>
+<div class="paragraph">
+<p>For stateless operations where you need minimal transport context:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "stateless-tool", description = "Stateless with transport context")
+public String statelessTool(
+        McpTransportContext context,
+        @McpToolParam(description = "Input", required = true) String input) {
+    // Access transport-level context only
+    // No bidirectional operations (roots, elicitation, sampling)
+    return "Processed: " + input;
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<strong>Stateless servers do not support bidirectional operations:</strong>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Therefore methods using <code>McpSyncRequestContext</code> or <code>McpAsyncRequestContext</code> in stateless mode are ignored.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_method_filtering_by_server_type"><a class="anchor" href="#_method_filtering_by_server_type"></a>Method Filtering by Server Type</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The MCP annotations framework automatically filters annotated methods based on the server type and method characteristics. This ensures that only appropriate methods are registered for each server configuration.
+A warning is logged for each filtered method to help with debugging.</p>
+</div>
+<div class="sect2">
+<h3 id="_synchronous_vs_asynchronous_filtering"><a class="anchor" href="#_synchronous_vs_asynchronous_filtering"></a>Synchronous vs Asynchronous Filtering</h3>
+<div class="sect3">
+<h4 id="_synchronous_servers"><a class="anchor" href="#_synchronous_servers"></a>Synchronous Servers</h4>
+<div class="paragraph">
+<p>Synchronous servers (configured with <code>spring.ai.mcp.server.type=SYNC</code>) use synchronous providers that:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Accept</strong> methods with non-reactive return types:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Primitive types (<code>int</code>, <code>double</code>, <code>boolean</code>)</p>
+</li>
+<li>
+<p>Object types (<code>String</code>, <code>Integer</code>, custom POJOs)</p>
+</li>
+<li>
+<p>MCP types (<code>CallToolResult</code>, <code>ReadResourceResult</code>, <code>GetPromptResult</code>, <code>CompleteResult</code>)</p>
+</li>
+<li>
+<p>Collections (<code>List&lt;String&gt;</code>, <code>Map&lt;String, Object&gt;</code>)</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Filter out</strong> methods with reactive return types:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>Mono&lt;T&gt;</code></p>
+</li>
+<li>
+<p><code>Flux&lt;T&gt;</code></p>
+</li>
+<li>
+<p><code>Publisher&lt;T&gt;</code></p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class SyncTools {
+
+    @McpTool(name = "sync-tool", description = "Synchronous tool")
+    public String syncTool(String input) {
+        // This method WILL be registered on sync servers
+        return "Processed: " + input;
+    }
+
+    @McpTool(name = "async-tool", description = "Async tool")
+    public Mono&lt;String&gt; asyncTool(String input) {
+        // This method will be FILTERED OUT on sync servers
+        // A warning will be logged
+        return Mono.just("Processed: " + input);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_asynchronous_servers"><a class="anchor" href="#_asynchronous_servers"></a>Asynchronous Servers</h4>
+<div class="paragraph">
+<p>Asynchronous servers (configured with <code>spring.ai.mcp.server.type=ASYNC</code>) use asynchronous providers that:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Accept</strong> methods with reactive return types:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>Mono&lt;T&gt;</code> (for single results)</p>
+</li>
+<li>
+<p><code>Flux&lt;T&gt;</code> (for streaming results)</p>
+</li>
+<li>
+<p><code>Publisher&lt;T&gt;</code> (generic reactive type)</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Filter out</strong> methods with non-reactive return types:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Primitive types</p>
+</li>
+<li>
+<p>Object types</p>
+</li>
+<li>
+<p>Collections</p>
+</li>
+<li>
+<p>MCP result types</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class AsyncTools {
+
+    @McpTool(name = "async-tool", description = "Async tool")
+    public Mono&lt;String&gt; asyncTool(String input) {
+        // This method WILL be registered on async servers
+        return Mono.just("Processed: " + input);
+    }
+
+    @McpTool(name = "sync-tool", description = "Sync tool")
+    public String syncTool(String input) {
+        // This method will be FILTERED OUT on async servers
+        // A warning will be logged
+        return "Processed: " + input;
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_stateful_vs_stateless_filtering"><a class="anchor" href="#_stateful_vs_stateless_filtering"></a>Stateful vs Stateless Filtering</h3>
+<div class="sect3">
+<h4 id="_stateful_servers"><a class="anchor" href="#_stateful_servers"></a>Stateful Servers</h4>
+<div class="paragraph">
+<p>Stateful servers support bidirectional communication and accept methods with:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Bidirectional context parameters</strong>:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>McpSyncRequestContext</code> (for sync operations)</p>
+</li>
+<li>
+<p><code>McpAsyncRequestContext</code> (for async operations)</p>
+</li>
+<li>
+<p><code>McpSyncServerExchange</code> (legacy, for sync operations)</p>
+</li>
+<li>
+<p><code>McpAsyncServerExchange</code> (legacy, for async operations)</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Support for bidirectional operations:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>roots()</code> - Access root directories</p>
+</li>
+<li>
+<p><code>elicit()</code> - Request user input</p>
+</li>
+<li>
+<p><code>sample()</code> - Request LLM sampling</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class StatefulTools {
+
+    @McpTool(name = "interactive-tool", description = "Tool with bidirectional operations")
+    public String interactiveTool(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "Input", required = true) String input) {
+
+        // This method WILL be registered on stateful servers
+        // Can use elicitation, sampling, roots
+        if (context.sampleEnabled()) {
+            var samplingResult = context.sample("Generate response");
+            // Process sampling result...
+        }
+
+        return "Processed with context";
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_stateless_servers"><a class="anchor" href="#_stateless_servers"></a>Stateless Servers</h4>
+<div class="paragraph">
+<p>Stateless servers are optimized for simple request-response patterns and:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Filter out</strong> methods with bidirectional context parameters:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Methods with <code>McpSyncRequestContext</code> are skipped</p>
+</li>
+<li>
+<p>Methods with <code>McpAsyncRequestContext</code> are skipped</p>
+</li>
+<li>
+<p>Methods with <code>McpSyncServerExchange</code> are skipped</p>
+</li>
+<li>
+<p>Methods with <code>McpAsyncServerExchange</code> are skipped</p>
+</li>
+<li>
+<p>A warning is logged for each filtered method</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Accept</strong> methods with:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>McpTransportContext</code> (lightweight stateless context)</p>
+</li>
+<li>
+<p>No context parameter at all</p>
+</li>
+<li>
+<p>Only regular <code>@McpToolParam</code> parameters</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Do <strong>not</strong> support bidirectional operations:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>roots()</code> - Not available</p>
+</li>
+<li>
+<p><code>elicit()</code> - Not available</p>
+</li>
+<li>
+<p><code>sample()</code> - Not available</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class StatelessTools {
+
+    @McpTool(name = "simple-tool", description = "Simple stateless tool")
+    public String simpleTool(@McpToolParam(description = "Input") String input) {
+        // This method WILL be registered on stateless servers
+        return "Processed: " + input;
+    }
+
+    @McpTool(name = "context-tool", description = "Tool with transport context")
+    public String contextTool(
+            McpTransportContext context,
+            @McpToolParam(description = "Input") String input) {
+        // This method WILL be registered on stateless servers
+        return "Processed: " + input;
+    }
+
+    @McpTool(name = "bidirectional-tool", description = "Tool with bidirectional context")
+    public String bidirectionalTool(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "Input") String input) {
+        // This method will be FILTERED OUT on stateless servers
+        // A warning will be logged
+        return "Processed with sampling";
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_filtering_summary"><a class="anchor" href="#_filtering_summary"></a>Filtering Summary</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 40%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Server Type</th>
+<th class="tableblock halign-left valign-top">Accepted Methods</th>
+<th class="tableblock halign-left valign-top">Filtered Methods</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Sync Stateful</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Non-reactive returns + bidirectional context</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reactive returns (Mono/Flux)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Async Stateful</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reactive returns (Mono/Flux) + bidirectional context</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Non-reactive returns</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Sync Stateless</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Non-reactive returns + no bidirectional context</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reactive returns OR bidirectional context parameters</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Async Stateless</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reactive returns (Mono/Flux) + no bidirectional context</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Non-reactive returns OR bidirectional context parameters</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+<strong>Best Practices for Method Filtering:</strong>
+</td>
+</tr>
+</table>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Keep methods aligned</strong> with your server type - use sync methods for sync servers, async for async servers</p>
+</li>
+<li>
+<p><strong>Separate stateful and stateless</strong> implementations into different classes for clarity</p>
+</li>
+<li>
+<p><strong>Check logs</strong> during startup for filtered method warnings</p>
+</li>
+<li>
+<p><strong>Use the right context</strong> - <code>McpSyncRequestContext</code>/<code>McpAsyncRequestContext</code> for stateful, <code>McpTransportContext</code> for stateless</p>
+</li>
+<li>
+<p><strong>Test both modes</strong> if you support both stateful and stateless deployments</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_async_support"><a class="anchor" href="#_async_support"></a>Async Support</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>All server annotations support asynchronous implementations using Reactor:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class AsyncTools {
+
+    @McpTool(name = "async-fetch", description = "Fetch data asynchronously")
+    public Mono&lt;String&gt; asyncFetch(
+            @McpToolParam(description = "URL", required = true) String url) {
+
+        return Mono.fromCallable(() -&gt; {
+            // Simulate async operation
+            return fetchFromUrl(url);
+        }).subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @McpResource(uri = "async-data://{id}", name = "Async Data")
+    public Mono&lt;ReadResourceResult&gt; asyncResource(String id) {
+        return Mono.fromCallable(() -&gt; {
+            String data = loadData(id);
+            return ReadResourceResult.builder(List.of(
+                TextResourceContents.builder("async-data://" + id, data).mimeType("text/plain").build()
+            )).build();
+        }).delayElements(Duration.ofMillis(100));
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_spring_boot_integration"><a class="anchor" href="#_spring_boot_integration"></a>Spring Boot Integration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With Spring Boot auto-configuration, annotated beans are automatically detected and registered:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@SpringBootApplication
+public class McpServerApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(McpServerApplication.class, args);
+    }
+}
+
+@Component
+public class MyMcpTools {
+    // Your @McpTool annotated methods
+}
+
+@Component
+public class MyMcpResources {
+    // Your @McpResource annotated methods
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The auto-configuration will:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Scan for beans with MCP annotations</p>
+</li>
+<li>
+<p>Create appropriate specifications</p>
+</li>
+<li>
+<p>Register them with the MCP server</p>
+</li>
+<li>
+<p>Handle both sync and async implementations based on configuration</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Configure the server annotation scanner:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      server:
+        type: SYNC  # or ASYNC
+        annotation-scanner:
+          enabled: true</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>Additional Resources</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp-annotations-overview.html" class="xref page">MCP Annotations Overview</a></p>
+</li>
+<li>
+<p><a href="mcp-annotations-client.html" class="xref page">Client Annotations</a></p>
+</li>
+<li>
+<p><a href="mcp-annotations-special-params.html" class="xref page">Special Parameters</a></p>
+</li>
+<li>
+<p><a href="mcp-server-boot-starter-docs.html" class="xref page">MCP Server Boot Starter</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp-annotations-client.html">Client Annotations</a></span>
+  <span class="next"><a href="mcp-annotations-special-params.html">Special Parameters</a></span>
+</nav>
+</article>

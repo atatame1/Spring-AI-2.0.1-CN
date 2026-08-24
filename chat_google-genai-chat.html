@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google GenAI :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children expanded" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item is-current-page expanded" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">Google GenAI 聊天</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://ai.google.dev/gemini-api/docs">Google GenAI API</a> 允许开发者使用 Google 的 Gemini 模型构建生成式 AI 应用程序，可通过 Gemini 开发者 API 或 Vertex AI 进行访问。
+Google GenAI API 支持多模态提示作为输入，并输出文本或代码。
+多模态模型能够处理来自多种模态的信息，包括图像、视频和文本。例如，您可以向模型发送一张饼干盘的照片，并要求它为您提供这些饼干的食谱。</p>
+</div>
+<div class="paragraph">
+<p>Gemini 是由 Google DeepMind 开发的生成式 AI 模型系列，专为多模态用例而设计。Gemini API 为您提供对 <a href="https://ai.google.dev/gemini-api/docs/models">各种模型</a> 的访问，如 Gemini Flash-Lite、Gemini Flash 或 Gemini Pro。</p>
+</div>
+<div class="paragraph">
+<p>此实现提供两种认证模式：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Gemini 开发者 API</strong>：使用 API 密钥进行快速原型开发</p>
+</li>
+<li>
+<p><strong>Vertex AI</strong>：使用 Google Cloud 凭据进行具有企业功能的生产部署</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><a href="https://ai.google.dev/api">Gemini API 参考</a></p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前置条件</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>选择以下认证方法之一：</p>
+</div>
+<div class="sect2">
+<h3 id="_option_1_gemini_developer_api_api_key"><a class="anchor" href="#_option_1_gemini_developer_api_api_key"></a>选项 1：Gemini 开发者 API（API 密钥）</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>从 <a href="https://aistudio.google.com/app/apikey">Google AI Studio</a> 获取 API 密钥</p>
+</li>
+<li>
+<p>将 API 密钥设置为环境变量或在应用程序属性中设置</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_option_2_vertex_ai_google_cloud"><a class="anchor" href="#_option_2_vertex_ai_google_cloud"></a>选项 2：Vertex AI（Google Cloud）</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>安装适用于您操作系统的 <a href="https://cloud.google.com/sdk/docs/install">gcloud</a> CLI。</p>
+</li>
+<li>
+<p>运行以下命令进行认证。
+将 <code>PROJECT_ID</code> 替换为您的 Google Cloud 项目 ID，将 <code>ACCOUNT</code> 替换为您的 Google Cloud 用户名。</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">gcloud config set project &lt;PROJECT_ID&gt; &amp;&amp;
+gcloud auth application-default login &lt;ACCOUNT&gt;</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 自动配置和 starter 模块的构件名称发生了重大变化。
+请参阅 <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a> 了解更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 Google GenAI 聊天客户端提供 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven <code>pom.xml</code> 或 Gradle <code>build.gradle</code> 构建文件中：</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-google-genai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-google-genai'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 部分，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_chat_properties"><a class="anchor" href="#_chat_properties"></a>聊天属性</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>聊天自动配置的启用和禁用现在通过带前缀 <code>spring.ai.model.chat</code> 的顶级属性进行配置。</p>
+</div>
+<div class="paragraph">
+<p>要启用，spring.ai.model.chat=google-genai（默认已启用）</p>
+</div>
+<div class="paragraph">
+<p>要禁用，spring.ai.model.chat=none（或任何不匹配 google-genai 的值）</p>
+</div>
+<div class="paragraph">
+<p>此更改是为了允许多个模型的配置。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_connection_properties"><a class="anchor" href="#_connection_properties"></a>连接属性</h4>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.google.genai</code> 用作属性前缀，允许您连接到 Google GenAI。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.chat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用聊天模型客户端</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">google-genai</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gemini 开发者 API 的 API 密钥。提供后，客户端将使用 Gemini 开发者 API 而非 Vertex AI。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.project-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Google Cloud Platform 项目 ID（Vertex AI 模式必需）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.location</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Google Cloud 区域（Vertex AI 模式必需）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.credentials-uri</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Google Cloud 凭据的 URI。提供后，将用于创建 <code>GoogleCredentials</code> 实例进行认证。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_chat_model_properties"><a class="anchor" href="#_chat_model_properties"></a>聊天模型属性</h4>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.google.genai.chat</code> 是允许您配置 Google GenAI 聊天模型实现的属性前缀。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">支持的 <a href="https://ai.google.dev/gemini-api/docs/models">Google GenAI 聊天模型</a>，包括 <code>gemini-2.5-flash</code>、<code>gemini-2.5-flash-lite</code>、<code>gemini-2.5-pro</code>、<code>gemini-3.1-pro-preview</code>、<code>gemini-3.1-flash-lite</code> 和 <code>gemini-3.5-flash</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">gemini-2.5-flash</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.response-mime-type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">生成候选文本的输出响应 MIME 类型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>text/plain</code>：（默认）文本输出或 <code>application/json</code>：JSON 响应。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.google-search-retrieval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">使用 Google 搜索 Grounding 功能</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> 或 <code>false</code>，默认 <code>false</code>。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.include-server-side-tool-invocations</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">为 true 时，API 响应在响应元数据中包含服务端工具调用和响应（例如 Google 搜索调用），允许观察服务器的工具使用情况。仅支持 Gemini 开发者 API（MLDev），不支持 Vertex AI。参见 <a href="#server-side-tool-invocations">服务端工具调用</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制输出的随机性。值范围为 [0.0,1.0]（含）。接近 1.0 的值会产生更多样化的响应，而接近 0.0 的值通常会产生较少意外的响应。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.top-k</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">采样时要考虑的最大令牌数。生成器使用组合的 Top-k 和核采样。Top-k 采样考虑 topK 个最可能的令牌集合。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.top-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">采样时要考虑的最大累积概率令牌。生成器使用组合的 Top-k 和核采样。核采样考虑概率总和至少为 topP 的最小令牌集合。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.candidate-count</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要返回的生成响应消息数量。此值必须在 [1, 8] 之间（含）。默认为 1。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.max-output-tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要生成的最大令牌数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.frequency-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">减少重复的频率惩罚。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.presence-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">减少重复的存在惩罚。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.thinking-budget</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">思考过程的思考预算。参见 <a href="#thinking-config">思考配置</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.thinking-level</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型应生成的思考令牌级别。有效值：<code>LOW</code>、<code>HIGH</code>、<code>THINKING_LEVEL_UNSPECIFIED</code>。参见 <a href="#thinking-config">思考配置</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.include-thoughts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用函数调用的思考签名。<strong>必需</strong>用于 Gemini 3 Pro，以避免工具调用循环中的验证错误。参见 <a href="#thought-signatures">思考签名</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.tool-callbacks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">注册到 ChatModel 的工具回调。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.safety-settings</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制安全过滤器的安全设置列表，由 <a href="https://ai.google.dev/gemini-api/docs/safety-settings">Google GenAI 安全设置</a> 定义。每个安全设置可以有方法、阈值和类别。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.cached-content-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">此请求使用的缓存内容名称。与 <code>use-cached-content=true</code> 一起设置时，缓存内容将用作上下文。参见 <a href="#cached-content">缓存内容</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.use-cached-content</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否使用可用的缓存内容。为 true 且设置了 <code>cached-content-name</code> 时，系统将使用缓存内容。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.auto-cache-threshold</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">自动缓存超过此令牌阈值的提示。设置后，大于此值的提示将被自动缓存以供重用。设置为 null 以禁用自动缓存。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.auto-cache-ttl</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">自动缓存内容的生存时间（Duration），ISO-8601 格式（例如 <code>PT1H</code> 表示 1 小时）。在启用自动缓存时使用。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PT1H</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.enable-cached-content</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 <code>GoogleGenAiCachedContentService</code> Bean 以管理缓存内容。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.service-tier</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">请求使用的服务层级。有效值：<code>STANDARD</code>、<code>PRIORITY</code>、<code>FLEX</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.tool-choice.mode</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制提供工具时模型如何选择函数。有效值：<code>AUTO</code>（模型决定）、<code>ANY</code>（始终调用函数）、<code>VALIDATED</code>（函数调用或自然语言）、<code>NONE</code>（不调用函数）。参见 <a href="#tool-choice">工具选择</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.google.genai.chat.tool-choice.allowed-function-names</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型可调用的函数名称逗号分隔列表。仅在 <code>tool-choice.mode</code> 为 <code>ANY</code> 或 <code>VALIDATED</code> 时应用；其他模式下忽略。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+所有以 <code>spring.ai.google.genai.chat</code> 为前缀的属性都可以在运行时通过向 <code>Prompt</code> 调用添加请求特定的 <a href="#chat-options">运行时选项</a> 来覆盖。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="chat-options"><a class="anchor" href="#chat-options"></a>运行时选项</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai/src/main/java/org/springframework/ai/google/genai/GoogleGenAiChatOptions.java">GoogleGenAiChatOptions.java</a> 提供模型配置，如温度、topK 等。</p>
+</div>
+<div class="paragraph">
+<p>启动时，可以通过 <code>GoogleGenAiChatModel(client, options)</code> 构造函数或 <code>spring.ai.google.genai.chat.*</code> 属性配置默认选项。</p>
+</div>
+<div class="paragraph">
+<p>在运行时，您可以通过向 <code>Prompt</code> 调用添加新的、请求特定的选项来覆盖默认选项。
+例如，要为特定请求覆盖默认温度：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate the names of 5 famous pirates.",
+        GoogleGenAiChatOptions.builder()
+            .temperature(0.4)
+        .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+除了模型特定的 <code>GoogleGenAiChatOptions</code>，您还可以使用可移植的 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java">ChatOptions</a> 实例，通过 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java">ChatOptions#builder()</a> 创建。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tool_calling"><a class="anchor" href="#_tool_calling"></a>工具调用</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>GoogleGenAiChatModel</code> 支持工具调用。模型可以请求工具执行，但不会自行运行工具 -- Spring AI 负责执行。</p>
+</div>
+<div class="paragraph">
+<p>对于大多数应用程序，请使用带有自动注册的 <code>ToolCallingAdvisor</code> 的 <code>ChatClient</code> -- 参见 <a href="tools.html" class="xref page">工具调用</a>。对于需要自行驱动循环的底层控制，请参见 <a href="tools_chatmodel-tool-calling.html" class="xref page">ChatModel 工具调用</a>。</p>
+</div>
+<div class="paragraph">
+<p>请参见下方 <a href="#server-side-tool-invocations">服务端工具调用</a> 了解 Google 的内置工具（搜索、地图、URL 上下文）以及如何将它们与客户端函数调用结合使用。</p>
+</div>
+<div class="sect2">
+<h3 id="tool-choice"><a class="anchor" href="#tool-choice"></a>工具选择</h3>
+<div class="paragraph">
+<p><code>GoogleGenAiChatOptions.ToolChoice</code> 配置提供工具时模型如何选择函数。
+它映射到 Google GenAI 的 <a href="https://ai.google.dev/api/generate-content#v1beta.FunctionCallingConfig">FunctionCallingConfig</a>。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">模式</th>
+<th class="tableblock halign-left valign-top">行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AUTO</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型决定是调用函数还是返回自然语言响应（默认行为）。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ANY</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型始终预测函数调用。
+当设置了 <code>allowedFunctionNames</code> 时，调用仅限于这些函数。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>VALIDATED</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型可以调用函数或返回自然语言响应。
+当设置了 <code>allowedFunctionNames</code> 时，调用仅限于这些函数。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NONE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型不调用任何函数，返回自然语言响应。</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<code>allowedFunctionNames</code> 仅在模式为 <code>ANY</code> 或 <code>VALIDATED</code> 时应用，对于 <code>AUTO</code> 和 <code>NONE</code> 会被静默忽略。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_programmatic_configuration"><a class="anchor" href="#_programmatic_configuration"></a>编程配置</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "What is the weather in Paris?",
+        GoogleGenAiChatOptions.builder()
+            .toolChoice(new GoogleGenAiChatOptions.ToolChoice(
+                GoogleGenAiChatOptions.ToolChoice.Mode.ANY,
+                List.of("get_weather")))
+            .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>要应用模式而不限制特定函数：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">GoogleGenAiChatOptions.builder()
+    .toolChoice(new GoogleGenAiChatOptions.ToolChoice(
+        GoogleGenAiChatOptions.ToolChoice.Mode.NONE, null))
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_property_based_configuration"><a class="anchor" href="#_property_based_configuration"></a>基于属性的配置</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties"># Force the model to always call a function
+spring.ai.google.genai.chat.tool-choice.mode=ANY
+
+# Optionally restrict to specific functions (only applies when mode is ANY or VALIDATED)
+spring.ai.google.genai.chat.tool-choice.allowed-function-names=get_weather,get_forecast</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或在 YAML 中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    google:
+      genai:
+        chat:
+          tool-choice:
+            mode: ANY
+            allowed-function-names:
+              - get_weather
+              - get_forecast</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="server-side-tool-invocations"><a class="anchor" href="#server-side-tool-invocations"></a>服务端工具调用</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>当通过 <code>googleSearchRetrieval(true)</code> 启用 Google 搜索或其他服务端工具时，模型在服务器上执行这些工具。默认情况下，这些调用对客户端不可见 -- 您只能看到最终的文本响应。设置 <code>includeServerSideToolInvocations(true)</code> 会使 API 在响应内容中包含服务器的工具调用和响应，允许您观察模型搜索了什么以及收到了什么结果。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>此功能仅支持 <strong>Gemini 开发者 API</strong>（MLDev / API 密钥认证）。<strong>不支持</strong> Vertex AI。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_configuration"><a class="anchor" href="#_configuration"></a>配置</h3>
+<div class="paragraph">
+<p>通过应用程序属性启用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.google.genai.chat.google-search-retrieval=true
+spring.ai.google.genai.chat.include-server-side-tool-invocations=true</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或在运行时以编程方式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "What are the latest developments in quantum computing?",
+        GoogleGenAiChatOptions.builder()
+            .model("gemini-2.0-flash")
+            .googleSearchRetrieval(true)
+            .includeServerSideToolInvocations(true)
+            .build()
+    ));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_accessing_server_side_tool_invocation_metadata"><a class="anchor" href="#_accessing_server_side_tool_invocation_metadata"></a>访问服务端工具调用元数据</h3>
+<div class="paragraph">
+<p>启用后，服务端工具调用在响应消息元数据中的 <code>serverSideToolInvocations</code> 键下可用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(prompt);
+
+Map&lt;String, Object&gt; metadata = response.getResult().getOutput().getMetadata();
+
+List&lt;Map&lt;String, Object&gt;&gt; invocations =
+    (List&lt;Map&lt;String, Object&gt;&gt;) metadata.get("serverSideToolInvocations");
+
+if (invocations != null) {
+    for (Map&lt;String, Object&gt; invocation : invocations) {
+        String type = (String) invocation.get("type");       // "toolCall" or "toolResponse"
+        String id = (String) invocation.get("id");            // Unique invocation ID
+        String toolType = (String) invocation.get("toolType"); // e.g., "GOOGLE_SEARCH_WEB"
+
+        if ("toolCall".equals(type)) {
+            Map&lt;String, Object&gt; args = (Map&lt;String, Object&gt;) invocation.get("args");
+            // Inspect what the model searched for
+        } else if ("toolResponse".equals(type)) {
+            Map&lt;String, Object&gt; responseData = (Map&lt;String, Object&gt;) invocation.get("response");
+            // Inspect what search results the model received
+        }
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>列表中的每个条目包含：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">字段</th>
+<th class="tableblock halign-left valign-top">描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"toolCall"</code>（模型的调用请求）或 <code>"toolResponse"</code>（服务器的结果）</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">将 <code>toolCall</code> 链接到其对应 <code>toolResponse</code> 的唯一标识符</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>toolType</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">服务端工具类型（例如 <code>GOOGLE_SEARCH_WEB</code>、<code>GOOGLE_SEARCH_IMAGE</code>、<code>URL_CONTEXT</code>、<code>GOOGLE_MAPS</code>）</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>args</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">（仅 toolCall）传递给工具的参数</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>response</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">（仅 toolResponse）工具返回的结果</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_combined_with_client_side_tool_calling"><a class="anchor" href="#_combined_with_client_side_tool_calling"></a>与客户端工具调用结合使用</h3>
+<div class="paragraph">
+<p>服务端工具调用与客户端工具调用并行工作。您可以在同一请求中启用 Google 搜索（服务端）和自定义工具（客户端）：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "What's the weather in San Francisco? Also search for the latest news about the city.",
+        GoogleGenAiChatOptions.builder()
+            .model("gemini-2.0-flash")
+            .googleSearchRetrieval(true)
+            .includeServerSideToolInvocations(true)
+            .toolCallbacks(List.of(
+                FunctionToolCallback.builder("get_current_weather", new WeatherService())
+                    .description("Get the current weather in a given location")
+                    .inputType(WeatherRequest.class)
+                    .build()))
+            .build()
+    ));
+
+// The response contains:
+// - Weather data from the client-side function call (executed locally)
+// - Google Search invocations visible in metadata (executed server-side)</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+服务端工具调用仅用于观察 -- 客户端不会执行它们。它们在元数据中单独呈现，与客户端函数调用分开，以避免干扰工具执行循环。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="thinking-config"><a class="anchor" href="#thinking-config"></a>思考配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Gemini 模型支持"思考"功能，允许模型在生成响应前进行更深入的推理。这通过 <code>ThinkingConfig</code> 控制，包含三个相关选项：<code>thinkingBudget</code>、<code>thinkingLevel</code> 和 <code>includeThoughts</code>。</p>
+</div>
+<div class="sect2">
+<h3 id="_thinking_level"><a class="anchor" href="#_thinking_level"></a>思考级别</h3>
+<div class="paragraph">
+<p><code>thinkingLevel</code> 选项控制模型生成的推理令牌深度。适用于支持思考的模型（例如 Gemini 3 Pro Preview）。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">值</th>
+<th class="tableblock halign-left valign-top">描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>THINKING_LEVEL_UNSPECIFIED</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型使用其默认行为。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MINIMAL</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">匹配大多数查询的"无思考"设置。最小化延迟。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>LOW</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">低思考。最少的推理令牌。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MEDIUM</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">适用于大多数任务的平衡思考。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>HIGH</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">深度思考。用于需要深入分析和逐步推理的复杂问题。</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect3">
+<h4 id="_configuration_via_properties"><a class="anchor" href="#_configuration_via_properties"></a>通过属性配置</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.google.genai.chat.model=gemini-3.1-pro-preview
+spring.ai.google.genai.chat.thinking-level=HIGH</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_programmatic_configuration_2"><a class="anchor" href="#_programmatic_configuration_2"></a>编程配置</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import org.springframework.ai.google.genai.common.GoogleGenAiThinkingLevel;
+
+</span><span class="fold-block">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Explain the theory of relativity in simple terms.",
+        GoogleGenAiChatOptions.builder()
+            .model("gemini-3.1-pro-preview")
+            .thinkingLevel(GoogleGenAiThinkingLevel.HIGH)
+            .build()
+    ));</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_thinking_budget"><a class="anchor" href="#_thinking_budget"></a>思考预算</h3>
+<div class="paragraph">
+<p><code>thinkingBudget</code> 选项为思考过程设置令牌预算：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>正值</strong>：思考的最大令牌数（例如 <code>8192</code>）</p>
+</li>
+<li>
+<p><strong>零（<code>0</code>）</strong>：完全禁用思考</p>
+</li>
+<li>
+<p><strong>未设置</strong>：模型根据查询复杂度自动决定</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Solve this complex math problem step by step.",
+        GoogleGenAiChatOptions.builder()
+            .model("gemini-2.5-pro")
+            .thinkingBudget(8192)
+            .build()
+    ));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_option_compatibility"><a class="anchor" href="#_option_compatibility"></a>选项兼容性</h3>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong><code>thinkingLevel</code> 和 <code>thinkingBudget</code> 互斥。</strong>您不能在同一请求中同时使用两者 -- 这样做会导致 API 错误。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>对 <strong>Gemini 3.x</strong> 模型使用 <code>thinkingLevel</code>。Gemini 3 Pro 仅支持 <code>LOW</code> 和 <code>HIGH</code>；Gemini 3 Flash 模型支持所有级别（<code>MINIMAL</code>、<code>LOW</code>、<code>MEDIUM</code>、<code>HIGH</code>）。</p>
+</li>
+<li>
+<p>对 <strong>Gemini 2.5</strong> 系列模型使用 <code>thinkingBudget</code>（令牌计数）。</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>您可以将 <code>includeThoughts</code> 与 <code>thinkingLevel</code> 或 <code>thinkingBudget</code> 结合使用（但不能同时使用）：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// For Gemini 3.x (e.g. Pro): use thinkingLevel + includeThoughts
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "Analyze this complex scenario.",
+        GoogleGenAiChatOptions.builder()
+            .model("gemini-3.1-pro-preview")
+            .thinkingLevel(GoogleGenAiThinkingLevel.HIGH)
+            .includeThoughts(true)
+            .build()
+    ));
+
+// For Gemini 2.5: use thinkingBudget + includeThoughts
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "Analyze this complex scenario.",
+        GoogleGenAiChatOptions.builder()
+            .model("gemini-2.5-pro")
+            .thinkingBudget(8192)
+            .includeThoughts(true)
+            .build()
+    ));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_model_support"><a class="anchor" href="#_model_support"></a>模型支持</h3>
+<div class="paragraph">
+<p>思考配置选项因模型而异：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">模型</th>
+<th class="tableblock halign-left valign-top">模型 ID</th>
+<th class="tableblock halign-left valign-top">thinkingLevel</th>
+<th class="tableblock halign-left valign-top">thinkingBudget</th>
+<th class="tableblock halign-left valign-top">备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gemini 3 Pro Preview</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gemini-3.1-pro-preview</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">✅ 仅 <code>LOW</code> 和 <code>HIGH</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">⚠️ 仅向后兼容</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">使用 <code>thinkingLevel</code>。无法禁用思考。需要<strong>全局</strong>端点。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gemini 3.5 Flash</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gemini-3.5-flash</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">✅ 所有级别</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">❌ 不支持</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">使用 <code>thinkingLevel</code>，包括 <code>MINIMAL</code> 和 <code>MEDIUM</code> 的所有级别。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gemini 3.1 Flash-Lite</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gemini-3.1-flash-lite</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">✅ 所有级别</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">❌ 不支持</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">使用 <code>thinkingLevel</code>，包括 <code>MINIMAL</code> 和 <code>MEDIUM</code> 的所有级别。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gemini 2.5 Pro</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gemini-2.5-pro</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">❌ 不支持</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">✅ 支持</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">使用 <code>thinkingBudget</code>。设置为 0 禁用，-1 为动态。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gemini 2.5 Flash</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gemini-2.5-flash</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">❌ 不支持</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">✅ 支持</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">使用 <code>thinkingBudget</code>。设置为 0 禁用，-1 为动态。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gemini 2.5 Flash-Lite</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gemini-2.5-flash-lite</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">❌ 不支持</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">✅ 支持</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认禁用思考。设置 <code>thinkingBudget</code> 以启用。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gemini 2.0 Flash</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gemini-2.0-flash-001</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">❌ 不支持</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">❌ 不支持</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">不可用思考功能。</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="ulist">
+<ul>
+<li>
+<p>在不支持的模型上使用 <code>thinkingLevel</code>（例如 Gemini 2.5 或更早版本）会导致 API 错误。</p>
+</li>
+<li>
+<p>在 Gemini 3 Pro 模型上使用 <code>MINIMAL</code> 或 <code>MEDIUM</code> 会导致 <code>IllegalArgumentException</code>。</p>
+</li>
+<li>
+<p>Gemini 3 Pro Preview 仅在<strong>全局</strong>端点上可用。设置 <code>spring.ai.google.genai.location=global</code> 或 <code>GOOGLE_CLOUD_LOCATION=global</code>。</p>
+</li>
+<li>
+<p>请查看 <a href="https://ai.google.dev/gemini-api/docs/thinking">Google GenAI 思考文档</a> 了解最新的模型功能。</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+启用思考功能会增加令牌使用量和 API 成本。请根据查询的复杂度合理使用。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="thought-signatures"><a class="anchor" href="#thought-signatures"></a>思考签名</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Gemini 3 Pro 引入了思考签名，这是不透明的字节数组，在函数调用期间保留模型的推理上下文。当启用 <code>includeThoughts</code> 时，模型返回的思考签名必须在工具调用循环的<strong>同一轮</strong>中传回。</p>
+</div>
+<div class="sect2">
+<h3 id="_when_thought_signatures_matter"><a class="anchor" href="#_when_thought_signatures_matter"></a>何时需要思考签名</h3>
+<div class="paragraph">
+<p><strong>重要</strong>：思考签名验证仅适用于<strong>当前轮次</strong> -- 具体来说是在模型进行函数调用（并行和顺序）的工具调用循环期间。API <strong>不会</strong>验证对话历史中先前轮次的思考签名。</p>
+</div>
+<div class="paragraph">
+<p>根据 <a href="https://ai.google.dev/gemini-api/docs/thought-signatures">Google 的文档</a>：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>验证仅对当前轮次内的函数调用强制执行</p>
+</li>
+<li>
+<p>不需要保留先前轮次的签名</p>
+</li>
+<li>
+<p>当前轮次函数调用中缺少签名会导致 Gemini 3 Pro 出现 HTTP 400 错误</p>
+</li>
+<li>
+<p>对于并行函数调用，仅第一个 <code>functionCall</code> 部分携带签名</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>对于 Gemini 2.5 Pro 及更早版本的模型，思考签名是可选的，API 是宽容的。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_2"><a class="anchor" href="#_configuration_2"></a>配置</h3>
+<div class="paragraph">
+<p>使用配置属性启用思考签名：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.google.genai.chat.model=gemini-3.1-pro-preview
+spring.ai.google.genai.chat.include-thoughts=true</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或在运行时以编程方式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Your question here",
+        GoogleGenAiChatOptions.builder()
+            .model("gemini-3.1-pro-preview")
+            .includeThoughts(true)
+            .toolCallbacks(callbacks)
+            .build()
+    ));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_automatic_handling_via_chatclient_recommended"><a class="anchor" href="#_automatic_handling_via_chatclient_recommended"></a>通过 ChatClient 自动处理（推荐）</h3>
+<div class="paragraph">
+<p>使用带有 <code>ToolCallingAdvisor</code> 的 <code>ChatClient</code>（推荐方式）时，Spring AI 自动处理思考签名：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>提取</strong>模型响应中的思考签名</p>
+</li>
+<li>
+<p><strong>附加</strong>到发送回函数响应时正确的 <code>functionCall</code> 部分</p>
+</li>
+<li>
+<p><strong>传播</strong>在单轮函数调用期间正确传播（包括并行和顺序调用）</p>
+</li>
+</ol>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+ToolCallback weatherFunction() {
+    return FunctionToolCallback.builder("weatherFunction", new WeatherService())
+        .description("Get the weather in a location")
+        .inputType(WeatherRequest.class)
+        .build();
+}
+
+// Enable includeThoughts for Gemini 3 Pro with function calling
+String response = ChatClient.create(this.chatModel)
+        .prompt("What's the weather like in Boston?")
+        .options(GoogleGenAiChatOptions.builder()
+            .model("gemini-3.1-pro-preview")
+            .includeThoughts(true)
+            .build())
+        .tools(weatherFunction)
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_user_controlled_tool_execution_with_thought_signatures"><a class="anchor" href="#_user_controlled_tool_execution_with_thought_signatures"></a>带思考签名的用户控制工具执行</h3>
+<div class="paragraph">
+<p>使用手动工具执行循环时，您必须通过在对话历史中保留原始 <code>AssistantMessage</code>（及其元数据）来保留思考签名。Spring AI 在转换消息时会自动将签名附加到正确的 <code>functionCall</code> 部分。</p>
+</div>
+<div class="paragraph">
+<p><strong>带思考签名的手动工具执行要求：</strong></p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>从响应元数据中提取思考签名：</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AssistantMessage assistantMessage = response.getResult().getOutput();
+Map&lt;String, Object&gt; metadata = assistantMessage.getMetadata();
+List&lt;byte[]&gt; thoughtSignatures = (List&lt;byte[]&gt;) metadata.get("thoughtSignatures");</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>发送回函数响应时，在消息历史中保留带有完整元数据的原始 <code>AssistantMessage</code>。Spring AI 将自动将思考签名附加到正确的 <code>functionCall</code> 部分。</p>
+</li>
+<li>
+<p>对于 Gemini 3 Pro，在当前轮次中未能保留思考签名会导致 API 返回 HTTP 400 错误。</p>
+</li>
+</ol>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+仅当前轮次的函数调用需要思考签名。开始新的对话轮次（完成函数调用回合后），不需要保留先前轮次的签名。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+启用 <code>includeThoughts</code> 会增加令牌使用量，因为思考过程包含在响应中。这会影响 API 成本，但提供更好的推理透明度。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_multimodal"><a class="anchor" href="#_multimodal"></a>多模态</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>多模态是指模型同时理解和处理来自各种（输入）来源的信息的能力，包括 <code>文本</code>、<code>PDF</code>、<code>图像</code>、<code>音频</code> 和其他数据格式。</p>
+</div>
+<div class="sect2">
+<h3 id="_image_audio_video"><a class="anchor" href="#_image_audio_video"></a>图像、音频、视频</h3>
+<div class="paragraph">
+<p>Google 的 Gemini AI 模型通过理解和整合文本、代码、音频、图像和视频来支持此功能。
+有关更多详细信息，请参阅博客文章 <a href="https://blog.google/technology/ai/google-gemini-ai/#introducing-gemini">介绍 Gemini</a>。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 的 <code>Message</code> 接口通过引入 Media 类型来支持多模态 AI 模型。
+此类型包含消息中媒体附件的数据和信息，使用 Spring 的 <code>org.springframework.util.MimeType</code> 和 <code>java.lang.Object</code> 表示原始媒体数据。</p>
+</div>
+<div class="paragraph">
+<p>下面是从 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai/src/test/java/org/springframework/ai/google/genai/GoogleGenAiChatModelIT.java">GoogleGenAiChatModelIT.java</a> 中提取的简单代码示例，展示了用户文本与图像的结合。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">byte[] data = new ClassPathResource("/vertex-test.png").getContentAsByteArray();
+
+var userMessage = UserMessage.builder()
+			.text("Explain what do you see o this picture?")
+			.media(List.of(new Media(MimeTypeUtils.IMAGE_PNG, data)))
+			.build();
+
+ChatResponse response = chatModel.call(new Prompt(List.of(this.userMessage)));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_pdf"><a class="anchor" href="#_pdf"></a>PDF</h3>
+<div class="paragraph">
+<p>Google GenAI 支持 PDF 输入类型。
+使用 <code>application/pdf</code> 媒体类型将 PDF 文件附加到消息：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var pdfData = new ClassPathResource("/spring-ai-reference-overview.pdf");
+
+var userMessage = UserMessage.builder()
+			.text("You are a very professional document summarization specialist. Please summarize the given document.")
+			.media(List.of(new Media(new MimeType("application", "pdf"), pdfData)))
+			.build();
+
+var response = this.chatModel.call(new Prompt(List.of(userMessage)));</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="cached-content"><a class="anchor" href="#cached-content"></a>缓存内容</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Google GenAI 的 <a href="https://ai.google.dev/gemini-api/docs/caching">上下文缓存</a> 允许您缓存大量内容（如长文档、代码仓库或媒体），并在多个请求中重用。这显著降低了 API 成本，并提高了对相同内容重复查询的响应延迟。</p>
+</div>
+<div class="sect2">
+<h3 id="_benefits"><a class="anchor" href="#_benefits"></a>优势</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>降低成本</strong>：缓存令牌的计费远低于常规输入令牌（通常便宜 75-90%）</p>
+</li>
+<li>
+<p><strong>提高性能</strong>：重用缓存内容减少了大型上下文的处理时间</p>
+</li>
+<li>
+<p><strong>一致性</strong>：相同的缓存上下文确保多个请求间响应的一致性</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cache_requirements"><a class="anchor" href="#_cache_requirements"></a>缓存要求</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>最小缓存大小：32,768 个令牌（约 25,000 个单词）</p>
+</li>
+<li>
+<p>最大缓存时长：默认 1 小时（可通过 TTL 配置）</p>
+</li>
+<li>
+<p>缓存内容必须包含系统指令或对话历史</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_cached_content_service"><a class="anchor" href="#_using_cached_content_service"></a>使用缓存内容服务</h3>
+<div class="paragraph">
+<p>Spring AI 提供 <code>GoogleGenAiCachedContentService</code> 用于编程缓存管理。使用 Spring Boot 自动配置时，该服务会自动配置。</p>
+</div>
+<div class="sect3">
+<h4 id="_creating_cached_content"><a class="anchor" href="#_creating_cached_content"></a>创建缓存内容</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+private GoogleGenAiCachedContentService cachedContentService;
+
+// Create cached content with a large document
+String largeDocument = "... your large context here (&gt;32k tokens) ...";
+
+CachedContentRequest request = CachedContentRequest.builder()
+    .model("gemini-2.5-flash")
+    .contents(List.of(
+        Content.builder()
+            .role("user")
+            .parts(List.of(Part.fromText(largeDocument)))
+            .build()
+    ))
+    .displayName("My Large Document Cache")
+    .ttl(Duration.ofHours(1))
+    .build();
+
+GoogleGenAiCachedContent cachedContent = cachedContentService.create(request);
+String cacheName = cachedContent.getName(); // Save this for reuse</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_using_cached_content_in_chat_requests"><a class="anchor" href="#_using_cached_content_in_chat_requests"></a>在聊天请求中使用缓存内容</h4>
+<div class="paragraph">
+<p>创建缓存内容后，在聊天请求中引用它：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Summarize the key points from the document",
+        GoogleGenAiChatOptions.builder()
+            .useCachedContent(true)
+            .cachedContentName(cacheName) // Use the cached content name
+            .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或通过配置属性：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.google.genai.chat.use-cached-content=true
+spring.ai.google.genai.chat.cached-content-name=cachedContent/your-cache-name</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_managing_cached_content"><a class="anchor" href="#_managing_cached_content"></a>管理缓存内容</h4>
+<div class="paragraph">
+<p><code>GoogleGenAiCachedContentService</code> 提供全面的缓存管理：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Retrieve cached content
+GoogleGenAiCachedContent content = cachedContentService.get(cacheName);
+
+// Update cache TTL
+CachedContentUpdateRequest updateRequest = CachedContentUpdateRequest.builder()
+    .ttl(Duration.ofHours(2))
+    .build();
+GoogleGenAiCachedContent updated = cachedContentService.update(cacheName, updateRequest);
+
+// List all cached content
+List&lt;GoogleGenAiCachedContent&gt; allCaches = cachedContentService.listAll();
+
+// Delete cached content
+boolean deleted = cachedContentService.delete(cacheName);
+
+// Extend cache TTL
+GoogleGenAiCachedContent extended = cachedContentService.extendTtl(cacheName, Duration.ofMinutes(30));
+
+// Cleanup expired caches
+int removedCount = cachedContentService.cleanupExpired();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_asynchronous_operations"><a class="anchor" href="#_asynchronous_operations"></a>异步操作</h4>
+<div class="paragraph">
+<p>所有操作都有异步变体：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">CompletableFuture&lt;GoogleGenAiCachedContent&gt; futureCache =
+    cachedContentService.createAsync(request);
+
+CompletableFuture&lt;GoogleGenAiCachedContent&gt; futureGet =
+    cachedContentService.getAsync(cacheName);
+
+CompletableFuture&lt;Boolean&gt; futureDelete =
+    cachedContentService.deleteAsync(cacheName);</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_auto_caching"><a class="anchor" href="#_auto_caching"></a>自动缓存</h3>
+<div class="paragraph">
+<p>Spring AI 可以在大型提示超过指定令牌阈值时自动缓存：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties"># Automatically cache prompts larger than 100,000 tokens
+spring.ai.google.genai.chat.auto-cache-threshold=100000
+# Set auto-cache TTL to 1 hour
+spring.ai.google.genai.chat.auto-cache-ttl=PT1H</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或以编程方式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        largePrompt,
+        GoogleGenAiChatOptions.builder()
+            .autoCacheThreshold(100000)
+            .autoCacheTtl(Duration.ofHours(1))
+            .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+自动缓存适用于一次性的大型上下文。对于重复使用相同上下文的情况，手动创建和引用缓存内容更高效。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_monitoring_cache_usage"><a class="anchor" href="#_monitoring_cache_usage"></a>监控缓存使用情况</h3>
+<div class="paragraph">
+<p>缓存内容包含可通过服务访问的使用元数据：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">GoogleGenAiCachedContent content = cachedContentService.get(cacheName);
+
+// Check if cache is expired
+boolean expired = content.isExpired();
+
+// Get remaining TTL
+Duration remaining = content.getRemainingTtl();
+
+// Get usage metadata
+CachedContentUsageMetadata metadata = content.getUsageMetadata();
+if (metadata != null) {
+    System.out.println("Total tokens: " + metadata.totalTokenCount().orElse(0));
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_best_practices"><a class="anchor" href="#_best_practices"></a>最佳实践</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>缓存生命周期</strong>：根据用例设置适当的 TTL。频繁变化的内容使用较短 TTL，静态内容使用较长 TTL。</p>
+</li>
+<li>
+<p><strong>缓存命名</strong>：使用描述性显示名称以便轻松识别缓存内容。</p>
+</li>
+<li>
+<p><strong>清理</strong>：定期清理过期缓存以保持组织性。</p>
+</li>
+<li>
+<p><strong>令牌阈值</strong>：仅缓存超过最小阈值（32,768 个令牌）的内容。</p>
+</li>
+<li>
+<p><strong>成本优化</strong>：在多个请求中重用缓存内容以最大化成本节约。</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_example"><a class="anchor" href="#_configuration_example"></a>配置示例</h3>
+<div class="paragraph">
+<p>完整配置示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties"># Enable cached content service (enabled by default)
+spring.ai.google.genai.chat.enable-cached-content=true
+
+# Use a specific cached content
+spring.ai.google.genai.chat.use-cached-content=true
+spring.ai.google.genai.chat.cached-content-name=cachedContent/my-cache-123
+
+# Auto-caching configuration
+spring.ai.google.genai.chat.auto-cache-threshold=50000
+spring.ai.google.genai.chat.auto-cache-ttl=PT30M</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller"><a class="anchor" href="#_sample_controller"></a>示例控制器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://start.spring.io/">创建</a> 一个新的 Spring Boot 项目，并将 <code>spring-ai-starter-model-google-genai</code> 添加到您的 pom（或 gradle）依赖中。</p>
+</div>
+<div class="paragraph">
+<p>在 <code>src/main/resources</code> 目录下添加 <code>application.properties</code> 文件，以启用和配置 Google GenAI 聊天模型：</p>
+</div>
+<div class="sect2">
+<h3 id="_using_gemini_developer_api_api_key"><a class="anchor" href="#_using_gemini_developer_api_api_key"></a>使用 Gemini 开发者 API（API 密钥）</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.google.genai.api-key=YOUR_API_KEY
+spring.ai.google.genai.chat.model=gemini-2.5-flash
+spring.ai.google.genai.chat.temperature=0.5</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_vertex_ai"><a class="anchor" href="#_using_vertex_ai"></a>使用 Vertex AI</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.google.genai.project-id=PROJECT_ID
+spring.ai.google.genai.location=LOCATION
+spring.ai.google.genai.chat.model=gemini-2.5-flash
+spring.ai.google.genai.chat.temperature=0.5</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+将 <code>project-id</code> 替换为您的 Google Cloud 项目 ID，<code>location</code> 为 Google Cloud 区域，如 <code>us-central1</code>、<code>europe-west1</code> 等。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>每个模型都有其支持的区域集，您可以在模型页面找到支持的区域列表。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>这将创建一个 <code>GoogleGenAiChatModel</code> 实现，您可以将其注入到类中。
+以下是一个简单的 <code>@Controller</code> 类示例，使用聊天模型进行文本生成。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class ChatController {
+
+    private final GoogleGenAiChatModel chatModel;
+
+    @Autowired
+    public ChatController(GoogleGenAiChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    @GetMapping("/ai/generate")
+    public Map generate(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return Map.of("generation", this.chatModel.call(message));
+    }
+
+    @GetMapping("/ai/generateStream")
+	public Flux&lt;ChatResponse&gt; generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        Prompt prompt = new Prompt(new UserMessage(message));
+        return this.chatModel.stream(prompt);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai/src/main/java/org/springframework/ai/google/genai/GoogleGenAiChatModel.java">GoogleGenAiChatModel</a> 实现了 <code>ChatModel</code>，并使用 <code>com.google.genai.Client</code> 连接到 Google GenAI 服务。</p>
+</div>
+<div class="paragraph">
+<p>将 <code>spring-ai-google-genai</code> 依赖添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-google-genai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到您的 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-google-genai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 部分，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>接下来，创建 <code>GoogleGenAiChatModel</code> 并使用它进行文本生成：</p>
+</div>
+<div class="sect2">
+<h3 id="_using_api_key"><a class="anchor" href="#_using_api_key"></a>使用 API 密钥</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Client genAiClient = Client.builder()
+    .apiKey(System.getenv("GOOGLE_API_KEY"))
+    .build();
+
+var chatModel = new GoogleGenAiChatModel(genAiClient,
+    GoogleGenAiChatOptions.builder()
+        .model(ChatModel.GEMINI_2_0_FLASH)
+        .temperature(0.4)
+    .build());
+
+ChatResponse response = this.chatModel.call(
+    new Prompt("Generate the names of 5 famous pirates."));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_vertex_ai_2"><a class="anchor" href="#_using_vertex_ai_2"></a>使用 Vertex AI</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Client genAiClient = Client.builder()
+    .project(System.getenv("GOOGLE_CLOUD_PROJECT"))
+    .location(System.getenv("GOOGLE_CLOUD_LOCATION"))
+    .vertexAI(true)
+    .build();
+
+var chatModel = new GoogleGenAiChatModel(genAiClient,
+    GoogleGenAiChatOptions.builder()
+        .model(ChatModel.GEMINI_2_0_FLASH)
+        .temperature(0.4)
+    .build());
+
+ChatResponse response = this.chatModel.call(
+    new Prompt("Generate the names of 5 famous pirates."));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>GoogleGenAiChatOptions</code> 提供聊天请求的配置信息。
+<code>GoogleGenAiChatOptions.Builder</code> 是流式选项构建器。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_migration_from_vertex_ai_gemini"><a class="anchor" href="#_migration_from_vertex_ai_gemini"></a>从 Vertex AI Gemini 迁移</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>如果您之前使用的是 Vertex AI Gemini 实现（<code>spring-ai-vertex-ai-gemini</code>，已被移除），请迁移到 Google GenAI：</p>
+</div>
+<div class="paragraph">
+<p>主要区别：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>SDK</strong>：Google GenAI 使用新的 <code>com.google.genai.Client</code> 替代 <code>com.google.cloud.vertexai.VertexAI</code></p>
+</li>
+<li>
+<p><strong>认证</strong>：支持 API 密钥和 Google Cloud 凭据（Vertex AI 模式）</p>
+</li>
+<li>
+<p><strong>包名</strong>：类位于 <code>org.springframework.ai.google.genai</code> 而非 <code>org.springframework.ai.vertexai.gemini</code></p>
+</li>
+<li>
+<p><strong>属性前缀</strong>：使用 <code>spring.ai.google.genai</code> 替代 <code>spring.ai.vertex.ai.gemini</code></p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Google GenAI 支持使用 API 密钥进行快速原型开发，以及通过 Google Cloud 凭据使用 Vertex AI 进行生产部署。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="low-level-api"><a class="anchor" href="#low-level-api"></a>底层 Java 客户端</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Google GenAI 实现基于新的 Google GenAI Java SDK 构建，为访问 Gemini 模型提供了现代化、简化的 API。</p>
+</div>
+</div>
+</div>
+
+</article>
+
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="chat_dmr-chat.html">‹ Docker Model Runner</a></span>
+  <span class="next"><a href="chat_groq-chat.html">Groq ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc-menu"><ul>
+<li class="toc-item toc-h2"><a href="#_prerequisites">前置条件</a></li>
+  <li class="toc-item toc-h3"><a href="#_option_1_gemini_developer_api_api_key">选项 1：Gemini 开发者 API（API 密钥）</a></li>
+  <li class="toc-item toc-h3"><a href="#_option_2_vertex_ai_google_cloud">选项 2：Vertex AI（Google Cloud）</a></li>
+<li class="toc-item toc-h2"><a href="#_auto_configuration">自动配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_chat_properties">聊天属性</a></li>
+<li class="toc-item toc-h2"><a href="#chat-options">运行时选项</a></li>
+<li class="toc-item toc-h2"><a href="#_tool_calling">工具调用</a></li>
+  <li class="toc-item toc-h3"><a href="#tool-choice">工具选择</a></li>
+<li class="toc-item toc-h2"><a href="#server-side-tool-invocations">服务端工具调用</a></li>
+  <li class="toc-item toc-h3"><a href="#_configuration">配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_accessing_server_side_tool_invocation_metadata">访问服务端工具调用元数据</a></li>
+  <li class="toc-item toc-h3"><a href="#_combined_with_client_side_tool_calling">与客户端工具调用结合使用</a></li>
+<li class="toc-item toc-h2"><a href="#thinking-config">思考配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_thinking_level">思考级别</a></li>
+  <li class="toc-item toc-h3"><a href="#_thinking_budget">思考预算</a></li>
+  <li class="toc-item toc-h3"><a href="#_option_compatibility">选项兼容性</a></li>
+  <li class="toc-item toc-h3"><a href="#_model_support">模型支持</a></li>
+<li class="toc-item toc-h2"><a href="#thought-signatures">思考签名</a></li>
+  <li class="toc-item toc-h3"><a href="#_when_thought_signatures_matter">何时需要思考签名</a></li>
+  <li class="toc-item toc-h3"><a href="#_configuration_2">配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_automatic_handling_via_chatclient_recommended">通过 ChatClient 自动处理（推荐）</a></li>
+  <li class="toc-item toc-h3"><a href="#_user_controlled_tool_execution_with_thought_signatures">带思考签名的用户控制工具执行</a></li>
+<li class="toc-item toc-h2"><a href="#_multimodal">多模态</a></li>
+  <li class="toc-item toc-h3"><a href="#_image_audio_video">图像、音频、视频</a></li>
+  <li class="toc-item toc-h3"><a href="#_pdf">PDF</a></li>
+<li class="toc-item toc-h2"><a href="#cached-content">缓存内容</a></li>
+  <li class="toc-item toc-h3"><a href="#_benefits">优势</a></li>
+  <li class="toc-item toc-h3"><a href="#_cache_requirements">缓存要求</a></li>
+  <li class="toc-item toc-h3"><a href="#_using_cached_content_service">使用缓存内容服务</a></li>
+  <li class="toc-item toc-h3"><a href="#_auto_caching">自动缓存</a></li>
+  <li class="toc-item toc-h3"><a href="#_monitoring_cache_usage">监控缓存使用情况</a></li>
+  <li class="toc-item toc-h3"><a href="#_best_practices">最佳实践</a></li>
+  <li class="toc-item toc-h3"><a href="#_configuration_example">配置示例</a></li>
+<li class="toc-item toc-h2"><a href="#_sample_controller">示例控制器</a></li>
+  <li class="toc-item toc-h3"><a href="#_using_gemini_developer_api_api_key">使用 Gemini 开发者 API（API 密钥）</a></li>
+  <li class="toc-item toc-h3"><a href="#_using_vertex_ai">使用 Vertex AI</a></li>
+<li class="toc-item toc-h2"><a href="#_manual_configuration">手动配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_using_api_key">使用 API 密钥</a></li>
+  <li class="toc-item toc-h3"><a href="#_using_vertex_ai_2">使用 Vertex AI</a></li>
+<li class="toc-item toc-h2"><a href="#_migration_from_vertex_ai_gemini">从 Vertex AI Gemini 迁移</a></li>
+<li class="toc-item toc-h2"><a href="#low-level-api">底层 Java 客户端</a></li>
+</ul></nav>
+
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

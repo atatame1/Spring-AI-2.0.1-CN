@@ -1,0 +1,259 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="testing.html">模型评估</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">评估测试</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>测试 AI 应用需要评估生成的内容，以确保 AI 模型没有产生幻觉响应。</p>
+</div>
+<div class="paragraph">
+<p>评估响应的一种方法是使用 AI 模型本身进行评估。选择最适合评估的 AI 模型，该模型可能与生成响应时使用的模型不同。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 用于评估响应的接口是 <code>Evaluator</code>，定义如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@FunctionalInterface
+public interface Evaluator {
+    EvaluationResponse evaluate(EvaluationRequest evaluationRequest);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>评估的输入是 <code>EvaluationRequest</code>，定义如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class EvaluationRequest {
+
+	private final String userText;
+
+	private final List&lt;Content&gt; dataList;
+
+	private final String responseContent;
+
+	public EvaluationRequest(String userText, List&lt;Content&gt; dataList, String responseContent) {
+		this.userText = userText;
+		this.dataList = dataList;
+		this.responseContent = responseContent;
+	}
+
+  ...
+}</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>userText</code>：用户的原始输入，类型为 <code>String</code></p>
+</li>
+<li>
+<p><code>dataList</code>：上下文数据，例如来自检索增强生成（Retrieval Augmented Generation）的数据，附加到原始输入中。</p>
+</li>
+<li>
+<p><code>responseContent</code>：AI 模型的响应内容，类型为 <code>String</code></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_relevancy_evaluator"><a class="anchor" href="#_relevancy_evaluator"></a>相关性评估器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>RelevancyEvaluator</code> 是 <code>Evaluator</code> 接口的一个实现，旨在评估 AI 生成的响应与所提供上下文的相关性。该评估器通过判断 AI 模型的响应相对于检索到的上下文是否与用户输入相关，来帮助评估 RAG 流程的质量。</p>
+</div>
+<div class="paragraph">
+<p>评估基于用户输入、AI 模型的响应和上下文信息。它使用提示模板询问 AI 模型响应是否与用户输入和上下文相关。</p>
+</div>
+<div class="paragraph">
+<p>以下是 <code>RelevancyEvaluator</code> 使用的默认提示模板：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">Your task is to evaluate if the response for the query
+is in line with the context information provided.
+
+You have two options to answer. Either YES or NO.
+
+Answer YES, if the response for the query
+is in line with context information otherwise NO.
+
+Query:
+{query}
+
+Response:
+{response}
+
+Context:
+{context}
+
+Answer:</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+您可以通过 <code>.promptTemplate()</code> 构建方法提供自定义的 <code>PromptTemplate</code> 对象来自定义提示模板。详见<a href="#_custom_template">自定义模板</a>。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_usage_in_integration_tests"><a class="anchor" href="#_usage_in_integration_tests"></a>在集成测试中的使用</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>以下是在集成测试中使用 <code>RelevancyEvaluator</code> 的示例，使用 <code>RetrievalAugmentationAdvisor</code> 验证 RAG 流程的结果：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Test
+void evaluateRelevancy() {
+    String question = "Where does the adventure of Anacletus and Birba take place?";
+
+    RetrievalAugmentationAdvisor ragAdvisor = RetrievalAugmentationAdvisor.builder()
+        .documentRetriever(VectorStoreDocumentRetriever.builder()
+            .vectorStore(pgVectorStore)
+            .build())
+        .build();
+
+    ChatResponse chatResponse = ChatClient.builder(chatModel).build()
+        .prompt(question)
+        .advisors(ragAdvisor)
+        .call()
+        .chatResponse();
+
+    EvaluationRequest evaluationRequest = new EvaluationRequest(
+        // The original user question
+        question,
+        // The retrieved context from the RAG flow
+        chatResponse.getMetadata().get(RetrievalAugmentationAdvisor.DOCUMENT_CONTEXT),
+        // The AI model's response
+        chatResponse.getResult().getOutput().getText()
+    );
+
+    RelevancyEvaluator evaluator = new RelevancyEvaluator(ChatClient.builder(chatModel));
+
+    EvaluationResponse evaluationResponse = evaluator.evaluate(evaluationRequest);
+
+    assertThat(evaluationResponse.isPass()).isTrue();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您可以在 Spring AI 项目中找到多个使用 <code>RelevancyEvaluator</code> 测试 <code>QuestionAnswerAdvisor</code>（参见 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-integration-tests/src/test/java/org/springframework/ai/integration/tests/client/advisor/QuestionAnswerAdvisorIT.java">测试</a>）和 <code>RetrievalAugmentationAdvisor</code>（参见 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-integration-tests/src/test/java/org/springframework/ai/integration/tests/client/advisor/RetrievalAugmentationAdvisorIT.java">测试</a>）功能的集成测试。</p>
+</div>
+<div class="sect2">
+<h3 id="_custom_template"><a class="anchor" href="#_custom_template"></a>自定义模板</h3>
+<div class="paragraph">
+<p><code>RelevancyEvaluator</code> 使用默认模板提示 AI 模型进行评估。您可以通过 <code>.promptTemplate()</code> 构建方法提供自定义的 <code>PromptTemplate</code> 对象来自定义此行为。</p>
+</div>
+<div class="paragraph">
+<p>自定义 <code>PromptTemplate</code> 可以使用任何 <code>TemplateRenderer</code> 实现（默认使用基于 <a href="https://www.stringtemplate.org/">StringTemplate</a> 引擎的 <code>StPromptTemplate</code>）。重要要求是模板必须包含以下占位符：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>query</code> 占位符，用于接收用户问题。</p>
+</li>
+<li>
+<p><code>response</code> 占位符，用于接收 AI 模型的响应。</p>
+</li>
+<li>
+<p><code>context</code> 占位符，用于接收上下文信息。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_factcheckingevaluator"><a class="anchor" href="#_factcheckingevaluator"></a>FactCheckingEvaluator</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>FactCheckingEvaluator 是 Evaluator 接口的另一个实现，旨在评估 AI 生成的响应相对于所提供上下文的事实准确性。该评估器通过验证给定陈述（claim）是否在逻辑上得到所提供上下文（document）的支持，帮助检测和减少 AI 输出中的幻觉。</p>
+</div>
+<div class="paragraph">
+<p>"claim"和"document"被提交给 AI 模型进行评估。有专门为此目的设计的更小更高效的 AI 模型，例如 Bespoke 的 Minicheck，与 GPT-4 等旗舰模型相比，有助于降低执行这些检查的成本。Minicheck 也可通过 Ollama 使用。</p>
+</div>
+<div class="sect2">
+<h3 id="_usage"><a class="anchor" href="#_usage"></a>使用方法</h3>
+<div class="paragraph">
+<p>FactCheckingEvaluator 构造函数接受一个 ChatClient.Builder 作为参数：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public FactCheckingEvaluator(ChatClient.Builder chatClientBuilder) {
+  this.chatClientBuilder = chatClientBuilder;
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>评估器使用以下提示模板进行事实检查：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">Document: {document}
+Claim: {claim}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>其中 <code>{document}</code> 是上下文信息，<code>{claim}</code> 是要评估的 AI 模型响应。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_example"><a class="anchor" href="#_example"></a>示例</h3>
+<div class="paragraph">
+<p>以下是如何使用基于 Ollama 的 ChatModel（特别是 Bespoke-Minicheck 模型）配合 FactCheckingEvaluator 的示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Test
+void testFactChecking() {
+  // Set up the Ollama API
+  OllamaApi ollamaApi = new OllamaApi("http://localhost:11434");
+
+  ChatModel chatModel = new OllamaChatModel(ollamaApi,
+				OllamaChatOptions.builder().model(BESPOKE_MINICHECK).numPredict(2).temperature(0.0d).build())
+
+
+  // Create the FactCheckingEvaluator
+  var factCheckingEvaluator = new FactCheckingEvaluator(ChatClient.builder(chatModel));
+
+  // Example context and claim
+  String context = "The Earth is the third planet from the Sun and the only astronomical object known to harbor life.";
+  String claim = "The Earth is the fourth planet from the Sun.";
+
+  // Create an EvaluationRequest
+  EvaluationRequest evaluationRequest = new EvaluationRequest(context, Collections.emptyList(), claim);
+
+  // Perform the evaluation
+  EvaluationResponse evaluationResponse = factCheckingEvaluator.evaluate(evaluationRequest);
+
+  assertFalse(evaluationResponse.isPass(), "The claim should not be supported by the context");
+
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="etl-pipeline.html">ETL 管道</a></span>
+  <span class="next"><a href="vectordbs.html">向量数据库</a></span>
+</nav>
+</article>

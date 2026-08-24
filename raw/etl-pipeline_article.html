@@ -1,0 +1,1792 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="retrieval-augmented-generation.html">Retrieval Augmented Generation (RAG)</a></li>
+      <li><a href="etl-pipeline.html">ETL Pipeline</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">ETL Pipeline</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Extract, Transform, and Load (ETL) framework serves as the backbone of data processing within the Retrieval Augmented Generation (RAG) use case.</p>
+</div>
+<div class="paragraph">
+<p>The ETL pipeline orchestrates the flow from raw data sources to a structured vector store, ensuring data is in the optimal format for retrieval by the AI model.</p>
+</div>
+<div class="paragraph">
+<p>The RAG use case is text to augment the capabilities of generative models by retrieving relevant information from a body of data to enhance the quality and relevance of the generated output.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_api_overview"><a class="anchor" href="#_api_overview"></a>API Overview</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The ETL pipelines creates, transforms and stores <code>Document</code> instances.</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/spring-ai-document1-api.jpg" alt="Spring AI Message API" width="400">
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>Document</code> class contains text, metadata and optionally additional media types like images, audio and video.</p>
+</div>
+<div class="paragraph">
+<p>There are three main components of the ETL pipeline,</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>DocumentReader</code> that implements <code>Supplier&lt;List&lt;Document&gt;&gt;</code></p>
+</li>
+<li>
+<p><code>DocumentTransformer</code> that implements <code>Function&lt;List&lt;Document&gt;, List&lt;Document&gt;&gt;</code></p>
+</li>
+<li>
+<p><code>DocumentWriter</code> that implements <code>Consumer&lt;List&lt;Document&gt;&gt;</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The <code>Document</code> class content is created from PDFs, text files and other document types with the help of <code>DocumentReader</code>.</p>
+</div>
+<div class="paragraph">
+<p>To construct a simple ETL pipeline, you can chain together an instance of each type.</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/etl-pipeline.jpg" alt="etl pipeline">
+</div>
+</div>
+<div class="paragraph">
+<p>Let&#8217;s say we have the following instances of those three ETL types</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>PagePdfDocumentReader</code> an implementation of <code>DocumentReader</code></p>
+</li>
+<li>
+<p><code>TokenTextSplitter</code> an implementation of <code>DocumentTransformer</code></p>
+</li>
+<li>
+<p><code>VectorStore</code> an implementation of <code>DocumentWriter</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>To perform the basic loading of data into a Vector Database for use with the Retrieval Augmented Generation pattern, use the following code in Java function style syntax.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.accept(tokenTextSplitter.apply(pdfReader.get()));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Alternatively, you can use method names that are more naturally expressive for the domain</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.write(tokenTextSplitter.split(pdfReader.read()));</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_etl_interfaces"><a class="anchor" href="#_etl_interfaces"></a>ETL Interfaces</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The ETL pipeline is composed of the following interfaces and implementations.
+Detailed ETL class diagram is shown in the <a href="#etl-class-diagram">ETL Class Diagram</a> section.</p>
+</div>
+<div class="sect2">
+<h3 id="_documentreader"><a class="anchor" href="#_documentreader"></a>DocumentReader</h3>
+<div class="paragraph">
+<p>Provides a source of documents from diverse origins.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface DocumentReader extends Supplier&lt;List&lt;Document&gt;&gt; {
+
+    default List&lt;Document&gt; read() {
+		return get();
+	}
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_documenttransformer"><a class="anchor" href="#_documenttransformer"></a>DocumentTransformer</h3>
+<div class="paragraph">
+<p>Transforms a batch of documents as part of the processing workflow.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface DocumentTransformer extends Function&lt;List&lt;Document&gt;, List&lt;Document&gt;&gt; {
+
+    default List&lt;Document&gt; transform(List&lt;Document&gt; transform) {
+		return apply(transform);
+	}
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_documentwriter"><a class="anchor" href="#_documentwriter"></a>DocumentWriter</h3>
+<div class="paragraph">
+<p>Manages the final stage of the ETL process, preparing documents for storage.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface DocumentWriter extends Consumer&lt;List&lt;Document&gt;&gt; {
+
+    default void write(List&lt;Document&gt; documents) {
+		accept(documents);
+	}
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="etl-class-diagram"><a class="anchor" href="#etl-class-diagram"></a>ETL Class Diagram</h3>
+<div class="paragraph">
+<p>The following class diagram illustrates the ETL interfaces and implementations.</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/etl-class-diagram.jpg" alt="etl class diagram">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_documentreaders"><a class="anchor" href="#_documentreaders"></a>DocumentReaders</h2>
+<div class="sectionbody">
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Most <code>DocumentReader</code> and <code>DocumentWriter</code> implementations described below
+are constructed using a <code>Resource</code> or resource pattern and internally use a
+<code>DefaultResourceLoader</code> or variation of it to access storage. Care should be taken not to construct such instances using directly user supplied URLs, as there are security implications to this.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_json"><a class="anchor" href="#_json"></a>JSON</h3>
+<div class="paragraph">
+<p>The <code>JsonReader</code> processes JSON documents, converting them into a list of <code>Document</code> objects.</p>
+</div>
+<div class="sect3">
+<h4 id="_example"><a class="anchor" href="#_example"></a>Example</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyJsonReader {
+
+	private final Resource resource;
+
+    MyJsonReader(@Value("classpath:bikes.json") Resource resource) {
+        this.resource = resource;
+    }
+
+	List&lt;Document&gt; loadJsonAsDocuments() {
+        JsonReader jsonReader = new JsonReader(this.resource, "description", "content");
+        return jsonReader.get();
+	}
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_constructor_options"><a class="anchor" href="#_constructor_options"></a>Constructor Options</h4>
+<div class="paragraph">
+<p>The <code>JsonReader</code> provides several constructor options:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>JsonReader(Resource resource)</code></p>
+</li>
+<li>
+<p><code>JsonReader(Resource resource, String&#8230;&#8203; jsonKeysToUse)</code></p>
+</li>
+<li>
+<p><code>JsonReader(Resource resource, JsonMetadataGenerator jsonMetadataGenerator, String&#8230;&#8203; jsonKeysToUse)</code></p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_parameters"><a class="anchor" href="#_parameters"></a>Parameters</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>resource</code>: A Spring <code>Resource</code> object pointing to the JSON file.</p>
+</li>
+<li>
+<p><code>jsonKeysToUse</code>: An array of keys from the JSON that should be used as the text content in the resulting <code>Document</code> objects.</p>
+</li>
+<li>
+<p><code>jsonMetadataGenerator</code>: An optional <code>JsonMetadataGenerator</code> to create metadata for each <code>Document</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_behavior"><a class="anchor" href="#_behavior"></a>Behavior</h4>
+<div class="paragraph">
+<p>The <code>JsonReader</code> processes JSON content as follows:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>It can handle both JSON arrays and single JSON objects.</p>
+</li>
+<li>
+<p>For each JSON object (either in an array or a single object):</p>
+<div class="ulist">
+<ul>
+<li>
+<p>It extracts the content based on the specified <code>jsonKeysToUse</code>.</p>
+</li>
+<li>
+<p>If no keys are specified, it uses the entire JSON object as content.</p>
+</li>
+<li>
+<p>It generates metadata using the provided <code>JsonMetadataGenerator</code> (or an empty one if not provided).</p>
+</li>
+<li>
+<p>It creates a <code>Document</code> object with the extracted content and metadata.</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_using_json_pointers"><a class="anchor" href="#_using_json_pointers"></a>Using JSON Pointers</h4>
+<div class="paragraph">
+<p>The <code>JsonReader</code> now supports retrieving specific parts of a JSON document using JSON Pointers. This feature allows you to easily extract nested data from complex JSON structures.</p>
+</div>
+<div class="sect4">
+<h5 id="_the_getstring_pointer_method"><a class="anchor" href="#_the_getstring_pointer_method"></a>The <code>get(String pointer)</code> method</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public List&lt;Document&gt; get(String pointer)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This method allows you to use a JSON Pointer to retrieve a specific part of the JSON document.</p>
+</div>
+<div class="sect5">
+<h6 id="_parameters_2"><a class="anchor" href="#_parameters_2"></a>Parameters</h6>
+<div class="ulist">
+<ul>
+<li>
+<p><code>pointer</code>: A JSON Pointer string (as defined in RFC 6901) to locate the desired element within the JSON structure.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_return_value"><a class="anchor" href="#_return_value"></a>Return Value</h6>
+<div class="ulist">
+<ul>
+<li>
+<p>Returns a <code>List&lt;Document&gt;</code> containing the documents parsed from the JSON element located by the pointer.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_behavior_2"><a class="anchor" href="#_behavior_2"></a>Behavior</h6>
+<div class="ulist">
+<ul>
+<li>
+<p>The method uses the provided JSON Pointer to navigate to a specific location in the JSON structure.</p>
+</li>
+<li>
+<p>If the pointer is valid and points to an existing element:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>For a JSON object: it returns a list with a single Document.</p>
+</li>
+<li>
+<p>For a JSON array: it returns a list of Documents, one for each element in the array.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>If the pointer is invalid or points to a non-existent element, it throws an <code>IllegalArgumentException</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_example_2"><a class="anchor" href="#_example_2"></a>Example</h6>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">JsonReader jsonReader = new JsonReader(resource, "description");
+List&lt;Document&gt; documents = this.jsonReader.get("/store/books/0");</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_json_structure"><a class="anchor" href="#_example_json_structure"></a>Example JSON Structure</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">[
+  {
+    "id": 1,
+    "brand": "Trek",
+    "description": "A high-performance mountain bike for trail riding."
+  },
+  {
+    "id": 2,
+    "brand": "Cannondale",
+    "description": "An aerodynamic road bike for racing enthusiasts."
+  }
+]</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this example, if the <code>JsonReader</code> is configured with <code>"description"</code> as the <code>jsonKeysToUse</code>, it will create <code>Document</code> objects where the content is the value of the "description" field for each bike in the array.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_notes"><a class="anchor" href="#_notes"></a>Notes</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>The <code>JsonReader</code> uses Jackson for JSON parsing.</p>
+</li>
+<li>
+<p>It can handle large JSON files efficiently by using streaming for arrays.</p>
+</li>
+<li>
+<p>If multiple keys are specified in <code>jsonKeysToUse</code>, the content will be a concatenation of the values for those keys.</p>
+</li>
+<li>
+<p>The reader is flexible and can be adapted to various JSON structures by customizing the <code>jsonKeysToUse</code> and <code>JsonMetadataGenerator</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_text"><a class="anchor" href="#_text"></a>Text</h3>
+<div class="paragraph">
+<p>The <code>TextReader</code> processes plain text documents, converting them into a list of <code>Document</code> objects.</p>
+</div>
+<div class="sect3">
+<h4 id="_example_3"><a class="anchor" href="#_example_3"></a>Example</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyTextReader {
+
+    private final Resource resource;
+
+    MyTextReader(@Value("classpath:text-source.txt") Resource resource) {
+        this.resource = resource;
+    }
+
+	List&lt;Document&gt; loadText() {
+		TextReader textReader = new TextReader(this.resource);
+		textReader.getCustomMetadata().put("filename", "text-source.txt");
+
+		return textReader.read();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_constructor_options_2"><a class="anchor" href="#_constructor_options_2"></a>Constructor Options</h4>
+<div class="paragraph">
+<p>The <code>TextReader</code> provides two constructor options:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>TextReader(String resourceUrl)</code></p>
+</li>
+<li>
+<p><code>TextReader(Resource resource)</code></p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_parameters_3"><a class="anchor" href="#_parameters_3"></a>Parameters</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>resourceUrl</code>: A string representing the URL of the resource to be read.</p>
+</li>
+<li>
+<p><code>resource</code>: A Spring <code>Resource</code> object pointing to the text file.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuration"><a class="anchor" href="#_configuration"></a>Configuration</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>setCharset(Charset charset)</code>: Sets the character set used for reading the text file. Default is UTF-8.</p>
+</li>
+<li>
+<p><code>getCustomMetadata()</code>: Returns a mutable map where you can add custom metadata for the documents.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_behavior_3"><a class="anchor" href="#_behavior_3"></a>Behavior</h4>
+<div class="paragraph">
+<p>The <code>TextReader</code> processes text content as follows:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>It reads the entire content of the text file into a single <code>Document</code> object.</p>
+</li>
+<li>
+<p>The content of the file becomes the content of the <code>Document</code>.</p>
+</li>
+<li>
+<p>Metadata is automatically added to the <code>Document</code>:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>charset</code>: The character set used to read the file (default: "UTF-8").</p>
+</li>
+<li>
+<p><code>source</code>: The filename of the source text file.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Any custom metadata added via <code>getCustomMetadata()</code> is included in the <code>Document</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_notes_2"><a class="anchor" href="#_notes_2"></a>Notes</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>The <code>TextReader</code> reads the entire file content into memory, so it may not be suitable for very large files.</p>
+</li>
+<li>
+<p>If you need to split the text into smaller chunks, you can use a text splitter like <code>TokenTextSplitter</code> after reading the document:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; documents = textReader.get();
+List&lt;Document&gt; splitDocuments = TokenTextSplitter.builder().build().apply(this.documents);</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The reader uses Spring&#8217;s <code>Resource</code> abstraction, allowing it to read from various sources (classpath, file system, URL, etc.).</p>
+</li>
+<li>
+<p>Custom metadata can be added to all documents created by the reader using the <code>getCustomMetadata()</code> method.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_html_jsoup"><a class="anchor" href="#_html_jsoup"></a>HTML (JSoup)</h3>
+<div class="paragraph">
+<p>The <code>JsoupDocumentReader</code> processes HTML documents, converting them into a list of <code>Document</code> objects using the JSoup library.</p>
+</div>
+<div class="sect3">
+<h4 id="_dependencies"><a class="anchor" href="#_dependencies"></a>Dependencies</h4>
+<div class="paragraph">
+<p>Add the dependency to your project using Maven or Gradle.</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-jsoup-document-reader&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-jsoup-document-reader'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_4"><a class="anchor" href="#_example_4"></a>Example</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyHtmlReader {
+
+    private final Resource resource;
+
+    MyHtmlReader(@Value("classpath:/my-page.html") Resource resource) {
+        this.resource = resource;
+    }
+
+    List&lt;Document&gt; loadHtml() {
+        JsoupDocumentReaderConfig config = JsoupDocumentReaderConfig.builder()
+            .selector("article p") // Extract paragraphs within &lt;article&gt; tags
+            .charset("ISO-8859-1")  // Use ISO-8859-1 encoding
+            .includeLinkUrls(true) // Include link URLs in metadata
+            .metadataTags(List.of("author", "date")) // Extract author and date meta tags
+            .additionalMetadata("source", "my-page.html") // Add custom metadata
+            .build();
+
+        JsoupDocumentReader reader = new JsoupDocumentReader(this.resource, config);
+        return reader.get();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>JsoupDocumentReaderConfig</code> allows you to customize the behavior of the <code>JsoupDocumentReader</code>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>charset</code>:  Specifies the character encoding of the HTML document (defaults to "UTF-8").</p>
+</li>
+<li>
+<p><code>selector</code>:  A JSoup CSS selector to specify which elements to extract text from (defaults to "body").</p>
+</li>
+<li>
+<p><code>separator</code>:  The string used to join text from multiple selected elements (defaults to "\n").</p>
+</li>
+<li>
+<p><code>allElements</code>:  If <code>true</code>, extracts all text from the <code>&lt;body&gt;</code> element, ignoring the <code>selector</code> (defaults to <code>false</code>).</p>
+</li>
+<li>
+<p><code>groupByElement</code>: If <code>true</code>, creates a separate <code>Document</code> for each element matched by the <code>selector</code> (defaults to <code>false</code>).</p>
+</li>
+<li>
+<p><code>includeLinkUrls</code>:  If <code>true</code>, extracts absolute link URLs and adds them to the metadata (defaults to <code>false</code>).</p>
+</li>
+<li>
+<p><code>metadataTags</code>:  A list of <code>&lt;meta&gt;</code> tag names to extract content from (defaults to <code>["description", "keywords"]</code>).</p>
+</li>
+<li>
+<p><code>additionalMetadata</code>:  Allows you to add custom metadata to all created <code>Document</code> objects.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_sample_document_my_page_html"><a class="anchor" href="#_sample_document_my_page_html"></a>Sample Document: my-page.html</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-html hljs" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;My Web Page&lt;/title&gt;
+    &lt;meta name="description" content="A sample web page for Spring AI"&gt;
+    &lt;meta name="keywords" content="spring, ai, html, example"&gt;
+    &lt;meta name="author" content="John Doe"&gt;
+    &lt;meta name="date" content="2024-01-15"&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;header&gt;
+        &lt;h1&gt;Welcome to My Page&lt;/h1&gt;
+    &lt;/header&gt;
+    &lt;nav&gt;
+        &lt;ul&gt;
+            &lt;li&gt;&lt;a href="/"&gt;Home&lt;/a&gt;&lt;/li&gt;
+            &lt;li&gt;&lt;a href="/about"&gt;About&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+    &lt;/nav&gt;
+    &lt;article&gt;
+        &lt;h2&gt;Main Content&lt;/h2&gt;
+        &lt;p&gt;This is the main content of my web page.&lt;/p&gt;
+        &lt;p&gt;It contains multiple paragraphs.&lt;/p&gt;
+        &lt;a href="https://www.example.com"&gt;External Link&lt;/a&gt;
+    &lt;/article&gt;
+    &lt;footer&gt;
+        &lt;p&gt;&amp;copy; 2024 John Doe&lt;/p&gt;
+    &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Behavior:</p>
+</div>
+<div class="paragraph">
+<p>The <code>JsoupDocumentReader</code> processes the HTML content and creates <code>Document</code> objects based on the configuration:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The <code>selector</code> determines which elements are used for text extraction.</p>
+</li>
+<li>
+<p>If <code>allElements</code> is <code>true</code>, all text within the <code>&lt;body&gt;</code> is extracted into a single <code>Document</code>.</p>
+</li>
+<li>
+<p>If <code>groupByElement</code> is <code>true</code>, each element matching the <code>selector</code> creates a separate <code>Document</code>.</p>
+</li>
+<li>
+<p>If neither <code>allElements</code> nor <code>groupByElement</code> is <code>true</code>, text from all elements matching the <code>selector</code> is joined using the <code>separator</code>.</p>
+</li>
+<li>
+<p>The document title, content from specified <code>&lt;meta&gt;</code> tags, and (optionally) link URLs are added to the <code>Document</code> metadata.</p>
+</li>
+<li>
+<p>The base URI, for resolving relative links, will be extracted from URL resources.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The reader preserves the text content of the selected elements, but removes any HTML tags within them.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_markdown"><a class="anchor" href="#_markdown"></a>Markdown</h3>
+<div class="paragraph">
+<p>The <code>MarkdownDocumentReader</code> processes Markdown documents, converting them into a list of <code>Document</code> objects.</p>
+</div>
+<div class="sect3">
+<h4 id="_dependencies_2"><a class="anchor" href="#_dependencies_2"></a>Dependencies</h4>
+<div class="paragraph">
+<p>Add the dependency to your project using Maven or Gradle.</p>
+</div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-markdown-document-reader&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-markdown-document-reader'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_5"><a class="anchor" href="#_example_5"></a>Example</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyMarkdownReader {
+
+    private final Resource resource;
+
+    MyMarkdownReader(@Value("classpath:code.md") Resource resource) {
+        this.resource = resource;
+    }
+
+    List&lt;Document&gt; loadMarkdown() {
+        MarkdownDocumentReaderConfig config = MarkdownDocumentReaderConfig.builder()
+            .withHorizontalRuleCreateDocument(true)
+            .withIncludeCodeBlock(false)
+            .withIncludeBlockquote(false)
+            .withAdditionalMetadata("filename", "code.md")
+            .build();
+
+        MarkdownDocumentReader reader = new MarkdownDocumentReader(this.resource, config);
+        return reader.get();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>MarkdownDocumentReaderConfig</code> allows you to customize the behavior of the MarkdownDocumentReader:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>horizontalRuleCreateDocument</code>: When set to <code>true</code>, horizontal rules in the Markdown will create new <code>Document</code> objects.</p>
+</li>
+<li>
+<p><code>includeCodeBlock</code>: When set to <code>true</code>, code blocks will be included in the same <code>Document</code> as the surrounding text. When <code>false</code>, code blocks create separate <code>Document</code> objects.</p>
+</li>
+<li>
+<p><code>includeBlockquote</code>: When set to <code>true</code>, blockquotes will be included in the same <code>Document</code> as the surrounding text. When <code>false</code>, blockquotes create separate <code>Document</code> objects.</p>
+</li>
+<li>
+<p><code>additionalMetadata</code>: Allows you to add custom metadata to all created <code>Document</code> objects.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_sample_document_code_md"><a class="anchor" href="#_sample_document_code_md"></a>Sample Document: code.md</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">This is a Java sample application:
+
+```java
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class DemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(DemoApplication.class, args);
+    }
+}
+```
+
+Markdown also provides the possibility to `use inline code formatting throughout` the entire sentence.
+
+---
+
+Another possibility is to set block code without specific highlighting:
+
+```
+./mvnw spring-javaformat:apply
+```</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Behavior: The MarkdownDocumentReader processes the Markdown content and creates Document objects based on the configuration:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Headers become metadata in the Document objects.</p>
+</li>
+<li>
+<p>Paragraphs become the content of Document objects.</p>
+</li>
+<li>
+<p>Code blocks can be separated into their own Document objects or included with surrounding text.</p>
+</li>
+<li>
+<p>Blockquotes can be separated into their own Document objects or included with surrounding text.</p>
+</li>
+<li>
+<p>Horizontal rules can be used to split the content into separate Document objects.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The reader preserves formatting like inline code, lists, and text styling within the content of the Document objects.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_pdf_page"><a class="anchor" href="#_pdf_page"></a>PDF Page</h3>
+<div class="paragraph">
+<p>The <code>PagePdfDocumentReader</code> uses Apache PdfBox library to parse PDF documents.</p>
+</div>
+<div class="sect3">
+<h4 id="_dependencies_3"><a class="anchor" href="#_dependencies_3"></a>Dependencies</h4>
+<div class="paragraph">
+<p>Add the dependency to your project using Maven or Gradle.</p>
+</div>
+<div id="_tabs_3" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_3_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_3_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_3_maven--panel" class="tabpanel" aria-labelledby="_tabs_3_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-pdf-document-reader&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_3_gradle--panel" class="tabpanel" aria-labelledby="_tabs_3_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-pdf-document-reader'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_6"><a class="anchor" href="#_example_6"></a>Example</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class MyPagePdfDocumentReader {
+
+	List&lt;Document&gt; getDocsFromPdf() {
+
+		PagePdfDocumentReader pdfReader = new PagePdfDocumentReader("classpath:/sample1.pdf",
+				PdfDocumentReaderConfig.builder()
+					.withPageTopMargin(0)
+					.withPageExtractedTextFormatter(ExtractedTextFormatter.builder()
+						.withNumberOfTopTextLinesToDelete(0)
+						.build())
+					.withPagesPerDocument(1)
+					.build());
+
+		return pdfReader.read();
+    }
+
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_pdf_paragraph"><a class="anchor" href="#_pdf_paragraph"></a>PDF Paragraph</h3>
+<div class="paragraph">
+<p>The <code>ParagraphPdfDocumentReader</code> uses the PDF catalog (e.g. TOC) information to split the input PDF into text paragraphs and output a single <code>Document</code> per paragraph.
+NOTE: Not all PDF documents contain the PDF catalog.</p>
+</div>
+<div class="sect3">
+<h4 id="_dependencies_4"><a class="anchor" href="#_dependencies_4"></a>Dependencies</h4>
+<div class="paragraph">
+<p>Add the dependency to your project using Maven or Gradle.</p>
+</div>
+<div id="_tabs_4" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_4_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_4_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_4_maven--panel" class="tabpanel" aria-labelledby="_tabs_4_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-pdf-document-reader&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_4_gradle--panel" class="tabpanel" aria-labelledby="_tabs_4_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-pdf-document-reader'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_7"><a class="anchor" href="#_example_7"></a>Example</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class MyPagePdfDocumentReader {
+
+	List&lt;Document&gt; getDocsFromPdfWithCatalog() {
+
+        ParagraphPdfDocumentReader pdfReader = new ParagraphPdfDocumentReader("classpath:/sample1.pdf",
+                PdfDocumentReaderConfig.builder()
+                    .withPageTopMargin(0)
+                    .withPageExtractedTextFormatter(ExtractedTextFormatter.builder()
+                        .withNumberOfTopTextLinesToDelete(0)
+                        .build())
+                    .withPagesPerDocument(1)
+                    .build());
+
+	    return pdfReader.read();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tika_docx_pptx_html"><a class="anchor" href="#_tika_docx_pptx_html"></a>Tika (DOCX, PPTX, HTML&#8230;&#8203;)</h3>
+<div class="paragraph">
+<p>The <code>TikaDocumentReader</code> uses Apache Tika to extract text from a variety of document formats, such as PDF, DOC/DOCX, PPT/PPTX, and HTML. For a comprehensive list of supported formats, refer to the  <a href="https://tika.apache.org/3.1.0/formats.html">Tika documentation</a>.</p>
+</div>
+<div class="sect3">
+<h4 id="_dependencies_5"><a class="anchor" href="#_dependencies_5"></a>Dependencies</h4>
+<div class="paragraph">
+<p>Add the dependency to your project using Maven or Gradle.</p>
+</div>
+<div id="_tabs_5" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_5_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_5_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_5_maven--panel" class="tabpanel" aria-labelledby="_tabs_5_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-tika-document-reader&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_5_gradle--panel" class="tabpanel" aria-labelledby="_tabs_5_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-tika-document-reader'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_8"><a class="anchor" href="#_example_8"></a>Example</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyTikaDocumentReader {
+
+    private final Resource resource;
+
+    MyTikaDocumentReader(@Value("classpath:/word-sample.docx")
+                            Resource resource) {
+        this.resource = resource;
+    }
+
+    List&lt;Document&gt; loadText() {
+        TikaDocumentReader tikaDocumentReader = new TikaDocumentReader(this.resource);
+        return tikaDocumentReader.read();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_transformers"><a class="anchor" href="#_transformers"></a>Transformers</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_textsplitter"><a class="anchor" href="#_textsplitter"></a>TextSplitter</h3>
+<div class="paragraph">
+<p>The <code>TextSplitter</code> an abstract base class that helps divides documents to fit the AI model&#8217;s context window.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tokentextsplitter"><a class="anchor" href="#_tokentextsplitter"></a>TokenTextSplitter</h3>
+<div class="paragraph">
+<p>The <code>TokenTextSplitter</code> is an implementation of <code>TextSplitter</code> that splits text into chunks based on token count. It supports configurable encoding types (e.g., <code>CL100K_BASE</code>, <code>P50K_BASE</code>, <code>O200K_BASE</code>) and defaults to <code>CL100K_BASE</code>.</p>
+</div>
+<div class="sect3">
+<h4 id="_usage"><a class="anchor" href="#_usage"></a>Usage</h4>
+<div class="sect4">
+<h5 id="_basic_usage"><a class="anchor" href="#_basic_usage"></a>Basic Usage</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyTokenTextSplitter {
+
+    public List&lt;Document&gt; splitDocuments(List&lt;Document&gt; documents) {
+        TokenTextSplitter splitter = TokenTextSplitter.builder().build();
+        return splitter.apply(documents);
+    }
+
+    public List&lt;Document&gt; splitCustomized(List&lt;Document&gt; documents) {
+        TokenTextSplitter splitter = TokenTextSplitter.builder()
+            .withChunkSize(1000)
+            .withMinChunkSizeChars(400)
+            .withMinChunkLengthToEmbed(10)
+            .withMaxNumChunks(5000)
+            .withKeepSeparator(true)
+            .build();
+        return splitter.apply(documents);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_custom_encoding_type"><a class="anchor" href="#_custom_encoding_type"></a>Custom Encoding Type</h5>
+<div class="paragraph">
+<p>You can configure the encoding type used for tokenization. This is useful when working with models that use different tokenizers:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">TokenTextSplitter splitter = TokenTextSplitter.builder()
+    .withEncodingType(EncodingType.O200K_BASE)
+    .withChunkSize(1000)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_custom_punctuation_marks"><a class="anchor" href="#_custom_punctuation_marks"></a>Custom Punctuation Marks</h5>
+<div class="paragraph">
+<p>You can customize the punctuation marks used for splitting text into semantically meaningful chunks. This is particularly useful for internationalization:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyInternationalTextSplitter {
+
+    public List&lt;Document&gt; splitChineseText(List&lt;Document&gt; documents) {
+        // Use Chinese punctuation marks
+        TokenTextSplitter splitter = TokenTextSplitter.builder()
+            .withChunkSize(800)
+            .withMinChunkSizeChars(350)
+            .withPunctuationMarks(List.of('。', '？', '！', '；'))  // Chinese punctuation
+            .build();
+
+        return splitter.apply(documents);
+    }
+
+    public List&lt;Document&gt; splitWithCustomMarks(List&lt;Document&gt; documents) {
+        // Mix of English and other punctuation marks
+        TokenTextSplitter splitter = TokenTextSplitter.builder()
+            .withChunkSize(800)
+            .withPunctuationMarks(List.of('.', '?', '!', '\n', ';', ':', '。'))
+            .build();
+
+        return splitter.apply(documents);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuration_2"><a class="anchor" href="#_configuration_2"></a>Configuration</h4>
+<div class="paragraph">
+<p>Use <code>TokenTextSplitter.builder()</code> to create instances. All constructors are deprecated in favor of the builder.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_parameters_4"><a class="anchor" href="#_parameters_4"></a>Parameters</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>encodingType</code>: The tokenizer encoding type to use (default: <code>CL100K_BASE</code>). Supported values include <code>CL100K_BASE</code>, <code>P50K_BASE</code>, and <code>O200K_BASE</code>.</p>
+</li>
+<li>
+<p><code>chunkSize</code>: The target size of each text chunk in tokens (default: 800).</p>
+</li>
+<li>
+<p><code>minChunkSizeChars</code>: The minimum size of each text chunk in characters (default: 350).</p>
+</li>
+<li>
+<p><code>minChunkLengthToEmbed</code>: The minimum length of a chunk to be included (default: 5).</p>
+</li>
+<li>
+<p><code>maxNumChunks</code>: The maximum number of chunks to generate from a text (default: 10000).</p>
+</li>
+<li>
+<p><code>keepSeparator</code>: Whether to keep separators (like newlines) in the chunks (default: true).</p>
+</li>
+<li>
+<p><code>punctuationMarks</code>: List of characters to use as sentence boundaries for splitting (default: <code>.</code>, <code>?</code>, <code>!</code>, <code>\n</code>).</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_behavior_4"><a class="anchor" href="#_behavior_4"></a>Behavior</h4>
+<div class="paragraph">
+<p>The <code>TokenTextSplitter</code> processes text content as follows:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>It encodes the input text into tokens using the CL100K_BASE encoding.</p>
+</li>
+<li>
+<p>It splits the encoded text into chunks based on the <code>chunkSize</code>.</p>
+</li>
+<li>
+<p>For each chunk:</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>It decodes the chunk back into text.</p>
+</li>
+<li>
+<p><strong>Only if the total token count exceeds the chunk size</strong>, it attempts to find a suitable break point (using the configured <code>punctuationMarks</code>) after the <code>minChunkSizeChars</code>.</p>
+</li>
+<li>
+<p>If a break point is found, it truncates the chunk at that point.</p>
+</li>
+<li>
+<p>It trims the chunk and optionally removes newline characters based on the <code>keepSeparator</code> setting.</p>
+</li>
+<li>
+<p>If the resulting chunk is longer than <code>minChunkLengthToEmbed</code>, it&#8217;s added to the output.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>This process continues until all tokens are processed or <code>maxNumChunks</code> is reached.</p>
+</li>
+<li>
+<p>Any remaining text is added as a final chunk if it&#8217;s longer than <code>minChunkLengthToEmbed</code>.</p>
+</li>
+</ol>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Punctuation-based splitting only applies when the token count exceeds the chunk size. Text that exactly matches or is smaller than the chunk size is returned as a single chunk without punctuation-based truncation. This prevents unnecessary splitting of small texts.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_9"><a class="anchor" href="#_example_9"></a>Example</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Document doc1 = new Document("This is a long piece of text that needs to be split into smaller chunks for processing.",
+        Map.of("source", "example.txt"));
+Document doc2 = new Document("Another document with content that will be split based on token count.",
+        Map.of("source", "example2.txt"));
+
+TokenTextSplitter splitter = TokenTextSplitter.builder().build();
+List&lt;Document&gt; splitDocuments = splitter.apply(List.of(doc1, doc2));
+
+for (Document doc : splitDocuments) {
+    System.out.println("Chunk: " + doc.getContent());
+    System.out.println("Metadata: " + doc.getMetadata());
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_notes_3"><a class="anchor" href="#_notes_3"></a>Notes</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>The <code>TokenTextSplitter</code> uses the CL100K_BASE encoding from the <code>jtokkit</code> library, which is compatible with newer OpenAI models.</p>
+</li>
+<li>
+<p>The splitter attempts to create semantically meaningful chunks by breaking at sentence boundaries where possible.</p>
+</li>
+<li>
+<p>Metadata from the original documents is preserved and copied to all chunks derived from that document.</p>
+</li>
+<li>
+<p>The content formatter (if set) from the original document is also copied to the derived chunks if <code>copyContentFormatter</code> is set to <code>true</code> (default behavior).</p>
+</li>
+<li>
+<p>This splitter is particularly useful for preparing text for large language models that have token limits, ensuring that each chunk is within the model&#8217;s processing capacity.</p>
+</li>
+<li>
+<p><strong>Custom Punctuation Marks</strong>: The default punctuation marks (<code>.</code>, <code>?</code>, <code>!</code>, <code>\n</code>) work well for English text. For other languages or specialized content, customize the punctuation marks using the builder&#8217;s <code>withPunctuationMarks()</code> method.</p>
+</li>
+<li>
+<p><strong>Performance Consideration</strong>: While the splitter can handle any number of punctuation marks, it&#8217;s recommended to keep the list reasonably small (under 20 characters) for optimal performance, as each mark is checked for every chunk.</p>
+</li>
+<li>
+<p><strong>Extensibility</strong>: The <code>getLastPunctuationIndex(String)</code> method is <code>protected</code>, allowing subclasses to override the punctuation detection logic for specialized use cases.</p>
+</li>
+<li>
+<p><strong>Small Text Handling</strong>: As of version 2.0, small texts (with token count at or below the chunk size) are no longer split at punctuation marks, preventing unnecessary fragmentation of content that already fits within the size limits.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_contentformattransformer"><a class="anchor" href="#_contentformattransformer"></a>ContentFormatTransformer</h3>
+<div class="paragraph">
+<p>Ensures uniform content formats across all documents.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_keywordmetadataenricher"><a class="anchor" href="#_keywordmetadataenricher"></a>KeywordMetadataEnricher</h3>
+<div class="paragraph">
+<p>The <code>KeywordMetadataEnricher</code> is a <code>DocumentTransformer</code> that uses a generative AI model to extract keywords from document content and add them as metadata.</p>
+</div>
+<div class="sect3">
+<h4 id="_usage_2"><a class="anchor" href="#_usage_2"></a>Usage</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyKeywordEnricher {
+
+    private final ChatModel chatModel;
+
+    MyKeywordEnricher(ChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    List&lt;Document&gt; enrichDocuments(List&lt;Document&gt; documents) {
+        KeywordMetadataEnricher enricher = KeywordMetadataEnricher.builder(chatModel)
+                .keywordCount(5)
+                .build();
+
+        // Or use custom templates
+        KeywordMetadataEnricher enricher = KeywordMetadataEnricher.builder(chatModel)
+               .keywordsTemplate(YOUR_CUSTOM_TEMPLATE)
+               .build();
+
+        return enricher.apply(documents);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_constructor_options_3"><a class="anchor" href="#_constructor_options_3"></a>Constructor Options</h4>
+<div class="paragraph">
+<p>The <code>KeywordMetadataEnricher</code> provides two constructor options:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>KeywordMetadataEnricher(ChatModel chatModel, int keywordCount)</code>: To use the default template and extract a specified number of keywords.</p>
+</li>
+<li>
+<p><code>KeywordMetadataEnricher(ChatModel chatModel, PromptTemplate keywordsTemplate)</code>: To use a custom template for keyword extraction.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_behavior_5"><a class="anchor" href="#_behavior_5"></a>Behavior</h4>
+<div class="paragraph">
+<p>The <code>KeywordMetadataEnricher</code> processes documents as follows:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>For each input document, it creates a prompt using the document&#8217;s content.</p>
+</li>
+<li>
+<p>It sends this prompt to the provided <code>ChatModel</code> to generate keywords.</p>
+</li>
+<li>
+<p>The generated keywords are added to the document&#8217;s metadata under the key "excerpt_keywords".</p>
+</li>
+<li>
+<p>The enriched documents are returned.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_customization"><a class="anchor" href="#_customization"></a>Customization</h4>
+<div class="paragraph">
+<p>You can use the default template or customize the template through the keywordsTemplate parameter.
+The default template is:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">\{context_str}. Give %s unique keywords for this document. Format as comma separated. Keywords:</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Where <code>{context_str}</code> is replaced with the document content, and <code>%s</code> is replaced with the specified keyword count.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_10"><a class="anchor" href="#_example_10"></a>Example</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatModel chatModel = // initialize your chat model
+KeywordMetadataEnricher enricher = KeywordMetadataEnricher.builder(chatModel)
+                .keywordCount(5)
+                .build();
+
+// Or use custom templates
+KeywordMetadataEnricher enricher = KeywordMetadataEnricher.builder(chatModel)
+                .keywordsTemplate(new PromptTemplate("Extract 5 important keywords from the following text and separate them with commas:\n{context_str}"))
+                .build();
+
+Document doc = new Document("This is a document about artificial intelligence and its applications in modern technology.");
+
+List&lt;Document&gt; enrichedDocs = enricher.apply(List.of(this.doc));
+
+Document enrichedDoc = this.enrichedDocs.get(0);
+String keywords = (String) this.enrichedDoc.getMetadata().get("excerpt_keywords");
+System.out.println("Extracted keywords: " + keywords);</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_notes_4"><a class="anchor" href="#_notes_4"></a>Notes</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>The <code>KeywordMetadataEnricher</code> requires a functioning <code>ChatModel</code> to generate keywords.</p>
+</li>
+<li>
+<p>The keyword count must be 1 or greater.</p>
+</li>
+<li>
+<p>The enricher adds the "excerpt_keywords" metadata field to each processed document.</p>
+</li>
+<li>
+<p>The generated keywords are returned as a comma-separated string.</p>
+</li>
+<li>
+<p>This enricher is particularly useful for improving document searchability and for generating tags or categories for documents.</p>
+</li>
+<li>
+<p>In the Builder pattern, if the <code>keywordsTemplate</code> parameter is set, the <code>keywordCount</code> parameter will be ignored.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_summarymetadataenricher"><a class="anchor" href="#_summarymetadataenricher"></a>SummaryMetadataEnricher</h3>
+<div class="paragraph">
+<p>The <code>SummaryMetadataEnricher</code> is a <code>DocumentTransformer</code> that uses a generative AI model to create summaries for documents and add them as metadata. It can generate summaries for the current document, as well as adjacent documents (previous and next).</p>
+</div>
+<div class="sect3">
+<h4 id="_usage_3"><a class="anchor" href="#_usage_3"></a>Usage</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+class EnricherConfig {
+
+    @Bean
+    public SummaryMetadataEnricher summaryMetadata(OpenAiChatModel aiClient) {
+        return new SummaryMetadataEnricher(aiClient,
+            List.of(SummaryType.PREVIOUS, SummaryType.CURRENT, SummaryType.NEXT));
+    }
+}
+
+@Component
+class MySummaryEnricher {
+
+    private final SummaryMetadataEnricher enricher;
+
+    MySummaryEnricher(SummaryMetadataEnricher enricher) {
+        this.enricher = enricher;
+    }
+
+    List&lt;Document&gt; enrichDocuments(List&lt;Document&gt; documents) {
+        return this.enricher.apply(documents);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_constructor"><a class="anchor" href="#_constructor"></a>Constructor</h4>
+<div class="paragraph">
+<p>The <code>SummaryMetadataEnricher</code> provides two constructors:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>SummaryMetadataEnricher(ChatModel chatModel, List&lt;SummaryType&gt; summaryTypes)</code></p>
+</li>
+<li>
+<p><code>SummaryMetadataEnricher(ChatModel chatModel, List&lt;SummaryType&gt; summaryTypes, String summaryTemplate, MetadataMode metadataMode)</code></p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_parameters_5"><a class="anchor" href="#_parameters_5"></a>Parameters</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>chatModel</code>: The AI model used for generating summaries.</p>
+</li>
+<li>
+<p><code>summaryTypes</code>: A list of <code>SummaryType</code> enum values indicating which summaries to generate (PREVIOUS, CURRENT, NEXT).</p>
+</li>
+<li>
+<p><code>summaryTemplate</code>: A custom template for summary generation (optional).</p>
+</li>
+<li>
+<p><code>metadataMode</code>: Specifies how to handle document metadata when generating summaries (optional).</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_behavior_6"><a class="anchor" href="#_behavior_6"></a>Behavior</h4>
+<div class="paragraph">
+<p>The <code>SummaryMetadataEnricher</code> processes documents as follows:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>For each input document, it creates a prompt using the document&#8217;s content and the specified summary template.</p>
+</li>
+<li>
+<p>It sends this prompt to the provided <code>ChatModel</code> to generate a summary.</p>
+</li>
+<li>
+<p>Depending on the specified <code>summaryTypes</code>, it adds the following metadata to each document:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>section_summary</code>: Summary of the current document.</p>
+</li>
+<li>
+<p><code>prev_section_summary</code>: Summary of the previous document (if available and requested).</p>
+</li>
+<li>
+<p><code>next_section_summary</code>: Summary of the next document (if available and requested).</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>The enriched documents are returned.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_customization_2"><a class="anchor" href="#_customization_2"></a>Customization</h4>
+<div class="paragraph">
+<p>The summary generation prompt can be customized by providing a custom <code>summaryTemplate</code>. The default template is:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">"""
+Here is the content of the section:
+{context_str}
+
+Summarize the key topics and entities of the section.
+
+Summary:
+"""</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_11"><a class="anchor" href="#_example_11"></a>Example</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatModel chatModel = // initialize your chat model
+SummaryMetadataEnricher enricher = new SummaryMetadataEnricher(chatModel,
+    List.of(SummaryType.PREVIOUS, SummaryType.CURRENT, SummaryType.NEXT));
+
+Document doc1 = new Document("Content of document 1");
+Document doc2 = new Document("Content of document 2");
+
+List&lt;Document&gt; enrichedDocs = enricher.apply(List.of(this.doc1, this.doc2));
+
+// Check the metadata of the enriched documents
+for (Document doc : enrichedDocs) {
+    System.out.println("Current summary: " + doc.getMetadata().get("section_summary"));
+    System.out.println("Previous summary: " + doc.getMetadata().get("prev_section_summary"));
+    System.out.println("Next summary: " + doc.getMetadata().get("next_section_summary"));
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The provided example demonstrates the expected behavior:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>For a list of two documents, both documents receive a <code>section_summary</code>.</p>
+</li>
+<li>
+<p>The first document receives a <code>next_section_summary</code> but no <code>prev_section_summary</code>.</p>
+</li>
+<li>
+<p>The second document receives a <code>prev_section_summary</code> but no <code>next_section_summary</code>.</p>
+</li>
+<li>
+<p>The <code>section_summary</code> of the first document matches the <code>prev_section_summary</code> of the second document.</p>
+</li>
+<li>
+<p>The <code>next_section_summary</code> of the first document matches the <code>section_summary</code> of the second document.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_notes_5"><a class="anchor" href="#_notes_5"></a>Notes</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>The <code>SummaryMetadataEnricher</code> requires a functioning <code>ChatModel</code> to generate summaries.</p>
+</li>
+<li>
+<p>The enricher can handle document lists of any size, properly handling edge cases for the first and last documents.</p>
+</li>
+<li>
+<p>This enricher is particularly useful for creating context-aware summaries, allowing for better understanding of document relationships in a sequence.</p>
+</li>
+<li>
+<p>The <code>MetadataMode</code> parameter allows control over how existing metadata is incorporated into the summary generation process.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_writers"><a class="anchor" href="#_writers"></a>Writers</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_file"><a class="anchor" href="#_file"></a>File</h3>
+<div class="paragraph">
+<p>The <code>FileDocumentWriter</code> is a <code>DocumentWriter</code> implementation that writes the content of a list of <code>Document</code> objects into a file.</p>
+</div>
+<div class="sect3">
+<h4 id="_usage_4"><a class="anchor" href="#_usage_4"></a>Usage</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyDocumentWriter {
+
+    public void writeDocuments(List&lt;Document&gt; documents) {
+        FileDocumentWriter writer = new FileDocumentWriter("output.txt", true, MetadataMode.ALL, false);
+        writer.accept(documents);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_constructors"><a class="anchor" href="#_constructors"></a>Constructors</h4>
+<div class="paragraph">
+<p>The <code>FileDocumentWriter</code> provides three constructors:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>FileDocumentWriter(String fileName)</code></p>
+</li>
+<li>
+<p><code>FileDocumentWriter(String fileName, boolean withDocumentMarkers)</code></p>
+</li>
+<li>
+<p><code>FileDocumentWriter(String fileName, boolean withDocumentMarkers, MetadataMode metadataMode, boolean append)</code></p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_parameters_6"><a class="anchor" href="#_parameters_6"></a>Parameters</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>fileName</code>: The name of the file to write the documents to.</p>
+</li>
+<li>
+<p><code>withDocumentMarkers</code>: Whether to include document markers in the output (default: false).</p>
+</li>
+<li>
+<p><code>metadataMode</code>: Specifies what document content to be written to the file (default: MetadataMode.NONE).</p>
+</li>
+<li>
+<p><code>append</code>: If true, data will be written to the end of the file rather than the beginning (default: false).</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_behavior_7"><a class="anchor" href="#_behavior_7"></a>Behavior</h4>
+<div class="paragraph">
+<p>The <code>FileDocumentWriter</code> processes documents as follows:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>It opens a FileWriter for the specified file name.</p>
+</li>
+<li>
+<p>For each document in the input list:</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>If <code>withDocumentMarkers</code> is true, it writes a document marker including the document index and page numbers.</p>
+</li>
+<li>
+<p>It writes the formatted content of the document based on the specified <code>metadataMode</code>.</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>The file is closed after all documents have been written.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_document_markers"><a class="anchor" href="#_document_markers"></a>Document Markers</h4>
+<div class="paragraph">
+<p>When <code>withDocumentMarkers</code> is set to true, the writer includes markers for each document in the following format:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">### Doc: [index], pages:[start_page_number,end_page_number]</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_metadata_handling"><a class="anchor" href="#_metadata_handling"></a>Metadata Handling</h4>
+<div class="paragraph">
+<p>The writer uses two specific metadata keys:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>page_number</code>: Represents the starting page number of the document.</p>
+</li>
+<li>
+<p><code>end_page_number</code>: Represents the ending page number of the document.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>These are used when writing document markers.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_12"><a class="anchor" href="#_example_12"></a>Example</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; documents = // initialize your documents
+FileDocumentWriter writer = new FileDocumentWriter("output.txt", true, MetadataMode.ALL, true);
+writer.accept(documents);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This will write all documents to "output.txt", including document markers, using all available metadata, and appending to the file if it already exists.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_notes_6"><a class="anchor" href="#_notes_6"></a>Notes</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>The writer uses <code>FileWriter</code>, so it writes text files with the default character encoding of the operating system.</p>
+</li>
+<li>
+<p>If an error occurs during writing, a <code>RuntimeException</code> is thrown with the original exception as its cause.</p>
+</li>
+<li>
+<p>The <code>metadataMode</code> parameter allows control over how existing metadata is incorporated into the written content.</p>
+</li>
+<li>
+<p>This writer is particularly useful for debugging or creating human-readable outputs of document collections.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_vectorstore"><a class="anchor" href="#_vectorstore"></a>VectorStore</h3>
+<div class="paragraph">
+<p>Provides integration with various vector stores.
+See <a href="vectordbs.html" class="xref page">Vector DB Documentation</a> for a full listing.</p>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="retrieval-augmented-generation.html">Retrieval Augmented Generation (RAG)</a></span>
+  <span class="next"><a href="testing.html">Model Evaluation</a></span>
+</nav>
+</article>

@@ -1,0 +1,489 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../vectordbs.html">Vector Databases</a></li>
+      <li><a href="weaviate.html">Weaviate</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Weaviate</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section walks you through setting up the Weaviate VectorStore to store document embeddings and perform similarity searches.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://weaviate.io/">Weaviate</a> is an open-source vector database that allows you to store data objects and vector embeddings from your favorite ML-models and scale seamlessly into billions of data objects.
+It provides tools to store document embeddings, content, and metadata and to search through those embeddings, including metadata filtering.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>A running Weaviate instance. The following options are available:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://console.weaviate.cloud/">Weaviate Cloud Service</a> (requires account creation and API key)</p>
+</li>
+<li>
+<p><a href="https://weaviate.io/developers/weaviate/installation/docker">Docker container</a></p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>If required, an API key for the <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> to generate the embeddings stored by the <code>WeaviateVectorStore</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_dependencies"><a class="anchor" href="#_dependencies"></a>Dependencies</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Add the Weaviate Vector Store dependency to your project:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-weaviate-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-weaviate-store'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration"><a class="anchor" href="#_configuration"></a>Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To connect to Weaviate and use the <code>WeaviateVectorStore</code>, you need to provide access details for your instance.
+Configuration can be provided via Spring Boot&#8217;s <em>application.properties</em>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.vectorstore.weaviate.host=&lt;host_of_your_weaviate_instance&gt;
+spring.ai.vectorstore.weaviate.scheme=&lt;http_or_https&gt;
+spring.ai.vectorstore.weaviate.api-key=&lt;your_api_key&gt;
+# API key if needed, e.g. OpenAI
+spring.ai.openai.api-key=&lt;api-key&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If you prefer to use environment variables for sensitive information like API keys, you have multiple options:</p>
+</div>
+<div class="sect2">
+<h3 id="_option_1_using_spring_expression_language_spel"><a class="anchor" href="#_option_1_using_spring_expression_language_spel"></a>Option 1: Using Spring Expression Language (SpEL)</h3>
+<div class="paragraph">
+<p>You can use custom environment variable names and reference them in your application configuration:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># In application.yml
+spring:
+  ai:
+    vectorstore:
+      weaviate:
+        host: ${WEAVIATE_HOST}
+        scheme: ${WEAVIATE_SCHEME}
+        api-key: ${WEAVIATE_API_KEY}
+    openai:
+      api-key: ${OPENAI_API_KEY}</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash"># In your environment or .env file
+export WEAVIATE_HOST=&lt;host_of_your_weaviate_instance&gt;
+export WEAVIATE_SCHEME=&lt;http_or_https&gt;
+export WEAVIATE_API_KEY=&lt;your_api_key&gt;
+export OPENAI_API_KEY=&lt;api-key&gt;</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_option_2_accessing_environment_variables_programmatically"><a class="anchor" href="#_option_2_accessing_environment_variables_programmatically"></a>Option 2: Accessing Environment Variables Programmatically</h3>
+<div class="paragraph">
+<p>Alternatively, you can access environment variables in your Java code:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String weaviateApiKey = System.getenv("WEAVIATE_API_KEY");
+String openAiApiKey = System.getenv("OPENAI_API_KEY");</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+If you choose to create a shell script to manage your environment variables, be sure to run it prior to starting your application by "sourcing" the file, i.e. <code>source &lt;your_script_name&gt;.sh</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the Weaviate Vector Store.
+To enable it, add the following dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-weaviate&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-weaviate'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Please have a look at the list of <a href="#_weaviatevectorstore_properties">configuration parameters</a> for the vector store to learn about the default values and configuration options.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#artifact-repositories" class="xref page">Artifact Repositories</a> section to add Maven Central and/or Snapshot Repositories to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Additionally, you will need a configured <code>EmbeddingModel</code> bean.
+Refer to the <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> section for more information.</p>
+</div>
+<div class="paragraph">
+<p>Here is an example of the required bean:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public EmbeddingModel embeddingModel() {
+    // Retrieve API key from a secure source or environment variable
+    String apiKey = System.getenv("OPENAI_API_KEY");
+
+    // Can be any other EmbeddingModel implementation
+    return new OpenAiEmbeddingModel(OpenAiEmbeddingOptions.builder().apiKey(apiKey).build());
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Now you can auto-wire the <code>WeaviateVectorStore</code> as a vector store in your application.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Instead of using Spring Boot auto-configuration, you can manually configure the <code>WeaviateVectorStore</code> using the builder pattern:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public WeaviateClient weaviateClient() {
+    return new WeaviateClient(new Config("http", "localhost:8080"));
+}
+
+@Bean
+public VectorStore vectorStore(WeaviateClient weaviateClient, EmbeddingModel embeddingModel) {
+    return WeaviateVectorStore.builder(weaviateClient, embeddingModel)
+        .options(options)                              // Optional: use custom options
+        .consistencyLevel(ConsistentLevel.QUORUM)      // Optional: defaults to ConsistentLevel.ONE
+        .filterMetadataFields(List.of(                 // Optional: fields that can be used in filters
+            MetadataField.text("country"),
+            MetadataField.number("year")))
+        .build();
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>Metadata filtering</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can leverage the generic, portable <a href="../vectordbs.html#metadata-filters" class="xref page">metadata filters</a> with Weaviate store as well.</p>
+</div>
+<div class="paragraph">
+<p>For example, you can use either the text expression language:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(
+    SearchRequest.builder()
+        .query("The World")
+        .topK(TOP_K)
+        .similarityThreshold(SIMILARITY_THRESHOLD)
+        .filterExpression("country in ['UK', 'NL'] &amp;&amp; year &gt;= 2020").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or programmatically using the <code>Filter.Expression</code> DSL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+    .query("The World")
+    .topK(TOP_K)
+    .similarityThreshold(SIMILARITY_THRESHOLD)
+    .filterExpression(b.and(
+        b.in("country", "UK", "NL"),
+        b.gte("year", 2020)).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Those (portable) filter expressions get automatically converted into the proprietary Weaviate <a href="https://weaviate.io/developers/weaviate/api/graphql/filters">where filters</a>.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>For example, this portable filter expression:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">country in ['UK', 'NL'] &amp;&amp; year &gt;= 2020</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>is converted into the proprietary Weaviate GraphQL filter format:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-graphql hljs" data-lang="graphql">operator: And
+operands:
+    [{
+        operator: Or
+        operands:
+            [{
+                path: ["meta_country"]
+                operator: Equal
+                valueText: "UK"
+            },
+            {
+                path: ["meta_country"]
+                operator: Equal
+                valueText: "NL"
+            }]
+    },
+    {
+        path: ["meta_year"]
+        operator: GreaterThanEqual
+        valueNumber: 2020
+    }]</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_run_weaviate_in_docker"><a class="anchor" href="#_run_weaviate_in_docker"></a>Run Weaviate in Docker</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To quickly get started with a local Weaviate instance, you can run it in Docker:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker run -it --rm --name weaviate \
+    -e AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED=true \
+    -e PERSISTENCE_DATA_PATH=/var/lib/weaviate \
+    -e QUERY_DEFAULTS_LIMIT=25 \
+    -e DEFAULT_VECTORIZER_MODULE=none \
+    -e CLUSTER_HOSTNAME=node1 \
+    -p 8080:8080 \
+    semitechnologies/weaviate:1.31.22</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This starts a Weaviate instance accessible at <a href="http://localhost:8080" class="bare">localhost:8080</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_weaviatevectorstore_properties"><a class="anchor" href="#_weaviatevectorstore_properties"></a>WeaviateVectorStore properties</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can use the following properties in your Spring Boot configuration to customize the Weaviate vector store.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.weaviate.host</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The host of the Weaviate server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">localhost:8080</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.weaviate.scheme</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Connection schema</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">http</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.weaviate.api-key</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API key for authentication</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.weaviate.object-class</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The class name for storing documents.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SpringAiWeaviate</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.weaviate.content-field-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The field name for content</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">content</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.weaviate.meta-field-prefix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The field prefix for metadata</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meta_</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.weaviate.consistency-level</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Desired tradeoff between consistency and speed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ConsistentLevel.ONE</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.weaviate.filter-field</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Configures metadata fields that can be used in filters. Format: spring.ai.vectorstore.weaviate.filter-field.&lt;field-name&gt;=&lt;field-type&gt;</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Object class names should start with an uppercase letter, and field names should start with a lowercase letter.
+See <a href="https://weaviate.io/developers/weaviate/concepts/data#data-object-concepts">data-object-concepts</a>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>Accessing the Native Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Weaviate Vector Store implementation provides access to the underlying native Weaviate client (<code>WeaviateClient</code>) through the <code>getNativeClient()</code> method:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">WeaviateVectorStore vectorStore = context.getBean(WeaviateVectorStore.class);
+Optional&lt;WeaviateClient&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    WeaviateClient client = nativeClient.get();
+    // Use the native client for Weaviate-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The native client gives you access to Weaviate-specific features and operations that might not be exposed through the <code>VectorStore</code> interface.</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="typesense.html">Typesense</a></span>
+  <span class="next"><a href="s3-vector-store.html">S3 Vector Store</a></span>
+</nav>
+</article>

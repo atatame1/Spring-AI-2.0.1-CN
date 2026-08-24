@@ -1,0 +1,607 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="retrieval-augmented-generation.html">Retrieval Augmented Generation (RAG)</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Retrieval Augmented Generation</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Retrieval Augmented Generation (RAG) is a technique useful to overcome the limitations of large language models
+that struggle with long-form content, factual accuracy, and context-awareness.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI supports RAG by providing a modular architecture that allows you to build custom RAG flows yourself
+or use out-of-the-box RAG flows using the <code>Advisor</code> API.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Learn more about Retrieval Augmented Generation in the <a href="../concepts.html#concept-rag" class="xref page">concepts</a> section.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_advisors"><a class="anchor" href="#_advisors"></a>Advisors</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI provides out-of-the-box support for common RAG flows using the <code>Advisor</code> API.</p>
+</div>
+<div class="paragraph">
+<p>To use the <code>QuestionAnswerAdvisor</code> or <code>VectorStoreChatMemoryAdvisor</code>, you need to add the <code>spring-ai-vector-store-advisor</code> dependency to your project:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+   &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+   &lt;artifactId&gt;spring-ai-vector-store-advisor&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_questionansweradvisor"><a class="anchor" href="#_questionansweradvisor"></a>QuestionAnswerAdvisor</h3>
+<div class="paragraph">
+<p>A vector database stores data that the AI model is unaware of. When a user question is sent to the AI model, a <code>QuestionAnswerAdvisor</code> queries the vector database for documents related to the user question.</p>
+</div>
+<div class="paragraph">
+<p>The response from the vector database is appended to the user text to provide context for the AI model to generate a response.</p>
+</div>
+<div class="paragraph">
+<p>Assuming you have already loaded data into a <code>VectorStore</code>, you can perform Retrieval Augmented Generation (RAG) by providing an instance of <code>QuestionAnswerAdvisor</code> to the <code>ChatClient</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = ChatClient.builder(chatModel)
+        .build().prompt()
+        .advisors(QuestionAnswerAdvisor.builder(vectorStore).build())
+        .user(userText)
+        .call()
+        .chatResponse();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this example, the <code>QuestionAnswerAdvisor</code> will perform a similarity search over all documents in the Vector Database. To restrict the types of documents that are searched, the <code>SearchRequest</code> takes an SQL like filter expression that is portable across all <code>VectorStores</code>.</p>
+</div>
+<div class="paragraph">
+<p>This filter expression can be configured when creating the <code>QuestionAnswerAdvisor</code> and hence will always apply to all <code>ChatClient</code> requests, or it can be provided at runtime per request.</p>
+</div>
+<div class="paragraph">
+<p>Here is how to create an instance of <code>QuestionAnswerAdvisor</code> where the threshold is <code>0.8</code> and to return the top <code>6</code> results.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var qaAdvisor = QuestionAnswerAdvisor.builder(vectorStore)
+        .searchRequest(SearchRequest.builder().similarityThreshold(0.8d).topK(6).build())
+        .build();</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_dynamic_filter_expressions"><a class="anchor" href="#_dynamic_filter_expressions"></a>Dynamic Filter Expressions</h4>
+<div class="paragraph">
+<p>Update the <code>SearchRequest</code> filter expression at runtime using the <code>FILTER_EXPRESSION</code> advisor context parameter:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatClient chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(QuestionAnswerAdvisor.builder(vectorStore)
+        .searchRequest(SearchRequest.builder().build())
+        .build())
+    .build();
+
+// Update filter expression at runtime
+String content = this.chatClient.prompt()
+    .user("Please answer my question XYZ")
+    .advisors(a -&gt; a.param(QuestionAnswerAdvisor.FILTER_EXPRESSION, "type == 'Spring'"))
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>FILTER_EXPRESSION</code> parameter allows you to dynamically filter the search results based on the provided expression.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_custom_template"><a class="anchor" href="#_custom_template"></a>Custom Template</h4>
+<div class="paragraph">
+<p>The <code>QuestionAnswerAdvisor</code> uses a default template to augment the user question with the retrieved documents. You can customize this behavior by providing your own <code>PromptTemplate</code> object via the <code>.promptTemplate()</code> builder method.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The <code>PromptTemplate</code> provided here customizes how the advisor merges retrieved context with the user query. This is distinct from configuring a <code>TemplateRenderer</code> on the <code>ChatClient</code> itself (using <code>.templateRenderer()</code>), which affects the rendering of the initial user/system prompt content <strong>before</strong> the advisor runs. See <a href="chatclient.html#_prompt_templates" class="xref page">ChatClient Prompt Templates</a> for more details on client-level template rendering.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The custom <code>PromptTemplate</code> can use any <code>TemplateRenderer</code> implementation (by default, it uses <code>StPromptTemplate</code> based on the <a href="https://www.stringtemplate.org/">StringTemplate</a> engine). The important requirement is that the template must contain the following two placeholders:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a <code>query</code> placeholder to receive the user question.</p>
+</li>
+<li>
+<p>a <code>question_answer_context</code> placeholder to receive the retrieved context.</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">PromptTemplate customPromptTemplate = PromptTemplate.builder()
+    .renderer(StTemplateRenderer.builder().startDelimiterToken('&lt;').endDelimiterToken('&gt;').build())
+    .template("""
+            &lt;query&gt;
+
+            Context information is below.
+
+			---------------------
+			&lt;question_answer_context&gt;
+			---------------------
+
+			Given the context information and no prior knowledge, answer the query.
+
+			Follow these rules:
+
+			1. If the answer is not in the context, just say that you don't know.
+			2. Avoid statements like "Based on the context..." or "The provided information...".
+            """)
+    .build();
+
+    String question = "Where does the adventure of Anacletus and Birba take place?";
+
+    QuestionAnswerAdvisor qaAdvisor = QuestionAnswerAdvisor.builder(vectorStore)
+        .promptTemplate(customPromptTemplate)
+        .build();
+
+    String response = ChatClient.builder(chatModel).build()
+        .prompt(question)
+        .advisors(qaAdvisor)
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The <code>QuestionAnswerAdvisor.Builder.userTextAdvise()</code> method is deprecated in favor of using <code>.promptTemplate()</code> for more flexible customization.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_retrievalaugmentationadvisor"><a class="anchor" href="#_retrievalaugmentationadvisor"></a>RetrievalAugmentationAdvisor</h3>
+<div class="paragraph">
+<p>Spring AI includes a <a href="#modules">library of RAG modules</a> that you can use to build your own RAG flows.
+The <code>RetrievalAugmentationAdvisor</code> is an <code>Advisor</code> providing an out-of-the-box implementation for the most common RAG flows,
+based on a modular architecture.</p>
+</div>
+<div class="paragraph">
+<p>To use the <code>RetrievalAugmentationAdvisor</code>, you need to add the <code>spring-ai-rag</code> dependency to your project:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+   &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+   &lt;artifactId&gt;spring-ai-rag&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_sequential_rag_flows"><a class="anchor" href="#_sequential_rag_flows"></a>Sequential RAG Flows</h4>
+<div class="sect4">
+<h5 id="_naive_rag"><a class="anchor" href="#_naive_rag"></a>Naive RAG</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Advisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor.builder()
+        .documentRetriever(VectorStoreDocumentRetriever.builder()
+                .similarityThreshold(0.50)
+                .vectorStore(vectorStore)
+                .build())
+        .build();
+
+String answer = chatClient.prompt()
+        .advisors(retrievalAugmentationAdvisor)
+        .user(question)
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>By default, the <code>RetrievalAugmentationAdvisor</code> does not allow the retrieved context to be empty. When that happens,
+it instructs the model not to answer the user query. You can allow empty context as follows.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Advisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor.builder()
+        .documentRetriever(VectorStoreDocumentRetriever.builder()
+                .similarityThreshold(0.50)
+                .vectorStore(vectorStore)
+                .build())
+        .queryAugmenter(ContextualQueryAugmenter.builder()
+                .allowEmptyContext(true)
+                .build())
+        .build();
+
+String answer = chatClient.prompt()
+        .advisors(retrievalAugmentationAdvisor)
+        .user(question)
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>VectorStoreDocumentRetriever</code> accepts a <code>FilterExpression</code> to filter the search results based on metadata.
+You can provide one when instantiating the <code>VectorStoreDocumentRetriever</code> or at runtime per request,
+using the <code>FILTER_EXPRESSION</code> advisor context parameter.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Advisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor.builder()
+        .documentRetriever(VectorStoreDocumentRetriever.builder()
+                .similarityThreshold(0.50)
+                .vectorStore(vectorStore)
+                .build())
+        .build();
+
+String answer = chatClient.prompt()
+        .advisors(retrievalAugmentationAdvisor)
+        .advisors(a -&gt; a.param(VectorStoreDocumentRetriever.FILTER_EXPRESSION, "type == 'Spring'"))
+        .user(question)
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>See <a href="#_vectorstoredocumentretriever">VectorStoreDocumentRetriever</a> for more information.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_advanced_rag"><a class="anchor" href="#_advanced_rag"></a>Advanced RAG</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Advisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor.builder()
+        .queryTransformers(RewriteQueryTransformer.builder()
+                .chatClientBuilder(chatClientBuilder.build().mutate())
+                .build())
+        .documentRetriever(VectorStoreDocumentRetriever.builder()
+                .similarityThreshold(0.50)
+                .vectorStore(vectorStore)
+                .build())
+        .build();
+
+String answer = chatClient.prompt()
+        .advisors(retrievalAugmentationAdvisor)
+        .user(question)
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also use the <code>DocumentPostProcessor</code> API to post-process the retrieved documents before passing them to the model. For example, you can use such an interface to perform re-ranking of the retrieved documents based on their relevance to the query, remove irrelevant or redundant documents, or compress the content of each document to reduce noise and redundancy.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="modules"><a class="anchor" href="#modules"></a>Modules</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI implements a Modular RAG architecture inspired by the concept of modularity detailed in the paper
+"<a href="https://arxiv.org/abs/2407.21059">Modular RAG: Transforming RAG Systems into LEGO-like Reconfigurable Frameworks</a>".</p>
+</div>
+<div class="sect2">
+<h3 id="_pre_retrieval"><a class="anchor" href="#_pre_retrieval"></a>Pre-Retrieval</h3>
+<div class="paragraph">
+<p>Pre-Retrieval modules are responsible for processing the user query to achieve the best possible retrieval results.</p>
+</div>
+<div class="sect3">
+<h4 id="_query_transformation"><a class="anchor" href="#_query_transformation"></a>Query Transformation</h4>
+<div class="paragraph">
+<p>A component for transforming the input query to make it more effective for retrieval tasks, addressing challenges
+such as poorly formed queries, ambiguous terms, complex vocabulary, or unsupported languages.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+When using a <code>QueryTransformer</code>, it&#8217;s recommended to configure the <code>ChatClient.Builder</code> with a low temperature (e.g., 0.0) to ensure more deterministic and accurate results, improving retrieval quality.  The default temperature for most chat models is typically too high for optimal query transformation, leading to reduced retrieval effectiveness.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_compressionquerytransformer"><a class="anchor" href="#_compressionquerytransformer"></a>CompressionQueryTransformer</h5>
+<div class="paragraph">
+<p>A <code>CompressionQueryTransformer</code> uses a large language model to compress a conversation history and a follow-up query
+into a standalone query that captures the essence of the conversation.</p>
+</div>
+<div class="paragraph">
+<p>This transformer is useful when the conversation history is long and the follow-up query is related
+to the conversation context.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Query query = Query.builder()
+        .text("And what is its second largest city?")
+        .history(new UserMessage("What is the capital of Denmark?"),
+                new AssistantMessage("Copenhagen is the capital of Denmark."))
+        .build();
+
+QueryTransformer queryTransformer = CompressionQueryTransformer.builder()
+        .chatClientBuilder(chatClientBuilder)
+        .build();
+
+Query transformedQuery = queryTransformer.transform(query);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The prompt used by this component can be customized via the <code>promptTemplate()</code> method available in the builder.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_rewritequerytransformer"><a class="anchor" href="#_rewritequerytransformer"></a>RewriteQueryTransformer</h5>
+<div class="paragraph">
+<p>A <code>RewriteQueryTransformer</code> uses a large language model to rewrite a user query to provide better results when
+querying a target system, such as a vector store or a web search engine.</p>
+</div>
+<div class="paragraph">
+<p>This transformer is useful when the user query is verbose, ambiguous, or contains irrelevant information
+that may affect the quality of the search results.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Query query = new Query("I'm studying machine learning. What is an LLM?");
+
+QueryTransformer queryTransformer = RewriteQueryTransformer.builder()
+        .chatClientBuilder(chatClientBuilder)
+        .build();
+
+Query transformedQuery = queryTransformer.transform(query);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The prompt used by this component can be customized via the <code>promptTemplate()</code> method available in the builder.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_translationquerytransformer"><a class="anchor" href="#_translationquerytransformer"></a>TranslationQueryTransformer</h5>
+<div class="paragraph">
+<p>A <code>TranslationQueryTransformer</code> uses a large language model to translate a query to a target language that is supported
+by the embedding model used to generate the document embeddings. If the query is already in the target language,
+it is returned unchanged. If the language of the query is unknown, it is also returned unchanged.</p>
+</div>
+<div class="paragraph">
+<p>This transformer is useful when the embedding model is trained on a specific language and the user query
+is in a different language.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Query query = new Query("Hvad er Danmarks hovedstad?");
+
+QueryTransformer queryTransformer = TranslationQueryTransformer.builder()
+        .chatClientBuilder(chatClientBuilder)
+        .targetLanguage("english")
+        .build();
+
+Query transformedQuery = queryTransformer.transform(query);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The prompt used by this component can be customized via the <code>promptTemplate()</code> method available in the builder.</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_query_expansion"><a class="anchor" href="#_query_expansion"></a>Query Expansion</h4>
+<div class="paragraph">
+<p>A component for expanding the input query into a list of queries, addressing challenges such as poorly formed queries
+by providing alternative query formulations, or by breaking down complex problems into simpler sub-queries.</p>
+</div>
+<div class="sect4">
+<h5 id="_multiqueryexpander"><a class="anchor" href="#_multiqueryexpander"></a>MultiQueryExpander</h5>
+<div class="paragraph">
+<p>A <code>MultiQueryExpander</code> uses a large language model to expand a query into multiple semantically diverse variations
+to capture different perspectives, useful for retrieving additional contextual information and increasing the chances
+of finding relevant results.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MultiQueryExpander queryExpander = MultiQueryExpander.builder()
+    .chatClientBuilder(chatClientBuilder)
+    .numberOfQueries(3)
+    .build();
+List&lt;Query&gt; queries = queryExpander.expand(new Query("How to run a Spring Boot app?"));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>By default, the <code>MultiQueryExpander</code> includes the original query in the list of expanded queries. You can disable this behavior
+via the <code>includeOriginal</code> method in the builder.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MultiQueryExpander queryExpander = MultiQueryExpander.builder()
+    .chatClientBuilder(chatClientBuilder)
+    .includeOriginal(false)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The prompt used by this component can be customized via the <code>promptTemplate()</code> method available in the builder.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_retrieval"><a class="anchor" href="#_retrieval"></a>Retrieval</h3>
+<div class="paragraph">
+<p>Retrieval modules are responsible for querying data systems like vector store and retrieving the most relevant documents.</p>
+</div>
+<div class="sect3">
+<h4 id="_document_search"><a class="anchor" href="#_document_search"></a>Document Search</h4>
+<div class="paragraph">
+<p>Component responsible for retrieving <code>Documents</code> from an underlying data source, such as a search engine, a vector store,
+a database, or a knowledge graph.</p>
+</div>
+<div class="sect4">
+<h5 id="_vectorstoredocumentretriever"><a class="anchor" href="#_vectorstoredocumentretriever"></a>VectorStoreDocumentRetriever</h5>
+<div class="paragraph">
+<p>A <code>VectorStoreDocumentRetriever</code> retrieves documents from a vector store that are semantically similar to the input
+query. It supports filtering based on metadata, similarity threshold, and top-k results.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">DocumentRetriever retriever = VectorStoreDocumentRetriever.builder()
+    .vectorStore(vectorStore)
+    .similarityThreshold(0.73)
+    .topK(5)
+    .filterExpression(new FilterExpressionBuilder()
+        .eq("genre", "fairytale")
+        .build())
+    .build();
+List&lt;Document&gt; documents = retriever.retrieve(new Query("What is the main character of the story?"));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The filter expression can be static or dynamic. For dynamic filter expressions, you can pass a <code>Supplier</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">DocumentRetriever retriever = VectorStoreDocumentRetriever.builder()
+    .vectorStore(vectorStore)
+    .filterExpression(() -&gt; new FilterExpressionBuilder()
+        .eq("tenant", TenantContextHolder.getTenantIdentifier())
+        .build())
+    .build();
+List&lt;Document&gt; documents = retriever.retrieve(new Query("What are the KPIs for the next semester?"));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also provide a request-specific filter expression via the <code>Query</code> API, using the <code>FILTER_EXPRESSION</code> parameter.
+If both the request-specific and the retriever-specific filter expressions are provided, the request-specific filter expression takes precedence.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Query query = Query.builder()
+    .text("Who is Anacletus?")
+    .context(Map.of(VectorStoreDocumentRetriever.FILTER_EXPRESSION, "location == 'Whispering Woods'"))
+    .build();
+List&lt;Document&gt; retrievedDocuments = documentRetriever.retrieve(query);</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_document_join"><a class="anchor" href="#_document_join"></a>Document Join</h4>
+<div class="paragraph">
+<p>A component for combining documents retrieved based on multiple queries and from multiple data sources into
+a single collection of documents. As part of the joining process, it can also handle duplicate documents and reciprocal
+ranking strategies.</p>
+</div>
+<div class="sect4">
+<h5 id="_concatenationdocumentjoiner"><a class="anchor" href="#_concatenationdocumentjoiner"></a>ConcatenationDocumentJoiner</h5>
+<div class="paragraph">
+<p>A <code>ConcatenationDocumentJoiner</code> combines documents retrieved based on multiple queries and from multiple data sources
+by concatenating them into a single collection of documents. In case of duplicate documents, the first occurrence is kept.
+The score of each document is kept as is.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Map&lt;Query, List&lt;List&lt;Document&gt;&gt;&gt; documentsForQuery = ...
+DocumentJoiner documentJoiner = new ConcatenationDocumentJoiner();
+List&lt;Document&gt; documents = documentJoiner.join(documentsForQuery);</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_post_retrieval"><a class="anchor" href="#_post_retrieval"></a>Post-Retrieval</h3>
+<div class="paragraph">
+<p>Post-Retrieval modules are responsible for processing the retrieved documents to achieve the best possible generation results.</p>
+</div>
+<div class="sect3">
+<h4 id="_document_post_processing"><a class="anchor" href="#_document_post_processing"></a>Document Post-Processing</h4>
+<div class="paragraph">
+<p>A component for post-processing retrieved documents based on a query, addressing challenges such as <em>lost-in-the-middle</em>, context length restrictions from the model, and the need to reduce noise and redundancy in the retrieved information.</p>
+</div>
+<div class="paragraph">
+<p>For example, it could rank documents based on their relevance to the query, remove irrelevant or redundant documents, or compress the content of each document to reduce noise and redundancy.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_generation"><a class="anchor" href="#_generation"></a>Generation</h3>
+<div class="paragraph">
+<p>Generation modules are responsible for generating the final response based on the user query and retrieved documents.</p>
+</div>
+<div class="sect3">
+<h4 id="_query_augmentation"><a class="anchor" href="#_query_augmentation"></a>Query Augmentation</h4>
+<div class="paragraph">
+<p>A component for augmenting an input query with additional data, useful to provide a large language model
+with the necessary context to answer the user query.</p>
+</div>
+<div class="sect4">
+<h5 id="_contextualqueryaugmenter"><a class="anchor" href="#_contextualqueryaugmenter"></a>ContextualQueryAugmenter</h5>
+<div class="paragraph">
+<p>The <code>ContextualQueryAugmenter</code> augments the user query with contextual data from the content of the provided documents.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">QueryAugmenter queryAugmenter = ContextualQueryAugmenter.builder().build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>By default, the <code>ContextualQueryAugmenter</code> does not allow the retrieved context to be empty. When that happens,
+it instructs the model not to answer the user query.</p>
+</div>
+<div class="paragraph">
+<p>You can enable the <code>allowEmptyContext</code> option to allow the model to generate a response even when the retrieved context is empty.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">QueryAugmenter queryAugmenter = ContextualQueryAugmenter.builder()
+        .allowEmptyContext(true)
+        .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The prompts used by this component can be customized via the <code>promptTemplate()</code> and <code>emptyContextPromptTemplate()</code> methods
+available in the builder.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp/mcp-annotations-examples.html">MCP Annotations Examples</a></span>
+  <span class="next"><a href="etl-pipeline.html">ETL Pipeline</a></span>
+</nav>
+</article>

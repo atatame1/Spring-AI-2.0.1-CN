@@ -1,0 +1,271 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="index.html">Models</a></li>
+      <li><a href="embeddings.html">Embedding Models</a></li>
+      <li><a href="bedrock.html">Amazon Bedrock</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Amazon Bedrock</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Following the Bedrock recommendations, Spring AI transitioned to using Amazon Bedrock&#8217;s Converse API for all Chat conversation implementations in Spring AI.
+The <a href="chat/bedrock-converse.html" class="xref page">Bedrock Converse API</a> has the following key benefits:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Unified Interface: Write your code once and use it with any supported Amazon Bedrock model</p>
+</li>
+<li>
+<p>Model Flexibility: Seamlessly switch between different conversation models without code changes</p>
+</li>
+<li>
+<p>Extended Functionality: Support for model-specific parameters through dedicated structures</p>
+</li>
+<li>
+<p>Tool Support: Native integration with function calling and tool usage capabilities</p>
+</li>
+<li>
+<p>Multimodal Capabilities: Built-in support for vision and other multimodal features</p>
+</li>
+<li>
+<p>Future-Proof: Aligned with Amazon Bedrock&#8217;s recommended best practices</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The Converse API does not support embedding operations, so these will remain in the current API and the embedding model functionality in the existing <code>InvokeModel API</code> will be maintained</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html">Amazon Bedrock</a> is a managed service that provides foundation models from various AI providers, available through a unified API.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI supports <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-ids-arns.html">the Embedding AI models</a> available through Amazon Bedrock by implementing the Spring <code>EmbeddingModel</code> interface.</p>
+</div>
+<div class="paragraph">
+<p>Additionally, Spring AI provides Spring Auto-Configurations and Boot Starters for all clients, making it easy to bootstrap and configure for the Bedrock models.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_getting_started"><a class="anchor" href="#_getting_started"></a>Getting Started</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>There are a few steps to get started</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Add the Spring Boot starter for Bedrock to your project.</p>
+</li>
+<li>
+<p>Obtain AWS credentials: If you don&#8217;t have an AWS account and AWS CLI configured yet, this video guide can help you configure it: <a href="https://youtu.be/gswVHTrRX8I?si=buaY7aeI0l3-bBVb">AWS CLI &amp; SDK Setup in Less Than 4 Minutes!</a>. You should be able to obtain your access and security keys.</p>
+</li>
+<li>
+<p>Enable the Models to use: Go to <a href="https://us-east-1.console.aws.amazon.com/bedrock/home">Amazon Bedrock</a> and from the <a href="https://us-east-1.console.aws.amazon.com/bedrock/home?region=us-east-1#/modelaccess">Model Access</a> menu on the left, configure access to the models you are going to use.</p>
+</li>
+</ul>
+</div>
+<div class="sect2">
+<h3 id="_project_dependencies"><a class="anchor" href="#_project_dependencies"></a>Project Dependencies</h3>
+<div class="paragraph">
+<p>Then add the Spring Boot Starter dependency to your project&#8217;s Maven <code>pom.xml</code> build file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+ &lt;artifactId&gt;spring-ai-starter-model-bedrock&lt;/artifactId&gt;
+ &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-bedrock'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_connect_to_aws_bedrock"><a class="anchor" href="#_connect_to_aws_bedrock"></a>Connect to AWS Bedrock</h3>
+<div class="paragraph">
+<p>Use the <code>BedrockAwsConnectionProperties</code> to configure AWS credentials and region:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">spring.ai.bedrock.aws.region=eu-north-1
+
+spring.ai.bedrock.aws.access-key=YOUR_ACCESS_KEY
+spring.ai.bedrock.aws.secret-key=YOUR_SECRET_KEY
+
+spring.ai.bedrock.aws.profile.name=YOUR_PROFILE_NAME
+spring.ai.bedrock.aws.profile.credentials-path=YOUR_CREDENTIALS_PATH
+spring.ai.bedrock.aws.profile.configuration-path=YOUR_CONFIGURATION_PATH
+
+spring.ai.bedrock.aws.timeout=10m</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>AWS credentials are resolved in the following order:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Spring AI Bedrock <code>spring.ai.bedrock.aws.access-key</code> and <code>spring.ai.bedrock.aws.secret-key</code> properties.</p>
+</li>
+<li>
+<p>Spring AI Bedrock <code>spring.ai.bedrock.aws.profile.name</code>, If <code>spring.ai.bedrock.aws.profile.credentials-path</code> and <code>spring.ai.bedrock.aws.profile.configuration-path</code> are not specified, Spring AI use the standard AWS shared files: <code>~/.aws/credentials</code> for credentials and <code>~/.aws/config</code> for configuration.</p>
+</li>
+<li>
+<p>Java System Properties - <code>aws.accessKeyId</code> and <code>aws.secretAccessKey</code>.</p>
+</li>
+<li>
+<p>Environment Variables - <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code>.</p>
+</li>
+<li>
+<p>Web Identity Token credentials from system properties or environment variables.</p>
+</li>
+<li>
+<p>Credential profiles file at the default location (<code>~/.aws/credentials</code>) shared by all AWS SDKs and the AWS CLI.</p>
+</li>
+<li>
+<p>Credentials delivered through the Amazon EC2 container service if the <code>AWS_CONTAINER_CREDENTIALS_RELATIVE_URI</code> environment variable is set and the security manager has permission to access the variable.</p>
+</li>
+<li>
+<p>Instance profile credentials delivered through the Amazon EC2 metadata service or set the <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code> environment variables.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>AWS region is resolved in the following order:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Spring AI Bedrock <code>spring.ai.bedrock.aws.region</code> property.</p>
+</li>
+<li>
+<p>Java System Properties - <code>aws.region</code>.</p>
+</li>
+<li>
+<p>Environment Variables - <code>AWS_REGION</code>.</p>
+</li>
+<li>
+<p>Credential profiles file at the default location (<code>~/.aws/credentials</code>) shared by all AWS SDKs and the AWS CLI.</p>
+</li>
+<li>
+<p>Instance profile region delivered through the Amazon EC2 metadata service.</p>
+</li>
+<li>
+<p>Defaults to <code>US_EAST_1</code> if no region defined</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>In addition to the standard Spring AI Bedrock credentials and region properties configuration, Spring AI provides support for custom <code>AwsCredentialsProvider</code> and <code>AwsRegionProvider</code> beans.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+For example, using Spring AI and <a href="https://spring.io/projects/spring-cloud-aws">Spring Cloud for Amazon Web Services</a> at the same time. Spring AI is compatible with Spring Cloud for Amazon Web Services credential configuration.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_enable_selected_bedrock_model"><a class="anchor" href="#_enable_selected_bedrock_model"></a>Enable selected Bedrock model</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+By default, all models are disabled. You have to enable the chosen Bedrock models explicitly using the <code>spring.ai.model.embedding=&lt;model-name&gt;</code> property.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Here are the supported `&lt;model-name&gt;`s:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 100%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Model</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">bedrock-cohere</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">bedrock-titan (no batch support yet)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>For example, to enable the Bedrock Cohere embedding model, you need to set <code>spring.ai.model.embedding=bedrock-cohere</code>.</p>
+</div>
+<div class="paragraph">
+<p>Next, you can use the <code>spring.ai.bedrock.&lt;model&gt;.embedding.*</code> properties to configure each model as provided.</p>
+</div>
+<div class="paragraph">
+<p>For more information, refer to the documentation below for each supported model.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="embeddings/bedrock-cohere-embedding.html" class="xref page">Spring AI Bedrock Cohere Embeddings</a>: <code>spring.ai.model.embedding=bedrock-cohere</code></p>
+</li>
+<li>
+<p><a href="embeddings/bedrock-titan-embedding.html" class="xref page">Spring AI Bedrock Titan Embeddings</a>: <code>spring.ai.model.embedding=bedrock-titan</code></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="embeddings.html">Embedding Models</a></span>
+  <span class="next"><a href="embeddings/bedrock-cohere-embedding.html">Cohere</a></span>
+</nav>
+</article>

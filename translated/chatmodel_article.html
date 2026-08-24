@@ -1,0 +1,342 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="index.html">模型</a></li>
+      <li><a href="chatmodel.html">Chat 模型</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Chat Model API</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Chat Model API 为开发者提供了将 AI 驱动的聊天补全功能集成到其应用程序中的能力。它利用预训练的语言模型（如 GPT（Generative Pre-trained Transformer）），根据用户的自然语言输入生成类似人类的回复。</p>
+</div>
+<div class="paragraph">
+<p>该 API 的工作原理通常是将一个提示词或部分对话发送给 AI 模型，然后模型根据其训练数据和对自然语言模式的理解来生成对话的补全或延续。完成后的响应随后返回给应用程序，应用程序可以将其呈现给用户或用于进一步处理。</p>
+</div>
+<div class="paragraph">
+<p><code>Spring AI Chat Model API</code> 被设计为一个简洁且可移植的接口，用于与各种 <a href="../concepts.html#_models" class="xref page">AI 模型</a> 进行交互，允许开发者以最少的代码更改在不同模型之间切换。
+这一设计理念与 Spring 的模块化和可互换性哲学相一致。</p>
+</div>
+<div class="paragraph">
+<p>此外，借助 <code>Prompt</code> 用于输入封装和 <code>ChatResponse</code> 用于输出处理等辅助类，Chat Model API 统一了与 AI 模型的通信方式。
+它管理着请求准备和响应解析的复杂性，提供了一种直接且简化的 API 交互方式。</p>
+</div>
+<div class="paragraph">
+<p>您可以在 <a href="#_available_implementations">可用实现</a> 部分了解更多可用的实现，也可以在 <a href="chat/comparison.html" class="xref page">Chat 模型对比</a> 部分查看详细的对比。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_api_overview"><a class="anchor" href="#_api_overview"></a>API 概览</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>本节提供 Spring AI Chat Model API 接口及相关类的使用指南。</p>
+</div>
+<div class="sect2">
+<h3 id="_chatmodel"><a class="anchor" href="#_chatmodel"></a>ChatModel</h3>
+<div class="paragraph">
+<p>以下是 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/ChatModel.java">ChatModel</a> 接口的定义：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface ChatModel extends Model&lt;Prompt, ChatResponse&gt;, StreamingChatModel {
+
+	default String call(String message) {...}
+
+    @Override
+	ChatResponse call(Prompt prompt);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>带有 <code>String</code> 参数的 <code>call()</code> 方法简化了初始使用，避免了更复杂的 <code>Prompt</code> 和 <code>ChatResponse</code> 类的复杂性。
+在实际应用中，更常见的是使用接受 <code>Prompt</code> 实例并返回 <code>ChatResponse</code> 的 <code>call()</code> 方法。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_streamingchatmodel"><a class="anchor" href="#_streamingchatmodel"></a>StreamingChatModel</h3>
+<div class="paragraph">
+<p>以下是 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/StreamingChatModel.java">StreamingChatModel</a> 接口的定义：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface StreamingChatModel extends StreamingModel&lt;Prompt, ChatResponse&gt; {
+
+    default Flux&lt;String&gt; stream(String message) {...}
+
+    @Override
+	Flux&lt;ChatResponse&gt; stream(Prompt prompt);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>stream()</code> 方法接受与 <code>ChatModel</code> 类似的 <code>String</code> 或 <code>Prompt</code> 参数，但它使用响应式 Flux API 来流式传输响应。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_prompt"><a class="anchor" href="#_prompt"></a>Prompt</h3>
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/prompt/Prompt.java">Prompt</a> 是一个 <code>ModelRequest</code>，封装了一个 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/Message.java">Message</a> 对象列表和可选的模型请求选项。
+以下代码展示了 <code>Prompt</code> 类的截取版本，省略了构造函数和其他工具方法：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class Prompt implements ModelRequest&lt;List&lt;Message&gt;&gt; {
+
+    private final List&lt;Message&gt; messages;
+
+    private ChatOptions modelOptions;
+
+	@Override
+	public ChatOptions getOptions() {...}
+
+	@Override
+	public List&lt;Message&gt; getInstructions() {...}
+
+    // constructors and utility methods omitted
+}</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_message"><a class="anchor" href="#_message"></a>Message</h4>
+<div class="paragraph">
+<p><code>Message</code> 接口封装了 <code>Prompt</code> 的文本内容、一组元数据属性，以及一种称为 <code>MessageType</code> 的分类。</p>
+</div>
+<div class="paragraph">
+<p>该接口定义如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface Content {
+
+	String getText();
+
+	Map&lt;String, Object&gt; getMetadata();
+}
+
+public interface Message extends Content {
+
+	MessageType getMessageType();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>多模态消息类型还实现了 <code>MediaContent</code> 接口，提供 <code>Media</code> 内容对象的列表。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface MediaContent extends Content {
+
+	Collection&lt;Media&gt; getMedia();
+
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>Message</code> 接口有多种实现，对应于 AI 模型可以处理的消息类别：</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/spring-ai-message-api.jpg" alt="Spring AI Message API" width="800">
+</div>
+</div>
+<div class="paragraph">
+<p>聊天补全端点根据对话角色来区分消息类别，这些角色通过 <code>MessageType</code> 进行有效映射。</p>
+</div>
+<div class="paragraph">
+<p>例如，OpenAI 识别的消息类别对应于不同的对话角色，如 <code>system</code>、<code>user</code>、<code>function</code> 或 <code>assistant</code>。</p>
+</div>
+<div class="paragraph">
+<p>虽然术语 <code>MessageType</code> 可能暗示了一种特定的消息格式，但在本文档中，它实际上指定了消息在对话中所扮演的角色。</p>
+</div>
+<div class="paragraph">
+<p>对于不使用特定角色的 AI 模型，<code>UserMessage</code> 实现充当标准类别，通常代表用户生成的查询或指令。
+要了解 <code>Prompt</code> 和 <code>Message</code> 之间的实际应用及关系，特别是在这些角色或消息类别的上下文中，请参阅 <a href="prompt.html" class="xref page">Prompts</a> 部分的详细说明。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_chat_options"><a class="anchor" href="#_chat_options"></a>Chat 选项</h4>
+<div class="paragraph">
+<p>表示可以传递给 AI 模型的选项。<code>ChatOptions</code> 类是 <code>ModelOptions</code> 的子类，用于定义可以传递给 AI 模型的少量可移植选项。
+<code>ChatOptions</code> 类定义如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface ChatOptions extends ModelOptions {
+
+	String getModel();
+	Double getFrequencyPenalty();
+	Integer getMaxTokens();
+	Double getPresencePenalty();
+	List&lt;String&gt; getStopSequences();
+	Double getTemperature();
+	Integer getTopK();
+	Double getTopP();
+	ChatOptions.Builder&lt;?&gt; mutate();
+
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此外，每个模型特定的 ChatModel/StreamingChatModel 实现都可以拥有自己的选项，这些选项可以传递给 AI 模型。例如，OpenAI Chat Completion 模型拥有自己的选项，如 <code>logitBias</code>、<code>seed</code> 和 <code>user</code>。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 提供了一个复杂的系统来配置和使用 Chat 模型。
+它允许在启动时设置默认配置，同时也提供了在每个请求的基础上覆盖这些设置的灵活性。
+这种方法使开发者能够轻松地使用不同的 AI 模型并根据需要调整参数，所有这些都在 Spring AI 框架提供的一致接口内完成。</p>
+</div>
+<div class="paragraph">
+<p>当使用 <code>ChatModel.call() / ChatModel/stream()</code> 时，传入的 prompt 需要包含完整的选项集，这些选项将完全覆盖在模型中设置的选项（或者在 <code>Prompt</code> 中使用 <code>null</code> 选项来使用模型的默认值）。</p>
+</div>
+<div class="paragraph">
+<p><a href="chatclient.html" class="xref page">ChatClient</a> 抽象允许一种增量方式，用户可以提供一个"增量"自定义器，在每个请求的基础上覆盖默认选项。</p>
+</div>
+<div class="paragraph">
+<p>以下流程图说明了 Spring AI 如何处理 Chat 模型的配置和执行：</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/chat-model-conversions.png" alt="chat model conversions" width="800px">
+</div>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>启动配置 - ChatModel/StreamingChatModel 使用"启动"Chat 选项进行初始化。
+这些选项在 ChatModel 初始化期间设置，旨在提供默认配置。</p>
+</li>
+<li>
+<p>运行时配置 - 对于每个请求，Prompt 可以包含运行时 Chat 选项：这些选项将完全覆盖启动选项。</p>
+</li>
+<li>
+<p>输入处理 - "转换输入"步骤将输入指令转换为模型特定的原生格式。</p>
+</li>
+<li>
+<p>输出处理 - "转换输出"步骤将模型的响应转换为标准化的 <code>ChatResponse</code> 格式。</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="ChatResponse"><a class="anchor" href="#ChatResponse"></a>ChatResponse</h3>
+<div class="paragraph">
+<p><code>ChatResponse</code> 类的结构如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class ChatResponse implements ModelResponse&lt;Generation&gt; {
+
+    private final ChatResponseMetadata chatResponseMetadata;
+	private final List&lt;Generation&gt; generations;
+
+	@Override
+	public ChatResponseMetadata getMetadata() {...}
+
+    @Override
+	public List&lt;Generation&gt; getResults() {...}
+
+    // other methods omitted
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/ChatResponse.java">ChatResponse</a> 类持有 AI 模型的输出，其中每个 <code>Generation</code> 实例包含单个提示词可能产生的多个输出中的一个。</p>
+</div>
+<div class="paragraph">
+<p><code>ChatResponse</code> 类还携带有关 AI 模型响应的 <code>ChatResponseMetadata</code> 元数据。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="Generation"><a class="anchor" href="#Generation"></a>Generation</h3>
+<div class="paragraph">
+<p>最后，<a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/Generation.java">Generation</a> 类继承自 <code>ModelResult</code>，用于表示模型输出（assistant 消息）和相关元数据：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class Generation implements ModelResult&lt;AssistantMessage&gt; {
+
+	private final AssistantMessage assistantMessage;
+	private ChatGenerationMetadata chatGenerationMetadata;
+
+	@Override
+	public AssistantMessage getOutput() {...}
+
+	@Override
+	public ChatGenerationMetadata getMetadata() {...}
+
+    // other methods omitted
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_available_implementations"><a class="anchor" href="#_available_implementations"></a>可用实现</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>此图展示了统一的接口 <code>ChatModel</code> 和 <code>StreamingChatModel</code>，它们用于与来自不同提供商的各种 AI 聊天模型进行交互，允许轻松集成和切换不同的 AI 服务，同时为客户端应用程序维护一致的 API。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/spring-ai-chat-completions-clients.jpg" alt="spring ai chat completions clients" width="1000px">
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="chat/openai-chat.html" class="xref page">OpenAI Chat Completion</a>（支持流式传输、多模态和函数调用）</p>
+</li>
+<li>
+<p><a href="chat/ollama-chat.html" class="xref page">Ollama Chat Completion</a>（支持流式传输、多模态和函数调用）</p>
+</li>
+<li>
+<p><a href="bedrock.html" class="xref page">Amazon Bedrock</a></p>
+</li>
+<li>
+<p><a href="chat/mistralai-chat.html" class="xref page">Mistral AI Chat Completion</a>（支持流式传输和函数调用）</p>
+</li>
+<li>
+<p><a href="chat/anthropic-chat.html" class="xref page">Anthropic Chat Completion</a>（支持流式传输和函数调用）</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+在 <a href="chat/comparison.html" class="xref page">Chat 模型对比</a> 部分可以找到可用 Chat 模型的详细对比。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_chat_model_api"><a class="anchor" href="#_chat_model_api"></a>Chat Model API</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI Chat Model API 构建在 Spring AI <code>Generic Model API</code> 之上，提供了 Chat 特定的抽象和实现。
+这使得集成和切换不同的 AI 服务变得容易，同时为客户端应用程序维护一致的 API。
+以下类图展示了 Spring AI Chat Model API 的主要类和接口。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/spring-ai-chat-api.jpg" alt="spring ai chat api" width="1000px">
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="index.html">模型</a></span>
+  <span class="next"><a href="chat/comparison.html">Chat 模型对比</a></span>
+</nav>
+</article>

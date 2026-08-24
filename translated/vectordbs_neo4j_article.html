@@ -1,0 +1,463 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="../vectordbs.html">向量数据库</a></li>
+      <li><a href="neo4j.html">Neo4j</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Neo4j</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>本节将引导您设置 <code>Neo4jVectorStore</code> 以存储文档嵌入向量并执行相似性搜索。</p>
+</div>
+<div class="paragraph">
+<p><a href="https://neo4j.com">Neo4j</a> 是一个开源的 NoSQL 图数据库。
+它是一个完全事务性的数据库（ACID），以图的形式存储数据，图由节点组成，节点之间通过关系连接。
+受现实世界结构的启发，它能够在复杂数据上实现高查询性能，同时对开发者来说保持直观和简单。</p>
+</div>
+<div class="paragraph">
+<p><a href="https://neo4j.com/docs/cypher-manual/current/indexes-for-vector-search/">Neo4j 的向量搜索</a>功能允许用户从大型数据集中查询向量嵌入。
+嵌入是数据对象（如文本、图像、音频或文档）的数值表示。
+嵌入可以存储在<em>节点</em>属性上，并可以使用 <code>db.index.vector.queryNodes()</code> 函数进行查询。
+这些索引由 Lucene 提供支持，使用分层可导航小世界图（HNSW）在向量字段上执行 k 近似最近邻（k-ANN）查询。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前提条件</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>一个运行中的 Neo4j（5.15+）实例。以下选项可用：</p>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://hub.docker.com/_/neo4j">Docker</a> 镜像</p>
+</li>
+<li>
+<p><a href="https://neo4j.com/download/">Neo4j Desktop</a></p>
+</li>
+<li>
+<p><a href="https://neo4j.com/cloud/aura-free/">Neo4j Aura</a></p>
+</li>
+<li>
+<p><a href="https://neo4j.com/deployment-center/">Neo4j Server</a> 实例</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>如果需要，为 <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> 提供一个 API 密钥，用于生成 <code>Neo4jVectorStore</code> 存储的嵌入向量。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 的自动配置和 starter 模块的构件名称发生了重大变化。
+请参阅<a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a>了解更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 Neo4j 向量存储提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-neo4j&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-neo4j'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>部分，将 Spring AI BOM 添加到构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>请查看向量存储的<a href="#neo4jvector-properties">配置属性</a>列表，了解默认值和配置选项。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#artifact-repositories" class="xref page">构件仓库</a>部分，将 Maven Central 和/或快照仓库添加到构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>向量存储实现可以为您初始化所需的模式，但您必须通过在相应的构造函数中指定 <code>initializeSchema</code> 布尔值，或在 <code>application.properties</code> 文件中设置 <code>&#8230;&#8203;initialize-schema=true</code> 来选择启用。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+这是一个破坏性变更！在 Spring AI 的早期版本中，此模式初始化是默认进行的。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>此外，您还需要一个已配置的 <code>EmbeddingModel</code> Bean。请参阅 <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> 部分了解更多信息。</p>
+</div>
+<div class="paragraph">
+<p>现在您可以在应用程序中自动注入 <code>Neo4jVectorStore</code> 作为向量存储。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired VectorStore vectorStore;
+
+// ...
+
+List&lt;Document&gt; documents = List.of(
+    new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
+    new Document("The World is Big and Salvation Lurks Around the Corner"),
+    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
+
+// Add the documents to Neo4j
+vectorStore.add(documents);
+
+// Retrieve documents similar to a query
+List&lt;Document&gt; results = vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="neo4jvector-properties"><a class="anchor" href="#neo4jvector-properties"></a>配置属性</h3>
+<div class="paragraph">
+<p>要连接到 Neo4j 并使用 <code>Neo4jVectorStore</code>，您需要提供实例的访问详细信息。
+可以通过 Spring Boot 的 <code>application.yml</code> 提供简单配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  neo4j:
+    uri: &lt;neo4j instance URI&gt;
+    authentication:
+      username: &lt;neo4j username&gt;
+      password: &lt;neo4j password&gt;
+  ai:
+    vectorstore:
+      neo4j:
+        initialize-schema: true
+        database-name: neo4j
+        index-name: custom-index
+        embedding-dimension: 1536
+        distance-type: cosine</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>以 <code>spring.neo4j.*</code> 开头的 Spring Boot 属性用于配置 Neo4j 客户端：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.neo4j.uri</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">连接 Neo4j 实例的 URI</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>neo4j://localhost:7687</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.neo4j.authentication.username</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于 Neo4j 认证的用户名</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>neo4j</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.neo4j.authentication.password</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于 Neo4j 认证的密码</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>以 <code>spring.ai.vectorstore.neo4j.*</code> 开头的属性用于配置 <code>Neo4jVectorStore</code>：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.neo4j.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否初始化所需的模式</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.neo4j.database-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的 Neo4j 数据库名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>neo4j</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.neo4j.index-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">存储向量的索引名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-document-index</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.neo4j.embedding-dimension</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">向量中的维度数量</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1536</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.neo4j.distance-type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的距离函数</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cosine</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.neo4j.label</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于文档节点的标签</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Document</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.neo4j.embedding-property</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于存储嵌入向量的属性名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>embedding</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>以下距离函数可用：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>cosine</code> - 默认值，适用于大多数用例。衡量向量之间的余弦相似度。</p>
+</li>
+<li>
+<p><code>euclidean</code> - 向量之间的欧几里得距离。值越低表示相似度越高。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>除了使用 Spring Boot 自动配置外，您还可以手动配置 Neo4j 向量存储。为此，您需要将 <code>spring-ai-neo4j-store</code> 添加到项目中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-neo4j-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-neo4j-store'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>部分，将 Spring AI BOM 添加到构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>创建一个 Neo4j <code>Driver</code> Bean。
+阅读 <a href="https://neo4j.com/docs/java-manual/current/client-applications/">Neo4j 文档</a>以获取关于自定义驱动程序配置的更深入信息。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public Driver driver() {
+    return GraphDatabase.driver("neo4j://&lt;host&gt;:&lt;bolt-port&gt;",
+            AuthTokens.basic("&lt;username&gt;", "&lt;password&gt;"));
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后使用构建器模式创建 <code>Neo4jVectorStore</code> Bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(Driver driver, EmbeddingModel embeddingModel) {
+    return Neo4jVectorStore.builder(driver, embeddingModel)
+        .databaseName("neo4j")                // Optional: defaults to "neo4j"
+        .distanceType(Neo4jDistanceType.COSINE) // Optional: defaults to COSINE
+        .embeddingDimension(1536)                      // Optional: defaults to 1536
+        .label("Document")                     // Optional: defaults to "Document"
+        .embeddingProperty("embedding")        // Optional: defaults to "embedding"
+        .indexName("custom-index")             // Optional: defaults to "spring-ai-document-index"
+        .initializeSchema(true)                // Optional: defaults to false
+        .batchingStrategy(new TokenCountBatchingStrategy()) // Optional: defaults to TokenCountBatchingStrategy
+        .build();
+}
+
+// This can be any EmbeddingModel implementation
+@Bean
+public EmbeddingModel embeddingModel() {
+    return new OpenAiEmbeddingModel(OpenAiEmbeddingOptions.builder().apiKey(System.getenv("OPENAI_API_KEY")).build());
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>元数据过滤</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您也可以将通用的、可移植的<a href="../vectordbs.html#metadata-filters" class="xref page">元数据过滤器</a>与 Neo4j 存储一起使用。</p>
+</div>
+<div class="paragraph">
+<p>例如，您可以使用文本表达式语言：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(
+    SearchRequest.builder()
+        .query("The World")
+        .topK(TOP_K)
+        .similarityThreshold(SIMILARITY_THRESHOLD)
+        .filterExpression("author in ['john', 'jill'] &amp;&amp; 'article_type' == 'blog'").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或使用 <code>Filter.Expression</code> DSL 以编程方式构建：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+    .query("The World")
+    .topK(TOP_K)
+    .similarityThreshold(SIMILARITY_THRESHOLD)
+    .filterExpression(b.and(
+        b.in("author", "john", "jill"),
+        b.eq("article_type", "blog")).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+这些（可移植的）过滤表达式会自动转换为 Neo4j 专有的 <code>WHERE</code> <a href="https://neo4j.com/developer/cypher/filtering-query-results/">过滤表达式</a>。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>例如，这个可移植的过滤表达式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">author in ['john', 'jill'] &amp;&amp; 'article_type' == 'blog'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>被转换为 Neo4j 专有的过滤格式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">node.`metadata.author` IN ["john","jill"] AND node.`metadata.'article_type'` = "blog"</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>访问原生客户端</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Neo4j 向量存储实现通过 <code>getNativeClient()</code> 方法提供对底层原生 Neo4j 客户端（<code>Driver</code>）的访问：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Neo4jVectorStore vectorStore = context.getBean(Neo4jVectorStore.class);
+Optional&lt;Driver&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    Driver driver = nativeClient.get();
+    // Use the native client for Neo4j-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>原生客户端使您可以访问可能未通过 <code>VectorStore</code> 接口暴露的 Neo4j 特定功能和操作。</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mongodb.html">MongoDB Atlas</a></span>
+  <span class="next"><a href="opensearch.html">OpenSearch</a></span>
+</nav>
+</article>

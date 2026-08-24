@@ -1,0 +1,785 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="mcp-overview.html">Model Context Protocol (MCP)</a></li>
+      <li><a href="mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a></li>
+      <li><a href="mcp-stdio-sse-server-boot-starter-docs.html">STDIO and SSE MCP Servers</a></li>
+    </ul>
+  </nav>
+</div><div class="sect1">
+<h2 id="_stdio_and_sse_mcp_servers"><a class="anchor" href="#_stdio_and_sse_mcp_servers"></a>STDIO and SSE MCP Servers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The STDIO and SSE MCP Servers support multiple transport mechanisms, each with its dedicated starter.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Use the <a href="mcp-client-boot-starter-docs.html#_stdio_transport_properties" class="xref page">STDIO clients</a>  or <a href="mcp-client-boot-starter-docs.html#_sse_transport_properties" class="xref page">SSE clients</a> to connect to the STDIO and SSE servers.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_stdio_mcp_server"><a class="anchor" href="#_stdio_mcp_server"></a>STDIO MCP Server</h3>
+<div class="paragraph">
+<p>Full MCP Server feature support with <code>STDIO</code> server transport.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-mcp-server&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Suitable for command-line and desktop tools</p>
+</li>
+<li>
+<p>No additional web dependencies required</p>
+</li>
+<li>
+<p>Configuration of basic server components</p>
+</li>
+<li>
+<p>Handling of tool, resource, and prompt specifications</p>
+</li>
+<li>
+<p>Management of server capabilities and change notifications</p>
+</li>
+<li>
+<p>Support for both sync and async server implementations</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_sse_webmvc_server"><a class="anchor" href="#_sse_webmvc_server"></a>SSE WebMVC Server</h3>
+<div class="paragraph">
+<p>Full MCP Server feature support with <code>SSE</code> (Server-Sent Events) server transport based on Spring MVC and an optional <code>STDIO</code> transport.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-mcp-server-webmvc&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>HTTP-based transport using Spring MVC (<code>WebMvcSseServerTransportProvider</code>)</p>
+</li>
+<li>
+<p>Automatically configured SSE endpoints</p>
+</li>
+<li>
+<p>Optional <code>STDIO</code> transport (enabled by setting <code>spring.ai.mcp.server.stdio=true</code>)</p>
+</li>
+<li>
+<p>Includes <code>spring-boot-starter-web</code> and <code>org.springframework.ai:mcp-spring-webmvc</code> dependencies</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_sse_webflux_server"><a class="anchor" href="#_sse_webflux_server"></a>SSE WebFlux Server</h3>
+<div class="paragraph">
+<p>Full MCP Server feature support with <code>SSE</code> (Server-Sent Events) server transport based on Spring WebFlux and an optional <code>STDIO</code> transport.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-mcp-server-webflux&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The starter activates the <code>McpWebFluxServerAutoConfiguration</code> and <code>McpServerAutoConfiguration</code> auto-configurations to provide:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Reactive transport using Spring WebFlux (<code>WebFluxSseServerTransportProvider</code>)</p>
+</li>
+<li>
+<p>Automatically configured reactive SSE endpoints</p>
+</li>
+<li>
+<p>Optional <code>STDIO</code> transport (enabled by setting <code>spring.ai.mcp.server.stdio=true</code>)</p>
+</li>
+<li>
+<p>Includes <code>spring-boot-starter-webflux</code> and <code>org.springframework.ai:mcp-spring-webflux</code> dependencies</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Due to Spring Boot&#8217;s default behavior, when both <code>org.springframework.web.servlet.DispatcherServlet</code> and <code>org.springframework.web.reactive.DispatcherHandler</code> are present on the classpath, Spring Boot will prioritize <code>DispatcherServlet</code>. As a result, if your project uses <code>spring-boot-starter-web</code>, it is recommended to use <code>spring-ai-starter-mcp-server-webmvc</code> instead of <code>spring-ai-starter-mcp-server-webflux</code>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_common_properties"><a class="anchor" href="#_common_properties"></a>Common Properties</h3>
+<div class="paragraph">
+<p>All Common properties are prefixed with <code>spring.ai.mcp.server</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable/disable the MCP server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>tool-callback-converter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable/disable the conversion of Spring AI ToolCallbacks into MCP Tool specs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stdio</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable/disable STDIO transport</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Server name for identification</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mcp-server</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>version</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Server version</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1.0.0</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>instructions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional instructions to provide guidance to the client on how to interact with this server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>null</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Server type (SYNC/ASYNC)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SYNC</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>capabilities.resource</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable/disable resource capabilities</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>capabilities.tool</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable/disable tool capabilities</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>capabilities.prompt</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable/disable prompt capabilities</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>capabilities.completion</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable/disable completion capabilities</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>resource-change-notification</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable resource change notifications</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>prompt-change-notification</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable prompt change notifications</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>tool-change-notification</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable tool change notifications</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>expose-mcp-client-tools</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to re-expose downstream MCP tools (provided by MCP clients) as tools in this MCP server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>tool-response-mime-type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional response MIME type per tool name. For example, <code>spring.ai.mcp.server.tool-response-mime-type.generateImage=image/png</code> will associate the <code>image/png</code> MIME type with the <code>generateImage()</code> tool name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>-</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>request-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Duration to wait for server responses before timing out requests. Applies to all requests made through the client, including tool calls, resource access, and prompt operations</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>20 seconds</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_mcp_annotations_properties"><a class="anchor" href="#_mcp_annotations_properties"></a>MCP Annotations Properties</h3>
+<div class="paragraph">
+<p>MCP Server Annotations provide a declarative way to implement MCP server handlers using Java annotations.</p>
+</div>
+<div class="paragraph">
+<p>The server mcp-annotations properties are prefixed with <code>spring.ai.mcp.server.annotation-scanner</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable/disable the MCP server annotations auto-scanning</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_sse_properties"><a class="anchor" href="#_sse_properties"></a>SSE Properties</h3>
+<div class="paragraph">
+<p>All SSE properties are prefixed with <code>spring.ai.mcp.server</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sse-message-endpoint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Custom SSE message endpoint path for web transport to be used by the client to send messages</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/mcp/message</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sse-endpoint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Custom SSE endpoint path for web transport</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/sse</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>base-url</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional URL prefix. For example, <code>base-url=/api/v1</code> means that the client should access the SSE endpoint at <code>/api/v1</code> + <code>sse-endpoint</code> and the message endpoint is <code>/api/v1</code> + <code>sse-message-endpoint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>-</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>keep-alive-interval</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Connection keep-alive interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>null</code> (disabled)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+For backward compatibility reasons, the SSE properties do not have additional suffix (like <code>.sse</code>).
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_features_and_capabilities"><a class="anchor" href="#_features_and_capabilities"></a>Features and Capabilities</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The MCP Server Boot Starter allows servers to expose tools, resources, and prompts to clients.
+It automatically converts custom capability handlers registered as Spring beans to sync/async specifications based on the server type:</p>
+</div>
+<div class="sect2">
+<h3 id="_tools"><a class="anchor" href="#_tools"></a><a href="https://spec.modelcontextprotocol.io/specification/2024-11-05/server/tools/">Tools</a></h3>
+<div class="paragraph">
+<p>Allows servers to expose tools that can be invoked by language models. The MCP Server Boot Starter provides:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Change notification support</p>
+</li>
+<li>
+<p><a href="../tools.html" class="xref page">Spring AI Tools</a> are automatically converted to sync/async specifications based on the server type</p>
+</li>
+<li>
+<p>Automatic tool specification through Spring beans:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public ToolCallbackProvider myTools(...) {
+    List&lt;ToolCallback&gt; tools = ...
+    return ToolCallbackProvider.from(tools);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or using the low-level API:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public List&lt;McpServerFeatures.SyncToolSpecification&gt; myTools(...) {
+    List&lt;McpServerFeatures.SyncToolSpecification&gt; tools = ...
+    return tools;
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The auto-configuration will automatically detect and register all tool callbacks from:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Individual <code>ToolCallback</code> beans</p>
+</li>
+<li>
+<p>Lists of <code>ToolCallback</code> beans</p>
+</li>
+<li>
+<p><code>ToolCallbackProvider</code> beans</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Tools are de-duplicated by name, with the first occurrence of each tool name being used.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+You can disable the automatic detection and registration of all tool callbacks by setting the <code>tool-callback-converter</code> to <code>false</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_tool_context_support"><a class="anchor" href="#_tool_context_support"></a>Tool Context Support</h4>
+<div class="paragraph">
+<p>The <a href="../tools.html#tool-context" class="xref page">ToolContext</a> is supported, allowing contextual information to be passed to tool calls. It contains an <code>McpSyncServerExchange</code> instance under the <code>exchange</code> key, accessible via <code>McpToolUtils.getMcpExchange(toolContext)</code>. See this <a href="https://github.com/spring-projects/spring-ai-examples/blob/3fab8483b8deddc241b1e16b8b049616604b7767/model-context-protocol/sampling/mcp-weather-webmvc-server/src/main/java/org/springframework/ai/mcp/sample/server/WeatherService.java#L59-L126">example</a> demonstrating <code>exchange.loggingNotification(&#8230;&#8203;)</code> and <code>exchange.createMessage(&#8230;&#8203;)</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_resources"><a class="anchor" href="#_resources"></a><a href="https://spec.modelcontextprotocol.io/specification/2024-11-05/server/resources/">Resources</a></h3>
+<div class="paragraph">
+<p>Provides a standardized way for servers to expose resources to clients.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Static and dynamic resource specifications</p>
+</li>
+<li>
+<p>Optional change notifications</p>
+</li>
+<li>
+<p>Support for resource templates</p>
+</li>
+<li>
+<p>Automatic conversion between sync/async resource specifications</p>
+</li>
+<li>
+<p>Automatic resource specification through Spring beans:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public List&lt;McpServerFeatures.SyncResourceSpecification&gt; myResources(...) {
+    var systemInfoResource = McpSchema.Resource.builder(...);
+    var resourceSpecification = new McpServerFeatures.SyncResourceSpecification(systemInfoResource, (exchange, request) -&gt; {
+        try {
+            var systemInfo = Map.of(...);
+            String jsonContent = new JsonMapper().writeValueAsString(systemInfo);
+            return McpSchema.ReadResourceResult.builder(
+                    List.of(McpSchema.TextResourceContents.builder(request.uri(), jsonContent).mimeType("application/json").build()));
+        }
+        catch (Exception e) {
+            throw new RuntimeException("Failed to generate system info", e);
+        }
+    });
+
+    return List.of(resourceSpecification);
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_prompts"><a class="anchor" href="#_prompts"></a><a href="https://spec.modelcontextprotocol.io/specification/2024-11-05/server/prompts/">Prompts</a></h3>
+<div class="paragraph">
+<p>Provides a standardized way for servers to expose prompt templates to clients.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Change notification support</p>
+</li>
+<li>
+<p>Template versioning</p>
+</li>
+<li>
+<p>Automatic conversion between sync/async prompt specifications</p>
+</li>
+<li>
+<p>Automatic prompt specification through Spring beans:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public List&lt;McpServerFeatures.SyncPromptSpecification&gt; myPrompts() {
+    var prompt = McpSchema.Prompt.builder("greeting").description("A friendly greeting prompt")
+        .arguments(List.of(McpSchema.PromptArgument.builder("name").description("The name to greet").required(true).build())).build();
+
+    var promptSpecification = new McpServerFeatures.SyncPromptSpecification(prompt, (exchange, getPromptRequest) -&gt; {
+        String nameArgument = (String) getPromptRequest.arguments().get("name");
+        if (nameArgument == null) { nameArgument = "friend"; }
+        var userMessage = PromptMessage.builder(Role.USER, TextContent.builder("Hello " + nameArgument + "! How can I assist you today?").build()).build();
+        return GetPromptResult.builder(List.of(userMessage)).description("A personalized greeting message").build();
+    });
+
+    return List.of(promptSpecification);
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_completions"><a class="anchor" href="#_completions"></a><a href="https://spec.modelcontextprotocol.io/specification/2024-11-05/server/completions/">Completions</a></h3>
+<div class="paragraph">
+<p>Provides a standardized way for servers to expose completion capabilities to clients.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Support for both sync and async completion specifications</p>
+</li>
+<li>
+<p>Automatic registration through Spring beans:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public List&lt;McpServerFeatures.SyncCompletionSpecification&gt; myCompletions() {
+    var completion = new McpServerFeatures.SyncCompletionSpecification(
+        McpSchema.PromptReference.builder("code-completion").title("Provides code completion suggestions").build(),
+        (exchange, request) -&gt; {
+            // Implementation that returns completion suggestions
+            return new McpSchema.CompleteResult(List.of("python", "pytorch", "pyside"), 10, true);
+        }
+    );
+
+    return List.of(completion);
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_logging"><a class="anchor" href="#_logging"></a><a href="https://modelcontextprotocol.io/specification/2025-03-26/server/utilities/logging/">Logging</a></h3>
+<div class="paragraph">
+<p>Provides a standardized way for servers to send structured log messages to clients.
+From within the tool, resource, prompt or completion call handler use the provided <code>McpSyncServerExchange</code>/<code>McpAsyncServerExchange</code> <code>exchange</code> object to send logging messages:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">(exchange, request) -&gt; {
+        exchange.loggingNotification(LoggingMessageNotification.builder(LoggingLevel.INFO, "This is a test log message")
+            .logger("test-logger")
+            .build());
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>On the MCP client you can register <a href="mcp-client-boot-starter-docs.html#_customization_types" class="xref page">logging consumers</a> to handle these messages:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">mcpClientSpec.loggingConsumer((McpSchema.LoggingMessageNotification log) -&gt; {
+    // Handle log messages
+});</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_progress"><a class="anchor" href="#_progress"></a><a href="https://modelcontextprotocol.io/specification/2025-03-26/basic/utilities/progress">Progress</a></h3>
+<div class="paragraph">
+<p>Provides a standardized way for servers to send progress updates to clients.
+From within the tool, resource, prompt or completion call handler use the provided <code>McpSyncServerExchange</code>/<code>McpAsyncServerExchange</code> <code>exchange</code> object to send progress notifications:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">(exchange, request) -&gt; {
+        exchange.progressNotification(ProgressNotification.builder("test-progress-token", 0.25)
+            .total(1.0)
+            .message("tool call in progress")
+            .build());
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The Mcp Client can receive progress notifications and update its UI accordingly.
+For this it needs to register a progress consumer.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">mcpClientSpec.progressConsumer((McpSchema.ProgressNotification progress) -&gt; {
+    // Handle progress notifications
+});</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_root_list_changes"><a class="anchor" href="#_root_list_changes"></a><a href="https://spec.modelcontextprotocol.io/specification/2024-11-05/client/roots/#root-list-changes">Root List Changes</a></h3>
+<div class="paragraph">
+<p>When roots change, clients that support <code>listChanged</code> send a root change notification.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Support for monitoring root changes</p>
+</li>
+<li>
+<p>Automatic conversion to async consumers for reactive applications</p>
+</li>
+<li>
+<p>Optional registration through Spring beans</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public BiConsumer&lt;McpSyncServerExchange, List&lt;McpSchema.Root&gt;&gt; rootsChangeHandler() {
+    return (exchange, roots) -&gt; {
+        logger.info("Registering root resources: {}", roots);
+    };
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ping"><a class="anchor" href="#_ping"></a><a href="https://modelcontextprotocol.io/specification/2025-03-26/basic/utilities/ping/">Ping</a></h3>
+<div class="paragraph">
+<p>Ping mechanism for the server to verify that its clients are still alive.
+From within the tool, resource, prompt or completion call handler use the provided <code>McpSyncServerExchange</code>/<code>McpAsyncServerExchange</code> <code>exchange</code> object to send ping messages:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">(exchange, request) -&gt; {
+        exchange.ping();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_keep_alive"><a class="anchor" href="#_keep_alive"></a>Keep Alive</h3>
+<div class="paragraph">
+<p>Server can optionally, periodically issue pings to connected clients to verify connection health.</p>
+</div>
+<div class="paragraph">
+<p>By default, keep-alive is disabled.
+To enable keep-alive, set the <code>keep-alive-interval</code> property in your configuration:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      server:
+        keep-alive-interval: 30s</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_usage_examples"><a class="anchor" href="#_usage_examples"></a>Usage Examples</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_standard_stdio_server_configuration"><a class="anchor" href="#_standard_stdio_server_configuration"></a>Standard STDIO Server Configuration</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># Using spring-ai-starter-mcp-server
+spring:
+  ai:
+    mcp:
+      server:
+        name: stdio-mcp-server
+        version: 1.0.0
+        type: SYNC</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_webmvc_server_configuration"><a class="anchor" href="#_webmvc_server_configuration"></a>WebMVC Server Configuration</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># Using spring-ai-starter-mcp-server-webmvc
+spring:
+  ai:
+    mcp:
+      server:
+        name: webmvc-mcp-server
+        version: 1.0.0
+        type: SYNC
+        instructions: "This server provides weather information tools and resources"
+        capabilities:
+          tool: true
+          resource: true
+          prompt: true
+          completion: true
+        # sse properties
+        sse-message-endpoint: /mcp/messages
+        keep-alive-interval: 30s</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_webflux_server_configuration"><a class="anchor" href="#_webflux_server_configuration"></a>WebFlux Server Configuration</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># Using spring-ai-starter-mcp-server-webflux
+spring:
+  ai:
+    mcp:
+      server:
+        name: webflux-mcp-server
+        version: 1.0.0
+        type: ASYNC  # Recommended for reactive applications
+        instructions: "This reactive server provides weather information tools and resources"
+        capabilities:
+          tool: true
+          resource: true
+          prompt: true
+          completion: true
+        # sse properties
+        sse-message-endpoint: /mcp/messages
+        keep-alive-interval: 30s</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_creating_a_spring_boot_application_with_mcp_server"><a class="anchor" href="#_creating_a_spring_boot_application_with_mcp_server"></a>Creating a Spring Boot Application with MCP Server</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Service
+public class WeatherService {
+
+    @Tool(description = "Get weather information by city name")
+    public String getWeather(String cityName) {
+        // Implementation
+    }
+}
+
+@SpringBootApplication
+public class McpServerApplication {
+
+    private static final Logger logger = LoggerFactory.getLogger(McpServerApplication.class);
+
+    public static void main(String[] args) {
+        SpringApplication.run(McpServerApplication.class, args);
+    }
+
+	@Bean
+	public ToolCallbackProvider weatherTools(WeatherService weatherService) {
+		return MethodToolCallbackProvider.builder().toolObjects(weatherService).build();
+	}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The auto-configuration will automatically register the tool callbacks as MCP tools.
+You can have multiple beans producing ToolCallbacks, and the auto-configuration will merge them.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_example_applications"><a class="anchor" href="#_example_applications"></a>Example Applications</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/weather/starter-webflux-server">Weather Server (WebFlux)</a> - Spring AI MCP Server Boot Starter with WebFlux transport</p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/weather/starter-stdio-server">Weather Server (STDIO)</a> - Spring AI MCP Server Boot Starter with STDIO transport</p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/weather/manual-webflux-server">Weather Server Manual Configuration</a> - Spring AI MCP Server Boot Starter that doesn&#8217;t use auto-configuration but uses the Java SDK to configure the server manually</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a></span>
+  <span class="next"><a href="mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP MCP Servers</a></span>
+</nav>
+</article>

@@ -1,0 +1,109 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="index.html">模型</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Spring AI API</h1>
+<div class="sect1">
+<h2 id="_introduction"><a class="anchor" href="#_introduction"></a>简介</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI API 涵盖了广泛的功能。
+每个主要功能都有其专门的章节进行详细介绍。
+为了提供概览，以下是可用的关键功能：</p>
+</div>
+<div class="sect2">
+<h3 id="_ai_model_api"><a class="anchor" href="#_ai_model_api"></a>AI 模型 API</h3>
+<div class="paragraph">
+<p>跨 AI 提供商的可移植 <code>Model API</code>，支持 <code>Chat</code>、<code>Text to Image</code>、<code>Audio Transcription</code>、<code>Text to Speech</code> 和 <code>Embedding</code> 模型。
+支持 <code>synchronous</code> 和 <code>stream</code> API 选项。
+还支持降级访问模型特定功能。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/model-hierarchy.jpg" alt="Model hierarchy" width="900">
+</div>
+</div>
+<div class="paragraph">
+<p>支持来自 OpenAI、Microsoft、Amazon、Google、Amazon Bedrock 等的 AI 模型。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/spring-ai-chat-completions-clients.jpg" alt="spring ai chat completions clients" width="800px">
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_vector_store_api"><a class="anchor" href="#_vector_store_api"></a>Vector Store API</h3>
+<div class="paragraph">
+<p>跨多个提供商的可移植 <code>Vector Store API</code>，包括一个同样可移植的新型 <code>SQL-like metadata filter API</code>。支持多种向量数据库。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tool_calling_api"><a class="anchor" href="#_tool_calling_api"></a>Tool Calling API</h3>
+<div class="paragraph">
+<p>Spring AI 使 AI 模型可以轻松调用您的服务，无论是作为 <code>@Tool</code> 注解的方法还是 POJO <code>java.util.Function</code> 对象。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/tools/tool-calling-01.jpg" alt="The main sequence of actions for tool calling" width="500">
+</div>
+</div>
+<div class="paragraph">
+<p>请查看 Spring AI <a href="tools.html" class="xref page">Tool Calling</a> 文档。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_chatclient_api"><a class="anchor" href="#_chatclient_api"></a>ChatClient API</h3>
+<div class="paragraph">
+<p><a href="chatclient.html" class="xref page">ChatClient API</a> 提供了一个流畅的 API 用于与 AI 模型通信，对 Spring 开发者来说是惯用的，类似于 <code>WebClient</code> 或 <code>RestClient</code>。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_advisors_api"><a class="anchor" href="#_advisors_api"></a>Advisors API</h3>
+<div class="paragraph">
+<p><a href="advisors.html" class="xref page">Advisors API</a> 封装了常见的生成式 AI 模式，转换发送到语言模型（LLM）和从语言模型接收的数据，并在各种模型和用例（例如，memory、tool-calling、RAG）之间提供可移植性。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcp_model_context_protocol"><a class="anchor" href="#_mcp_model_context_protocol"></a>MCP（Model Context Protocol）</h3>
+<div class="paragraph">
+<p><a href="mcp/mcp-overview.html" class="xref page">MCP（Model Context Protocol）</a> - 无缝集成，用于构建消费 MCP 服务器或将基于 Spring 的服务暴露给 AI 生态系统的 AI 应用程序。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h3>
+<div class="paragraph">
+<p>Spring Boot 自动配置和 AI 模型及 Vector Store 的 Starter。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_etl_data_engineering"><a class="anchor" href="#_etl_data_engineering"></a>ETL 数据工程</h3>
+<div class="paragraph">
+<p>用于数据工程的 ETL 框架。这提供了将数据加载到向量数据库的基础，帮助实现检索增强生成（Retrieval Augmented Generation）模式，使您能够将数据提供给 AI 模型并纳入其响应中。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/etl-pipeline.jpg" alt="etl pipeline">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_feedback_and_contributions"><a class="anchor" href="#_feedback_and_contributions"></a>反馈与贡献</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>项目的 <a href="https://github.com/spring-projects/spring-ai/discussions">GitHub discussions</a> 是发送反馈的好地方。</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="multimodality.html">多模态</a></span>
+  <span class="next"><a href="chatmodel.html">Chat 模型</a></span>
+</nav>
+</article>

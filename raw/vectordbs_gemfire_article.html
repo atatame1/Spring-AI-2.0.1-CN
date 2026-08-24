@@ -1,0 +1,411 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../vectordbs.html">Vector Databases</a></li>
+      <li><a href="gemfire.html">GemFire</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">GemFire Vector Store</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section walks you through setting up the <code>GemFireVectorStore</code> to store document embeddings and perform similarity searches.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://tanzu.vmware.com/gemfire">GemFire</a> is a distributed, in-memory, key-value store performing read and write operations at blazingly fast speeds. It offers highly available parallel message queues, continuous availability, and an event-driven architecture you can scale dynamically without downtime. As your data size requirements increase to support high-performance, real-time apps, GemFire can easily scale linearly.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://docs.vmware.com/en/VMware-GemFire-VectorDB/1.0/gemfire-vectordb/overview.html">GemFire VectorDB</a> extends GemFire&#8217;s capabilities, serving as a versatile vector database that efficiently stores, retrieves, and performs vector similarity searches.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>A GemFire cluster with the GemFire VectorDB extension enabled</p>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://docs.vmware.com/en/VMware-GemFire-VectorDB/1.0/gemfire-vectordb/install.html">Install GemFire VectorDB extension</a></p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>An <code>EmbeddingModel</code> bean to compute the document embeddings. Refer to the <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> section for more information.
+An option that runs locally on your machine is <a href="../embeddings/onnx.html" class="xref page">ONNX</a> and the all-MiniLM-L6-v2 Sentence Transformers.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Add the GemFire VectorStore Spring Boot starter to you project&#8217;s Maven build file <code>pom.xml</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-gemfire&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> file</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-gemfire'
+}</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration properties</h3>
+<div class="paragraph">
+<p>You can use the following properties in your Spring Boot configuration to further configure the <code>GemFireVectorStore</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.gemfire.host</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">localhost</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.gemfire.port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8080</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.gemfire.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.gemfire.index-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring-ai-gemfire-store</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.gemfire.beam-width</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">100</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.gemfire.max-connections</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">16</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.gemfire.vector-similarity-function</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">COSINE</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.gemfire.fields</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">[]</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.gemfire.buckets</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.gemfire.username</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">null</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.gemfire.password</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">null</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.gemfire.token</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">null</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To use just the <code>GemFireVectorStore</code>, without Spring Boot&#8217;s Auto-configuration add the following dependency to your project’s Maven <code>pom.xml</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-gemfire-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For Gradle users, add the following to your <code>build.gradle</code> file under the dependencies block to use just the <code>GemFireVectorStore</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>dependencies {
+    implementation 'org.springframework.ai:spring-ai-gemfire-store'
+}</pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_usage"><a class="anchor" href="#_usage"></a>Usage</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Here is a sample that creates an instance of the <code>GemfireVectorStore</code> instead of using AutoConfiguration</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public GemFireVectorStore vectorStore(EmbeddingModel embeddingModel) {
+    return GemFireVectorStore.builder(embeddingModel)
+        .host("localhost")
+        .port(7071)
+        .username("my-user-name")
+        .password("my-password")
+        .indexName("my-vector-index")
+        .fields(new String[] {"country", "year", "activationDate"}) // Optional: fields for metadata filtering
+        .initializeSchema(true)
+        .build();
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The default configuration connects to a GemFire cluster at <code>localhost:8080</code></p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>In your application, create a few documents:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; documents = List.of(
+   new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("country", "UK", "year", 2020)),
+   new Document("The World is Big and Salvation Lurks Around the Corner", Map.of()),
+   new Document("You walk forward facing the past and you turn back toward the future.", Map.of("country", "NL", "year", 2023)));</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Add the documents to the vector store:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.add(documents);</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>And to retrieve documents using similarity search:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; results = vectorStore.similaritySearch(
+   SearchRequest.builder().query("Spring").topK(5).build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You should retrieve the document containing the text "Spring AI rocks!!".</p>
+</div>
+<div class="paragraph">
+<p>You can also limit the number of results using a similarity threshold:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; results = vectorStore.similaritySearch(
+   SearchRequest.builder().query("Spring").topK(5)
+      .similarityThreshold(0.5d).build());</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>Metadata Filtering</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can leverage the generic, portable <a href="../vectordbs.html#metadata-filters" class="xref page">metadata filters</a> with GemFire VectorStore as well.</p>
+</div>
+<div class="paragraph">
+<p>For example, you can use either the text expression language:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(SearchRequest.builder()
+        .query("The World")
+        .topK(5)
+        .similarityThreshold(0.7)
+        .filterExpression("country == 'BG' &amp;&amp; year &gt;= 2020").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or programmatically using the <code>Filter.Expression</code> DSL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+        .query("The World")
+        .topK(5)
+        .similarityThreshold(0.7)
+        .filterExpression(b.and(
+                b.eq("country", "BG"),
+                b.gte("year", 2020)).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Those (portable) filter expressions get automatically converted into the proprietary GemFire VectorDB query format.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>For example, this portable filter expression:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">country == 'BG' &amp;&amp; year &gt;= 2020</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>is converted into the proprietary GemFire VectorDB filter format:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>country:BG AND year:[2020 TO *]</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The GemFire VectorStore supports a wide range of filter operations:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Equality</strong>: <code>country == 'BG'</code> → <code>country:BG</code></p>
+</li>
+<li>
+<p><strong>Inequality</strong>: <code>city != 'Sofia'</code> → <code>city: NOT Sofia</code></p>
+</li>
+<li>
+<p><strong>Greater Than</strong>: <code>year &gt; 2020</code> → <code>year:{2020 TO *]</code></p>
+</li>
+<li>
+<p><strong>Greater Than or Equal</strong>: <code>year &gt;= 2020</code> → <code>year:[2020 TO *]</code></p>
+</li>
+<li>
+<p><strong>Less Than</strong>: <code>year &lt; 2025</code> → <code>year:[* TO 2025}</code></p>
+</li>
+<li>
+<p><strong>Less Than or Equal</strong>: <code>year &#8656; 2025</code> → <code>year:[* TO 2025]</code></p>
+</li>
+<li>
+<p><strong>IN</strong>: <code>country in ['BG', 'NL']</code> → <code>country:(BG OR NL)</code></p>
+</li>
+<li>
+<p><strong>NOT IN</strong>: <code>country nin ['BG', 'NL']</code> → <code>NOT country:(BG OR NL)</code></p>
+</li>
+<li>
+<p><strong>AND/OR</strong>: Logical operators for combining conditions</p>
+</li>
+<li>
+<p><strong>Grouping</strong>: Use parentheses for complex expressions</p>
+</li>
+<li>
+<p><strong>Date Filtering</strong>: Date values in ISO 8601 format (e.g., <code>2024-01-07T14:29:12Z</code>)</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>To use metadata filtering with GemFire VectorStore, you must specify the metadata fields that can be filtered when creating the vector store. This is done using the <code>fields</code> parameter in the builder:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">GemFireVectorStore.builder(embeddingModel)
+    .fields(new String[] {"country", "year", "activationDate"})
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Or via configuration properties:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.vectorstore.gemfire.fields=country,year,activationDate</code></pre>
+</div>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="elasticsearch.html">Elasticsearch</a></span>
+  <span class="next"><a href="mariadb.html">MariaDB Vector Store</a></span>
+</nav>
+</article>

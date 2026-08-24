@@ -1,0 +1,574 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="../tools.html">Tool Calling</a></li>
+      <li><a href="tool-calling-advisor.html">ToolCallingAdvisor</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">ToolCallingAdvisor</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ToolCallingAdvisor</code> 是 Spring AI 2.0 中拥有工具执行生命周期的递归 Advisor。它由 <code>DefaultChatClient</code> 自动注册，并驱动请求/响应循环，直到模型生成的响应中不再包含工具调用为止。</p>
+</div>
+<div class="paragraph">
+<p>本页面是 Builder API、配置选项、钩子方法和扩展模式的参考文档。有关循环的概念概述，请参阅 <a href="../tools.html#the-tool-calling-loop" class="xref page">Tool Calling 循环</a>。有关更广泛的递归 Advisor 模式，请参阅 <a href="../advisors-recursive.html" class="xref page">递归 Advisor</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="overview"><a class="anchor" href="#overview"></a>概述</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ToolCallingAdvisor</code> 实现了 <code>CallAdvisor</code> 和 <code>StreamAdvisor</code>，以及 <code>ToolAdvisor</code> 标记接口。<code>DefaultChatClient</code> 使用该标记接口来确保在任何给定的 Advisor 链中恰好存在一个 Tool Advisor——参见 <a href="#single-tooladvisor-invariant">单 ToolAdvisor 不变量</a>。</p>
+</div>
+<div class="paragraph">
+<p>默认的 <code>ToolCallingAdvisor.DEFAULT_ORDER</code> 为 <code>Ordered.HIGHEST_PRECEDENCE + 300</code>。这高于默认的 <code>MessageChatMemoryAdvisor</code> 顺序（<code>HIGHEST_PRECEDENCE + 200</code>），因此默认情况下 Memory Advisor 位于工具循环的<strong>外部</strong>。参见 <a href="../tools.html#memory-and-the-tool-loop" class="xref page">内存与工具循环</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="builder"><a class="anchor" href="#builder"></a>Builder</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>通过 <code>ToolCallingAdvisor.builder()</code> 构造一个 <code>ToolCallingAdvisor</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var toolCallingAdvisor = ToolCallingAdvisor.builder()
+    .toolCallingManager(toolCallingManager)
+    .advisorOrder(BaseAdvisor.HIGHEST_PRECEDENCE + 300)
+    .build();
+
+var chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(toolCallingAdvisor)
+    .build();</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+大多数应用程序不需要直接构造 <code>ToolCallingAdvisor</code>——<code>DefaultChatClient</code> 会以合理的默认值自动注册一个。仅当需要非默认设置或要替换为自定义子类时才需要手动构造。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="builder-options"><a class="anchor" href="#builder-options"></a>Builder 选项</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 66.6666%;">
+<col style="width: 16.6668%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">选项</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>toolCallingManager(ToolCallingManager)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于执行工具调用的 <code>ToolCallingManager</code> 实例。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">自动构建的实例</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>toolExecutionEligibilityChecker(ToolExecutionEligibilityChecker)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">判断模型响应是否应触发另一次工具调用迭代的谓词。默认检查 <code>chatResponse.hasToolCalls()</code>。可覆盖以应用特定于提供商的停止原因逻辑（例如，除工具调用存在性外还检查 finish-reason 字段）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>chatResponse &#8594; chatResponse != null &amp;&amp; chatResponse.hasToolCalls()</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>advisorOrder(int)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Advisor 在链中被应用的顺序。必须介于 <code>BaseAdvisor.HIGHEST_PRECEDENCE</code> 和 <code>BaseAdvisor.LOWEST_PRECEDENCE</code> 之间。决定哪些其他 Advisor 在循环内部与外部运行。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>HIGHEST_PRECEDENCE + 300</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>conversationHistoryEnabled(boolean)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Advisor 是否在迭代之间内部维护对话历史。当为 <code>true</code>（默认值）时，循环内的每次 LLM 调用都会接收到先前工具调用和响应的完整历史，由 Advisor 自身管理。当为 <code>false</code> 时，Advisor 仅转发最新消息——当循环内的 <code>MemoryAdvisor</code> 接管历史管理时非常有用。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>disableInternalConversationHistory()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>conversationHistoryEnabled(false)</code> 的快捷方式。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="checker"><a class="anchor" href="#checker"></a><code>ToolExecutionEligibilityChecker</code></h3>
+<div class="paragraph">
+<p><code>ToolExecutionEligibilityChecker</code> 是一个函数式接口：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@FunctionalInterface
+public interface ToolExecutionEligibilityChecker {
+    boolean isToolCallResponse(@Nullable ChatResponse chatResponse);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>默认的检查器在响应携带工具调用时触发下一次迭代。可覆盖以实现特定于提供商的行为：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ToolExecutionEligibilityChecker strictChecker = response -&gt;
+    response != null
+        &amp;&amp; response.hasToolCalls()
+        &amp;&amp; "tool_calls".equals(response.getMetadata().getFinishReason());
+
+var advisor = ToolCallingAdvisor.builder()
+    .toolExecutionEligibilityChecker(strictChecker)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="conversation-history"><a class="anchor" href="#conversation-history"></a>对话历史行为</h3>
+<div class="paragraph">
+<p>默认情况下，<code>ToolCallingAdvisor</code> 在其循环内部保留完整的对话历史（用户消息、模型响应、工具调用请求、工具响应）。每次后续迭代都会向模型发送完整的历史记录。</p>
+</div>
+<div class="paragraph">
+<p>当 Memory 位于循环<strong>外部</strong>时，这是正确的行为，因为外部 Memory Advisor 只能看到最终的用户/助手交互——每次迭代的历史记录是 <code>ToolCallingAdvisor</code> 的私有关注点。</p>
+</div>
+<div class="paragraph">
+<p>在以下情况下设置 <code>disableInternalConversationHistory()</code>：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>当您将 <code>MemoryAdvisor</code> 放置在循环<strong>内部</strong>时（它将自行管理每次迭代的历史记录）。</p>
+</li>
+<li>
+<p>当您自行驱动循环并且只希望转发最新消息时。</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var toolCallingAdvisor = ToolCallingAdvisor.builder()
+    .disableInternalConversationHistory()  // memory advisor inside the loop handles history
+    .advisorOrder(BaseAdvisor.HIGHEST_PRECEDENCE + 300)
+    .build();
+
+var chatMemoryAdvisor = MessageChatMemoryAdvisor.builder(chatMemory)
+    .order(BaseAdvisor.HIGHEST_PRECEDENCE + 400)  // inside the loop
+    .build();
+
+var chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(chatMemoryAdvisor, toolCallingAdvisor)
+    .build();</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+对于自动注册的 <code>ToolCallingAdvisor</code>，<code>DefaultChatClient</code> 会检测放置在循环内部的任何 <code>MemoryAdvisor</code> 并自动禁用内部历史记录——您无需自行调用 <code>disableInternalConversationHistory()</code>。手动调用仅在直接构造 <code>ToolCallingAdvisor</code> 时才需要。参见 <a href="../tools.html#inside-the-loop" class="xref page">内存：循环内部</a>。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="hooks"><a class="anchor" href="#hooks"></a>钩子方法</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ToolCallingAdvisor</code> 在循环中定义良好的节点处暴露受保护的钩子方法。子类可以覆盖这些钩子来自定义行为，而无需重新实现循环本身。</p>
+</div>
+<div class="paragraph">
+<p>有两组并行的钩子——一组用于调用（阻塞）路径，一组用于流式（响应式）路径。自定义子类应覆盖相关的钩子对以处理两种模式。</p>
+</div>
+<div class="sect2">
+<h3 id="call-hooks"><a class="anchor" href="#call-hooks"></a>调用路径钩子</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">protected ChatClientRequest doInitializeLoop(
+        ChatClientRequest chatClientRequest, CallAdvisorChain callAdvisorChain);
+
+protected ChatClientRequest doBeforeCall(
+        ChatClientRequest chatClientRequest, CallAdvisorChain callAdvisorChain);
+
+protected ChatClientResponse doAfterCall(
+        ChatClientResponse chatClientResponse, CallAdvisorChain callAdvisorChain);
+
+protected ChatClientResponse doFinalizeLoop(
+        ChatClientResponse chatClientResponse, CallAdvisorChain callAdvisorChain);
+
+protected List&lt;Message&gt; doGetNextInstructionsForToolCall(
+        ChatClientRequest chatClientRequest,
+        ChatClientResponse chatClientResponse,
+        ToolExecutionResult toolExecutionResult);</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">钩子</th>
+<th class="tableblock halign-left valign-top">触发时机及用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>doInitializeLoop</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在第一次迭代之前执行一次。用于设置会话范围的状态（索引、缓存、增强提示）。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>doBeforeCall</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在每次迭代之前执行。用于注入或移除工具、修改选项或添加每次迭代的上下文。返回的请求即为发送给模型的请求。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>doAfterCall</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在每次迭代的模型响应之后执行。用于记录每次迭代的观察结果，或在循环决定是否继续之前转换响应。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>doFinalizeLoop</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在循环结束后执行一次。用于发出聚合指标、清理会话状态或附加最终转换。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>doGetNextInstructionsForToolCall</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">决定下一次迭代发送给模型的消息。默认行为取决于 <code>conversationHistoryEnabled</code>：当为 <code>true</code> 时，返回完整的对话历史；当为 <code>false</code> 时，仅返回系统消息和最新的工具响应。这仅影响转发给链其余部分的内容——<a href="../tools.html#tool-call-limits" class="xref page">工具调用限制</a>始终针对当前轮次的完整历史进行评估，与此设置无关。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="stream-hooks"><a class="anchor" href="#stream-hooks"></a>流式路径钩子</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">protected ChatClientRequest doInitializeLoopStream(
+        ChatClientRequest chatClientRequest, StreamAdvisorChain streamAdvisorChain);
+
+protected ChatClientRequest doBeforeStream(
+        ChatClientRequest chatClientRequest, StreamAdvisorChain streamAdvisorChain);
+
+protected ChatClientResponse doAfterStream(
+        ChatClientResponse chatClientResponse, StreamAdvisorChain streamAdvisorChain);
+
+protected Flux&lt;ChatClientResponse&gt; doFinalizeLoopStream(
+        Flux&lt;ChatClientResponse&gt; chatClientResponseFlux, StreamAdvisorChain streamAdvisorChain);
+
+protected List&lt;Message&gt; doGetNextInstructionsForToolCallStream(
+        ChatClientRequest chatClientRequest,
+        ChatClientResponse chatClientResponse,
+        ToolExecutionResult toolExecutionResult);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>流式变体与调用变体遵循相同的语义。<code>doAfterStream</code> 操作的是迭代中所有 chunk 聚合后的响应；<code>doFinalizeLoopStream</code> 可以转换整个输出 <code>Flux</code>。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="subclass-example"><a class="anchor" href="#subclass-example"></a>子类示例</h3>
+<div class="paragraph">
+<p><code>ToolSearchToolCallingAdvisor</code> 是 <code>ToolCallingAdvisor</code> 子类的具体示例。它覆盖了 <code>doInitializeLoop</code> 和 <code>doInitializeLoopStream</code> 以在会话开始时索引工具集并增强系统消息，以及覆盖 <code>doBeforeCall</code> 和 <code>doBeforeStream</code> 以在每次迭代中仅注入到目前为止发现的工具。循环的其余部分从基类继承。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class MyAuditingToolCallingAdvisor extends ToolCallingAdvisor {
+
+    private final AuditService audit;
+
+    @Override
+    protected ChatClientResponse doAfterCall(
+            ChatClientResponse response, CallAdvisorChain chain) {
+        var toolCalls = response.chatResponse().getResult().getOutput().getToolCalls();
+        for (var call : toolCalls) {
+            audit.recordIntent(call.name(), call.arguments());
+        }
+        return response;
+    }
+
+    public static Builder&lt;?&gt; builder() {
+        return new Builder&lt;&gt;();
+    }
+
+    public static class Builder&lt;T extends Builder&lt;T&gt;&gt; extends ToolCallingAdvisor.Builder&lt;T&gt; {
+
+        private AuditService audit;
+
+        public T audit(AuditService audit) {
+            this.audit = audit;
+            return self();
+        }
+
+        @Override
+        public MyAuditingToolCallingAdvisor build() {
+            // Use the inherited fields from ToolCallingAdvisor.Builder via the protected getters.
+            return new MyAuditingToolCallingAdvisor(
+                getToolCallingManager(),
+                getToolExecutionEligibilityChecker(),
+                getAdvisorOrder(),
+                isConversationHistoryEnabled(),
+                audit);
+        }
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>自引用泛型模式（<code>Builder&lt;T extends Builder&lt;T&gt;&gt;</code>）允许子类 Builder 在链式调用继承的 setter 时不会丢失子类类型。如果您需要支持 <code>DefaultChatClient</code> 用于每次调用调整的复制语义，请覆盖 <code>newCopy()</code> 和 <code>copy()</code>。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="single-tooladvisor-invariant"><a class="anchor" href="#single-tooladvisor-invariant"></a>单 <code>ToolAdvisor</code> 不变量</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ToolAdvisor</code> 是一个标记接口。<code>DefaultChatClient</code> 使用它来确保在任何给定的 Advisor 链中恰好存在一个 Tool Advisor。该不变量可以防止堆叠两个 Tool Calling Advisor 导致的微妙的重复执行 bug。</p>
+</div>
+<div class="paragraph">
+<p>实际效果：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>自动注册的 <code>ToolCallingAdvisor</code> 计为那一个。</p>
+</li>
+<li>
+<p>如果您注册了第二个实现了 <code>ToolAdvisor</code> 的 Advisor（例如自定义子类），<code>DefaultChatClient</code> 会跳过默认注册并使用您的——不变量得以保持。</p>
+</li>
+<li>
+<p>如果您同时注册了两个自定义的实现了 <code>ToolAdvisor</code> 的 Advisor，链构造将快速失败并给出清晰的错误信息。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>要在 Spring Boot 应用程序中替换默认值，请通过自动配置注册您的子类——参见 <a href="../tools.html#custom-tool-advisor-autoconfig" class="xref page">自定义 ToolAdvisor：自动配置集成</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="user-controlled-streaming"><a class="anchor" href="#user-controlled-streaming"></a>用户控制的流式处理</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="../tools.html#user-controlled-tool-execution" class="xref page">用户控制的工具执行</a>涵盖了阻塞变体；本节涵盖流式处理。</p>
+</div>
+<div class="paragraph">
+<p>当使用 <code>.stream()</code> 手动驱动循环时，每次迭代都会产生一个 chunk <code>Flux</code>。您可以使用 <code>ChatClientMessageAggregator</code> 聚合 chunk 以进行工具调用检测，同时仍将原始流转发给下游订阅者（例如 SSE 端点）：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatClient chatClient = ...
+ToolCallingManager toolCallingManager = ToolCallingManager.builder().build();
+
+ToolCallback[] tools = ToolCallbacks.from(new WeatherTools());
+ChatOptions chatOptions = ToolCallingChatOptions.builder().toolCallbacks(tools).build();
+
+String question = "What is the weather in Amsterdam and Paris?";
+Prompt prompt = new Prompt(List.of(new UserMessage(question)), chatOptions);
+
+AtomicReference&lt;ChatClientResponse&gt; ref = new AtomicReference&lt;&gt;();
+
+new ChatClientMessageAggregator().aggregateChatClientResponse(
+    chatClient.prompt()
+        .messages(prompt.getInstructions())
+        .options(chatOptions)
+        .advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false))
+        .stream()
+        .chatClientResponse()
+        .doOnNext(chunk -&gt; forwardToSse(chunk)),  // side-channel emission
+    ref::set
+).blockLast();
+
+ChatClientResponse response = ref.get();
+
+while (response.chatResponse() != null &amp;&amp; response.chatResponse().hasToolCalls()) {
+    ToolExecutionResult result = toolCallingManager.executeToolCalls(prompt, response.chatResponse());
+    prompt = new Prompt(result.conversationHistory(), chatOptions);
+
+    AtomicReference&lt;ChatClientResponse&gt; nextRef = new AtomicReference&lt;&gt;();
+    new ChatClientMessageAggregator().aggregateChatClientResponse(
+        chatClient.prompt()
+            .messages(result.conversationHistory())
+            .options(chatOptions)
+            .advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false))
+            .stream()
+            .chatClientResponse()
+            .doOnNext(chunk -&gt; forwardToSse(chunk)),
+        nextRef::set
+    ).blockLast();
+
+    response = nextRef.get();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这种模式比较冗长。在大多数情况下，您应该优先选择 <a href="#observing-the-tool-calling-loop">在循环内部放置自定义 Advisor</a>——您可以保留框架的循环，只拦截 chunk 流。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="observing-the-tool-calling-loop"><a class="anchor" href="#observing-the-tool-calling-loop"></a>观察 Tool Calling 循环</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>对于大多数观察用例——将中间进度流式传输到 UI、将工具调用事件转发到审计日志、记录每次迭代的指标——无需禁用自动注册或自行驱动循环。只需将您的自定义 Advisor 放置在循环<strong>内部</strong>，使其顺序大于 <code>ToolCallingAdvisor.DEFAULT_ORDER</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class ToolCallObservingAdvisor implements CallAdvisor, StreamAdvisor {
+
+    private final Consumer&lt;ChatClientResponse&gt; observer;
+
+    @Override
+    public int getOrder() {
+        return Ordered.HIGHEST_PRECEDENCE + 400;  // inside ToolCallingAdvisor (order 300)
+    }
+
+    @Override
+    public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
+        // Each iteration's request includes ToolResponseMessages from prior iterations
+        request.prompt().getInstructions().forEach(msg -&gt; log.debug("Message: {}", msg));
+        ChatClientResponse response = chain.nextCall(request);
+        observer.accept(response);
+        return response;
+    }
+
+    @Override
+    public Flux&lt;ChatClientResponse&gt; adviseStream(ChatClientRequest request, StreamAdvisorChain chain) {
+        // Observe every chunk including tool-call request chunks
+        return chain.nextStream(request).doOnNext(observer);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>将观察 Advisor 与自动注册的 <code>ToolCallingAdvisor</code> 一起注册：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(new ToolCallObservingAdvisor(chunk -&gt; forwardToSse(chunk)))
+    .build();
+
+String response = chatClient.prompt()
+    .user("What is the weather in Amsterdam and Paris?")
+    .tools(new WeatherTools())
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>ToolCallObservingAdvisor</code> 在每次迭代中运行；主调用者仍然只收到最终答案，因为 <code>ToolCallingAdvisor</code> 会从其返回的流中过滤掉工具调用 chunk。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="return-direct"><a class="anchor" href="#return-direct"></a>直接返回</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>当工具的 <code>ToolMetadata</code> 设置了 <code>returnDirect = true</code> 时，<code>ToolCallingAdvisor</code> 会：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>照常执行工具调用。</p>
+</li>
+<li>
+<p>检测 <code>ToolExecutionResult</code> 中的 <code>returnDirect</code> 标志。</p>
+</li>
+<li>
+<p>跳出循环。</p>
+</li>
+<li>
+<p>将工具执行结果直接返回给调用者作为 <code>ChatResponse</code>，其生成内容为工具的输出。</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>模型永远不会看到工具结果——跳过了往返过程。当工具的输出是最终答案（例如 RAG 检索）或当工具应终止代理的推理循环时，这非常有用。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+如果模型在单次迭代中请求了多个工具调用，只有当<strong>所有</strong>被调用的工具都设置了 <code>returnDirect = true</code> 时，<code>returnDirect</code> 才会被尊重。否则，结果会被发送回模型，循环继续。参见 <a href="../tools.html#return-direct" class="xref page">直接返回</a> 了解如何在工具定义上声明该标志。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="opting-out"><a class="anchor" href="#opting-out"></a>退出自动注册</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>要全局禁用 <code>ToolCallingAdvisor</code> 自动注册（针对自动配置的 <code>ChatClient</code> 的每次调用）：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.chat.client.tool-calling.enabled=false</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>要仅对单次调用禁用它：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">chatClient.prompt("What day is tomorrow?")
+    .tools(new DateTimeTools())
+    .advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false))
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>关闭自动注册后，通过 <code>.tools(&#8230;&#8203;)</code> 传递的工具会发送给模型，但响应中的工具调用<strong>不会</strong>自动执行。此时您处于 <a href="../tools.html#user-controlled-tool-execution" class="xref page">用户控制模式</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="see-also"><a class="anchor" href="#see-also"></a>另请参阅</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="../tools.html#the-tool-calling-loop" class="xref page">Tool Calling：Tool Calling 循环</a>——概念概述</p>
+</li>
+<li>
+<p><a href="../tools.html#memory-and-the-tool-loop" class="xref page">Tool Calling：内存与工具循环</a>——内部/外部排序</p>
+</li>
+<li>
+<p><a href="../tools.html#extending-the-loop" class="xref page">Tool Calling：扩展循环</a>——自定义子类的自动配置扩展点</p>
+</li>
+<li>
+<p><a href="tool-search-tool.html" class="xref page">Tool Search Tool</a>——<code>ToolSearchToolCallingAdvisor</code>，实现渐进式工具披露的具体子类</p>
+</li>
+<li>
+<p><a href="../advisors-recursive.html" class="xref page">递归 Advisor</a>——底层递归 Advisor 模式</p>
+</li>
+<li>
+<p><a href="../advisors.html" class="xref page">Advisor</a>——更广泛的 Advisor 系统</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../tools.html">Tool Calling</a></span>
+  <span class="next"><a href="tool-search-tool.html">Tool Search Tool</a></span>
+</nav>
+</article>

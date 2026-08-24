@@ -1,0 +1,415 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="../vectordbs.html">向量数据库</a></li>
+      <li><a href="mongodb.html">MongoDB Atlas</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">MongoDB Atlas</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>本节将引导您完成将 MongoDB Atlas 设置为与 Spring AI 一起使用的向量存储。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_what_is_mongodb_atlas"><a class="anchor" href="#_what_is_mongodb_atlas"></a>什么是 MongoDB Atlas？</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://www.mongodb.com/products/platform/atlas-database">MongoDB Atlas</a> 是 MongoDB 提供的全托管云数据库服务，可在 AWS、Azure 和 GCP 上使用。
+Atlas 支持对您的 MongoDB 文档数据进行原生向量搜索和全文搜索。</p>
+</div>
+<div class="paragraph">
+<p><a href="https://www.mongodb.com/products/platform/atlas-vector-search">MongoDB Atlas 向量搜索</a> 允许您将嵌入向量存储在 MongoDB 文档中，创建向量搜索索引，并使用近似最近邻算法（可导航小世界层次结构）执行 KNN 搜索。
+您可以在 MongoDB 聚合阶段中使用 <code>$vectorSearch</code> 聚合运算符对向量嵌入执行搜索。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前提条件</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>运行 MongoDB 6.0.11、7.0.2 或更高版本的 Atlas 集群。要开始使用 MongoDB Atlas，您可以按照<a href="https://www.mongodb.com/docs/atlas/getting-started/">此处</a>的说明操作。请确保您的 IP 地址已包含在 Atlas 项目的<a href="https://www.mongodb.com/docs/atlas/security/ip-access-list/#std-label-access-list">访问列表</a>中。</p>
+</li>
+<li>
+<p>已启用向量搜索的 MongoDB Atlas 实例</p>
+</li>
+<li>
+<p>已配置向量搜索索引的集合</p>
+</li>
+<li>
+<p>包含 id（字符串）、content（字符串）、metadata（文档）和 embedding（向量）字段的集合模式</p>
+</li>
+<li>
+<p>索引和集合操作的适当访问权限</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 的自动配置和 starter 模块的构件名称发生了重大变更。
+请参阅<a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a>了解更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 MongoDB Atlas 向量存储提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-mongodb-atlas&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到 Gradle <code>build.gradle</code> 构建文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-mongodb-atlas'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>部分，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#artifact-repositories" class="xref page">构件仓库</a>部分，将 Maven 中央仓库和/或快照仓库添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>向量存储实现可以为您初始化所需的模式，但您必须在 <code>application.properties</code> 文件中设置 <code>spring.ai.vectorstore.mongodb.initialize-schema=true</code> 来选择启用。
+或者，您可以选择退出初始化，并使用 MongoDB Atlas UI、Atlas 管理 API 或 Atlas CLI 手动创建索引，如果索引需要高级映射或额外配置，这会很有用。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+这是一个破坏性变更！在早期版本的 Spring AI 中，此模式初始化默认执行。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>请查看<a href="#mongodbvector-properties">配置参数</a>列表，了解默认值和配置选项。</p>
+</div>
+<div class="paragraph">
+<p>此外，您还需要一个已配置的 <code>EmbeddingModel</code> Bean。请参阅<a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a>部分了解更多信息。</p>
+</div>
+<div class="paragraph">
+<p>现在您可以在应用程序中将 <code>MongoDBAtlasVectorStore</code> 自动装配为向量存储：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired VectorStore vectorStore;
+
+// ...
+
+List&lt;Document&gt; documents = List.of(
+    new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
+    new Document("The World is Big and Salvation Lurks Around the Corner"),
+    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
+
+// Add the documents to MongoDB Atlas
+vectorStore.add(documents);
+
+// Retrieve documents similar to a query
+List&lt;Document&gt; results = vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="mongodbvector-properties"><a class="anchor" href="#mongodbvector-properties"></a>配置参数</h3>
+<div class="paragraph">
+<p>要连接到 MongoDB Atlas 并使用 <code>MongoDBAtlasVectorStore</code>，您需要提供实例的访问详细信息。
+可以通过 Spring Boot 的 <code>application.yml</code> 提供简单配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  data:
+    mongodb:
+      uri: &lt;mongodb atlas connection string&gt;
+      database: &lt;database name&gt;
+  ai:
+    vectorstore:
+      mongodb:
+        initialize-schema: true
+        collection-name: custom_vector_store
+        index-name: custom_vector_index
+        path-name: custom_embedding
+        metadata-fields-to-filter: author,year</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>以 <code>spring.ai.vectorstore.mongodb.*</code> 开头的属性用于配置 <code>MongoDBAtlasVectorStore</code>：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.mongodb.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否初始化所需的模式</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.mongodb.collection-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">存储向量的集合名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>vector_store</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.mongodb.index-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">向量搜索索引的名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>vector_index</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.mongodb.path-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">向量存储的路径</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>embedding</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.mongodb.metadata-fields-to-filter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可用于过滤的元数据字段的逗号分隔列表</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">空列表</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>除了使用 Spring Boot 自动配置外，您还可以手动配置 MongoDB Atlas 向量存储。为此，您需要将 <code>spring-ai-mongodb-atlas-store</code> 添加到项目中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-mongodb-atlas-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到 Gradle <code>build.gradle</code> 构建文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-mongodb-atlas-store'
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>创建一个 <code>MongoTemplate</code> Bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public MongoTemplate mongoTemplate() {
+    return new MongoTemplate(MongoClients.create("&lt;mongodb atlas connection string&gt;"), "&lt;database name&gt;");
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后使用构建器模式创建 <code>MongoDBAtlasVectorStore</code> Bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(MongoTemplate mongoTemplate, EmbeddingModel embeddingModel) {
+    return MongoDBAtlasVectorStore.builder(mongoTemplate, embeddingModel)
+        .collectionName("custom_vector_store")           // Optional: defaults to "vector_store"
+        .vectorIndexName("custom_vector_index")          // Optional: defaults to "vector_index"
+        .pathName("custom_embedding")                    // Optional: defaults to "embedding"
+        .numCandidates(500)                             // Optional: defaults to 200
+        .metadataFieldsToFilter(List.of("author", "year")) // Optional: defaults to empty list
+        .initializeSchema(true)                         // Optional: defaults to false
+        .batchingStrategy(new TokenCountBatchingStrategy()) // Optional: defaults to TokenCountBatchingStrategy
+        .build();
+}
+
+// This can be any EmbeddingModel implementation
+@Bean
+public EmbeddingModel embeddingModel() {
+    return new OpenAiEmbeddingModel(OpenAiEmbeddingOptions.builder().apiKey(System.getenv("OPENAI_API_KEY")).build());
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>元数据过滤</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您也可以与 MongoDB Atlas 一起使用通用的、可移植的<a href="../vectordbs.html#metadata-filters" class="xref page">元数据过滤器</a>。</p>
+</div>
+<div class="paragraph">
+<p>例如，您可以使用文本表达式语言：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(SearchRequest.builder()
+        .query("The World")
+        .topK(5)
+        .similarityThreshold(0.7)
+        .filterExpression("author in ['john', 'jill'] &amp;&amp; article_type == 'blog'").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或使用 <code>Filter.Expression</code> DSL 以编程方式实现：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+        .query("The World")
+        .topK(5)
+        .similarityThreshold(0.7)
+        .filterExpression(b.and(
+                b.in("author", "john", "jill"),
+                b.eq("article_type", "blog")).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+这些（可移植的）过滤表达式会自动转换为 MongoDB Atlas 专有的过滤表达式。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>例如，这个可移植的过滤表达式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">author in ['john', 'jill'] &amp;&amp; article_type == 'blog'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>会被转换为 MongoDB Atlas 专有的过滤格式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "$and": [
+    {
+      "$or": [
+        { "metadata.author": "john" },
+        { "metadata.author": "jill" }
+      ]
+    },
+    {
+      "metadata.article_type": "blog"
+    }
+  ]
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tutorials_and_code_examples"><a class="anchor" href="#_tutorials_and_code_examples"></a>教程和代码示例</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>要开始使用 Spring AI 和 MongoDB：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>请参阅 <a href="https://www.mongodb.com/docs/atlas/atlas-vector-search/ai-integrations/spring-ai/#std-label-spring-ai">Spring AI 集成入门指南</a>。</p>
+</li>
+<li>
+<p>有关使用 Spring AI 和 MongoDB 进行检索增强生成（RAG）的完整代码示例，请参阅此<a href="https://www.mongodb.com/developer/languages/java/retrieval-augmented-generation-spring-ai/">详细教程</a>。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>访问原生客户端</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MongoDB Atlas 向量存储实现通过 <code>getNativeClient()</code> 方法提供对底层原生 MongoDB 客户端（<code>MongoClient</code>）的访问：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MongoDBAtlasVectorStore vectorStore = context.getBean(MongoDBAtlasVectorStore.class);
+Optional&lt;MongoClient&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    MongoClient client = nativeClient.get();
+    // Use the native client for MongoDB-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>原生客户端使您可以访问可能未通过 <code>VectorStore</code> 接口暴露的 MongoDB 特有功能和操作。</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="milvus.html">Milvus</a></span>
+  <span class="next"><a href="neo4j.html">Neo4j</a></span>
+</nav>
+</article>

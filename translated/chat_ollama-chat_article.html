@@ -1,0 +1,1475 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="../index.html">模型</a></li>
+      <li><a href="../chatmodel.html">聊天模型</a></li>
+      <li><a href="ollama-chat.html">Ollama</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Ollama 聊天</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>通过 <a href="https://ollama.ai/">Ollama</a>，您可以在本地运行各种大语言模型（LLMs）并从中生成文本。
+Spring AI 通过 <code>OllamaChatModel</code> API 支持 Ollama 的聊天补全功能。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+Ollama 还提供了一个与 OpenAI API 兼容的端点。
+<a href="#_openai_api_compatibility">OpenAI API 兼容性</a>部分解释了如何使用 <a href="openai-chat.html" class="xref page">Spring AI OpenAI</a> 连接到 Ollama 服务器。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前置条件</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您首先需要访问一个 Ollama 实例。有以下几个选项：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>在您的本地机器上<a href="https://ollama.com/download">下载并安装 Ollama</a>。</p>
+</li>
+<li>
+<p>配置并<a href="../testcontainers.html" class="xref page">通过 Testcontainers 运行 Ollama</a>。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>您可以从 <a href="https://ollama.com/library">Ollama 模型库</a>中拉取您想在应用程序中使用的模型：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shellscript hljs" data-lang="shellscript">ollama pull &lt;model-name&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您也可以拉取数千个免费的 <a href="https://huggingface.co/models?library=gguf&amp;sort=trending">GGUF Hugging Face 模型</a>中的任何一个：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shellscript hljs" data-lang="shellscript">ollama pull hf.co/&lt;username&gt;/&lt;model-repository&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者，您可以启用自动下载所需模型的选项：<a href="#auto-pulling-models">自动拉取模型</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 的自动配置和 starter 模块的工件名称已发生重大变更。
+请参阅<a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a>了解更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 Ollama 聊天集成提供了 Spring Boot 自动配置。
+要启用此功能，请将以下依赖项添加到项目的 Maven <code>pom.xml</code> 或 Gradle <code>build.gradle</code> 构建文件中：</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+   &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+   &lt;artifactId&gt;spring-ai-starter-model-ollama&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>部分，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_base_properties"><a class="anchor" href="#_base_properties"></a>基础属性</h3>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.ollama</code> 是配置与 Ollama 连接的属性前缀。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 60%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ollama API 服务器运行的基础 URL。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>http://localhost:11434</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>以下是用于初始化 Ollama 集成和<a href="#auto-pulling-models">自动拉取模型</a>的属性。</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 60%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.pull-model-strategy</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否在启动时拉取模型以及拉取方式。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>never</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">等待模型拉取的超时时间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>5m</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.max-retries</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型拉取操作的最大重试次数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.chat.include</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在初始化任务中包含此类型的模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.chat.additional-models</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">除通过默认属性配置的模型外，还需要初始化的额外模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>[]</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_chat_properties"><a class="anchor" href="#_chat_properties"></a>聊天属性</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>聊天自动配置的启用和禁用现在通过前缀为 <code>spring.ai.model.chat</code> 的顶层属性进行配置。</p>
+</div>
+<div class="paragraph">
+<p>要启用，设置 spring.ai.model.chat=ollama（默认已启用）</p>
+</div>
+<div class="paragraph">
+<p>要禁用，设置 spring.ai.model.chat=none（或任何不匹配 ollama 的值）</p>
+</div>
+<div class="paragraph">
+<p>此更改是为了支持多模型配置。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.ollama.chat</code> 是配置 Ollama 聊天模型的属性前缀。
+它包括 Ollama 请求（高级）参数，如 <code>model</code>、<code>keep-alive</code> 和 <code>format</code>，以及 Ollama 模型的 <code>options</code> 属性。</p>
+</div>
+<div class="paragraph">
+<p>以下是 Ollama 聊天模型的高级请求参数：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 60%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.enabled（已移除，不再有效）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 Ollama 聊天模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.chat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 Ollama 聊天模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ollama</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的<a href="https://github.com/ollama/ollama?tab=readme-ov-file#model-library">受支持模型</a>的名称。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mistral</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.format</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">返回响应的格式。接受 <code>"json"</code>（任意 JSON 结构）或 JSON Schema 对象（强制结构）。详见<a href="#_structured_outputs">结构化输出</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.keep_alive</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制模型在请求后保持加载在内存中的时间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5m</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.think</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制模型是否在最终答案之前输出推理过程。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>其余 <code>options</code> 属性基于 <a href="https://github.com/ollama/ollama/blob/main/docs/modelfile.md#valid-parameters-and-values">Ollama 有效参数和值</a>以及 <a href="https://github.com/ollama/ollama/blob/main/api/types.go">Ollama 类型</a>。默认值基于 <a href="https://github.com/ollama/ollama/blob/b538dc3858014f94b099730a592751a5454cab0a/api/types.go#L364">Ollama 类型默认值</a>。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 60%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.numa</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否使用 NUMA。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.num-ctx</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置用于生成下一个 token 的上下文窗口大小。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2048</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.num-batch</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">提示处理的最大批处理大小。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">512</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.num-gpu</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">发送到 GPU 的层数。在 macOS 上默认为 1 以启用 Metal 支持，0 为禁用。1 表示 NumGPU 应动态设置。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.main-gpu</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">使用多个 GPU 时，此选项控制哪个 GPU 用于小张量（在所有 GPU 之间分割计算的开销不值得）。相关 GPU 将使用略多的 VRAM 来存储临时结果的暂存缓冲区。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.low-vram</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.f16-kv</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.logits-all</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">返回所有 token 的 logits，而不仅仅是最后一个。要使补全返回 logprobs，此值必须为 true。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.vocab-only</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">仅加载词汇表，不加载权重。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.use-mmap</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认情况下，模型会映射到内存中，允许系统根据需要仅加载模型的必要部分。但是，如果模型大于总内存量或系统可用内存不足，使用 mmap 可能会增加页面换出的风险，从而对性能产生负面影响。禁用 mmap 会导致加载时间变慢，但如果未使用 mlock 可能会减少页面换出。请注意，如果模型大于总内存量，关闭 mmap 将导致模型完全无法加载。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">null</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.use-mlock</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">将模型锁定在内存中，防止在内存映射时被换出。这可以提高性能，但需要更多 RAM 来运行，并且可能在模型加载到 RAM 时减慢加载速度，从而牺牲了内存映射的一些优势。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.num-thread</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置计算期间使用的线程数。默认情况下，Ollama 将检测此值以获得最佳性能。建议将此值设置为系统物理 CPU 核心数（而非逻辑核心数）。0 = 让运行时决定。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.num-keep</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.seed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置用于生成的随机数种子。将此值设置为特定数字将使模型对相同的提示生成相同的文本。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.num-predict</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">生成文本时要预测的最大 token 数。（-1 = 无限生成，-2 = 填充上下文）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.top-k</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">降低生成无意义内容的概率。较高的值（例如 100）将给出更多样化的答案，而较低的值（例如 10）将更加保守。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">40</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.top-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">与 top-k 配合使用。较高的值（例如 0.95）将产生更多样化的文本，而较低的值（例如 0.5）将生成更集中和保守的文本。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.min-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">top_p 的替代方案，旨在确保质量和多样性的平衡。参数 p 表示相对于最可能的 token 的概率，token 被考虑的最小概率。例如，当 p=0.05 且最可能的 token 概率为 0.9 时，值小于 0.045 的 logits 将被过滤掉。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.tfs-z</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">尾部自由采样用于减少输出中概率较低的 token 的影响。较高的值（例如 2.0）将更多地减少影响，而值 1.0 将禁用此设置。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.typical-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.repeat-last-n</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置模型回溯多远以防止重复。（默认：64，0 = 禁用，-1 = num_ctx）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">64</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型的温度。增加温度将使模型的回答更有创意。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.8</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.repeat-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置惩罚重复的强度。较高的值（例如 1.5）将更强烈地惩罚重复，而较低的值（例如 0.9）将更加宽容。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.presence-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.frequency-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.mirostat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 Mirostat 采样以控制困惑度。（默认：0，0 = 禁用，1 = Mirostat，2 = Mirostat 2.0）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.mirostat-tau</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制输出的连贯性和多样性之间的平衡。较低的值将产生更集中和连贯的文本。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.mirostat-eta</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">影响算法对生成文本反馈的响应速度。较低的学习率将导致较慢的调整，而较高的学习率将使算法更具响应性。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.penalize-newline</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.stop</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置要使用的停止序列。遇到此模式时，LLM 将停止生成文本并返回。可以通过在 modelfile 中指定多个单独的 stop 参数来设置多个停止模式。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.tool-callbacks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">注册到 ChatModel 的工具回调。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+所有以 <code>spring.ai.ollama.chat</code> 为前缀的属性都可以通过在 <code>Prompt</code> 调用中添加特定于请求的<a href="#chat-options">运行时选项</a>来在运行时覆盖。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="chat-options"><a class="anchor" href="#chat-options"></a>运行时选项</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-ollama/src/main/java/org/springframework/ai/ollama/api/OllamaChatOptions.java">OllamaChatOptions.java</a> 类提供模型配置，如要使用的模型、温度、思维模式等。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="重要"></i>
+</td>
+<td class="content">
+<code>OllamaOptions</code> 类已被弃用。请使用 <code>OllamaChatOptions</code> 用于聊天模型，使用 <code>OllamaEmbeddingOptions</code> 用于嵌入模型。新类提供了类型安全的、特定于模型的配置选项。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>在启动时，可以通过 <code>OllamaChatModel(api, options)</code> 构造函数或 <code>spring.ai.ollama.chat.*</code> 属性来配置默认选项。</p>
+</div>
+<div class="paragraph">
+<p>在运行时，您可以通过向 <code>Prompt</code> 调用添加新的、特定于请求的选项来覆盖默认选项。
+例如，覆盖特定请求的默认模型和温度：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate the names of 5 famous pirates.",
+        OllamaChatOptions.builder()
+            .model(OllamaModel.LLAMA3_1)
+            .temperature(0.4)
+            .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+除了特定于模型的 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-ollama/src/main/java/org/springframework/ai/ollama/api/OllamaChatOptions.java">OllamaChatOptions</a> 外，您还可以使用可移植的 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java">ChatOptions</a> 实例，通过 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java">ChatOptions#builder()</a> 创建。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="auto-pulling-models"><a class="anchor" href="#auto-pulling-models"></a>自动拉取模型</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI Ollama 可以在模型不可用时自动拉取模型。
+此功能对于开发和测试以及将应用程序部署到新环境特别有用。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+您还可以按名称拉取数千个免费的 <a href="https://huggingface.co/models?library=gguf&amp;sort=trending">GGUF Hugging Face 模型</a>中的任何一个。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>有三种拉取模型的策略：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>always</code>（在 <code>PullModelStrategy.ALWAYS</code> 中定义）：始终拉取模型，即使它已经可用。有助于确保使用最新版本的模型。</p>
+</li>
+<li>
+<p><code>when_missing</code>（在 <code>PullModelStrategy.WHEN_MISSING</code> 中定义）：仅在模型不可用时拉取。这可能导致使用较旧版本的模型。</p>
+</li>
+<li>
+<p><code>never</code>（在 <code>PullModelStrategy.NEVER</code> 中定义）：从不自动拉取模型。</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock caution">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-caution" title="警告"></i>
+</td>
+<td class="content">
+由于下载模型可能造成延迟，不建议在生产环境中使用自动拉取。建议提前评估并预下载所需的模型。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>所有通过配置属性和默认选项定义的模型都可以在启动时自动拉取。
+您可以使用配置属性配置拉取策略、超时时间和最大重试次数：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    ollama:
+      init:
+        pull-model-strategy: always
+        timeout: 60s
+        max-retries: 1</code></pre>
+</div>
+</div>
+<div class="admonitionblock caution">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-caution" title="警告"></i>
+</td>
+<td class="content">
+在所有指定的模型在 Ollama 中可用之前，应用程序将不会完成初始化。根据模型大小和互联网连接速度，这可能会显著减慢应用程序的启动时间。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>您可以在启动时初始化额外的模型，这对于在运行时动态使用的模型很有用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    ollama:
+      init:
+        pull-model-strategy: always
+        chat:
+          additional-models:
+            - llama3.2
+            - qwen2.5</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果您只想对特定类型的模型应用拉取策略，可以从初始化任务中排除聊天模型：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    ollama:
+      init:
+        pull-model-strategy: always
+        chat:
+          include: false</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此配置将对除聊天模型之外的所有模型应用拉取策略。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tool_calling"><a class="anchor" href="#_tool_calling"></a>工具调用</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>OllamaChatModel</code> 支持工具调用。模型可以请求工具执行，但不会自行运行工具 -- Spring AI 负责执行。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+您需要 Ollama 0.2.8 或更新版本才能使用工具调用，需要 Ollama 0.4.6 或更新版本才能在流式模式下使用。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>对于大多数应用程序，请使用带有自动注册的 <code>ToolCallingAdvisor</code> 的 <code>ChatClient</code> -- 参见<a href="../tools.html" class="xref page">工具调用</a>。对于需要自行驱动循环的低级控制，请参见<a href="../tools/chatmodel-tool-calling.html" class="xref page">ChatModel 工具调用</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_thinking_mode_reasoning"><a class="anchor" href="#_thinking_mode_reasoning"></a>思维模式（推理）</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ollama 支持推理模型的思维模式，这些模型可以在提供最终答案之前输出其内部推理过程。此功能适用于 Qwen3、DeepSeek-v3.1、DeepSeek R1 和 GPT-OSS 等模型。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+思维模式帮助您理解模型的推理过程，并可以提高复杂问题的回答质量。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="重要"></i>
+</td>
+<td class="content">
+<strong>默认行为（Ollama 0.12+）</strong>：当未显式设置 think 选项时，支持思维的模型（如 <code>qwen3:*-thinking</code>、<code>deepseek-r1</code>、<code>deepseek-v3.1</code>）<strong>默认自动启用思维模式</strong>。标准模型（如 <code>qwen2.5:*</code>、<code>llama3.2</code>）默认不启用思维模式。要显式控制此行为，请使用 <code>.enableThinking()</code> 或 <code>.disableThinking()</code>。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_enabling_thinking_mode"><a class="anchor" href="#_enabling_thinking_mode"></a>启用思维模式</h3>
+<div class="paragraph">
+<p>大多数模型（Qwen3、DeepSeek-v3.1、DeepSeek R1）支持简单的布尔启用/禁用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "How many letter 'r' are in the word 'strawberry'?",
+        OllamaChatOptions.builder()
+            .model("qwen3")
+            .enableThinking()
+            .build()
+    ));
+
+// Access the thinking process
+String thinking = response.getResult().getMetadata().get("thinking");
+String answer = response.getResult().getOutput().getText();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您也可以显式禁用思维模式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "What is 2+2?",
+        OllamaChatOptions.builder()
+            .model("deepseek-r1")
+            .disableThinking()
+            .build()
+    ));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_thinking_levels_gpt_oss_only"><a class="anchor" href="#_thinking_levels_gpt_oss_only"></a>思维级别（仅限 GPT-OSS）</h3>
+<div class="paragraph">
+<p>GPT-OSS 模型需要显式的思维级别，而不是布尔值：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Low thinking level
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate a short headline",
+        OllamaChatOptions.builder()
+            .model("gpt-oss")
+            .thinkLow()
+            .build()
+    ));
+
+// Medium thinking level
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "Analyze this dataset",
+        OllamaChatOptions.builder()
+            .model("gpt-oss")
+            .thinkMedium()
+            .build()
+    ));
+
+// High thinking level
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "Solve this complex problem",
+        OllamaChatOptions.builder()
+            .model("gpt-oss")
+            .thinkHigh()
+            .build()
+    ));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_accessing_thinking_content"><a class="anchor" href="#_accessing_thinking_content"></a>访问思维内容</h3>
+<div class="paragraph">
+<p>思维内容可在响应元数据中获取：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Calculate 17 × 23",
+        OllamaChatOptions.builder()
+            .model("deepseek-r1")
+            .enableThinking()
+            .build()
+    ));
+
+// Get the reasoning process
+String thinking = response.getResult().getMetadata().get("thinking");
+System.out.println("Reasoning: " + thinking);
+// Output: "17 × 20 = 340, 17 × 3 = 51, 340 + 51 = 391"
+
+// Get the final answer
+String answer = response.getResult().getOutput().getText();
+System.out.println("Answer: " + answer);
+// Output: "The answer is 391"</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_streaming_with_thinking"><a class="anchor" href="#_streaming_with_thinking"></a>流式思维</h3>
+<div class="paragraph">
+<p>思维模式也适用于流式响应：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Flux&lt;ChatResponse&gt; stream = chatModel.stream(
+    new Prompt(
+        "Explain quantum entanglement",
+        OllamaChatOptions.builder()
+            .model("qwen3")
+            .enableThinking()
+            .build()
+    ));
+
+stream.subscribe(response -&gt; {
+    String thinking = response.getResult().getMetadata().get("thinking");
+    String content = response.getResult().getOutput().getText();
+
+    if (thinking != null &amp;&amp; !thinking.isEmpty()) {
+        System.out.println("[Thinking] " + thinking);
+    }
+    if (content != null &amp;&amp; !content.isEmpty()) {
+        System.out.println("[Response] " + content);
+    }
+});</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+当思维模式被禁用或未设置时，<code>thinking</code> 元数据字段将为 null 或空。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_multimodal"><a class="anchor" href="#_multimodal"></a>多模态</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>多模态是指模型同时理解和处理来自各种来源的信息的能力，包括文本、图像、音频和其他数据格式。</p>
+</div>
+<div class="paragraph">
+<p>Ollama 中支持多模态的一些模型有 <a href="https://ollama.com/library/llava">LLaVA</a> 和 <a href="https://ollama.com/library/bakllava">BakLLaVA</a>（查看<a href="https://ollama.com/search?c=vision">完整列表</a>）。
+有关更多详细信息，请参阅 <a href="https://llava-vl.github.io/">LLaVA: 大型语言和视觉助手</a>。</p>
+</div>
+<div class="paragraph">
+<p>Ollama <a href="https://github.com/ollama/ollama/blob/main/docs/api.md#parameters-1">Message API</a> 提供了一个 "images" 参数，用于将 base64 编码的图像列表与消息一起传递。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 的 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/Message.java">Message</a> 接口通过引入 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-commons/src/main/java/org/springframework/ai/content/Media.java">Media</a> 类型来支持多模态 AI 模型。
+此类型包含有关消息中媒体附件的数据和详细信息，使用 Spring 的 <code>org.springframework.util.MimeType</code> 和 <code>org.springframework.core.io.Resource</code> 来处理原始媒体数据。</p>
+</div>
+<div class="paragraph">
+<p>下面是一个简单的代码示例，摘自 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-ollama/src/test/java/org/springframework/ai/ollama/OllamaChatModelMultimodalIT.java">OllamaChatModelMultimodalIT.java</a>，展示了用户文本与图像的融合。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var imageResource = new ClassPathResource("/multimodal.test.png");
+
+var userMessage = new UserMessage("Explain what do you see on this picture?",
+        new Media(MimeTypeUtils.IMAGE_PNG, this.imageResource));
+
+ChatResponse response = chatModel.call(new Prompt(this.userMessage,
+        OllamaChatOptions.builder().model(OllamaModel.LLAVA)).build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>该示例展示了模型将 <code>multimodal.test.png</code> 图像作为输入：</p>
+</div>
+<div class="imageblock text-left">
+<div class="content">
+<img src="../../_images/multimodal.test.png" alt="多模态测试图像" width="200" height="200">
+</div>
+</div>
+<div class="paragraph">
+<p>以及文本消息 "Explain what do you see on this picture?"，并生成如下响应：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>The image shows a small metal basket filled with ripe bananas and red apples. The basket is placed on a surface,
+which appears to be a table or countertop, as there's a hint of what seems like a kitchen cabinet or drawer in
+the background. There's also a gold-colored ring visible behind the basket, which could indicate that this
+photo was taken in an area with metallic decorations or fixtures. The overall setting suggests a home environment
+where fruits are being displayed, possibly for convenience or aesthetic purposes.</pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_structured_outputs"><a class="anchor" href="#_structured_outputs"></a>结构化输出</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ollama 提供了自定义的 <a href="https://ollama.com/blog/structured-outputs">结构化输出</a> API，确保您的模型生成严格符合您提供的 <code>JSON Schema</code> 的响应。
+除了现有的 Spring AI 模型无关的<a href="../structured-output.html" class="xref page">结构化输出</a>外，这些 API 提供了增强的控制和精确性。</p>
+</div>
+<div class="sect2">
+<h3 id="_two_modes_for_structured_output"><a class="anchor" href="#_two_modes_for_structured_output"></a>结构化输出的两种模式</h3>
+<div class="paragraph">
+<p>Ollama 通过 <code>format</code> 参数支持两种不同的结构化输出模式：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>简单 "json" 格式</strong>：指示 Ollama 返回任何有效的 JSON 结构（不可预测的 schema）</p>
+</li>
+<li>
+<p><strong>JSON Schema 格式</strong>：指示 Ollama 返回符合特定 schema 的 JSON（可预测的结构）</p>
+</li>
+</ol>
+</div>
+<div class="sect3">
+<h4 id="_simple_json_format"><a class="anchor" href="#_simple_json_format"></a>简单 "json" 格式</h4>
+<div class="paragraph">
+<p>当您需要 JSON 输出但不需要特定结构时使用此模式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "List 3 countries in Europe",
+        OllamaChatOptions.builder()
+            .model("llama3.2")
+            .format("json")  // Any valid JSON
+            .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>模型可以返回其选择的任何 JSON 结构：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">["France", "Germany", "Italy"]
+// or
+{"countries": ["France", "Germany", "Italy"]}
+// or
+{"data": {"european_countries": ["France", "Germany", "Italy"]}}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_json_schema_format_recommended_for_production"><a class="anchor" href="#_json_schema_format_recommended_for_production"></a>JSON Schema 格式（推荐用于生产环境）</h4>
+<div class="paragraph">
+<p>当您需要保证的、可预测的结构时使用此模式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String jsonSchema = """
+{
+    "type": "object",
+    "properties": {
+        "countries": {
+            "type": "array",
+            "items": { "type": "string" }
+        }
+    },
+    "required": ["countries"]
+}
+""";
+
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "List 3 countries in Europe",
+        OllamaChatOptions.builder()
+            .model("llama3.2")
+            .outputSchema(jsonSchema)  // Enforced schema
+            .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>模型<strong>必须</strong>返回此确切结构：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"countries": ["France", "Germany", "Italy"]}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration"><a class="anchor" href="#_configuration"></a>配置</h3>
+<div class="paragraph">
+<p>Spring AI 允许您使用 <code>OllamaChatOptions</code> 构建器以编程方式配置响应格式。</p>
+</div>
+<div class="sect3">
+<h4 id="_using_the_chat_options_builder_with_json_schema"><a class="anchor" href="#_using_the_chat_options_builder_with_json_schema"></a>使用带有 JSON Schema 的聊天选项构建器</h4>
+<div class="paragraph">
+<p>您可以使用 <code>OllamaChatOptions</code> 构建器以编程方式设置响应格式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String jsonSchema = """
+        {
+            "type": "object",
+            "properties": {
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "explanation": { "type": "string" },
+                            "output": { "type": "string" }
+                        },
+                        "required": ["explanation", "output"],
+                        "additionalProperties": false
+                    }
+                },
+                "final_answer": { "type": "string" }
+            },
+            "required": ["steps", "final_answer"],
+            "additionalProperties": false
+        }
+        """;
+
+Prompt prompt = new Prompt("how can I solve 8x + 7 = -23",
+        OllamaChatOptions.builder()
+            .model(OllamaModel.LLAMA3_2.getName())
+            .outputSchema(jsonSchema)  // Pass JSON Schema as string
+            .build());
+
+ChatResponse response = this.ollamaChatModel.call(this.prompt);</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_integrating_with_beanoutputconverter_utilities"><a class="anchor" href="#_integrating_with_beanoutputconverter_utilities"></a>与 BeanOutputConverter 工具集成</h4>
+<div class="paragraph">
+<p>您可以利用现有的 <a href="../structured-output/converters.html#_bean_output_converter" class="xref page">BeanOutputConverter</a> 工具，从您的领域对象自动生成 JSON Schema，然后将结构化响应转换为特定领域的实例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">record MathReasoning(
+    @JsonProperty(required = true, value = "steps") Steps steps,
+    @JsonProperty(required = true, value = "final_answer") String finalAnswer) {
+
+    record Steps(
+        @JsonProperty(required = true, value = "items") Items[] items) {
+
+        record Items(
+            @JsonProperty(required = true, value = "explanation") String explanation,
+            @JsonProperty(required = true, value = "output") String output) {
+        }
+    }
+}
+
+var outputConverter = new BeanOutputConverter&lt;&gt;(MathReasoning.class);
+
+Prompt prompt = new Prompt("how can I solve 8x + 7 = -23",
+        OllamaChatOptions.builder()
+            .model(OllamaModel.LLAMA3_2.getName())
+            .outputSchema(outputConverter.getJsonSchema())  // Get JSON Schema as string
+            .build());
+
+ChatResponse response = this.ollamaChatModel.call(this.prompt);
+String content = this.response.getResult().getOutput().getText();
+
+MathReasoning mathReasoning = this.outputConverter.convert(this.content);</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+确保使用 <code>@JsonProperty(required = true,&#8230;&#8203;)</code> 注解来生成准确标记字段为 <code>required</code> 的 schema。
+虽然这对于 JSON Schema 是可选的，但建议这样做以确保结构化响应正常工作。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_api_methods_format_vs_outputschema"><a class="anchor" href="#_api_methods_format_vs_outputschema"></a>API 方法：<code>.format()</code> 与 <code>.outputSchema()</code></h3>
+<div class="paragraph">
+<p>Spring AI 提供了两种配置结构化输出的方法：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">方法</th>
+<th class="tableblock halign-left valign-top">使用场景</th>
+<th class="tableblock halign-left valign-top">示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.format("json")</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">简单 JSON 模式 - 任意结构</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.format("json")</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.outputSchema(jsonSchemaString)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">JSON Schema 模式 - 强制结构</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.outputSchema("{\"type\":\"object\",&#8230;&#8203;}")</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.format(mapObject)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">JSON Schema 模式 - 替代 API</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.format(new JsonMapper().readValue(schema, Map.class))</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+对于大多数使用场景，请使用 <code>.outputSchema(jsonSchemaString)</code> 进行 JSON Schema 验证，或使用 <code>.format("json")</code> 进行简单 JSON 输出。
+<code>.format(Map)</code> 方法也受支持，但需要手动解析 JSON。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_openai_api_compatibility"><a class="anchor" href="#_openai_api_compatibility"></a>OpenAI API 兼容性</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ollama 兼容 OpenAI API，您可以使用 <a href="openai-chat.html" class="xref page">Spring AI OpenAI</a> 客户端与 Ollama 通信并使用工具。
+为此，您需要将 OpenAI 基础 URL 配置为您的 Ollama 实例：<code>spring.ai.openai.chat.base-url=http://localhost:11434/v1</code>，并选择一个提供的 Ollama 模型：<code>spring.ai.openai.chat.model=mistral</code>。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+使用 OpenAI 客户端连接 Ollama 时，您可以使用 <a href="openai-chat.html#openai-compatible-servers" class="xref page"><code>extraBody</code> 选项</a>传递 Ollama 特定参数（如 <code>top_k</code>、<code>repeat_penalty</code>、<code>num_predict</code>）。
+这使您能够在使用 OpenAI 客户端的同时充分利用 Ollama 的全部功能。
+</td>
+</tr>
+</table>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../../_images/spring-ai-ollama-over-openai.jpg" alt="Ollama OpenAI API 兼容性" width="800" height="600">
+</div>
+</div>
+<div class="sect2">
+<h3 id="_reasoning_content_via_openai_compatibility"><a class="anchor" href="#_reasoning_content_via_openai_compatibility"></a>通过 OpenAI 兼容性获取推理内容</h3>
+<div class="paragraph">
+<p>Ollama 的 OpenAI 兼容端点支持 <code>reasoning_content</code> 字段，适用于支持思维的模型（如 <code>qwen3:*-thinking</code>、<code>deepseek-r1</code>、<code>deepseek-v3.1</code>）。
+当使用 Spring AI OpenAI 客户端连接 Ollama 时，模型的推理过程会自动捕获并通过响应元数据提供。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+这是使用 Ollama 原生思维模式 API（在上面的<a href="#_thinking_mode_reasoning">思维模式（推理）</a>中记录）的替代方案。
+两种方法都适用于 Ollama 的思维模型，但 OpenAI 兼容端点使用 <code>reasoning_content</code> 字段名，而不是 <code>thinking</code>。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>以下是通过 OpenAI 客户端访问 Ollama 推理内容的示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Configure Spring AI OpenAI client to point to Ollama
+@Configuration
+class OllamaConfig {
+    @Bean
+    OpenAiChatModel ollamaChatModel() {
+        return OpenAiChatModel.builder()
+            .options(OpenAiChatOptions.builder()
+                .baseUrl("http://localhost:11434/v1")
+                .apiKey("ollama")
+                .model("deepseek-r1")  // or qwen3, deepseek-v3.1, etc.
+                .build())
+            .build();
+    }
+}
+
+// Use the model with thinking-capable models
+ChatResponse response = chatModel.call(
+    new Prompt("How many letter 'r' are in the word 'strawberry'?"));
+
+// Access the reasoning process from metadata
+String reasoning = response.getResult().getMetadata().get("reasoningContent");
+if (reasoning != null &amp;&amp; !reasoning.isEmpty()) {
+    System.out.println("Model's reasoning process:");
+    System.out.println(reasoning);
+}
+
+// Get the final answer
+String answer = response.getResult().getOutput().getText();
+System.out.println("Answer: " + answer);</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+Ollama（0.12+）中支持思维的模型在通过 OpenAI 兼容端点访问时会自动启用思维模式。
+推理内容会自动捕获，无需额外配置。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>查看 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/proxy/OllamaWithOpenAiChatModelIT.java">OllamaWithOpenAiChatModelIT.java</a> 测试，了解通过 Spring AI OpenAI 使用 Ollama 的示例。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_huggingface_models"><a class="anchor" href="#_huggingface_models"></a>HuggingFace 模型</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ollama 可以开箱即用地访问所有 <a href="https://huggingface.co/models?library=gguf&amp;sort=trending">GGUF Hugging Face</a> 聊天模型。
+您可以通过名称拉取这些模型中的任何一个：<code>ollama pull hf.co/&lt;username&gt;/&lt;model-repository&gt;</code>，或配置自动拉取策略：<a href="#auto-pulling-models">自动拉取模型</a>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">spring.ai.ollama.chat.model=hf.co/bartowski/gemma-2-2b-it-GGUF
+spring.ai.ollama.init.pull-model-strategy=always</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>spring.ai.ollama.chat.model</code>：指定要使用的 <a href="https://huggingface.co/models?library=gguf&amp;sort=trending">Hugging Face GGUF 模型</a>。</p>
+</li>
+<li>
+<p><code>spring.ai.ollama.init.pull-model-strategy=always</code>：（可选）在启动时启用自动模型拉取。
+对于生产环境，您应该预下载模型以避免延迟：<code>ollama pull hf.co/bartowski/gemma-2-2b-it-GGUF</code>。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller"><a class="anchor" href="#_sample_controller"></a>示例控制器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://start.spring.io/">创建</a>一个新的 Spring Boot 项目，并将 <code>spring-ai-starter-model-ollama</code> 添加到您的 pom（或 gradle）依赖中。</p>
+</div>
+<div class="paragraph">
+<p>在 <code>src/main/resources</code> 目录下添加一个 <code>application.yaml</code> 文件，以启用和配置 Ollama 聊天模型：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: mistral
+          temperature: 0.7</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+将 <code>base-url</code> 替换为您的 Ollama 服务器 URL。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>这将创建一个 <code>OllamaChatModel</code> 实现，您可以将其注入到您的类中。
+下面是一个简单的 <code>@RestController</code> 类的示例，它使用聊天模型进行文本生成。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class ChatController {
+
+    private final OllamaChatModel chatModel;
+
+    @Autowired
+    public ChatController(OllamaChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    @GetMapping("/ai/generate")
+    public Map&lt;String,String&gt; generate(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return Map.of("generation", this.chatModel.call(message));
+    }
+
+    @GetMapping("/ai/generateStream")
+	public Flux&lt;ChatResponse&gt; generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        Prompt prompt = new Prompt(new UserMessage(message));
+        return this.chatModel.stream(prompt);
+    }
+
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>如果您不想使用 Spring Boot 自动配置，可以在应用程序中手动配置 <code>OllamaChatModel</code>。
+<a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-ollama/src/main/java/org/springframework/ai/ollama/OllamaChatModel.java">OllamaChatModel</a> 实现了 <code>ChatModel</code> 和 <code>StreamingChatModel</code>，并使用<a href="#low-level-api">低级 OllamaApi 客户端</a>连接到 Ollama 服务。</p>
+</div>
+<div class="paragraph">
+<p>要使用它，请将 <code>spring-ai-ollama</code> 依赖添加到项目的 Maven <code>pom.xml</code> 或 Gradle <code>build.gradle</code> 构建文件中：</p>
+</div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-ollama&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-ollama'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>部分，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+<code>spring-ai-ollama</code> 依赖还提供了对 <code>OllamaEmbeddingModel</code> 的访问。
+有关 <code>OllamaEmbeddingModel</code> 的更多信息，请参阅 <a href="../embeddings/ollama-embeddings.html">Ollama 嵌入模型</a>部分。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>接下来，创建一个 <code>OllamaChatModel</code> 实例并使用它发送文本生成请求：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var ollamaApi = OllamaApi.builder().build();
+
+var chatModel = OllamaChatModel.builder()
+                    .ollamaApi(ollamaApi)
+                    .options(
+                        OllamaChatOptions.builder()
+                            .model(OllamaModel.MISTRAL)
+                            .temperature(0.9)
+                            .build())
+                    .build();
+
+ChatResponse response = this.chatModel.call(
+    new Prompt("Generate the names of 5 famous pirates."));
+
+// Or with streaming responses
+Flux&lt;ChatResponse&gt; response = this.chatModel.stream(
+    new Prompt("Generate the names of 5 famous pirates."));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>OllamaChatOptions</code> 提供所有聊天请求的配置信息。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="low-level-api"><a class="anchor" href="#low-level-api"></a>低级 OllamaApi 客户端</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-ollama/src/main/java/org/springframework/ai/ollama/api/OllamaApi.java">OllamaApi</a> 为 Ollama 聊天补全 API <a href="https://github.com/ollama/ollama/blob/main/docs/api.md#generate-a-chat-completion">Ollama Chat Completion API</a> 提供了一个轻量级的 Java 客户端。</p>
+</div>
+<div class="paragraph">
+<p>下面的类图展示了 <code>OllamaApi</code> 聊天接口和构建块：</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../../_images/ollama-chat-completion-api.jpg" alt="OllamaApi 聊天补全 API 图" width="800" height="600">
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+<code>OllamaApi</code> 是一个低级 API，不建议直接使用。请使用 <code>OllamaChatModel</code>。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>下面是一个简单的代码片段，展示如何以编程方式使用该 API：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OllamaApi ollamaApi = new OllamaApi("YOUR_HOST:YOUR_PORT");
+
+// Sync request
+var request = ChatRequest.builder("orca-mini")
+    .stream(false) // not streaming
+    .messages(List.of(
+            Message.builder(Role.SYSTEM)
+                .content("You are a geography teacher. You are talking to a student.")
+                .build(),
+            Message.builder(Role.USER)
+                .content("What is the capital of Bulgaria and what is the size? "
+                        + "What is the national anthem?")
+                .build()))
+    .options(OllamaChatOptions.builder().temperature(0.9).build())
+    .build();
+
+ChatResponse response = this.ollamaApi.chat(this.request);
+
+// Streaming request
+var request2 = ChatRequest.builder("orca-mini")
+    .ttream(true) // streaming
+    .messages(List.of(Message.builder(Role.USER)
+        .content("What is the capital of Bulgaria and what is the size? " + "What is the national anthem?")
+        .build()))
+    .options(OllamaChatOptions.builder().temperature(0.9).build().toMap())
+    .build();
+
+Flux&lt;ChatResponse&gt; streamingResponse = this.ollamaApi.streamingChat(this.request2);</code></pre>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="nvidia-chat.html">NVIDIA</a></span>
+  <span class="next"><a href="perplexity-chat.html">Perplexity AI</a></span>
+</nav>
+</article>

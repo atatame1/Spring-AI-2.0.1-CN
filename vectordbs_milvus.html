@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milvus :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item is-current-page expanded" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">Milvus</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://milvus.io/">Milvus</a> 是一个开源向量数据库，在数据科学和机器学习领域引起了广泛关注。其突出特点之一在于对向量索引和查询的强大支持。Milvus 采用最先进的前沿算法来加速搜索过程，使其在检索相似向量时表现出极高的效率，即使在处理大规模数据集时也是如此。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前提条件</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>一个正在运行的 Milvus 实例。以下选项可用：</p>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://milvus.io/docs/install_standalone-docker.md">Milvus 单机版</a>：Docker、Operator、Helm、DEB/RPM、Docker Compose。</p>
+</li>
+<li>
+<p><a href="https://milvus.io/docs/install_cluster-milvusoperator.md">Milvus 集群版</a>：Operator、Helm。</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>如果需要，为 <a href="embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> 提供 API 密钥，以生成 <code>MilvusVectorStore</code> 存储的嵌入向量。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_dependencies"><a class="anchor" href="#_dependencies"></a>依赖管理</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 自动配置和 starter 模块的工件名称发生了重大变化。
+请参阅 <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a> 了解更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>然后将 Milvus VectorStore boot starter 依赖添加到您的项目中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+	&lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+	&lt;artifactId&gt;spring-ai-starter-vector-store-milvus&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者添加到您的 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-milvus'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 部分，将 Spring AI BOM 添加到您的构建文件中。
+请参阅 <a href="getting-started.html#artifact-repositories" class="xref page">工件仓库</a> 部分，将 Maven Central 和/或 Snapshot 仓库添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>向量存储实现可以为您初始化所需的架构，但您必须通过在相应的构造函数中指定 <code>initializeSchema</code> 布尔值或在 <code>application.properties</code> 文件中设置 <code>&#8230;&#8203;initialize-schema=true</code> 来选择启用。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+这是一个破坏性更改！在早期版本的 Spring AI 中，此架构初始化是默认进行的。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>向量存储还需要一个 <code>EmbeddingModel</code> 实例来计算文档的嵌入向量。
+您可以从可用的 <a href="embeddings.html#available-implementations" class="xref page">EmbeddingModel 实现</a> 中选择一个。</p>
+</div>
+<div class="paragraph">
+<p>要连接和配置 <code>MilvusVectorStore</code>，您需要提供实例的访问详细信息。
+可以通过 Spring Boot 的 <code>application.yml</code> 提供简单配置</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>spring:
+	ai:
+		vectorstore:
+			milvus:
+				client:
+					host: "localhost"
+					port: 19530
+					username: "root"
+					password: "milvus"
+				databaseName: "default"
+				collectionName: "vector_store"
+				embeddingDimension: 1536
+				indexType: IVF_FLAT
+				metricType: COSINE</pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+查看 <a href="#milvus-properties">配置参数</a> 列表，了解默认值和配置选项。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>现在您可以在应用程序中自动装配 Milvus 向量存储并使用它</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired VectorStore vectorStore;
+
+// ...
+
+List &lt;Document&gt; documents = List.of(
+    new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
+    new Document("The World is Big and Salvation Lurks Around the Corner"),
+    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
+
+// Add the documents to Milvus Vector Store
+vectorStore.add(documents);
+
+// Retrieve documents similar to a query
+List&lt;Document&gt; results = this.vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h3>
+<div class="paragraph">
+<p>您可以手动配置 <code>MilvusVectorStore</code>，而不是使用 Spring Boot 自动配置。
+将以下依赖添加到您的项目中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+	&lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+	&lt;artifactId&gt;spring-ai-milvus-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 部分，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>要在应用程序中配置 MilvusVectorStore，您可以使用以下设置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">	@Bean
+	public VectorStore vectorStore(MilvusServiceClient milvusClient, EmbeddingModel embeddingModel) {
+		return MilvusVectorStore.builder(milvusClient, embeddingModel)
+				.collectionName("test_vector_store")
+				.databaseName("default")
+				.indexType(IndexType.IVF_FLAT)
+				.metricType(MetricType.COSINE)
+				.batchingStrategy(new TokenCountBatchingStrategy())
+				.initializeSchema(true)
+				.build();
+	}
+
+	@Bean
+	public MilvusServiceClient milvusClient() {
+		return new MilvusServiceClient(ConnectParam.newBuilder()
+			.withAuthorization("minioadmin", "minioadmin")
+			.withUri(milvusContainer.getEndpoint())
+			.build());
+	}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>元数据过滤</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您可以使用通用的、可移植的 <a href="https://docs.spring.io/spring-ai/reference/api/vectordbs.html#_metadata_filters">元数据过滤器</a> 与 Milvus 存储配合使用。</p>
+</div>
+<div class="paragraph">
+<p>例如，您可以使用文本表达式语言：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(
+    SearchRequest.builder()
+    .query("The World")
+    .topK(TOP_K)
+    .similarityThreshold(SIMILARITY_THRESHOLD)
+    .filterExpression("author in ['john', 'jill'] &amp;&amp; article_type == 'blog'").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者使用 <code>Filter.Expression</code> DSL 进行编程：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+    .query("The World")
+    .topK(TOP_K)
+    .similarityThreshold(SIMILARITY_THRESHOLD)
+    .filterExpression(b.and(
+        b.in("author","john", "jill"),
+        b.eq("article_type", "blog")).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+这些过滤表达式会被转换为等效的 Milvus 过滤器。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+从搜索结果中读取元数据时，数值使用 Gson 进行反序列化。
+整数值作为 <code>Long</code> 返回，小数值作为 <code>Double</code> 返回。
+将整数元数据字段直接转换为 <code>Double</code> 的代码应更新为使用 <code>Long</code> 或 <code>Number</code> 超类型。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_using_milvussearchrequest"><a class="anchor" href="#_using_milvussearchrequest"></a>使用 MilvusSearchRequest</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MilvusSearchRequest 扩展了 SearchRequest，允许您使用 Milvus 特定的搜索参数，如原生表达式和搜索参数 JSON。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MilvusSearchRequest request = MilvusSearchRequest.milvusBuilder()
+    .query("sample query")
+    .topK(5)
+    .similarityThreshold(0.7)
+    .nativeExpression("metadata[\"age\"] &gt; 30") // Overrides filterExpression if both are set
+    .filterExpression("age &lt;= 30") // Ignored if nativeExpression is set
+    .searchParamsJson("{\"nprobe\":128}")
+    .build();
+List results = vectorStore.similaritySearch(request);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这在使用 Milvus 特定的搜索功能时提供了更大的灵活性。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_importance_of_nativeexpression_and_searchparamsjson_in_milvussearchrequest"><a class="anchor" href="#_importance_of_nativeexpression_and_searchparamsjson_in_milvussearchrequest"></a><code>MilvusSearchRequest</code> 中 <code>nativeExpression</code> 和 <code>searchParamsJson</code> 的重要性</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>这两个参数增强了 Milvus 搜索精度并确保最佳查询性能：</p>
+</div>
+<div class="paragraph">
+<p><strong>nativeExpression</strong>：使用 Milvus 的原生过滤表达式启用额外的过滤功能。
+<a href="https://milvus.io/docs/boolean.md">Milvus 过滤</a></p>
+</div>
+<div class="paragraph">
+<p>示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MilvusSearchRequest request = MilvusSearchRequest.milvusBuilder()
+    .query("sample query")
+    .topK(5)
+    .nativeExpression("metadata['category'] == 'science'")
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>searchParamsJson</strong>：在使用 IVF_FLAT（Milvus 的默认索引）时，对于调整搜索行为至关重要。
+<a href="https://milvus.io/docs/index.md?tab=floating">Milvus 向量索引</a></p>
+</div>
+<div class="paragraph">
+<p>默认情况下，<code>IVF_FLAT</code> 需要设置 <code>nprobe</code> 以获得准确的结果。如果未指定，<code>nprobe</code> 默认为 <code>1</code>，这可能导致召回率低甚至搜索结果为零。</p>
+</div>
+<div class="paragraph">
+<p>示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MilvusSearchRequest request = MilvusSearchRequest.milvusBuilder()
+    .query("sample query")
+    .topK(5)
+    .searchParamsJson("{\"nprobe\":128}")
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>使用 <code>nativeExpression</code> 确保高级过滤，而 <code>searchParamsJson</code> 防止由于默认 <code>nprobe</code> 值过低导致的无效搜索。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="milvus-properties"><a class="anchor" href="#milvus-properties"></a>Milvus 向量存储属性</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您可以在 Spring Boot 配置中使用以下属性来自定义 Milvus 向量存储。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 50%;">
+<col style="width: 10%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.database-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的 Milvus 数据库的名称。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.collection-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于存储向量的 Milvus 集合名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">vector_store</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.partition-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于限定插入、删除和搜索操作的现有 Milvus 分区名称。未设置或为空时，使用 Milvus 默认行为。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.initialize-schema</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否初始化 Milvus 后端</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.embedding-dimension</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">存储在 Milvus 集合中的向量的维度。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1536</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.index-type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">为 Milvus 集合创建的索引类型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IVF_FLAT</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.metric-type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于 Milvus 集合的度量类型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">COSINE</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.index-parameters</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于 Milvus 集合的索引参数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">{"nlist":1024}</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.id-field-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">集合的 ID 字段名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">doc_id</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.auto-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">指示 ID 字段是否使用自动 ID 的布尔标志</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.content-field-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">集合的内容字段名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">content</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.metadata-field-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">集合的元数据字段名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">metadata</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.embedding-field-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">集合的嵌入向量字段名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">embedding</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.host</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">主机的名称或地址。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">localhost</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.port</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">连接端口。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">19530</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.uri</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Milvus 实例的 URI</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.token</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用作标识和身份验证的令牌。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.connect-timeout-ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">客户端通道的连接超时值。超时值必须大于零。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10000</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.keep-alive-time-ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">客户端通道的保活时间值。保活值必须大于零。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">55000</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.keep-alive-timeout-ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">客户端通道的保活超时值。超时值必须大于零。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20000</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.rpc-deadline-ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">您愿意等待服务器回复的截止时间。使用截止时间设置时，客户端在遇到网络波动导致的快速 RPC 失败时将等待。截止时间值必须大于或等于零。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.client-key-path</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于 TLS 双向认证的 client.key 路径，仅在 "secure" 为 true 时生效</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.client-pem-path</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于 TLS 双向认证的 client.pem 路径，仅在 "secure" 为 true 时生效</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.ca-pem-path</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于 TLS 双向认证的 ca.pem 路径，仅在 "secure" 为 true 时生效</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.server-pem-path</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于 TLS 单向认证的 server.pem 路径，仅在 "secure" 为 true 时生效。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.server-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置 SSL 主机名检查的目标名称覆盖，仅在 "secure" 为 True 时生效。注意：此值传递给 grpc.ssl_target_name_override</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.secure</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">为此连接启用安全授权，设置为 True 以启用 TLS。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.idle-timeout-ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">客户端通道的空闲超时值。超时值必须大于零。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">24h</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.username</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">此连接的用户名。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">root</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.password</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">此连接的密码。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">milvus</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_starting_milvus_store"><a class="anchor" href="#_starting_milvus_store"></a>启动 Milvus 存储</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>在 <code>src/test/resources/</code> 文件夹内运行：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker-compose up</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>清理环境：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker-compose down; rm -Rf ./volumes</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后连接到 <a href="http://localhost:19530">http://localhost:19530</a> 上的向量存储，或访问 <a href="http://localhost:9001">http://localhost:9001</a> 进行管理（用户名：<code>minioadmin</code>，密码：<code>minioadmin</code>）</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_troubleshooting"><a class="anchor" href="#_troubleshooting"></a>故障排除</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>如果 Docker 报告资源问题，请执行：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker system prune --all --force --volumes</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>访问原生客户端</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Milvus 向量存储实现通过 <code>getNativeClient()</code> 方法提供对底层原生 Milvus 客户端（<code>MilvusServiceClient</code>）的访问：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MilvusVectorStore vectorStore = context.getBean(MilvusVectorStore.class);
+Optional&lt;MilvusServiceClient&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    MilvusServiceClient client = nativeClient.get();
+    // Use the native client for Milvus-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>原生客户端使您可以访问可能未通过 <code>VectorStore</code> 接口暴露的 Milvus 特定功能和操作。</p>
+</div>
+</div>
+</div>
+
+</article>
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="vectordbs_mariadb.html">‹ MariaDB</a></span>
+  <span class="next"><a href="vectordbs_mongodb.html">MongoDB Atlas ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc-menu"><ul>
+<li class="toc-item toc-h2"><a href="#_prerequisites">前提条件</a></li>
+<li class="toc-item toc-h2"><a href="#_dependencies">依赖管理</a></li>
+  <li class="toc-item toc-h3"><a href="#_manual_configuration">手动配置</a></li>
+<li class="toc-item toc-h2"><a href="#_metadata_filtering">元数据过滤</a></li>
+<li class="toc-item toc-h2"><a href="#_using_milvussearchrequest">使用 MilvusSearchRequest</a></li>
+<li class="toc-item toc-h2"><a href="#_importance_of_nativeexpression_and_searchparamsjson_in_milvussearchrequest">MilvusSearchRequest 中 nativeExpression 和 searchParamsJson 的重要性</a></li>
+<li class="toc-item toc-h2"><a href="#milvus-properties">Milvus 向量存储属性</a></li>
+<li class="toc-item toc-h2"><a href="#_starting_milvus_store">启动 Milvus 存储</a></li>
+<li class="toc-item toc-h2"><a href="#_troubleshooting">故障排除</a></li>
+<li class="toc-item toc-h2"><a href="#_accessing_the_native_client">访问原生客户端</a></li>
+</ul></nav>
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

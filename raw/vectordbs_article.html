@@ -1,0 +1,1244 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="vectordbs.html">Vector Databases</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Vector Databases</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>A vector database is a specialized type of database that plays an essential role in AI applications.</p>
+</div>
+<div class="paragraph">
+<p>In vector databases, queries differ from traditional relational databases.
+Instead of exact matches, they perform similarity searches.
+When given a vector as a query, a vector database returns vectors that are &#8220;similar&#8221; to the query vector.
+Further details on how this similarity is calculated at a high-level is provided in a <a href="vectordbs/understand-vectordbs.html#vectordbs-similarity" class="xref page">Vector Similarity</a>.</p>
+</div>
+<div class="paragraph">
+<p>Vector databases are used to integrate your data with AI models.
+The first step in their usage is to load your data into a vector database.
+Then, when a user query is to be sent to the AI model, a set of similar documents is first retrieved.
+These documents then serve as the context for the user&#8217;s question and are sent to the AI model, along with the user&#8217;s query.
+This technique is known as <a href="../concepts.html#concept-rag" class="xref page">Retrieval Augmented Generation (RAG)</a>.</p>
+</div>
+<div class="paragraph">
+<p>The following sections describe the Spring AI interface for using multiple vector database implementations and some high-level sample usage.</p>
+</div>
+<div class="paragraph">
+<p>The last section is intended to demystify the underlying approach of similarity searching in vector databases.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="api-overview"><a class="anchor" href="#api-overview"></a>API Overview</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section serves as a guide to the <code>VectorStore</code> interface and its associated classes within the Spring AI framework.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI offers an abstracted API for interacting with vector databases through the <code>VectorStore</code> interface and its read-only counterpart, the <code>VectorStoreRetriever</code> interface.</p>
+</div>
+<div class="sect2">
+<h3 id="_vectorstoreretriever_interface"><a class="anchor" href="#_vectorstoreretriever_interface"></a>VectorStoreRetriever Interface</h3>
+<div class="paragraph">
+<p>Spring AI provides a read-only interface called <code>VectorStoreRetriever</code> that exposes only the document retrieval functionality:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@FunctionalInterface
+public interface VectorStoreRetriever {
+
+    List&lt;Document&gt; similaritySearch(SearchRequest request);
+
+    default List&lt;Document&gt; similaritySearch(String query) {
+        return this.similaritySearch(SearchRequest.builder().query(query).build());
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This functional interface is designed for use cases where you only need to retrieve documents from a vector store without performing any mutation operations. It follows the principle of least privilege by exposing only the necessary functionality for document retrieval.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_vectorstore_interface"><a class="anchor" href="#_vectorstore_interface"></a>VectorStore Interface</h3>
+<div class="paragraph">
+<p>The <code>VectorStore</code> interface extends <code>VectorStoreRetriever</code> and adds mutation capabilities:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface VectorStore extends DocumentWriter, VectorStoreRetriever {
+
+    default String getName() {
+		return this.getClass().getSimpleName();
+	}
+
+    void add(List&lt;Document&gt; documents);
+
+    void delete(List&lt;String&gt; idList);
+
+    void delete(Filter.Expression filterExpression);
+
+    default void delete(String filterExpression) { ... }
+
+    default &lt;T&gt; Optional&lt;T&gt; getNativeClient() {
+		return Optional.empty();
+	}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>VectorStore</code> interface combines both read and write operations, allowing you to add, delete, and search for documents in a vector database.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_searchrequest_builder"><a class="anchor" href="#_searchrequest_builder"></a>SearchRequest Builder</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class SearchRequest {
+
+	public static final double SIMILARITY_THRESHOLD_ACCEPT_ALL = 0.0;
+
+	public static final int DEFAULT_TOP_K = 4;
+
+	private String query = "";
+
+	private int topK = DEFAULT_TOP_K;
+
+	private double similarityThreshold = SIMILARITY_THRESHOLD_ACCEPT_ALL;
+
+	@Nullable
+	private Filter.Expression filterExpression;
+
+    public static Builder from(SearchRequest originalSearchRequest) {
+		return builder().query(originalSearchRequest.getQuery())
+			.topK(originalSearchRequest.getTopK())
+			.similarityThreshold(originalSearchRequest.getSimilarityThreshold())
+			.filterExpression(originalSearchRequest.getFilterExpression());
+	}
+
+	public static class Builder {
+
+		private final SearchRequest searchRequest = new SearchRequest();
+
+		public Builder query(String query) {
+			Assert.notNull(query, "Query can not be null.");
+			this.searchRequest.query = query;
+			return this;
+		}
+
+		public Builder topK(int topK) {
+			Assert.isTrue(topK &gt;= 0, "TopK should be positive.");
+			this.searchRequest.topK = topK;
+			return this;
+		}
+
+		public Builder similarityThreshold(double threshold) {
+			Assert.isTrue(threshold &gt;= 0 &amp;&amp; threshold &lt;= 1, "Similarity threshold must be in [0,1] range.");
+			this.searchRequest.similarityThreshold = threshold;
+			return this;
+		}
+
+		public Builder similarityThresholdAll() {
+			this.searchRequest.similarityThreshold = 0.0;
+			return this;
+		}
+
+		public Builder filterExpression(@Nullable Filter.Expression expression) {
+			this.searchRequest.filterExpression = expression;
+			return this;
+		}
+
+		public Builder filterExpression(@Nullable String textExpression) {
+			this.searchRequest.filterExpression = (textExpression != null)
+					? new FilterExpressionTextParser().parse(textExpression) : null;
+			return this;
+		}
+
+		public SearchRequest build() {
+			return this.searchRequest;
+		}
+
+	}
+
+	public String getQuery() {...}
+	public int getTopK() {...}
+	public double getSimilarityThreshold() {...}
+	public Filter.Expression getFilterExpression() {...}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To insert data into the vector database, encapsulate it within a <code>Document</code> object.
+The <code>Document</code> class encapsulates content from a data source, such as a PDF or Word document, and includes text represented as a string.
+It also contains metadata in the form of key-value pairs, including details such as the filename.</p>
+</div>
+<div class="paragraph">
+<p>Upon insertion into the vector database, the text content is transformed into a numerical array, or a <code>float[]</code>, known as vector embeddings, using an embedding model. Embedding models, such as <a href="https://en.wikipedia.org/wiki/Word2vec">Word2Vec</a>, <a href="https://en.wikipedia.org/wiki/GloVe_(machine_learning)">GLoVE</a>, and <a href="https://en.wikipedia.org/wiki/BERT_(language_model)">BERT</a>, or OpenAI&#8217;s <code>text-embedding-ada-002</code>, are used to convert words, sentences, or paragraphs into these vector embeddings.</p>
+</div>
+<div class="paragraph">
+<p>The vector database&#8217;s role is to store and facilitate similarity searches for these embeddings. It does not generate the embeddings itself. For creating vector embeddings, the <code>EmbeddingModel</code> should be utilized.</p>
+</div>
+<div class="paragraph">
+<p>The <code>similaritySearch</code> methods in the interface allow for retrieving documents similar to a given query string. These methods can be fine-tuned by using the following parameters:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>k</code>: An integer that specifies the maximum number of similar documents to return. This is often referred to as a 'top K' search, or 'K nearest neighbors' (KNN).</p>
+</li>
+<li>
+<p><code>threshold</code>: A double value ranging from 0 to 1, where values closer to 1 indicate higher similarity. By default, if you set a threshold of 0.75, for instance, only documents with a similarity above this value are returned.</p>
+</li>
+<li>
+<p><code>Filter.Expression</code>: A class used for passing a fluent DSL (Domain-Specific Language) expression that functions similarly to a 'where' clause in SQL, but it applies exclusively to the metadata key-value pairs of a <code>Document</code>.</p>
+</li>
+<li>
+<p><code>filterExpression</code>: An external DSL based on ANTLR4 that accepts filter expressions as strings. For example, with metadata keys like country, year, and <code>isActive</code>, you could use an expression such as: <code>country == 'UK' &amp;&amp; year &gt;= 2020 &amp;&amp; isActive == true.</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Find more information on the <code>Filter.Expression</code> in the <a href="#metadata-filters">Metadata Filters</a> section.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_schema_initialization"><a class="anchor" href="#_schema_initialization"></a>Schema Initialization</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Some vector stores require their backend schema to be initialized before usage.
+It will not be initialized for you by default.
+You must opt-in, by passing a <code>boolean</code> for the appropriate constructor argument or, if using Spring Boot, setting the appropriate <code>initialize-schema</code> property to <code>true</code> in <code>application.properties</code> or <code>application.yml</code>.
+Check the documentation for the vector store you are using for the specific property name.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_batching_strategy"><a class="anchor" href="#_batching_strategy"></a>Batching Strategy</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>When working with vector stores, it&#8217;s often necessary to embed large numbers of documents.
+While it might seem straightforward to make a single call to embed all documents at once, this approach can lead to issues.
+Embedding models process text as tokens and have a maximum token limit, often referred to as the context window size.
+This limit restricts the amount of text that can be processed in a single embedding request.
+Attempting to embed too many tokens in one call can result in errors or truncated embeddings.</p>
+</div>
+<div class="paragraph">
+<p>To address this token limit, Spring AI implements a batching strategy.
+This approach breaks down large sets of documents into smaller batches that fit within the embedding model&#8217;s maximum context window.
+Batching not only solves the token limit issue but can also lead to improved performance and more efficient use of API rate limits.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI provides this functionality through the <code>BatchingStrategy</code> interface, which allows for processing documents in sub-batches based on their token counts.</p>
+</div>
+<div class="paragraph">
+<p>The core <code>BatchingStrategy</code> interface is defined as follows:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface BatchingStrategy {
+    List&lt;List&lt;Document&gt;&gt; batch(List&lt;Document&gt; documents);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This interface defines a single method, <code>batch</code>, which takes a list of documents and returns a list of document batches.</p>
+</div>
+<div class="sect2">
+<h3 id="_default_implementation"><a class="anchor" href="#_default_implementation"></a>Default Implementation</h3>
+<div class="paragraph">
+<p>Spring AI provides a default implementation called <code>TokenCountBatchingStrategy</code>.
+This strategy batches documents based on their token counts, ensuring that each batch does not exceed a calculated maximum input token count.</p>
+</div>
+<div class="paragraph">
+<p>Key features of <code>TokenCountBatchingStrategy</code>:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Uses <a href="https://platform.openai.com/docs/guides/embeddings/embedding-models">OpenAI&#8217;s max input token count</a> (8191) as the default upper limit.</p>
+</li>
+<li>
+<p>Incorporates a reserve percentage (default 10%) to provide a buffer for potential overhead.</p>
+</li>
+<li>
+<p>Calculates the actual max input token count as: <code>actualMaxInputTokenCount = originalMaxInputTokenCount * (1 - RESERVE_PERCENTAGE)</code></p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The strategy estimates the token count for each document, groups them into batches without exceeding the max input token count, and throws an exception if a single document exceeds this limit.</p>
+</div>
+<div class="paragraph">
+<p>You can also customize the <code>TokenCountBatchingStrategy</code> to better suit your specific requirements. This can be done by creating a new instance with custom parameters in a Spring Boot <code>@Configuration</code> class.</p>
+</div>
+<div class="paragraph">
+<p>Here&#8217;s an example of how to create a custom <code>TokenCountBatchingStrategy</code> bean:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class EmbeddingConfig {
+    @Bean
+    public BatchingStrategy customTokenCountBatchingStrategy() {
+        return new TokenCountBatchingStrategy(
+            EncodingType.CL100K_BASE,  // Specify the encoding type
+            8000,                      // Set the maximum input token count
+            0.1                        // Set the reserve percentage
+        );
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this configuration:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>EncodingType.CL100K_BASE</code>: Specifies the encoding type used for tokenization. This encoding type is used by the <code>JTokkitTokenCountEstimator</code> to accurately estimate token counts.</p>
+</li>
+<li>
+<p><code>8000</code>: Sets the maximum input token count. This value should be less than or equal to the maximum context window size of your embedding model.</p>
+</li>
+<li>
+<p><code>0.1</code>: Sets the reserve percentage. The percentage of tokens to reserve from the max input token count. This creates a buffer for potential token count increases during processing.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>By default, this constructor uses <code>Document.DEFAULT_CONTENT_FORMATTER</code> for content formatting and <code>MetadataMode.NONE</code> for metadata handling. If you need to customize these parameters, you can use the full constructor with additional parameters.</p>
+</div>
+<div class="paragraph">
+<p>Once defined, this custom <code>TokenCountBatchingStrategy</code> bean will be automatically used by the <code>EmbeddingModel</code> implementations in your application, replacing the default strategy.</p>
+</div>
+<div class="paragraph">
+<p>The <code>TokenCountBatchingStrategy</code> internally uses a <code>TokenCountEstimator</code> (specifically, <code>JTokkitTokenCountEstimator</code>) to calculate token counts for efficient batching. This ensures accurate token estimation based on the specified encoding type.</p>
+</div>
+<div class="paragraph">
+<p>Additionally, <code>TokenCountBatchingStrategy</code> provides flexibility by allowing you to pass in your own implementation of the <code>TokenCountEstimator</code> interface. This feature enables you to use custom token counting strategies tailored to your specific needs. For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">TokenCountEstimator customEstimator = new YourCustomTokenCountEstimator();
+TokenCountBatchingStrategy strategy = new TokenCountBatchingStrategy(
+		this.customEstimator,
+    8000,  // maxInputTokenCount
+    0.1,   // reservePercentage
+    Document.DEFAULT_CONTENT_FORMATTER,
+    MetadataMode.NONE
+);</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_working_with_auto_truncation"><a class="anchor" href="#_working_with_auto_truncation"></a>Working with Auto-Truncation</h3>
+<div class="paragraph">
+<p>Some embedding models, such as Vertex AI text embedding, support an <code>auto_truncate</code> feature. When enabled, the model silently truncates text inputs that exceed the maximum size and continues processing; when disabled, it throws an explicit error for inputs that are too large.</p>
+</div>
+<div class="paragraph">
+<p>When using auto-truncation with the batching strategy, you must configure your batching strategy with a much higher input token count than the model&#8217;s actual maximum. This prevents the batching strategy from raising exceptions for large documents, allowing the embedding model to handle truncation internally.</p>
+</div>
+<div class="sect3">
+<h4 id="_configuration_for_auto_truncation"><a class="anchor" href="#_configuration_for_auto_truncation"></a>Configuration for Auto-Truncation</h4>
+<div class="paragraph">
+<p>When enabling auto-truncation, set your batching strategy&#8217;s maximum input token count much higher than the model&#8217;s actual limit. This prevents the batching strategy from raising exceptions for large documents, allowing the embedding model to handle truncation internally.</p>
+</div>
+<div class="paragraph">
+<p>Here&#8217;s an example configuration for using Vertex AI with auto-truncation and custom <code>BatchingStrategy</code> and then using them in the PgVectorStore:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class AutoTruncationEmbeddingConfig {
+
+    @Bean
+    public VertexAiTextEmbeddingModel vertexAiEmbeddingModel(
+            VertexAiEmbeddingConnectionDetails connectionDetails) {
+
+        VertexAiTextEmbeddingOptions options = VertexAiTextEmbeddingOptions.builder()
+                .model(VertexAiTextEmbeddingOptions.DEFAULT_MODEL_NAME)
+                .autoTruncate(true)  // Enable auto-truncation
+                .build();
+
+        return new VertexAiTextEmbeddingModel(connectionDetails, options);
+    }
+
+    @Bean
+    public BatchingStrategy batchingStrategy() {
+        // Only use a high token limit if auto-truncation is enabled in your embedding model.
+        // Set a much higher token count than the model actually supports
+        // (e.g., 132,900 when Vertex AI supports only up to 20,000)
+        return new TokenCountBatchingStrategy(
+                EncodingType.CL100K_BASE,
+                132900,  // Artificially high limit
+                0.1      // 10% reserve
+        );
+    }
+
+    @Bean
+    public VectorStore vectorStore(JdbcTemplate jdbcTemplate, EmbeddingModel embeddingModel, BatchingStrategy batchingStrategy) {
+        return PgVectorStore.builder(jdbcTemplate, embeddingModel)
+            // other properties omitted here
+            .build();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this configuration:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>The embedding model has auto-truncation enabled, allowing it to handle oversized inputs gracefully.</p>
+</li>
+<li>
+<p>The batching strategy uses an artificially high token limit (132,900) that&#8217;s much larger than the actual model limit (20,000).</p>
+</li>
+<li>
+<p>The vector store uses the configured embedding model and the custom <code>BatchingStrategy</code> bean.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_why_this_works"><a class="anchor" href="#_why_this_works"></a>Why This Works</h4>
+<div class="paragraph">
+<p>This approach works because:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>The <code>TokenCountBatchingStrategy</code> checks if any single document exceeds the configured maximum and throws an <code>IllegalArgumentException</code> if it does.</p>
+</li>
+<li>
+<p>By setting a very high limit in the batching strategy, we ensure that this check never fails.</p>
+</li>
+<li>
+<p>Documents or batches exceeding the model&#8217;s limit are silently truncated and processed by the embedding model&#8217;s auto-truncation feature.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_best_practices"><a class="anchor" href="#_best_practices"></a>Best Practices</h4>
+<div class="paragraph">
+<p>When using auto-truncation:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Set the batching strategy&#8217;s max input token count to be at least 5-10x larger than the model&#8217;s actual limit to avoid premature exceptions from the batching strategy.</p>
+</li>
+<li>
+<p>Monitor your logs for truncation warnings from the embedding model (note: not all models log truncation events).</p>
+</li>
+<li>
+<p>Consider the implications of silent truncation on your embedding quality.</p>
+</li>
+<li>
+<p>Test with sample documents to ensure truncated embeddings still meet your requirements.</p>
+</li>
+<li>
+<p>Document this configuration for future maintainers, as it is non-standard.</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock caution">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-caution" title="Caution"></i>
+</td>
+<td class="content">
+While auto-truncation prevents errors, it can result in incomplete embeddings. Important information at the end of long documents may be lost. If your application requires all content to be embedded, split documents into smaller chunks before embedding.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_spring_boot_auto_configuration"><a class="anchor" href="#_spring_boot_auto_configuration"></a>Spring Boot Auto-Configuration</h4>
+<div class="paragraph">
+<p>If you&#8217;re using Spring Boot auto-configuration, you must provide a custom <code>BatchingStrategy</code> bean to override the default one that comes with Spring AI:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public BatchingStrategy customBatchingStrategy() {
+    // This bean will override the default BatchingStrategy
+    return new TokenCountBatchingStrategy(
+            EncodingType.CL100K_BASE,
+            132900,  // Much higher than model's actual limit
+            0.1
+    );
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The presence of this bean in your application context will automatically replace the default batching strategy used by all vector stores.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_custom_implementation"><a class="anchor" href="#_custom_implementation"></a>Custom Implementation</h3>
+<div class="paragraph">
+<p>While <code>TokenCountBatchingStrategy</code> provides a robust default implementation, you can customize the batching strategy to fit your specific needs.
+This can be done through Spring Boot&#8217;s auto-configuration.</p>
+</div>
+<div class="paragraph">
+<p>To customize the batching strategy, define a <code>BatchingStrategy</code> bean in your Spring Boot application:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class EmbeddingConfig {
+    @Bean
+    public BatchingStrategy customBatchingStrategy() {
+        return new CustomBatchingStrategy();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This custom <code>BatchingStrategy</code> will then be automatically used by the <code>EmbeddingModel</code> implementations in your application.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Vector stores supported by Spring AI are configured to use the default <code>TokenCountBatchingStrategy</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_vectorstore_implementations"><a class="anchor" href="#_vectorstore_implementations"></a>VectorStore Implementations</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>These are the available implementations of the <code>VectorStore</code> interface:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="vectordbs/azure.html" class="xref page">Azure Vector Search</a> - The <a href="https://learn.microsoft.com/en-us/azure/search/vector-search-overview">Azure</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/apache-cassandra.html" class="xref page">Apache Cassandra</a> - The <a href="https://cassandra.apache.org/doc/latest/cassandra/vector-search/overview.html">Apache Cassandra</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/chroma.html" class="xref page">Chroma Vector Store</a> - The <a href="https://www.trychroma.com/">Chroma</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/elasticsearch.html" class="xref page">Elasticsearch Vector Store</a> - The <a href="https://www.elastic.co/">Elasticsearch</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/gemfire.html" class="xref page">GemFire Vector Store</a> - The <a href="https://tanzu.vmware.com/content/blog/vmware-gemfire-vector-database-extension">GemFire</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/mariadb.html" class="xref page">MariaDB Vector Store</a> - The <a href="https://mariadb.com/">MariaDB</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/milvus.html" class="xref page">Milvus Vector Store</a> - The <a href="https://milvus.io/">Milvus</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/mongodb.html" class="xref page">MongoDB Atlas Vector Store</a> - The <a href="https://www.mongodb.com/atlas/database">MongoDB Atlas</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/neo4j.html" class="xref page">Neo4j Vector Store</a> - The <a href="https://neo4j.com/">Neo4j</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/opensearch.html" class="xref page">OpenSearch Vector Store</a> - The <a href="https://opensearch.org/platform/search/vector-database.html">OpenSearch</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/oracle.html" class="xref page">Oracle Vector Store</a> - The <a href="https://docs.oracle.com/en/database/oracle/oracle-database/23/vecse/overview-ai-vector-search.html">Oracle Database</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/pgvector.html" class="xref page">PgVector Store</a> - The <a href="https://github.com/pgvector/pgvector">PostgreSQL/PGVector</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/pinecone.html" class="xref page">Pinecone Vector Store</a> - <a href="https://www.pinecone.io/">Pinecone</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/qdrant.html" class="xref page">Qdrant Vector Store</a> - <a href="https://www.qdrant.tech/">Qdrant</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/redis.html" class="xref page">Redis Vector Store</a> - The <a href="https://redis.io/">Redis</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/typesense.html" class="xref page">Typesense Vector Store</a> - The <a href="https://typesense.org/docs/0.24.0/api/vector-search.html">Typesense</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/weaviate.html" class="xref page">Weaviate Vector Store</a> - The <a href="https://weaviate.io/">Weaviate</a> vector store.</p>
+</li>
+<li>
+<p><a href="vectordbs/s3-vector-store.html" class="xref page">S3 Vector Store</a> - The <a href="https://aws.amazon.com/s3/features/vectors/">AWS S3</a> vector store.</p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-vector-store/src/main/java/org/springframework/ai/vectorstore/SimpleVectorStore.java">SimpleVectorStore</a> - A simple implementation of a vector storage, good only for testing purposes.</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Azure Cosmos DB vector store support is available as an external module maintained by the Azure Cosmos DB team.
+See <a href="https://azurecosmosdb.github.io/spring-ai/docs/index.html" class="bare">azurecosmosdb.github.io/spring-ai/docs/index.html</a> for more information.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+The <code>SimpleVectorStore</code> implementation is not designed for production use and should only be used for testing or demonstration purposes.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>More implementations may be supported in future releases.</p>
+</div>
+<div class="paragraph">
+<p>If you have a vector database that needs to be supported by Spring AI, open an issue on GitHub or, even better, submit a pull request with an implementation.</p>
+</div>
+<div class="paragraph">
+<p>Information on each of the <code>VectorStore</code> implementations can be found in the subsections of this chapter.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_example_usage"><a class="anchor" href="#_example_usage"></a>Example Usage</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To compute the embeddings for a vector database, you need to pick an embedding model that matches the higher-level AI model being used.</p>
+</div>
+<div class="paragraph">
+<p>For example, with OpenAI&#8217;s ChatGPT, we use the <code>OpenAiEmbeddingModel</code> and a model named <code>text-embedding-ada-002</code>.</p>
+</div>
+<div class="paragraph">
+<p>The Spring Boot starter&#8217;s auto-configuration for OpenAI makes an implementation of <code>EmbeddingModel</code> available in the Spring application context for dependency injection.</p>
+</div>
+<div class="sect2">
+<h3 id="_writing_to_a_vector_store"><a class="anchor" href="#_writing_to_a_vector_store"></a>Writing to a Vector Store</h3>
+<div class="paragraph">
+<p>The general usage of loading data into a vector store is something you would do in a batch-like job, by first loading data into Spring AI&#8217;s <code>Document</code> class and then calling the <code>add</code> method on the <code>VectorStore</code> interface.</p>
+</div>
+<div class="paragraph">
+<p>Given a <code>String</code> reference to a source file that represents a JSON file with data we want to load into the vector database, we use Spring AI&#8217;s <code>JsonReader</code> to load specific fields in the JSON, which splits them up into small pieces and then passes those small pieces to the vector store implementation.
+The <code>VectorStore</code> implementation computes the embeddings and stores the JSON and the embedding in the vector database:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+VectorStore vectorStore;
+
+void load(String sourceFile) {
+    JsonReader jsonReader = new JsonReader(new FileSystemResource(sourceFile),
+            "price", "name", "shortDescription", "description", "tags");
+    List&lt;Document&gt; documents = jsonReader.get();
+    this.vectorStore.add(documents);
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_reading_from_a_vector_store"><a class="anchor" href="#_reading_from_a_vector_store"></a>Reading from a Vector Store</h3>
+<div class="paragraph">
+<p>Later, when a user question is passed into the AI model, a similarity search is done to retrieve similar documents, which are then "stuffed" into the prompt as context for the user&#8217;s question.</p>
+</div>
+<div class="paragraph">
+<p>For read-only operations, you can use either the <code>VectorStore</code> interface or the more focused <code>VectorStoreRetriever</code> interface:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+VectorStoreRetriever retriever; // Could also use VectorStore here
+
+String question = "&lt;question from user&gt;";
+List&lt;Document&gt; similarDocuments = retriever.similaritySearch(question);
+
+// Or with more specific search parameters
+SearchRequest request = SearchRequest.builder()
+    .query(question)
+    .topK(5)                       // Return top 5 results
+    .similarityThreshold(0.7)      // Only return results with similarity score &gt;= 0.7
+    .build();
+
+List&lt;Document&gt; filteredDocuments = retriever.similaritySearch(request);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Additional options can be passed into the <code>similaritySearch</code> method to define how many documents to retrieve and a threshold of the similarity search.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_separation_of_read_and_write_operations"><a class="anchor" href="#_separation_of_read_and_write_operations"></a>Separation of Read and Write Operations</h3>
+<div class="paragraph">
+<p>Using the separate interfaces allows you to clearly define which components need write access and which only need read access:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Write operations in a service that needs full access
+@Service
+class DocumentIndexer {
+    private final VectorStore vectorStore;
+
+    DocumentIndexer(VectorStore vectorStore) {
+        this.vectorStore = vectorStore;
+    }
+
+    public void indexDocuments(List&lt;Document&gt; documents) {
+        vectorStore.add(documents);
+    }
+}
+
+// Read-only operations in a service that only needs retrieval
+@Service
+class DocumentRetriever {
+    private final VectorStoreRetriever retriever;
+
+    DocumentRetriever(VectorStoreRetriever retriever) {
+        this.retriever = retriever;
+    }
+
+    public List&lt;Document&gt; findSimilar(String query) {
+        return retriever.similaritySearch(query);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This separation of concerns helps create more maintainable and secure applications by limiting access to mutation operations only to components that truly need them.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_retrieval_operations_with_vectorstoreretriever"><a class="anchor" href="#_retrieval_operations_with_vectorstoreretriever"></a>Retrieval Operations with VectorStoreRetriever</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>VectorStoreRetriever</code> interface provides a read-only view of a vector store, exposing only the similarity search functionality. This follows the principle of least privilege and is particularly useful in RAG (Retrieval-Augmented Generation) applications where you only need to retrieve documents without modifying the underlying data.</p>
+</div>
+<div class="sect2">
+<h3 id="_benefits_of_using_vectorstoreretriever"><a class="anchor" href="#_benefits_of_using_vectorstoreretriever"></a>Benefits of Using VectorStoreRetriever</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Separation of Concerns</strong>: Clearly separates read operations from write operations.</p>
+</li>
+<li>
+<p><strong>Interface Segregation</strong>: Clients that only need retrieval functionality aren&#8217;t exposed to mutation methods.</p>
+</li>
+<li>
+<p><strong>Functional Interface</strong>: Can be implemented with lambda expressions or method references for simple use cases.</p>
+</li>
+<li>
+<p><strong>Reduced Dependencies</strong>: Components that only need to perform searches don&#8217;t need to depend on the full <code>VectorStore</code> interface.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_example_usage_2"><a class="anchor" href="#_example_usage_2"></a>Example Usage</h3>
+<div class="paragraph">
+<p>You can use <code>VectorStoreRetriever</code> directly when you only need to perform similarity searches:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Service
+public class DocumentRetrievalService {
+
+    private final VectorStoreRetriever retriever;
+
+    public DocumentRetrievalService(VectorStoreRetriever retriever) {
+        this.retriever = retriever;
+    }
+
+    public List&lt;Document&gt; findSimilarDocuments(String query) {
+        return retriever.similaritySearch(query);
+    }
+
+    public List&lt;Document&gt; findSimilarDocumentsWithFilters(String query, String country) {
+        SearchRequest request = SearchRequest.builder()
+            .query(query)
+            .topK(5)
+            .filterExpression("country == '" + country + "'")
+            .build();
+
+        return retriever.similaritySearch(request);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this example, the service only depends on the <code>VectorStoreRetriever</code> interface, making it clear that it only performs retrieval operations and doesn&#8217;t modify the vector store.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_integration_with_rag_applications"><a class="anchor" href="#_integration_with_rag_applications"></a>Integration with RAG Applications</h3>
+<div class="paragraph">
+<p>The <code>VectorStoreRetriever</code> interface is particularly useful in RAG applications, where you need to retrieve relevant documents to provide context for an AI model:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Service
+public class RagService {
+
+    private final VectorStoreRetriever retriever;
+    private final ChatModel chatModel;
+
+    public RagService(VectorStoreRetriever retriever, ChatModel chatModel) {
+        this.retriever = retriever;
+        this.chatModel = chatModel;
+    }
+
+    public String generateResponse(String userQuery) {
+        // Retrieve relevant documents
+        List&lt;Document&gt; relevantDocs = retriever.similaritySearch(userQuery);
+
+        // Extract content from documents to use as context
+        String context = relevantDocs.stream()
+            .map(Document::getContent)
+            .collect(Collectors.joining("\n\n"));
+
+        // Generate response using the retrieved context
+        String prompt = "Context information:\n" + context + "\n\nUser query: " + userQuery;
+        return chatModel.generate(prompt);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This pattern allows for a clean separation between the retrieval component and the generation component in RAG applications.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="metadata-filters"><a class="anchor" href="#metadata-filters"></a>Metadata Filters</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section describes various filters that you can use against the results of a query.</p>
+</div>
+<div class="sect2">
+<h3 id="_filter_string"><a class="anchor" href="#_filter_string"></a>Filter String</h3>
+<div class="paragraph">
+<p>You can pass in an SQL-like filter expressions as a <code>String</code> to one of the <code>similaritySearch</code> overloads.</p>
+</div>
+<div class="paragraph">
+<p>Consider the following examples:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>"country == 'BG'"</code></p>
+</li>
+<li>
+<p><code>"genre == 'drama' &amp;&amp; year &gt;= 2020"</code></p>
+</li>
+<li>
+<p><code>"genre in ['comedy', 'documentary', 'drama']"</code></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_filter_expression"><a class="anchor" href="#_filter_expression"></a>Filter.Expression</h3>
+<div class="paragraph">
+<p>You can create an instance of <code>Filter.Expression</code> with a <code>FilterExpressionBuilder</code> that exposes a fluent API.
+A simple example is as follows:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+Expression expression = this.b.eq("country", "BG").build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can build up sophisticated expressions by using the following operators:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">EQUALS: '=='
+MINUS : '-'
+PLUS: '+'
+GT: '&gt;'
+GE: '&gt;='
+LT: '&lt;'
+LE: '&lt;='
+NE: '!='</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can combine expressions by using the following operators:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">AND: 'AND' | 'and' | '&amp;&amp;';
+OR: 'OR' | 'or' | '||';</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Considering the following example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Expression exp = b.and(b.eq("genre", "drama"), b.gte("year", 2020)).build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also use the following operators:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">IN: 'IN' | 'in';
+NIN: 'NIN' | 'nin';
+NOT: 'NOT' | 'not';</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Consider the following example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Expression exp = b.and(b.in("genre", "drama", "documentary"), b.not(b.lt("year", 2020))).build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also use the following operators:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">IS: 'IS' | 'is';
+NULL: 'NULL' | 'null';
+NOT NULL: 'NOT NULL' | 'not null';</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Consider the following example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Expression exp = b.and(b.isNull("year")).build();
+Expression exp = b.and(b.isNotNull("year")).build();</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<code>IS NULL</code> and <code>IS NOT NULL</code> have not been implemented in all vector stores yet.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_partitioning_a_shared_index"><a class="anchor" href="#_partitioning_a_shared_index"></a>Partitioning a Shared Index</h3>
+<div class="paragraph">
+<p>A single vector store is often shared by many logical groups of documents — for example one index holding content for several customers, projects, or knowledge bases.
+A <code>VectorStore</code> operates over the whole index and returns or removes documents based on similarity and the filter you provide, so a filter expression is what selects the group you want to work with.</p>
+</div>
+<div class="paragraph">
+<p>The approach is to tag each document with metadata that identifies its group when it is written, and then apply a matching filter on searches and deletes:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// When writing, record the group the document belongs to.
+Document document = new Document(content, Map.of("group", groupId));
+vectorStore.add(List.of(document));
+
+// When searching, select documents from that group.
+List&lt;Document&gt; results = vectorStore.similaritySearch(SearchRequest.builder()
+    .query(query)
+    .filterExpression("group == '" + groupId + "'")
+    .build());
+
+// When deleting by filter, target the same group.
+Filter.Expression scoped = new FilterExpressionBuilder().eq("group", groupId).build();
+vectorStore.delete(scoped);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A couple of practices keep the groups cleanly separated:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Add the identifying metadata to every document at write time, so it is always available to filter on later.</p>
+</li>
+<li>
+<p>Apply the corresponding filter consistently on searches and deletes so an operation only affects the intended group.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_deleting_documents_from_vector_store"><a class="anchor" href="#_deleting_documents_from_vector_store"></a>Deleting Documents from Vector Store</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Vector Store interface provides multiple methods for deleting documents, allowing you to remove data either by specific document IDs or using filter expressions.</p>
+</div>
+<div class="sect2">
+<h3 id="_delete_by_document_ids"><a class="anchor" href="#_delete_by_document_ids"></a>Delete by Document IDs</h3>
+<div class="paragraph">
+<p>The simplest way to delete documents is by providing a list of document IDs:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">void delete(List&lt;String&gt; idList);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This method removes all documents whose IDs match those in the provided list.
+If any ID in the list doesn&#8217;t exist in the store, it will be ignored.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example usage</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Create and add document
+Document document = new Document("The World is Big",
+    Map.of("country", "Netherlands"));
+vectorStore.add(List.of(document));
+
+// Delete document by ID
+vectorStore.delete(List.of(document.getId()));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_delete_by_filter_expression"><a class="anchor" href="#_delete_by_filter_expression"></a>Delete by Filter Expression</h3>
+<div class="paragraph">
+<p>For more complex deletion criteria, you can use filter expressions:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">void delete(Filter.Expression filterExpression);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This method accepts a <code>Filter.Expression</code> object that defines the criteria for which documents should be deleted.
+It&#8217;s particularly useful when you need to delete documents based on their metadata properties.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example usage</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Create test documents with different metadata
+Document bgDocument = new Document("The World is Big",
+    Map.of("country", "Bulgaria"));
+Document nlDocument = new Document("The World is Big",
+    Map.of("country", "Netherlands"));
+
+// Add documents to the store
+vectorStore.add(List.of(bgDocument, nlDocument));
+
+// Delete documents from Bulgaria using filter expression
+Filter.Expression filterExpression = new Filter.Expression(
+    Filter.ExpressionType.EQ,
+    new Filter.Key("country"),
+    new Filter.Value("Bulgaria")
+);
+vectorStore.delete(filterExpression);
+
+// Verify deletion with search
+SearchRequest request = SearchRequest.builder()
+    .query("World")
+    .filterExpression("country == 'Bulgaria'")
+    .build();
+List&lt;Document&gt; results = vectorStore.similaritySearch(request);
+// results will be empty as Bulgarian document was deleted</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_delete_by_string_filter_expression"><a class="anchor" href="#_delete_by_string_filter_expression"></a>Delete by String Filter Expression</h3>
+<div class="paragraph">
+<p>For convenience, you can also delete documents using a string-based filter expression:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">void delete(String filterExpression);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This method converts the provided string filter into a <code>Filter.Expression</code> object internally.
+It&#8217;s useful when you have filter criteria in string format.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example usage</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Create and add documents
+Document bgDocument = new Document("The World is Big",
+    Map.of("country", "Bulgaria"));
+Document nlDocument = new Document("The World is Big",
+    Map.of("country", "Netherlands"));
+vectorStore.add(List.of(bgDocument, nlDocument));
+
+// Delete Bulgarian documents using string filter
+vectorStore.delete("country == 'Bulgaria'");
+
+// Verify remaining documents
+SearchRequest request = SearchRequest.builder()
+    .query("World")
+    .topK(5)
+    .build();
+List&lt;Document&gt; results = vectorStore.similaritySearch(request);
+// results will only contain the Netherlands document</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_error_handling_when_calling_the_delete_api"><a class="anchor" href="#_error_handling_when_calling_the_delete_api"></a>Error Handling When Calling the Delete API</h3>
+<div class="paragraph">
+<p>All deletion methods may throw exceptions in case of errors:</p>
+</div>
+<div class="paragraph">
+<p>The best practice is to wrap delete operations in try-catch blocks:</p>
+</div>
+<div class="listingblock">
+<div class="title">Example usage</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">try {
+    vectorStore.delete("country == 'Bulgaria'");
+}
+catch (Exception  e) {
+    logger.error("Invalid filter expression", e);
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_document_versioning_use_case"><a class="anchor" href="#_document_versioning_use_case"></a>Document Versioning Use Case</h3>
+<div class="paragraph">
+<p>A common scenario is managing document versions where you need to upload a new version of a document while removing the old version. Here&#8217;s how to handle this using filter expressions:</p>
+</div>
+<div class="listingblock">
+<div class="title">Example usage</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Create initial document (v1) with version metadata
+Document documentV1 = new Document(
+    "AI and Machine Learning Best Practices",
+    Map.of(
+        "docId", "AIML-001",
+        "version", "1.0",
+        "lastUpdated", "2024-01-01"
+    )
+);
+
+// Add v1 to the vector store
+vectorStore.add(List.of(documentV1));
+
+// Create updated version (v2) of the same document
+Document documentV2 = new Document(
+    "AI and Machine Learning Best Practices - Updated",
+    Map.of(
+        "docId", "AIML-001",
+        "version", "2.0",
+        "lastUpdated", "2024-02-01"
+    )
+);
+
+// First, delete the old version using filter expression
+Filter.Expression deleteOldVersion = new Filter.Expression(
+    Filter.ExpressionType.AND,
+    new Filter.Expression(
+        Filter.ExpressionType.EQ,
+        new Filter.Key("docId"),
+        new Filter.Value("AIML-001")
+    ),
+    new Filter.Expression(
+        Filter.ExpressionType.EQ,
+        new Filter.Key("version"),
+        new Filter.Value("1.0")
+    )
+);
+vectorStore.delete(deleteOldVersion);
+
+// Add the new version
+vectorStore.add(List.of(documentV2));
+
+// Verify only v2 exists
+SearchRequest request = SearchRequest.builder()
+    .query("AI and Machine Learning")
+    .filterExpression("docId == 'AIML-001'")
+    .build();
+List&lt;Document&gt; results = vectorStore.similaritySearch(request);
+// results will contain only v2 of the document</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also accomplish the same using the string filter expression:</p>
+</div>
+<div class="listingblock">
+<div class="title">Example usage</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Delete old version using string filter
+vectorStore.delete("docId == 'AIML-001' AND version == '1.0'");
+
+// Add new version
+vectorStore.add(List.of(documentV2));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_performance_considerations_while_deleting_documents"><a class="anchor" href="#_performance_considerations_while_deleting_documents"></a>Performance Considerations While Deleting Documents</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Deleting by ID list is generally faster when you know exactly which documents to remove.</p>
+</li>
+<li>
+<p>Filter-based deletion may require scanning the index to find matching documents; however, this is vector store implementation-specific.</p>
+</li>
+<li>
+<p>Large deletion operations should be batched to avoid overwhelming the system.</p>
+</li>
+<li>
+<p>Consider using filter expressions when deleting based on document properties rather than collecting IDs first.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_understanding_vectors"><a class="anchor" href="#_understanding_vectors"></a>Understanding Vectors</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="vectordbs/understand-vectordbs.html" class="xref page">Understanding Vectors</a></p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="testing.html">Model Evaluation</a></span>
+  <span class="next"><a href="vectordbs/azure.html">Azure AI Service</a></span>
+</nav>
+</article>

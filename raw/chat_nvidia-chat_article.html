@@ -1,0 +1,496 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../index.html">Models</a></li>
+      <li><a href="../chatmodel.html">Chat Models</a></li>
+      <li><a href="nvidia-chat.html">NVIDIA</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">NVIDIA Chat</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://docs.api.nvidia.com/nim/reference/llm-apis">NVIDIA LLM API</a> is a proxy AI Inference Engine offering a wide range of models from <a href="https://docs.api.nvidia.com/nim/reference/llm-apis#models">various providers</a>.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI integrates with the NVIDIA LLM API by reusing the existing <a href="openai-chat.html" class="xref page">OpenAI</a> client.
+For this you need to set the base-url to <code>https://integrate.api.nvidia.com</code>, select one of the provided <a href="https://docs.api.nvidia.com/nim/reference/llm-apis#model">LLM models</a> and get an <code>api-key</code> for it.</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../../_images/spring-ai-nvidia-llm-api-1.jpg" alt="spring ai nvidia llm api 1">
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+NVIDIA LLM API requires the <code>max-tokens</code> parameter to be explicitly set or server error will be thrown.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Check the <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/proxy/NvidiaWithOpenAiChatModelIT.java">NvidiaWithOpenAiChatModelIT.java</a> tests
+for examples of using NVIDIA LLM API with Spring AI.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisite"><a class="anchor" href="#_prerequisite"></a>Prerequisite</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Create <a href="https://build.nvidia.com/explore/discover">NVIDIA</a> account with sufficient credits.</p>
+</li>
+<li>
+<p>Select a LLM Model to use. For example the <code>meta/llama-3.1-70b-instruct</code> in the screenshot below.</p>
+</li>
+<li>
+<p>From the selected model&#8217;s page, you can get the <code>api-key</code> for accessing this model.</p>
+</li>
+</ul>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../../_images/spring-ai-nvidia-registration.jpg" alt="spring ai nvidia registration">
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the OpenAI Chat Client.
+To enable it add the following dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_chat_properties"><a class="anchor" href="#_chat_properties"></a>Chat Properties</h3>
+<div class="sect3">
+<h4 id="_retry_properties"><a class="anchor" href="#_retry_properties"></a>Retry Properties</h4>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.retry</code> is used as the property prefix that lets you configure the retry mechanism for the OpenAI chat model.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.max-attempts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of retry attempts.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.initial-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Initial sleep duration for the exponential backoff policy.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2 sec.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.multiplier</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Backoff interval multiplier.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.max-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum backoff duration.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 min.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-client-errors</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If false, throw a NonTransientAiException, and do not attempt retry for <code>4xx</code> client error codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.exclude-on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List of HTTP status codes that should not trigger a retry (e.g. to throw NonTransientAiException).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List of HTTP status codes that should trigger a retry (e.g. to throw TransientAiException).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_connection_properties"><a class="anchor" href="#_connection_properties"></a>Connection Properties</h4>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.openai</code> is used as the property prefix that lets you connect to OpenAI.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL to connect to. Must be set to <code>https://integrate.api.nvidia.com</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The NVIDIA API Key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h4>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Enabling and disabling of the chat auto-configurations are now configured via top level properties with the prefix <code>spring.ai.model.chat</code>.</p>
+</div>
+<div class="paragraph">
+<p>To enable, spring.ai.model.chat=openai (It is enabled by default)</p>
+</div>
+<div class="paragraph">
+<p>To disable, spring.ai.model.chat=none (or any value which doesn&#8217;t match openai)</p>
+</div>
+<div class="paragraph">
+<p>This change is done to allow configuration of multiple models.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.openai.chat</code> is the property prefix that lets you configure the chat model implementation for OpenAI.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.enabled (Removed and no longer valid)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable OpenAI chat model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.chat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable OpenAI chat model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">openai</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional overrides the spring.ai.openai.base-url to provide chat specific url. Must be set to <code>https://integrate.api.nvidia.com</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional overrides the spring.ai.openai.api-key to provide chat specific api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://docs.api.nvidia.com/nim/reference/llm-apis#models">NVIDIA LLM model</a> to use</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The sampling temperature to use that controls the apparent creativity of generated completions. Higher values will make output more random while lower values will make results more focused and deterministic. It is not recommended to modify temperature and top_p for the same completions request as the interaction of these two settings is difficult to predict.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.8</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.frequency-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number between -2.0 and 2.0. Positive values penalize new tokens based on their existing frequency in the text so far, decreasing the model&#8217;s likelihood to repeat the same line verbatim.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0f</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.max-tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum number of tokens to generate in the chat completion. The total length of input tokens and generated tokens is limited by the model&#8217;s context length.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">NOTE: NVIDIA LLM API requires the <code>max-tokens</code> parameter to be explicitly set or server error will be thrown.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.n</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How many chat completion choices to generate for each input message. Note that you will be charged based on the number of generated tokens across all of the choices. Keep n as 1 to minimize costs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.presence-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model&#8217;s likelihood to talk about new topics.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.response-format</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An object specifying the format that the model must output. Setting to <code>{ "type": "json_object" }</code> enables JSON mode, which guarantees the message the model generates is valid JSON.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.seed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This feature is in Beta. If specified, our system will make a best effort to sample deterministically, such that repeated requests with the same seed and parameters should return the same result.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.stop</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Up to 4 sequences where the API will stop generating further tokens.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.top-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered. We generally recommend altering this or temperature but not both.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of tools the model may call. Currently, only functions are supported as a tool. Use this to provide a list of functions the model may generate JSON inputs for.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.tool-choice</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Controls which (if any) function is called by the model. none means the model will not call a function and instead generates a message. auto means the model can pick between generating a message or calling a function. Specifying a particular function via {"type: "function", "function": {"name": "my_function"}} forces the model to call that function. none is the default when no functions are present. auto is the default if functions are present.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.user</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A unique identifier representing your end-user, which can help OpenAI to monitor and detect abuse.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.stream-usage</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(For streaming only) Set to add an additional chunk with token usage statistics for the entire request. The <code>choices</code> field for this chunk is an empty array and all other chunks will also include a usage field, but with a null value.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.tool-callbacks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tool Callbacks to register with the ChatModel.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+All properties prefixed with <code>spring.ai.openai.chat</code> can be overridden at runtime by adding a request specific <a href="#chat-options">Runtime Options</a> to the <code>Prompt</code> call.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="chat-options"><a class="anchor" href="#chat-options"></a>Runtime Options</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java">OpenAiChatOptions.java</a> provides model configurations, such as the model to use, the temperature, the frequency penalty, etc.</p>
+</div>
+<div class="paragraph">
+<p>On start-up, the default options can be configured with the <code>OpenAiChatModel(api, options)</code> constructor or the <code>spring.ai.openai.chat.*</code> properties.</p>
+</div>
+<div class="paragraph">
+<p>At run-time you can override the default options by adding new, request specific, options to the <code>Prompt</code> call.
+For example to override the default model and temperature for a specific request:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate the names of 5 famous pirates.",
+        OpenAiChatOptions.builder()
+            .model("mixtral-8x7b-32768")
+            .temperature(0.4)
+        .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+In addition to the model specific <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java">OpenAiChatOptions</a> you can use a portable <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java">ChatOptions</a> instance, created with the <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java">ChatOptions#builder()</a>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tool_calling"><a class="anchor" href="#_tool_calling"></a>Tool Calling</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The NVIDIA LLM API supports tool calling when the selected model supports it. Spring AI handles the tool execution loop.</p>
+</div>
+<div class="paragraph">
+<p>For most applications, use <code>ChatClient</code> with the auto-registered <code>ToolCallingAdvisor</code> — see <a href="../tools.html" class="xref page">Tool Calling</a>. For low-level control where you drive the loop yourself, see <a href="../tools/chatmodel-tool-calling.html" class="xref page">ChatModel Tool Calling</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller"><a class="anchor" href="#_sample_controller"></a>Sample Controller</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://start.spring.io/">Create</a> a new Spring Boot project and add the <code>spring-ai-starter-model-openai</code> to your pom (or gradle) dependencies.</p>
+</div>
+<div class="paragraph">
+<p>Add a <code>application.properties</code> file, under the <code>src/main/resources</code> directory, to enable and configure the OpenAi chat model:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.openai.api-key=${NVIDIA_API_KEY}
+spring.ai.openai.base-url=https://integrate.api.nvidia.com
+spring.ai.openai.chat.model=meta/llama-3.1-70b-instruct
+
+# The NVIDIA LLM API doesn't support embeddings, so we need to disable it.
+spring.ai.model.embedding=none
+
+# The NVIDIA LLM API requires this parameter to be set explicitly or server internal error will be thrown.
+spring.ai.openai.chat.max-tokens=2048</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+replace the <code>api-key</code> with your NVIDIA credentials.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+NVIDIA LLM API requires the <code>max-token</code> parameter to be explicitly set or server error will be thrown.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Here is an example of a simple <code>@Controller</code> class that uses the chat model for text generations.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class ChatController {
+
+    private final OpenAiChatModel chatModel;
+
+    @Autowired
+    public ChatController(OpenAiChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    @GetMapping("/ai/generate")
+    public Map generate(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return Map.of("generation", this.chatModel.call(message));
+    }
+
+    @GetMapping("/ai/generateStream")
+	public Flux&lt;ChatResponse&gt; generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        Prompt prompt = new Prompt(new UserMessage(message));
+        return this.chatModel.stream(prompt);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="minimax-chat.html">MiniMax</a></span>
+  <span class="next"><a href="ollama-chat.html">Ollama</a></span>
+</nav>
+</article>

@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children expanded" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item is-current-page expanded" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">DeepSeek 聊天</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 支持来自 DeepSeek 的多种 AI 语言模型。您可以与 DeepSeek 语言模型进行交互，并基于 DeepSeek 模型创建多语言对话助手。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前置条件</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您需要创建一个 DeepSeek API 密钥才能访问 DeepSeek 语言模型。</p>
+</div>
+<div class="paragraph">
+<p>在 <a href="https://platform.deepseek.com/sign_up">DeepSeek 注册页面</a>创建账户，然后在 <a href="https://platform.deepseek.com/api_keys">API 密钥页面</a>生成令牌。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 项目定义了一个名为 <code>spring.ai.deepseek.api-key</code> 的配置属性，您应将其设置为从 API 密钥页面获取的 <code>API Key</code> 值。</p>
+</div>
+<div class="paragraph">
+<p>您可以在 <code>application.properties</code> 文件中设置此配置属性：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.deepseek.api-key=&lt;your-deepseek-api-key&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>为了在处理 API 密钥等敏感信息时增强安全性，您可以使用 Spring 表达式语言 (SpEL) 来引用自定义环境变量：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># In application.yml
+spring:
+  ai:
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY}</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash"># In your environment or .env file
+export DEEPSEEK_API_KEY=&lt;your-deepseek-api-key&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您也可以在应用程序代码中以编程方式设置此配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Retrieve API key from a secure source or environment variable
+String apiKey = System.getenv("DEEPSEEK_API_KEY");</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_add_repositories_and_bom"><a class="anchor" href="#_add_repositories_and_bom"></a>添加仓库和 BOM</h3>
+<div class="paragraph">
+<p>Spring AI 构件发布在 Spring Milestone 和 Snapshot 仓库中。
+请参阅 <a href="getting-started.html#artifact-repositories" class="xref page">构件仓库</a> 章节，将这些仓库添加到您的构建系统中。</p>
+</div>
+<div class="paragraph">
+<p>为了帮助进行依赖管理，Spring AI 提供了一个 BOM（物料清单），以确保在整个项目中使用一致的 Spring AI 版本。请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 章节，将 Spring AI BOM 添加到您的构建系统中。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 为 DeepSeek 聊天模型提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-deepseek&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者添加到您的 Gradle <code>build.gradle</code> 文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-deepseek'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 章节，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_chat_properties"><a class="anchor" href="#_chat_properties"></a>聊天属性</h3>
+<div class="sect3">
+<h4 id="_retry_properties"><a class="anchor" href="#_retry_properties"></a>重试属性</h4>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.retry</code> 用作配置 DeepSeek 聊天模型重试机制的属性前缀。</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.max-attempts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">最大重试次数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.initial-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">指数退避策略的初始休眠时长。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2 秒</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.multiplier</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">退避间隔乘数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.max-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">最大退避时长。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 分钟</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-client-errors</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">如果设置为 false，则抛出 NonTransientAiException，且不对 <code>4xx</code> 客户端错误代码尝试重试。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.exclude-on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">不应触发重试的 HTTP 状态码列表（例如抛出 NonTransientAiException）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">空</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">应触发重试的 HTTP 状态码列表（例如抛出 TransientAiException）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">空</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_connection_properties"><a class="anchor" href="#_connection_properties"></a>连接属性</h4>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.deepseek</code> 用作连接 DeepSeek 的属性前缀。</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">连接的 URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>https://api.deepseek.com</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">API 密钥</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>配置属性</h4>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>聊天自动配置的启用和禁用现在通过前缀为 <code>spring.ai.model.chat</code> 的顶级属性进行配置。</p>
+</div>
+<div class="paragraph">
+<p>要启用，设置 spring.ai.model.chat=deepseek（默认已启用）</p>
+</div>
+<div class="paragraph">
+<p>要禁用，设置 spring.ai.model.chat=none（或任何不匹配 deepseek 的值）</p>
+</div>
+<div class="paragraph">
+<p>此更改是为了支持多模型配置。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.deepseek.chat</code> 是用于配置 DeepSeek 聊天模型实现的属性前缀。</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.enabled (已移除，不再有效)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 DeepSeek 聊天模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.chat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 DeepSeek 聊天模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">deepseek</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选地覆盖 spring.ai.deepseek.base-url，为聊天提供特定的 URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>https://api.deepseek.com/</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选地覆盖 spring.ai.deepseek.api-key，为聊天提供特定的 API 密钥</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.completions-path</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">聊天完成端点的路径</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/chat/completions</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.beta-prefix-path</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Beta 功能端点的前缀路径</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/beta</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的模型 ID。您可以使用 deepseek-v4-flash、deepseek-v4-pro、deepseek-chat 或 deepseek-reasoner。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">deepseek-v4-flash</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.frequency-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">介于 -2.0 和 2.0 之间的数值。正值会根据新标记在文本中已有的频率对其进行惩罚，从而降低模型逐字重复同一行的可能性。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0f</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.max-tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">聊天完成中要生成的最大标记数。输入标记和生成标记的总长度受模型上下文长度的限制。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.presence-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">介于 -2.0 和 2.0 之间的数值。正值会根据新标记是否已出现在文本中对其进行惩罚，从而增加模型讨论新话题的可能性。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0f</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.stop</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">最多 4 个序列，API 将在这些序列处停止生成更多标记。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的采样温度，介于 0 和 2 之间。较高的值（如 0.8）会使输出更随机，而较低的值（如 0.2）会使输出更集中和确定。我们通常建议修改此值或 top_p，但不要同时修改两者。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.0F</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.top-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">一种替代温度采样的方法，称为核采样，模型会考虑概率质量为 top_p 的标记的结果。因此 0.1 表示仅考虑构成前 10% 概率质量的标记。我们通常建议修改此值或温度，但不要同时修改两者。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.0F</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.logprobs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否返回输出标记的对数概率。如果为 true，则返回消息内容中每个输出标记的对数概率。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.top-logprobs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">一个介于 0 和 20 之间的整数，指定在每个标记位置返回的最可能标记数量，每个标记都有相关的对数概率。如果使用此参数，logprobs 必须设置为 true。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.thinking.type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制思考模式和非思考模式之间的切换。设置为 <code>enabled</code> 时使用思考模式；设置为 <code>disabled</code> 时使用非思考模式。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.reasoning-effort</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制 DeepSeek 模型的推理努力级别。对于普通请求，默认为 <code>high</code>；对于复杂的 Agent 风格请求（如 Claude Code、OpenCode），会自动使用 <code>max</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.deepseek.chat.tool-callbacks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">注册到 ChatModel 的工具回调。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+您可以为 <code>ChatModel</code> 实现覆盖通用的 <code>spring.ai.deepseek.base-url</code> 和 <code>spring.ai.deepseek.api-key</code>。
+<code>spring.ai.deepseek.chat.base-url</code> 和 <code>spring.ai.deepseek.chat.api-key</code> 属性如果已设置，则优先于通用属性。
+如果您想为不同的模型和不同的模型端点使用不同的 DeepSeek 账户，这将非常有用。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+所有以 <code>spring.ai.deepseek.chat</code> 为前缀的属性都可以在运行时通过在 <code>Prompt</code> 调用中添加请求特定的 <a href="#chat-options">运行时选项</a> 来覆盖。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="chat-options"><a class="anchor" href="#chat-options"></a>运行时选项</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/DeepSeekChatOptions.java">DeepSeekChatOptions.java</a> 提供模型配置，如要使用的模型、温度、频率惩罚等。</p>
+</div>
+<div class="paragraph">
+<p>在启动时，可以通过 <code>DeepSeekChatModel(api, options)</code> 构造函数或 <code>spring.ai.deepseek.chat.*</code> 属性配置默认选项。</p>
+</div>
+<div class="paragraph">
+<p>在运行时，您可以通过向 <code>Prompt</code> 调用中添加新的、请求特定的选项来覆盖默认选项。
+例如，为特定请求覆盖默认模型和温度：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate the names of 5 famous pirates. Please provide the JSON response without any code block markers such as ```json```.",
+        DeepSeekChatOptions.builder()
+            .withModel(DeepSeekApi.ChatModel.DEEPSEEK_V4_PRO.getValue())
+            .withTemperature(0.8f)
+        .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+除了模型特定的 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/DeepSeekChatOptions.java">DeepSeekChatOptions</a>，您还可以使用可移植的 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java">ChatOptions</a> 实例，通过 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java">ChatOptions#builder()</a> 创建。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller_auto_configuration"><a class="anchor" href="#_sample_controller_auto_configuration"></a>示例控制器（自动配置）</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://start.spring.io/">创建</a>一个新的 Spring Boot 项目，并将 <code>spring-ai-starter-model-deepseek</code> 添加到您的 pom（或 gradle）依赖中。</p>
+</div>
+<div class="paragraph">
+<p>在 <code>src/main/resources</code> 目录下添加 <code>application.properties</code> 文件，以启用和配置 DeepSeek 聊天模型：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.deepseek.api-key=YOUR_API_KEY
+spring.ai.deepseek.chat.model=deepseek-v4-pro
+spring.ai.deepseek.chat.temperature=0.8</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请将 <code>api-key</code> 替换为您的 DeepSeek 凭据。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>这将创建一个 <code>DeepSeekChatModel</code> 实现，您可以将其注入到您的类中。
+以下是一个简单的 <code>@Controller</code> 类示例，使用聊天模型进行文本生成。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class ChatController {
+
+    private final DeepSeekChatModel chatModel;
+
+    @Autowired
+    public ChatController(DeepSeekChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    @GetMapping("/ai/generate")
+    public Map generate(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return Map.of("generation", chatModel.call(message));
+    }
+
+    @GetMapping("/ai/generateStream")
+	public Flux&lt;ChatResponse&gt; generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        var prompt = new Prompt(new UserMessage(message));
+        return chatModel.stream(prompt);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tool_calling"><a class="anchor" href="#_tool_calling"></a>工具调用</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>DeepSeekChatModel</code> 支持工具调用。模型可以请求工具执行，但不会自行运行工具 -- Spring AI 负责处理执行。</p>
+</div>
+<div class="paragraph">
+<p>对于大多数应用程序，请使用带有自动注册的 <code>ToolCallingAdvisor</code> 的 <code>ChatClient</code> -- 请参阅 <a href="tools.html" class="xref page">工具调用</a>。如果您需要自行驱动循环的底层控制，请参阅 <a href="tools_chatmodel-tool-calling.html" class="xref page">ChatModel 工具调用</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_chat_prefix_completion"><a class="anchor" href="#_chat_prefix_completion"></a>聊天前缀补全</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>聊天前缀补全遵循 Chat Completion API，用户提供助手的前缀消息，由模型补全消息的剩余部分。</p>
+</div>
+<div class="paragraph">
+<p>使用前缀补全时，用户必须确保消息列表中的最后一条消息是 DeepSeekAssistantMessage。</p>
+</div>
+<div class="paragraph">
+<p>以下是聊天前缀补全的完整 Java 代码示例。在此示例中，我们将助手的前缀消息设置为 "```python\n" 以强制模型输出 Python 代码，并将 stop 参数设置为 [&#8216;`&#8217;] 以防止模型产生额外的解释。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class CodeGenerateController {
+
+    private final DeepSeekChatModel chatModel;
+
+    @Autowired
+    public ChatController(DeepSeekChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    @GetMapping("/ai/generatePythonCode")
+    public String generate(@RequestParam(value = "message", defaultValue = "Please write quick sort code") String message) {
+		UserMessage userMessage = new UserMessage(message);
+		Message assistantMessage = DeepSeekAssistantMessage.builder().content("```python\\n").prefix(true).build();
+		Prompt prompt = new Prompt(List.of(userMessage, assistantMessage), ChatOptions.builder().stopSequences(List.of("```")).build());
+		ChatResponse response = chatModel.call(prompt);
+		return response.getResult().getOutput().getText();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_reasoning_support"><a class="anchor" href="#_reasoning_support"></a>推理支持</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您可以使用 <code>DeepSeekAssistantMessage</code> 获取支持此功能的模型生成的 CoT（思维链）内容。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public void deepSeekReasoningExample() {
+    DeepSeekChatOptions promptOptions = DeepSeekChatOptions.builder()
+            .build();
+    Prompt prompt = new Prompt("9.11 and 9.8, which is greater?", promptOptions);
+    ChatResponse response = chatModel.call(prompt);
+
+    // Get the CoT content generated by the model
+    DeepSeekAssistantMessage deepSeekAssistantMessage = (DeepSeekAssistantMessage) response.getResult().getOutput();
+    String reasoningContent = deepSeekAssistantMessage.getReasoningContent();
+    String text = deepSeekAssistantMessage.getText();
+}</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_thinking_mode"><a class="anchor" href="#_thinking_mode"></a>思考模式</h3>
+<div class="paragraph">
+<p>DeepSeek 模型支持在思考模式和非思考模式之间切换。
+思考模式可通过 <code>Thinking</code> 选项控制，该选项接受 <code>Thinking.ENABLED</code>（思考模式）或 <code>Thinking.DISABLED</code>（非思考模式）。
+当思考被禁用时，模型不会产生任何推理内容。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public void deepSeekThinkingExample() {
+    DeepSeekChatOptions promptOptions = DeepSeekChatOptions.builder()
+            .thinking(Thinking.DISABLED)
+            .build();
+    Prompt prompt = new Prompt("9.11 and 9.8, which is greater?", promptOptions);
+    ChatResponse response = chatModel.call(prompt);
+
+    DeepSeekAssistantMessage deepSeekAssistantMessage = (DeepSeekAssistantMessage) response.getResult().getOutput();
+    // No reasoning content is produced when thinking is disabled
+    String reasoningContent = deepSeekAssistantMessage.getReasoningContent();
+    String text = deepSeekAssistantMessage.getText();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>思考模式也可以通过 <code>enableThinking()</code> 和 <code>disableThinking()</code> 构建器便捷方法切换，或通过 <code>spring.ai.deepseek.chat.thinking.type</code> 属性进行全局配置。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_reasoning_effort"><a class="anchor" href="#_reasoning_effort"></a>推理努力</h3>
+<div class="paragraph">
+<p>DeepSeek 模型允许您通过 <code>ReasoningEffort</code> 选项控制推理努力级别。
+对于普通请求，<code>ReasoningEffort.HIGH</code> 是默认值，而 <code>ReasoningEffort.MAX</code> 会自动用于复杂的 Agent 风格请求（如 Claude Code、OpenCode）。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public void deepSeekReasoningEffortExample() {
+    DeepSeekChatOptions promptOptions = DeepSeekChatOptions.builder()
+            .reasoningEffort(ReasoningEffort.MAX)
+            .build();
+    Prompt prompt = new Prompt("9.11 and 9.8, which is greater?", promptOptions);
+    ChatResponse response = chatModel.call(prompt);
+
+    DeepSeekAssistantMessage deepSeekAssistantMessage = (DeepSeekAssistantMessage) response.getResult().getOutput();
+    String reasoningContent = deepSeekAssistantMessage.getReasoningContent();
+    String text = deepSeekAssistantMessage.getText();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>推理努力也可以通过 <code>reasoningEffortHigh()</code> 和 <code>reasoningEffortMax()</code> 构建器便捷方法设置，或通过 <code>spring.ai.deepseek.chat.reasoning-effort</code> 属性进行全局配置。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_reasoning_model_multi_round_conversation"><a class="anchor" href="#_reasoning_model_multi_round_conversation"></a>推理模型多轮对话</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>在每轮对话中，模型输出 CoT（<code>reasoning_content</code>）和最终答案（<code>content</code>）。在下一轮对话中，前几轮的 CoT 不会被拼接到上下文中，如下图所示：</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/deepseek_r1_multiround_example.png" alt="多轮对话测试图片">
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/DeepSeekChatModel.java">DeepSeekChatModel</a> 实现了 <code>ChatModel</code> 和 <code>StreamingChatModel</code>，并使用 <a href="#low-level-api">底层 DeepSeekApi 客户端</a> 连接到 DeepSeek 服务。</p>
+</div>
+<div class="paragraph">
+<p>将 <code>spring-ai-deepseek</code> 依赖添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-deepseek&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者添加到您的 Gradle <code>build.gradle</code> 文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-deepseek'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 章节，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>接下来，创建一个 <code>DeepSeekChatModel</code> 并使用它进行文本生成：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">DeepSeekApi deepSeekApi = DeepSeekApi.builder()
+        .apiKey(System.getenv("DEEPSEEK_API_KEY"))
+        .build();
+DeepSeekChatOptions options = DeepSeekChatOptions.builder()
+        .model(DeepSeekApi.ChatModel.DEEPSEEK_V4_PRO.getValue())
+        .temperature(0.4)
+        .maxTokens(200)
+        .build();
+DeepSeekChatModel chatModel = DeepSeekChatModel.builder()
+        .deepSeekApi(deepSeekApi)
+        .options(options)
+        .build();
+ChatResponse response = chatModel.call(
+    new Prompt("Generate the names of 5 famous pirates."));
+
+// Or with streaming responses
+Flux&lt;ChatResponse&gt; streamResponse = chatModel.stream(
+    new Prompt("Generate the names of 5 famous pirates."));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>DeepSeekChatOptions</code> 提供聊天请求的配置信息。
+<code>DeepSeekChatOptions.Builder</code> 是一个流式选项构建器。</p>
+</div>
+<div class="sect2">
+<h3 id="low-level-api"><a class="anchor" href="#low-level-api"></a>底层 DeepSeekApi 客户端</h3>
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/api/DeepSeekApi.java">DeepSeekApi</a> 是一个用于 <a href="https://platform.deepseek.com/api-docs/">DeepSeek API</a> 的轻量级 Java 客户端。</p>
+</div>
+<div class="paragraph">
+<p>以下是一个简单的代码片段，展示如何以编程方式使用该 API：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">DeepSeekApi deepSeekApi =
+    new DeepSeekApi(System.getenv("DEEPSEEK_API_KEY"));
+
+ChatCompletionMessage chatCompletionMessage =
+    new ChatCompletionMessage("Hello world", Role.USER);
+
+// Sync request
+ResponseEntity&lt;ChatCompletion&gt; response = deepSeekApi.chatCompletionEntity(
+    new ChatCompletionRequest(List.of(chatCompletionMessage), DeepSeekApi.ChatModel.DEEPSEEK_V4_FLASH.getValue(), 0.7, false));
+
+// Streaming request
+Flux&lt;ChatCompletionChunk&gt; streamResponse = deepSeekApi.chatCompletionStream(
+    new ChatCompletionRequest(List.of(chatCompletionMessage), DeepSeekApi.ChatModel.DEEPSEEK_V4_FLASH.getValue(), 0.7, true));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>请参阅 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/api/DeepSeekApi.java">DeepSeekApi.java</a> 的 JavaDoc 以获取更多信息。</p>
+</div>
+<div class="sect3">
+<h4 id="_deepseekapi_samples"><a class="anchor" href="#_deepseekapi_samples"></a>DeepSeekApi 示例</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/test/java/org/springframework/ai/deepseek/api/DeepSeekApiIT.java">DeepSeekApiIT.java</a> 测试提供了一些关于如何使用该轻量级库的通用示例。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</article>
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="chat_azure-openai-chat.html">‹ Azure OpenAI</a></span>
+  <span class="next"><a href="chat_dmr-chat.html">Docker Model Runner ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav><ul>
+<li><a href="#_prerequisites">前置条件</a>
+      <ul>
+        <li><a href="#_add_repositories_and_bom">添加仓库和 BOM</a></li>
+      </ul>
+    </li>
+    <li><a href="#_auto_configuration">自动配置</a>
+      <ul>
+        <li><a href="#_chat_properties">聊天属性</a>
+          <ul>
+            <li><a href="#_retry_properties">重试属性</a></li>
+            <li><a href="#_connection_properties">连接属性</a></li>
+            <li><a href="#_configuration_properties">配置属性</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li><a href="#chat-options">运行时选项</a></li>
+    <li><a href="#_sample_controller_auto_configuration">示例控制器（自动配置）</a></li>
+    <li><a href="#_tool_calling">工具调用</a></li>
+    <li><a href="#_chat_prefix_completion">聊天前缀补全</a></li>
+    <li><a href="#_reasoning_support">推理支持</a>
+      <ul>
+        <li><a href="#_thinking_mode">思考模式</a></li>
+        <li><a href="#_reasoning_effort">推理努力</a></li>
+      </ul>
+    </li>
+    <li><a href="#_reasoning_model_multi_round_conversation">推理模型多轮对话</a></li>
+    <li><a href="#_manual_configuration">手动配置</a>
+      <ul>
+        <li><a href="#low-level-api">底层 DeepSeekApi 客户端</a>
+          <ul>
+            <li><a href="#_deepseekapi_samples">DeepSeekApi 示例</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+</ul></nav>
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

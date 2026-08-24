@@ -1,0 +1,554 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../../index.html">Models</a></li>
+      <li><a href="../../audio.html">Audio Models</a></li>
+      <li><a href="../speech.html">Text-To-Speech (TTS) API</a></li>
+      <li><a href="elevenlabs-speech.html">ElevenLabs</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">ElevenLabs Text-to-Speech (TTS)</h1>
+<div class="sect1">
+<h2 id="_introduction"><a class="anchor" href="#_introduction"></a>Introduction</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>ElevenLabs provides natural-sounding speech synthesis software using deep learning. Its AI audio models generate realistic, versatile, and contextually-aware speech, voices, and sound effects across 32 languages. The ElevenLabs Text-to-Speech API enables users to bring any book, article, PDF, newsletter, or text to life with ultra-realistic AI narration.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Create an ElevenLabs account and obtain an API key.  You can sign up at the <a href="https://elevenlabs.io/sign-up">ElevenLabs signup page</a>. Your API key can be found on your profile page after logging in.</p>
+</li>
+<li>
+<p>Add the <code>spring-ai-elevenlabs</code> dependency to your project&#8217;s build file.  For more information, refer to the <a href="../../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the ElevenLabs Text-to-Speech Client.
+To enable it, add the following dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-elevenlabs&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-elevenlabs'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_speech_properties"><a class="anchor" href="#_speech_properties"></a>Speech Properties</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_connection_properties"><a class="anchor" href="#_connection_properties"></a>Connection Properties</h3>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.elevenlabs</code> is used as the property prefix for <strong>all</strong> ElevenLabs related configurations (both connection and TTS specific settings).  This is defined in <code>ElevenLabsConnectionProperties</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.elevenlabs.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The base URL for the ElevenLabs API.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://api.elevenlabs.io" class="bare">api.elevenlabs.io</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.elevenlabs.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Your ElevenLabs API key.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Enabling and disabling of the audio speech auto-configurations are now configured via top level properties with the prefix <code>spring.ai.model.audio.speech</code>.</p>
+</div>
+<div class="paragraph">
+<p>To enable, spring.ai.model.audio.speech=elevenlabs (It is enabled by default)</p>
+</div>
+<div class="paragraph">
+<p>To disable, spring.ai.model.audio.speech=none (or any value which doesn&#8217;t match elevenlabs)</p>
+</div>
+<div class="paragraph">
+<p>This change is done to allow configuration of multiple models.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.elevenlabs.tts</code> is used as the property prefix to configure the ElevenLabs Text-to-Speech client, specifically. This is defined in <code>ElevenLabsSpeechProperties</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 50%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.audio.speech</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable Audio Speech Model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">elevenlabs</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.elevenlabs.tts.model-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The ID of the model to use.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">eleven_turbo_v2_5</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.elevenlabs.tts.voice-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The ID of the voice to use.  This is the <strong>voice ID</strong>, not the voice name.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">9BWtsMINqrJLrRacOk9x</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.elevenlabs.tts.output-format</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The output format for the generated audio. See <a href="#output-formats">Output Formats</a> below.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mp3_22050_32</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The base URL and API key can also be configured <strong>specifically</strong> for TTS using <code>spring.ai.elevenlabs.tts.base-url</code> and <code>spring.ai.elevenlabs.tts.api-key</code>. However, it is generally recommended to use the global <code>spring.ai.elevenlabs</code> prefix for simplicity, unless you have a specific reason to use different credentials for different ElevenLabs services. The more specific <code>tts</code> properties will override the global ones.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+All properties prefixed with <code>spring.ai.elevenlabs.tts</code> can be overridden at runtime.
+</td>
+</tr>
+</table>
+</div>
+<table id="output-formats" class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Available Output Formats</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enum Value</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MP3_22050_32</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MP3, 22.05 kHz, 32 kbps</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MP3_44100_32</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MP3, 44.1 kHz, 32 kbps</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MP3_44100_64</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MP3, 44.1 kHz, 64 kbps</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MP3_44100_96</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MP3, 44.1 kHz, 96 kbps</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MP3_44100_128</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MP3, 44.1 kHz, 128 kbps</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MP3_44100_192</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MP3, 44.1 kHz, 192 kbps</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PCM_8000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PCM, 8 kHz</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PCM_16000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PCM, 16 kHz</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PCM_22050</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PCM, 22.05 kHz</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PCM_24000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PCM, 24 kHz</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PCM_44100</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PCM, 44.1 kHz</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PCM_48000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PCM, 48 kHz</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ULAW_8000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">µ-law, 8 kHz</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ALAW_8000</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A-law, 8 kHz</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OPUS_48000_32</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Opus, 48 kHz, 32 kbps</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OPUS_48000_64</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Opus, 48 kHz, 64 kbps</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OPUS_48000_96</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Opus, 48 kHz, 96 kbps</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OPUS_48000_128</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Opus, 48 kHz, 128 kbps</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OPUS_48000_192</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Opus, 48 kHz, 192 kbps</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="speech-options"><a class="anchor" href="#speech-options"></a>Runtime Options</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>ElevenLabsTextToSpeechOptions</code> class provides options to use when making a text-to-speech request.  On start-up, the options specified by <code>spring.ai.elevenlabs.tts</code> are used, but you can override these at runtime.  The following options are available:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>modelId</code>: The ID of the model to use.</p>
+</li>
+<li>
+<p><code>voiceId</code>: The ID of the voice to use.</p>
+</li>
+<li>
+<p><code>outputFormat</code>: The output format of the generated audio.</p>
+</li>
+<li>
+<p><code>voiceSettings</code>:  An object containing voice settings such as <code>stability</code>, <code>similarityBoost</code>, <code>style</code>, <code>useSpeakerBoost</code>, and <code>speed</code>.</p>
+</li>
+<li>
+<p><code>enableLogging</code>: A boolean to enable or disable logging.</p>
+</li>
+<li>
+<p><code>languageCode</code>: The language code of the input text (e.g., "en" for English).</p>
+</li>
+<li>
+<p><code>pronunciationDictionaryLocators</code>:  A list of pronunciation dictionary locators.</p>
+</li>
+<li>
+<p><code>seed</code>: A seed for random number generation, for reproducibility.</p>
+</li>
+<li>
+<p><code>previousText</code>: Text before the main text, for context in multi-turn conversations.</p>
+</li>
+<li>
+<p><code>nextText</code>: Text after the main text, for context in multi-turn conversations.</p>
+</li>
+<li>
+<p><code>previousRequestIds</code>: Request IDs from previous turns in a conversation.</p>
+</li>
+<li>
+<p><code>nextRequestIds</code>: Request IDs for subsequent turns in a conversation.</p>
+</li>
+<li>
+<p><code>applyTextNormalization</code>:  Apply text normalization ("auto", "on", or "off").</p>
+</li>
+<li>
+<p><code>applyLanguageTextNormalization</code>:  Apply language text normalization.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ElevenLabsTextToSpeechOptions speechOptions = ElevenLabsTextToSpeechOptions.builder()
+    .model("eleven_multilingual_v2")
+    .voiceId("your_voice_id")
+    .outputFormat(ElevenLabsApi.OutputFormat.MP3_44100_128.getValue())
+    .build();
+
+TextToSpeechPrompt speechPrompt = new TextToSpeechPrompt("Hello, this is a text-to-speech example.", speechOptions);
+TextToSpeechResponse response = elevenLabsTextToSpeechModel.call(speechPrompt);</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_voice_settings"><a class="anchor" href="#_using_voice_settings"></a>Using Voice Settings</h3>
+<div class="paragraph">
+<p>You can customize the voice output by providing <code>VoiceSettings</code> in the options. This allows you to control properties like stability and similarity.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var voiceSettings = new ElevenLabsApi.SpeechRequest.VoiceSettings(0.75f, 0.75f, 0.0f, true);
+
+ElevenLabsTextToSpeechOptions speechOptions = ElevenLabsTextToSpeechOptions.builder()
+    .model("eleven_multilingual_v2")
+    .voiceId("your_voice_id")
+    .voiceSettings(voiceSettings)
+    .build();
+
+TextToSpeechPrompt speechPrompt = new TextToSpeechPrompt("This is a test with custom voice settings!", speechOptions);
+TextToSpeechResponse response = elevenLabsTextToSpeechModel.call(speechPrompt);</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Add the <code>spring-ai-elevenlabs</code> dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-elevenlabs&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-elevenlabs'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Next, create an <code>ElevenLabsTextToSpeechModel</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ElevenLabsApi elevenLabsApi = ElevenLabsApi.builder()
+		.apiKey(System.getenv("ELEVEN_LABS_API_KEY"))
+		.build();
+
+ElevenLabsTextToSpeechModel elevenLabsTextToSpeechModel = ElevenLabsTextToSpeechModel.builder()
+	.elevenLabsApi(elevenLabsApi)
+	.options(ElevenLabsTextToSpeechOptions.builder()
+		.model("eleven_turbo_v2_5")
+		.voiceId("your_voice_id") // e.g. "9BWtsMINqrJLrRacOk9x"
+		.outputFormat("mp3_44100_128")
+		.build())
+	.build();
+
+// The call will use the default options configured above.
+TextToSpeechPrompt speechPrompt = new TextToSpeechPrompt("Hello, this is a text-to-speech example.");
+TextToSpeechResponse response = elevenLabsTextToSpeechModel.call(speechPrompt);
+
+byte[] responseAsBytes = response.getResult().getOutput();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_streaming_real_time_audio"><a class="anchor" href="#_streaming_real_time_audio"></a>Streaming Real-time Audio</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The ElevenLabs Speech API supports real-time audio streaming using chunk transfer encoding.  This allows audio playback to begin before the entire audio file is generated.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ElevenLabsApi elevenLabsApi = ElevenLabsApi.builder()
+		.apiKey(System.getenv("ELEVEN_LABS_API_KEY"))
+		.build();
+
+ElevenLabsTextToSpeechModel elevenLabsTextToSpeechModel = ElevenLabsTextToSpeechModel.builder()
+	.elevenLabsApi(elevenLabsApi)
+	.build();
+
+ElevenLabsTextToSpeechOptions streamingOptions = ElevenLabsTextToSpeechOptions.builder()
+    .model("eleven_turbo_v2_5")
+    .voiceId("your_voice_id")
+    .outputFormat("mp3_44100_128")
+    .build();
+
+TextToSpeechPrompt speechPrompt = new TextToSpeechPrompt("Today is a wonderful day to build something people love!", streamingOptions);
+
+Flux&lt;TextToSpeechResponse&gt; responseStream = elevenLabsTextToSpeechModel.stream(speechPrompt);
+
+// Process the stream, e.g., play the audio chunks
+responseStream.subscribe(speechResponse -&gt; {
+    byte[] audioChunk = speechResponse.getResult().getOutput();
+    // Play the audioChunk
+});</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_voices_api"><a class="anchor" href="#_voices_api"></a>Voices API</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The ElevenLabs Voices API allows you to retrieve information about available voices, their settings, and default voice settings. You can use this API to discover the `voiceId`s to use in your speech requests.</p>
+</div>
+<div class="paragraph">
+<p>To use the Voices API, you&#8217;ll need to create an instance of <code>ElevenLabsVoicesApi</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ElevenLabsVoicesApi voicesApi = ElevenLabsVoicesApi.builder()
+        .apiKey(System.getenv("ELEVEN_LABS_API_KEY"))
+        .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can then use the following methods:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>getVoices()</code>: Retrieves a list of all available voices.</p>
+</li>
+<li>
+<p><code>getDefaultVoiceSettings()</code>: Gets the default settings for voices.</p>
+</li>
+<li>
+<p><code>getVoiceSettings(String voiceId)</code>: Returns the settings for a specific voice.</p>
+</li>
+<li>
+<p><code>getVoice(String voiceId)</code>: Returns metadata about a specific voice.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Get all voices
+ResponseEntity&lt;ElevenLabsVoicesApi.Voices&gt; voicesResponse = voicesApi.getVoices();
+List&lt;ElevenLabsVoicesApi.Voice&gt; voices = voicesResponse.getBody().voices();
+
+// Get default voice settings
+ResponseEntity&lt;ElevenLabsVoicesApi.VoiceSettings&gt; defaultSettingsResponse = voicesApi.getDefaultVoiceSettings();
+ElevenLabsVoicesApi.VoiceSettings defaultSettings = defaultSettingsResponse.getBody();
+
+// Get settings for a specific voice
+ResponseEntity&lt;ElevenLabsVoicesApi.VoiceSettings&gt; voiceSettingsResponse = voicesApi.getVoiceSettings(voiceId);
+ElevenLabsVoicesApi.VoiceSettings voiceSettings = voiceSettingsResponse.getBody();
+
+// Get details for a specific voice
+ResponseEntity&lt;ElevenLabsVoicesApi.Voice&gt; voiceDetailsResponse = voicesApi.getVoice(voiceId);
+ElevenLabsVoicesApi.Voice voiceDetails = voiceDetailsResponse.getBody();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_example_code"><a class="anchor" href="#_example_code"></a>Example Code</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>The <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-elevenlabs/src/test/java/org/springframework/ai/elevenlabs/ElevenLabsTextToSpeechModelIT.java">ElevenLabsTextToSpeechModelIT.java</a> test provides some general examples of how to use the library.</p>
+</li>
+<li>
+<p>The <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-elevenlabs/src/test/java/org/springframework/ai/elevenlabs/api/ElevenLabsApiIT.java">ElevenLabsApiIT.java</a> test provides examples of using the low-level <code>ElevenLabsApi</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="openai-speech.html">OpenAI</a></span>
+  <span class="next"><a href="../../moderation.html">Moderation Models</a></span>
+</nav>
+</article>

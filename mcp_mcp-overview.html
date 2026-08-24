@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型上下文协议 (MCP) :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item is-current-page has-children expanded" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">Model Context Protocol (MCP)</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+<strong>初次接触 MCP？</strong>请从我们的 <a href="guides_getting-started-mcp.html" class="xref page">MCP 入门指南</a>开始，其中包含快速介绍和实践示例。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="https://modelcontextprotocol.org/docs/concepts/architecture">Model Context Protocol</a>（MCP）是一种标准化协议，使 AI 模型能够以结构化的方式与外部工具和资源进行交互。
+可以将其理解为 AI 模型与现实世界之间的桥梁——允许它们通过一致的接口访问数据库、API、文件系统和其他外部服务。
+它支持多种传输机制，以在不同环境中提供灵活性。</p>
+</div>
+<div class="paragraph">
+<p><a href="https://modelcontextprotocol.io/sdk/java/mcp-overview">MCP Java SDK</a> 提供了 Model Context Protocol 的 Java 实现，通过同步和异步通信模式实现与 AI 模型和工具的标准化交互。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 通过专用的 Boot Starter 和 MCP Java 注解全面支持 MCP，使构建能够无缝连接到外部系统的复杂 AI 驱动应用程序变得更加容易。
+这意味着 Spring 开发者可以参与 MCP 生态系统的两端——构建使用 MCP Server 的 AI 应用程序，以及创建将基于 Spring 的服务暴露给更广泛 AI 社区的 MCP Server。
+使用 <a href="https://start.spring.io">Spring Initializer</a> 引导你的 AI 应用程序并启用 MCP 支持。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_java_sdk_architecture"><a class="anchor" href="#_mcp_java_sdk_architecture"></a>MCP Java SDK 架构</h2>
+<div class="sectionbody">
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+本节提供了 <a href="https://modelcontextprotocol.io/sdk/java/mcp-overview">MCP Java SDK 架构</a>的概述。
+有关 Spring AI MCP 集成，请参阅 <a href="#_spring_ai_mcp_integration">Spring AI MCP Boot Starter</a> 文档。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Java MCP 实现遵循三层架构，将关注点分离以提高可维护性和灵活性：</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/mcp/mcp-stack.svg" alt="MCP Stack Architecture">
+</div>
+<div class="title">图 1. MCP 堆栈架构</div>
+</div>
+<div class="sect2">
+<h3 id="_clientserver_layer_top"><a class="anchor" href="#_clientserver_layer_top"></a>客户端/服务端层（顶层）</h3>
+<div class="paragraph">
+<p>顶层处理主要的应用程序逻辑和协议操作：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>McpClient</strong> - 管理客户端操作和服务器连接</p>
+</li>
+<li>
+<p><strong>McpServer</strong> - 处理服务端协议操作和客户端请求</p>
+</li>
+<li>
+<p>两个组件都使用下方的会话层进行通信管理</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_session_layer_middle"><a class="anchor" href="#_session_layer_middle"></a>会话层（中间层）</h3>
+<div class="paragraph">
+<p>中间层管理通信模式并维护连接状态：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>McpSession</strong> - 核心会话管理接口</p>
+</li>
+<li>
+<p><strong>McpClientSession</strong> - 客户端特定的会话实现</p>
+</li>
+<li>
+<p><strong>McpServerSession</strong> - 服务端特定的会话实现</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_transport_layer_bottom"><a class="anchor" href="#_transport_layer_bottom"></a>传输层（底层）</h3>
+<div class="paragraph">
+<p>底层处理实际的消息传输和序列化：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>McpTransport</strong> - 管理 JSON-RPC 消息的序列化和反序列化</p>
+</li>
+<li>
+<p>支持多种传输实现（STDIO、HTTP/SSE、Streamable-HTTP 等）</p>
+</li>
+<li>
+<p>为所有更高级别的通信提供基础</p>
+</li>
+</ul>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><a href="https://modelcontextprotocol.io/sdk/java/mcp-client">MCP Client</a></th>
+<th class="tableblock halign-left valign-top"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>MCP Client 是 Model Context Protocol（MCP）架构中的关键组件，负责建立和管理与 MCP Server 的连接。它实现了协议的客户端部分，处理以下内容：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>协议版本协商，确保与服务器兼容</p>
+</li>
+<li>
+<p>能力协商，确定可用功能</p>
+</li>
+<li>
+<p>消息传输和 JSON-RPC 通信</p>
+</li>
+<li>
+<p>Tool 发现和执行</p>
+</li>
+<li>
+<p>Resource 访问和管理</p>
+</li>
+<li>
+<p>Prompt 系统交互</p>
+</li>
+<li>
+<p>可选功能：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Roots 管理</p>
+</li>
+<li>
+<p>采样支持</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>同步和异步操作</p>
+</li>
+<li>
+<p>传输选项：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>基于 Stdio 的传输，用于进程间通信</p>
+</li>
+<li>
+<p>基于 Java HttpClient 的 SSE 客户端传输</p>
+</li>
+<li>
+<p>WebFlux SSE 客户端传输，用于响应式 HTTP 流</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="img/mcp/java-mcp-client-architecture.jpg" alt="Java MCP Client Architecture" width="500">
+</div>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><a href="https://modelcontextprotocol.io/sdk/java/mcp-server">MCP Server</a></th>
+<th class="tableblock halign-left valign-top"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>MCP Server 是 Model Context Protocol（MCP）架构中的基础组件，为客户端提供工具、资源和能力。它实现了协议的服务端部分，负责以下内容：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>服务端协议操作实现</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Tool 暴露和发现</p>
+</li>
+<li>
+<p>基于 URI 访问的 Resource 管理</p>
+</li>
+<li>
+<p>Prompt 模板提供和处理</p>
+</li>
+<li>
+<p>与客户端的能力协商</p>
+</li>
+<li>
+<p>结构化日志和通知</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>并发客户端连接管理</p>
+</li>
+<li>
+<p>同步和异步 API 支持</p>
+</li>
+<li>
+<p>传输实现：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Stdio、Streamable-HTTP、Stateless Streamable-HTTP、SSE</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="img/mcp/java-mcp-server-architecture.jpg" alt="Java MCP Server Architecture" width="600">
+</div>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>有关使用底层 MCP Client/Server API 的详细实现指导，请参阅 <a href="https://modelcontextprotocol.io/sdk/java/mcp-overview">MCP Java SDK 文档</a>。
+有关使用 Spring Boot 的简化设置，请使用下文描述的 MCP Boot Starter。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_spring_ai_mcp_integration"><a class="anchor" href="#_spring_ai_mcp_integration"></a>Spring AI MCP 集成</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 通过以下 Spring Boot Starter 提供 MCP 集成：</p>
+</div>
+<div class="sect2">
+<h3 id="_client_starters"><a class="anchor" href="#_client_starters"></a><a href="mcp_mcp-client-boot-starter-docs.html">客户端 Starter</a></h3>
+<div class="ulist">
+<ul>
+<li>
+<p><code>spring-ai-starter-mcp-client</code> - 核心 Starter，提供 <code>STDIO</code>、基于 Servlet 的 <code>Streamable-HTTP</code>、<code>Stateless Streamable-HTTP</code> 和 <code>SSE</code> 支持</p>
+</li>
+<li>
+<p><code>spring-ai-starter-mcp-client-webflux</code> - 基于 WebFlux 的 <code>Streamable-HTTP</code>、<code>Stateless Streamable-HTTP</code> 和 <code>SSE</code> 传输实现</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_server_starters"><a class="anchor" href="#_server_starters"></a><a href="mcp_mcp-server-boot-starter-docs.html">服务端 Starter</a></h3>
+<div class="sect3">
+<h4 id="_stdio"><a class="anchor" href="#_stdio"></a>STDIO</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">服务器类型</th>
+<th class="tableblock halign-left valign-top">依赖</th>
+<th class="tableblock halign-left valign-top">属性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp_mcp-stdio-sse-server-boot-starter-docs.html" class="xref page">标准输入/输出（STDIO）</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.stdio=true</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_webmvc"><a class="anchor" href="#_webmvc"></a>WebMVC</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">服务器类型</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">依赖</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp_mcp-stdio-sse-server-boot-starter-docs.html#_sse_webmvc_server" class="xref page">SSE WebMVC</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webmvc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=SSE</code> 或为空</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp_mcp-streamable-http-server-boot-starter-docs.html#_streamable_http_webmvc_server" class="xref page">Streamable-HTTP WebMVC</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webmvc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STREAMABLE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp_mcp-stateless-server-boot-starter-docs.html#_stateless_webmvc_server" class="xref page">Stateless Streamable-HTTP WebMVC</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webmvc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STATELESS</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_webflux_reactive"><a class="anchor" href="#_webflux_reactive"></a>WebFlux（响应式）</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">服务器类型</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">依赖</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp_mcp-stdio-sse-server-boot-starter-docs.html#_sse_webflux_server" class="xref page">SSE WebFlux</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webflux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=SSE</code> 或为空</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp_mcp-streamable-http-server-boot-starter-docs.html#_streamable_http_webflux_server" class="xref page">Streamable-HTTP WebFlux</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webflux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STREAMABLE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp_mcp-stateless-server-boot-starter-docs.html#_stateless_webflux_server" class="xref page">Stateless Streamable-HTTP WebFlux</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webflux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STATELESS</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_spring_ai_mcp_annotations"><a class="anchor" href="#_spring_ai_mcp_annotations"></a><a href="mcp_mcp-annotations-overview.html" class="xref page">Spring AI MCP 注解</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>除了编程式的 MCP 客户端和服务端配置外，Spring AI 还通过 <a href="mcp_mcp-annotations-overview.html" class="xref page">MCP 注解</a>模块为 MCP Server 和 Client 提供基于注解的方法处理。
+这种方法使用简洁的声明式编程模型和 Java 注解，简化了 MCP 操作的创建和注册。</p>
+</div>
+<div class="paragraph">
+<p>MCP 注解模块使开发者能够：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>使用简单注解创建 MCP Tool、Resource 和 Prompt</p>
+</li>
+<li>
+<p>以声明方式处理客户端通知和请求</p>
+</li>
+<li>
+<p>减少样板代码并提高可维护性</p>
+</li>
+<li>
+<p>为 Tool 参数自动生成 JSON Schema</p>
+</li>
+<li>
+<p>访问特殊参数和上下文信息</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>主要功能包括：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp_mcp-annotations-server.html" class="xref page">服务端注解</a>：<code>@McpTool</code>、<code>@McpResource</code>、<code>@McpPrompt</code>、<code>@McpComplete</code></p>
+</li>
+<li>
+<p><a href="mcp_mcp-annotations-client.html" class="xref page">客户端注解</a>：<code>@McpLogging</code>、<code>@McpSampling</code>、<code>@McpElicitation</code>、<code>@McpProgress</code></p>
+</li>
+<li>
+<p><a href="mcp_mcp-annotations-special-params.html" class="xref page">特殊参数</a>：<code>McpSyncServerExchange</code>、<code>McpAsyncServerExchange</code>、<code>McpTransportContext</code>、<code>McpMeta</code></p>
+</li>
+<li>
+<p><strong>自动发现</strong>：支持可配置的包包含/排除的注解扫描</p>
+</li>
+<li>
+<p><strong>Spring Boot 集成</strong>：与 MCP Boot Starter 无缝集成</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_upgrading_to_spring_ai_2_0"><a class="anchor" href="#_upgrading_to_spring_ai_2_0"></a>升级到 Spring AI 2.0</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>从 <strong>Spring AI 2.0</strong> 开始，Spring 特定的 MCP 传输实现（<code>mcp-spring-webflux</code> 和 <code>mcp-spring-webmvc</code>）不再由 MCP Java SDK 提供。它们已被移入 Spring AI 项目本身。这是一个破坏性变更，需要直接引用这些传输构件或类的应用程序更新依赖和导入。</p>
+</div>
+<div class="sect2">
+<h3 id="_maven_dependency_group_id_change"><a class="anchor" href="#_maven_dependency_group_id_change"></a>Maven 依赖 Group ID 变更</h3>
+<div class="paragraph">
+<p><code>mcp-spring-webflux</code> 和 <code>mcp-spring-webmvc</code> 构件已从 <code>io.modelcontextprotocol.sdk</code> 组移至 <code>org.springframework.ai</code>。</p>
+</div>
+<div class="listingblock">
+<div class="title">变更前（MCP Java SDK &lt; 1.0.x 且 Spring AI &lt; 2.0.x）</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;io.modelcontextprotocol.sdk&lt;/groupId&gt;
+    &lt;artifactId&gt;mcp-spring-webflux&lt;/artifactId&gt;
+&lt;/dependency&gt;
+
+&lt;dependency&gt;
+    &lt;groupId&gt;io.modelcontextprotocol.sdk&lt;/groupId&gt;
+    &lt;artifactId&gt;mcp-spring-webmvc&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">变更后（MCP Java SDK &gt;= 1.0.x 且 Spring AI &gt;= 2.0.x）</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;mcp-spring-webflux&lt;/artifactId&gt;
+&lt;/dependency&gt;
+
+&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;mcp-spring-webmvc&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+当使用 <code>spring-ai-bom</code> 或 Spring AI Starter 依赖（<code>spring-ai-starter-mcp-server-webflux</code>、<code>spring-ai-starter-mcp-server-webmvc</code>、<code>spring-ai-starter-mcp-client-webflux</code>）时，<strong>无需显式指定版本</strong>——BOM 会自动管理。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_java_package_relocation"><a class="anchor" href="#_java_package_relocation"></a>Java 包迁移</h3>
+<div class="paragraph">
+<p>所有传输类已迁移至 <code>org.springframework.ai</code> 包。</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">表 1. 服务端传输类</caption>
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">类</th>
+<th class="tableblock halign-left valign-top">旧包（MCP SDK）</th>
+<th class="tableblock halign-left valign-top">新包（Spring AI）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebFluxSseServerTransportProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.server.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.server.webflux.transport</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebFluxStreamableServerTransportProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.server.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.server.webflux.transport</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebFluxStatelessServerTransport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.server.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.server.webflux.transport</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebMvcSseServerTransportProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.server.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.server.webmvc.transport</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebMvcStreamableServerTransportProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.server.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.server.webmvc.transport</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebMvcStatelessServerTransport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.server.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.server.webmvc.transport</code></p></td>
+</tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">表 2. 客户端传输类</caption>
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">类</th>
+<th class="tableblock halign-left valign-top">旧包（MCP SDK）</th>
+<th class="tableblock halign-left valign-top">新包（Spring AI）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebFluxSseClientTransport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.client.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.client.webflux.transport</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WebClientStreamableHttpTransport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.modelcontextprotocol.client.transport</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.springframework.ai.mcp.client.webflux.transport</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="listingblock">
+<div class="title">导入更新示例</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block">// Before
+</span><span class="fold-block is-hidden-folded">import io.modelcontextprotocol.server.transport.WebFluxSseServerTransportProvider;
+import io.modelcontextprotocol.server.transport.WebMvcSseServerTransportProvider;
+import io.modelcontextprotocol.client.transport.WebFluxSseClientTransport;
+import io.modelcontextprotocol.client.transport.WebClientStreamableHttpTransport;
+
+</span><span class="fold-block">// After
+</span><span class="fold-block is-hidden-folded">import org.springframework.ai.mcp.server.webflux.transport.WebFluxSseServerTransportProvider;
+import org.springframework.ai.mcp.server.webmvc.transport.WebMvcSseServerTransportProvider;
+import org.springframework.ai.mcp.client.webflux.transport.WebFluxSseClientTransport;
+import org.springframework.ai.mcp.client.webflux.transport.WebClientStreamableHttpTransport;</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcp_sdk_version_requirement"><a class="anchor" href="#_mcp_sdk_version_requirement"></a>MCP SDK 版本要求</h3>
+<div class="paragraph">
+<p>Spring AI 2.0 需要 <strong>MCP Java SDK 1.0.0</strong>（RC1 或更高版本）。SDK 版本已从 <code>0.18.x</code> 升级到 <code>1.0.x</code> 发布版本。请相应更新你的 BOM 或显式版本。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_spring_boot_auto_configuration_users"><a class="anchor" href="#_spring_boot_auto_configuration_users"></a>Spring Boot 自动配置用户</h3>
+<div class="paragraph">
+<p>如果你<strong>完全依赖 Spring Boot 自动配置</strong>（通过 Spring AI Starter），则<strong>不需要</strong>更改任何 Java 代码。自动配置已在内部更新以引用新的包。只需按照上述说明更新你的 <code>pom.xml</code>/<code>build.gradle</code> 依赖坐标即可。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>其他资源</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp_mcp-annotations-overview.html" class="xref page">MCP 注解文档</a></p>
+</li>
+<li>
+<p><a href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starter 文档</a></p>
+</li>
+<li>
+<p><a href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starter 文档</a></p>
+</li>
+<li>
+<p><a href="mcp-helpers.html">MCP 工具类文档</a></p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.github.io/specification/">Model Context Protocol 规范</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+
+</article>
+
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="tools_chatmodel-tool-calling.html">‹ ChatModel 工具调用</a></span>
+  <span class="next"><a href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav><ul>
+<li><a href="#page-title">Model Context Protocol (MCP)</a></li>
+    <li>
+      <a href="#_mcp_java_sdk_architecture">MCP Java SDK 架构</a>
+      <ul>
+        <li><a href="#_clientserver_layer_top">客户端/服务端层（顶层）</a></li>
+        <li><a href="#_session_layer_middle">会话层（中间层）</a></li>
+        <li>
+          <a href="#_transport_layer_bottom">传输层（底层）</a>
+          <ul>
+            <li><a href="https://modelcontextprotocol.io/sdk/java/mcp-client">MCP Client</a></li>
+            <li><a href="https://modelcontextprotocol.io/sdk/java/mcp-server">MCP Server</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li>
+      <a href="#_spring_ai_mcp_integration">Spring AI MCP 集成</a>
+      <ul>
+        <li>
+          <a href="#_client_starters">客户端 Starter</a>
+        </li>
+        <li>
+          <a href="#_server_starters">服务端 Starter</a>
+          <ul>
+            <li><a href="#_stdio">STDIO</a></li>
+            <li><a href="#_webmvc">WebMVC</a></li>
+            <li><a href="#_webflux_reactive">WebFlux（响应式）</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li>
+      <a href="#_spring_ai_mcp_annotations">Spring AI MCP 注解</a>
+    </li>
+    <li>
+      <a href="#_upgrading_to_spring_ai_2_0">升级到 Spring AI 2.0</a>
+      <ul>
+        <li><a href="#_maven_dependency_group_id_change">Maven 依赖 Group ID 变更</a></li>
+        <li><a href="#_java_package_relocation">Java 包迁移</a></li>
+        <li><a href="#_mcp_sdk_version_requirement">MCP SDK 版本要求</a></li>
+        <li><a href="#_spring_boot_auto_configuration_users">Spring Boot 自动配置用户</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#_additional_resources">其他资源</a>
+    </li>
+</ul></nav>
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1408 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考</li>
+      <li><a href="mcp-overview.html">模型上下文协议 (MCP)</a></li>
+      <li><a href="mcp-client-boot-starter-docs.html">MCP 客户端 Boot Starter</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">MCP 客户端 Boot Starter</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI MCP（模型上下文协议）客户端 Boot Starter 为 Spring Boot 应用中的 MCP 客户端功能提供了自动配置。
+它支持同步和异步客户端实现，并提供多种传输选项。</p>
+</div>
+<div class="paragraph">
+<p>MCP 客户端 Boot Starter 提供以下功能：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>多个客户端实例的管理</p>
+</li>
+<li>
+<p>自动客户端初始化（如果启用）</p>
+</li>
+<li>
+<p>支持多种命名传输方式（STDIO、Http/SSE 和 Streamable HTTP）</p>
+</li>
+<li>
+<p>与 Spring AI 的工具执行框架集成</p>
+</li>
+<li>
+<p>工具过滤功能，用于选择性地包含/排除工具</p>
+</li>
+<li>
+<p>可自定义的工具名称前缀生成，用于避免命名冲突</p>
+</li>
+<li>
+<p>完善的生命周期管理，在应用上下文关闭时自动清理资源</p>
+</li>
+<li>
+<p>通过自定义器自定义客户端创建</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_starters"><a class="anchor" href="#_starters"></a>Starter 依赖</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_standard_mcp_client"><a class="anchor" href="#_standard_mcp_client"></a>标准 MCP 客户端</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-mcp-client&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>标准 starter 可同时通过 <code>STDIO</code>（进程内）、<code>SSE</code>、<code>Streamable-HTTP</code> 和 <code>Stateless Streamable-HTTP</code> 传输方式连接到一个或多个 MCP 服务器。
+SSE 和 Streamable-Http 传输使用基于 JDK HttpClient 的传输实现。
+每个到 MCP 服务器的连接都会创建一个新的 MCP 客户端实例。
+您可以选择 <code>SYNC</code> 或 <code>ASYNC</code> MCP 客户端（注意：不能混合使用同步和异步客户端）。
+对于生产部署，我们建议使用基于 WebFlux 的 SSE 和 StreamableHttp 连接，即 <code>spring-ai-starter-mcp-client-webflux</code>。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_webflux_client"><a class="anchor" href="#_webflux_client"></a>WebFlux 客户端</h3>
+<div class="paragraph">
+<p>WebFlux starter 提供与标准 starter 类似的功能，但使用基于 WebFlux 的 Streamable-Http、Stateless Streamable-Http 和 SSE 传输实现。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-mcp-client-webflux&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>配置属性</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_common_properties"><a class="anchor" href="#_common_properties"></a>通用属性</h3>
+<div class="paragraph">
+<p>通用属性以 <code>spring.ai.mcp.client</code> 为前缀：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用/禁用 MCP 客户端</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MCP 客户端实例的名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-mcp-client</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>version</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MCP 客户端实例的版本</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1.0.0</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>initialized</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否在创建时初始化客户端</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>request-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MCP 客户端请求的超时时长</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>20s</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">客户端类型（SYNC 或 ASYNC）。所有客户端必须全部为同步或全部为异步；不支持混合使用</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SYNC</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>root-change-notification</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用/禁用所有客户端的根变更通知</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>toolcallback.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用/禁用 MCP 工具回调与 Spring AI 工具执行框架的集成</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_mcp_annotations_properties"><a class="anchor" href="#_mcp_annotations_properties"></a>MCP 注解属性</h3>
+<div class="paragraph">
+<p>MCP 客户端注解提供了一种使用 Java 注解声明式地实现 MCP 客户端处理器的方式。
+客户端 MCP 注解属性以 <code>spring.ai.mcp.client.annotation-scanner</code> 为前缀：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用/禁用 MCP 客户端注解自动扫描</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_stdio_transport_properties"><a class="anchor" href="#_stdio_transport_properties"></a>Stdio 传输属性</h3>
+<div class="paragraph">
+<p>标准 I/O 传输的属性以 <code>spring.ai.mcp.client.stdio</code> 为前缀：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>servers-configuration</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">包含 MCP 服务器配置的 JSON 格式资源</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">命名 stdio 连接配置的映射</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].command</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">为 MCP 服务器执行的命令</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].args</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">命令参数列表</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].env</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">服务器进程的环境变量映射</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>配置示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        stdio:
+          root-change-notification: true
+          connections:
+            server1:
+              command: /path/to/server
+              args:
+                - --port=8080
+                - --mode=production
+              env:
+                API_KEY: your-api-key
+                DEBUG: "true"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者，您可以使用 <a href="https://modelcontextprotocol.io/quickstart/user">Claude Desktop 格式</a> 的外部 JSON 文件来配置 stdio 连接：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        stdio:
+          servers-configuration: classpath:mcp-servers.json</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Claude Desktop 格式如下所示：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/Users/username/Desktop",
+        "/Users/username/Downloads"
+      ]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_windows_stdio_configuration"><a class="anchor" href="#_windows_stdio_configuration"></a>Windows STDIO 配置</h3>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+在 Windows 上，<code>npx</code>、<code>npm</code> 和 <code>node</code> 等命令是以<strong>批处理文件</strong>（<code>.cmd</code>）形式实现的，而不是原生可执行文件。Java 的 <code>ProcessBuilder</code> 无法直接执行批处理文件，需要使用 <code>cmd.exe /c</code> 包装器。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_why_windows_needs_special_handling"><a class="anchor" href="#_why_windows_needs_special_handling"></a>为什么 Windows 需要特殊处理</h4>
+<div class="paragraph">
+<p>当 Java 的 <code>ProcessBuilder</code>（<code>StdioClientTransport</code> 内部使用）尝试在 Windows 上生成进程时，它只能执行：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>原生可执行文件（<code>.exe</code> 文件）</p>
+</li>
+<li>
+<p><code>cmd.exe</code> 可用的系统命令</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Windows 批处理文件如 <code>npx.cmd</code>、<code>npm.cmd</code>，甚至来自 Microsoft Store 的 <code>python.cmd</code>，都需要 <code>cmd.exe</code> shell 来执行。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_solution_cmd_exe_wrapper"><a class="anchor" href="#_solution_cmd_exe_wrapper"></a>解决方案：cmd.exe 包装器</h4>
+<div class="paragraph">
+<p>使用 <code>cmd.exe /c</code> 包装批处理文件命令：</p>
+</div>
+<div class="paragraph">
+<p><strong>Windows 配置：</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "mcpServers": {
+    "filesystem": {
+      "command": "cmd.exe",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "C:\\Users\\username\\Desktop"
+      ]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Linux/macOS 配置：</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/Users/username/Desktop"
+      ]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_cross_platform_programmatic_configuration"><a class="anchor" href="#_cross_platform_programmatic_configuration"></a>跨平台编程配置</h4>
+<div class="paragraph">
+<p>对于需要在不同平台上运行而无需使用单独配置文件的应用，可以在 Spring Boot 应用中使用操作系统检测：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean(destroyMethod = "close")
+@ConditionalOnMissingBean(McpSyncClient.class)
+public McpSyncClient mcpClient() {
+    ServerParameters stdioParams;
+
+    if (isWindows()) {
+        // Windows: cmd.exe /c npx approach
+        var winArgs = new ArrayList&lt;&gt;(Arrays.asList(
+            "/c", "npx", "-y", "@modelcontextprotocol/server-filesystem", "target"));
+        stdioParams = ServerParameters.builder("cmd.exe")
+                .args(winArgs)
+                .build();
+    } else {
+        // Linux/Mac: direct npx approach
+        stdioParams = ServerParameters.builder("npx")
+                .args("-y", "@modelcontextprotocol/server-filesystem", "target")
+                .build();
+    }
+
+    return McpClient.sync(new StdioClientTransport(stdioParams, McpJsonDefaults.getMapper()))
+            .requestTimeout(Duration.ofSeconds(10))
+            .build()
+            .initialize();
+}
+
+private static boolean isWindows() {
+    return System.getProperty("os.name").toLowerCase().contains("win");
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+当使用 <code>@Bean</code> 进行编程配置时，请添加 <code>@ConditionalOnMissingBean(McpSyncClient.class)</code> 以避免与 JSON 文件的自动配置产生冲突。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_path_considerations"><a class="anchor" href="#_path_considerations"></a>路径注意事项</h4>
+<div class="paragraph">
+<p><strong>相对路径</strong>（推荐用于可移植性）：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "command": "cmd.exe",
+  "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-filesystem", "target"]
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>MCP 服务器基于应用的工作目录解析相对路径。</p>
+</div>
+<div class="paragraph">
+<p><strong>绝对路径</strong>（Windows 需要使用反斜杠或转义的正斜杠）：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "command": "cmd.exe",
+  "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\username\\project\\target"]
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_common_windows_batch_files_requiring_cmd_exe"><a class="anchor" href="#_common_windows_batch_files_requiring_cmd_exe"></a>需要 cmd.exe 的常见 Windows 批处理文件</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>npx.cmd</code>、<code>npm.cmd</code> - Node 包管理器</p>
+</li>
+<li>
+<p><code>python.cmd</code> - Python（Microsoft Store 安装）</p>
+</li>
+<li>
+<p><code>pip.cmd</code> - Python 包管理器</p>
+</li>
+<li>
+<p><code>mvn.cmd</code> - Maven 包装器</p>
+</li>
+<li>
+<p><code>gradle.cmd</code> - Gradle 包装器</p>
+</li>
+<li>
+<p>自定义 <code>.cmd</code> 或 <code>.bat</code> 脚本</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_reference_implementation"><a class="anchor" href="#_reference_implementation"></a>参考实现</h4>
+<div class="paragraph">
+<p>请参阅 <a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/filesystem">Spring AI 示例 - 文件系统</a>，这是一个完整的跨平台 MCP 客户端实现，可自动检测操作系统并相应地配置客户端。</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_streamable_http_transport_properties"><a class="anchor" href="#_streamable_http_transport_properties"></a>Streamable-HTTP 传输属性</h3>
+<div class="paragraph">
+<p>用于连接到 Streamable-HTTP 和 Stateless Streamable-HTTP MCP 服务器。</p>
+</div>
+<div class="paragraph">
+<p>Streamable-HTTP 传输的属性以 <code>spring.ai.mcp.client.streamable-http</code> 为前缀：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">命名 Streamable-HTTP 连接配置的映射</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].url</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">与 MCP 服务器进行 Streamable-Http 通信的基础 URL 端点</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].endpoint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于连接的 streamable-http 端点（作为 URL 后缀）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/mcp</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>配置示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        streamable-http:
+          connections:
+            server1:
+              url: http://localhost:8080
+            server2:
+              url: http://otherserver:8081
+              endpoint: /custom-sse</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_sse_transport_properties"><a class="anchor" href="#_sse_transport_properties"></a>SSE 传输属性</h3>
+<div class="paragraph">
+<p>服务器发送事件（SSE）传输的属性以 <code>spring.ai.mcp.client.sse</code> 为前缀：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">命名 SSE 连接配置的映射</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].url</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">与 MCP 服务器进行 SSE 通信的基础 URL 端点</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].sse-endpoint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于连接的 SSE 端点（作为 URL 后缀）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/sse</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>配置示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        sse:
+          connections:
+            # Simple configuration using default /sse endpoint
+            server1:
+              url: http://localhost:8080
+            # Custom SSE endpoint
+            server2:
+              url: http://otherserver:8081
+              sse-endpoint: /custom-sse
+            # Complex URL with path and token (like MCP Hub)
+            mcp-hub:
+              url: http://localhost:3000
+              sse-endpoint: /mcp-hub/sse/cf9ec4527e3c4a2cbb149a85ea45ab01
+            # SSE endpoint with query parameters
+            api-server:
+              url: https://api.example.com
+              sse-endpoint: /v1/mcp/events?token=abc123&amp;format=json</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_url_splitting_guidelines"><a class="anchor" href="#_url_splitting_guidelines"></a>URL 拆分指南</h4>
+<div class="paragraph">
+<p>当您有一个完整的 SSE URL 时，将其拆分为基础 URL 和端点路径：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">完整 URL</th>
+<th class="tableblock halign-left valign-top">配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>http://localhost:3000/mcp-hub/sse/token123</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>url: <a href="http://localhost:3000" class="bare">localhost:3000</a></code><br>
+<code>sse-endpoint: /mcp-hub/sse/token123</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>https://api.service.com/v2/events?key=secret</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>url: <a href="https://api.service.com" class="bare">api.service.com</a></code><br>
+<code>sse-endpoint: /v2/events?key=secret</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>http://localhost:8080/sse</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>url: <a href="http://localhost:8080" class="bare">localhost:8080</a></code><br>
+<code>sse-endpoint: /sse</code>（或省略使用默认值）</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_troubleshooting_sse_connections"><a class="anchor" href="#_troubleshooting_sse_connections"></a>SSE 连接故障排除</h4>
+<div class="paragraph">
+<p><strong>404 未找到错误：</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>验证 URL 拆分：确保基础 <code>url</code> 仅包含协议、主机和端口</p>
+</li>
+<li>
+<p>检查 <code>sse-endpoint</code> 是否以 <code>/</code> 开头，并包含完整路径和查询参数</p>
+</li>
+<li>
+<p>在浏览器或 curl 中直接测试完整 URL 以确认其可访问性</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_streamable_http_transport_properties_2"><a class="anchor" href="#_streamable_http_transport_properties_2"></a>Streamable Http 传输属性</h3>
+<div class="paragraph">
+<p>Streamable Http 传输的属性以 <code>spring.ai.mcp.client.streamable-http</code> 为前缀：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">命名 Streamable Http 连接配置的映射</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].url</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">与 MCP 服务器进行 Streamable-Http 通信的基础 URL 端点</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].endpoint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于连接的 streamable-http 端点（作为 URL 后缀）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/mcp</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>配置示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        streamable-http:
+          connections:
+            server1:
+              url: http://localhost:8080
+            server2:
+              url: http://otherserver:8081
+              endpoint: /custom-sse</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_features"><a class="anchor" href="#_features"></a>功能特性</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_syncasync_client_types"><a class="anchor" href="#_syncasync_client_types"></a>同步/异步客户端类型</h3>
+<div class="paragraph">
+<p>该 starter 支持两种类型的客户端：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>同步 - 默认客户端类型（<code>spring.ai.mcp.client.type=SYNC</code>），适用于使用阻塞操作的传统请求-响应模式</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>注意：</strong>SYNC 客户端将仅注册同步 MCP 注解方法。异步方法将被忽略。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>异步 - 适用于使用非阻塞操作的响应式应用，通过 <code>spring.ai.mcp.client.type=ASYNC</code> 配置</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>注意：</strong>ASYNC 客户端将仅注册异步 MCP 注解方法。同步方法将被忽略。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_client_customization"><a class="anchor" href="#_client_customization"></a>客户端自定义</h3>
+<div class="paragraph">
+<p>自动配置通过回调接口提供了丰富的客户端规范自定义功能。这些自定义器允许您配置 MCP 客户端行为的各个方面，从请求超时到事件处理和消息处理。</p>
+</div>
+<div class="sect3">
+<h4 id="_customization_types"><a class="anchor" href="#_customization_types"></a>自定义类型</h4>
+<div class="paragraph">
+<p>以下自定义选项可用：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>请求配置</strong> - 设置自定义请求超时</p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/client/sampling"><strong>自定义采样处理器</strong></a> - 服务器通过客户端向 LLM 请求采样（<code>completions</code> 或 <code>generations</code>）的标准化方式。此流程允许客户端保持对模型访问、选择和权限的控制，同时使服务器能够利用 AI 功能 — 无需服务器 API 密钥。</p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/client/roots"><strong>文件系统（根目录）访问</strong></a> - 客户端向服务器暴露文件系统 <code>roots</code> 的标准化方式。
+根目录定义了服务器在文件系统中可以操作的范围，使其能够了解可以访问哪些目录和文件。
+服务器可以从支持的客户端请求根目录列表，并在列表发生变更时接收通知。</p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation"><strong>信息抽取处理器</strong></a> - 服务器在交互过程中通过客户端向用户请求额外信息的标准化方式。</p>
+</li>
+<li>
+<p><strong>事件处理器</strong> - 当特定服务器事件发生时通知客户端的处理器：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>工具变更通知 - 当可用服务器工具列表发生变化时</p>
+</li>
+<li>
+<p>资源变更通知 - 当可用服务器资源列表发生变化时</p>
+</li>
+<li>
+<p>提示变更通知 - 当可用服务器提示列表发生变化时</p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/server/utilities/logging"><strong>日志处理器</strong></a> - 服务器向客户端发送结构化日志消息的标准化方式。</p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/utilities/progress"><strong>进度处理器</strong></a> - 服务器向客户端发送结构化进度消息的标准化方式。</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>客户端可以通过设置最低日志级别来控制日志详细程度</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_client_customization_example"><a class="anchor" href="#_client_customization_example"></a>客户端自定义示例</h4>
+<div class="paragraph">
+<p>您可以根据应用需求实现 <code>McpCustomizer&lt;McpClient.SyncSpec&gt;</code>（同步客户端）或 <code>McpCustomizer&lt;McpClient.AsyncSpec&gt;</code>（异步客户端）。</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_sync" class="tab">
+<p>同步</p>
+</li>
+<li id="_tabs_1_async" class="tab">
+<p>异步</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_sync--panel" class="tabpanel" aria-labelledby="_tabs_1_sync">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CustomMcpSyncClientCustomizer implements McpClientCustomizer&lt;McpClient.SyncSpec&gt; {
+    @Override
+    public void customize(String serverConfigurationName, McpClient.SyncSpec spec) {
+
+        // Customize the request timeout configuration
+        spec.requestTimeout(Duration.ofSeconds(30));
+
+        // Sets the root URIs that this client can access.
+        spec.roots(roots);
+
+        // Sets a custom sampling handler for processing message creation requests.
+        spec.sampling((CreateMessageRequest messageRequest) -&gt; {
+            // Handle sampling
+            CreateMessageResult result = ...
+            return result;
+        });
+
+        // Sets a custom elicitation handler for processing elicitation requests.
+        spec.elicitation((ElicitRequest request) -&gt; {
+          // handle elicitation
+          return new ElicitResult(ElicitResult.Action.ACCEPT, Map.of("message", request.message()));
+        });
+
+        // Adds a consumer to be notified when progress notifications are received.
+        spec.progressConsumer((ProgressNotification progress) -&gt; {
+         // Handle progress notifications
+        });
+
+        // Adds a consumer to be notified when the available tools change, such as tools
+        // being added or removed.
+        spec.toolsChangeConsumer((List&lt;McpSchema.Tool&gt; tools) -&gt; {
+            // Handle tools change
+        });
+
+        // Adds a consumer to be notified when the available resources change, such as resources
+        // being added or removed.
+        spec.resourcesChangeConsumer((List&lt;McpSchema.Resource&gt; resources) -&gt; {
+            // Handle resources change
+        });
+
+        // Adds a consumer to be notified when the available prompts change, such as prompts
+        // being added or removed.
+        spec.promptsChangeConsumer((List&lt;McpSchema.Prompt&gt; prompts) -&gt; {
+            // Handle prompts change
+        });
+
+        // Adds a consumer to be notified when logging messages are received from the server.
+        spec.loggingConsumer((McpSchema.LoggingMessageNotification log) -&gt; {
+            // Handle log messages
+        });
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_async--panel" class="tabpanel" aria-labelledby="_tabs_1_async">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CustomMcpAsyncClientCustomizer implements McpClientCustomizer&lt;McpClient.AsyncSpec&gt; {
+    @Override
+    public void customize(String serverConfigurationName, McpClient.AsyncSpec spec) {
+        // Customize the async client configuration
+        spec.requestTimeout(Duration.ofSeconds(30));
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p><code>serverConfigurationName</code> 参数是自定义器所应用的服务器配置的名称，也是为其创建 MCP 客户端的配置名称。</p>
+</div>
+<div class="paragraph">
+<p>MCP 客户端自动配置会自动检测并应用在应用上下文中找到的所有自定义器。</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_transport_support"><a class="anchor" href="#_transport_support"></a>传输支持</h3>
+<div class="paragraph">
+<p>自动配置支持多种传输类型：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>标准 I/O（Stdio）（由 <code>spring-ai-starter-mcp-client</code> 和 <code>spring-ai-starter-mcp-client-webflux</code> 激活）</p>
+</li>
+<li>
+<p>（HttpClient）HTTP/SSE 和 Streamable-HTTP（由 <code>spring-ai-starter-mcp-client</code> 激活）</p>
+</li>
+<li>
+<p>（WebFlux）HTTP/SSE 和 Streamable-HTTP（由 <code>spring-ai-starter-mcp-client-webflux</code> 激活）</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tool_filtering"><a class="anchor" href="#_tool_filtering"></a>工具过滤</h3>
+<div class="paragraph">
+<p>MCP 客户端 Boot Starter 支持通过 <code>McpToolFilter</code> 接口对发现的工具进行过滤。这使您可以根据自定义条件（如 MCP 连接信息或工具属性）选择性地包含或排除工具。</p>
+</div>
+<div class="paragraph">
+<p>要实现工具过滤，请创建一个实现 <code>McpToolFilter</code> 接口的 bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CustomMcpToolFilter implements McpToolFilter {
+
+    @Override
+    public boolean test(McpConnectionInfo connectionInfo, McpSchema.Tool tool) {
+        // Filter logic based on connection information and tool properties
+        // Return true to include the tool, false to exclude it
+
+        // Example: Exclude tools from a specific client
+        if (connectionInfo.clientInfo().name().equals("restricted-client")) {
+            return false;
+        }
+
+        // Example: Only include tools with specific names
+        if (tool.name().startsWith("allowed_")) {
+            return true;
+        }
+
+        // Example: Filter based on tool description or other properties
+        if (tool.description() != null &amp;&amp;
+            tool.description().contains("experimental")) {
+            return false;
+        }
+
+        return true; // Include all other tools by default
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>McpConnectionInfo</code> 记录提供以下信息的访问：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>clientCapabilities</code> - MCP 客户端的能力</p>
+</li>
+<li>
+<p><code>clientInfo</code> - MCP 客户端的信息（名称和版本）</p>
+</li>
+<li>
+<p><code>initializeResult</code> - MCP 服务器的初始化结果</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>过滤器会自动检测并应用于同步和异步 MCP 工具回调提供者。
+如果未提供自定义过滤器，默认包含所有发现的工具。</p>
+</div>
+<div class="paragraph">
+<p>注意：应用上下文中应仅定义一个 <code>McpToolFilter</code> bean。
+如果需要多个过滤器，请将它们组合成一个复合过滤器实现。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tool_name_prefix_generation"><a class="anchor" href="#_tool_name_prefix_generation"></a>工具名称前缀生成</h3>
+<div class="paragraph">
+<p>MCP 客户端 Boot Starter 支持通过 <code>McpToolNamePrefixGenerator</code> 接口自定义工具名称前缀生成。此功能通过为工具名称添加唯一前缀来帮助避免在集成多个 MCP 服务器的工具时发生命名冲突。</p>
+</div>
+<div class="paragraph">
+<p>默认情况下，如果未提供自定义 <code>McpToolNamePrefixGenerator</code> bean，starter 使用 <code>DefaultMcpToolNamePrefixGenerator</code>，该生成器确保所有 MCP 客户端连接中的工具名称唯一。默认生成器：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>跟踪所有现有连接和工具名称以确保唯一性</p>
+</li>
+<li>
+<p>通过将非字母数字字符替换为下划线来格式化工具名称（例如，<code>my-tool</code> 变为 <code>my_tool</code>）</p>
+</li>
+<li>
+<p>当在不同连接中检测到重复的工具名称时，添加计数器前缀（例如，<code>alt_1_toolName</code>、<code>alt_2_toolName</code>）</p>
+</li>
+<li>
+<p>线程安全且保持幂等性 - 相同的（客户端、服务器、工具）组合始终获得相同的唯一名称</p>
+</li>
+<li>
+<p>确保最终名称不超过 64 个字符（如果需要则从开头截断）</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>例如：
+* 工具 <code>search</code> 的首次出现 → <code>search</code>
+* 来自不同连接的工具 <code>search</code> 的第二次出现 → <code>alt_1_search</code>
+* 带有特殊字符的工具 <code>my-special-tool</code> → <code>my_special_tool</code></p>
+</div>
+<div class="paragraph">
+<p>您可以通过提供自己的实现来自定义此行为：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CustomToolNamePrefixGenerator implements McpToolNamePrefixGenerator {
+
+    @Override
+    public String prefixedToolName(McpConnectionInfo connectionInfo, Tool tool) {
+        // Custom logic to generate prefixed tool names
+
+        // Example: Use server name and version as prefix
+        String serverName = connectionInfo.initializeResult().serverInfo().name();
+        String serverVersion = connectionInfo.initializeResult().serverInfo().version();
+        return serverName + "_v" + serverVersion.replace(".", "_") + "_" + tool.name();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>McpConnectionInfo</code> 记录提供有关 MCP 连接的全面信息：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>clientCapabilities</code> - MCP 客户端的能力</p>
+</li>
+<li>
+<p><code>clientInfo</code> - MCP 客户端的信息（名称、标题和版本）</p>
+</li>
+<li>
+<p><code>initializeResult</code> - MCP 服务器的初始化结果，包括服务器信息</p>
+</li>
+</ul>
+</div>
+<div class="sect3">
+<h4 id="_built_in_prefix_generators"><a class="anchor" href="#_built_in_prefix_generators"></a>内置前缀生成器</h4>
+<div class="paragraph">
+<p>框架提供了多个内置前缀生成器：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>DefaultMcpToolNamePrefixGenerator</code> - 通过跟踪重复项并在需要时添加计数器前缀来确保工具名称唯一（如果未提供自定义 bean，则默认使用）</p>
+</li>
+<li>
+<p><code>McpToolNamePrefixGenerator.noPrefix()</code> - 返回不带任何前缀的工具名称（如果多个服务器提供同名工具可能会导致冲突）</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>要完全禁用前缀并使用原始工具名称（如果使用多个 MCP 服务器则不推荐），请将无前缀生成器注册为 bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class McpConfiguration {
+
+    @Bean
+    public McpToolNamePrefixGenerator mcpToolNamePrefixGenerator() {
+        return McpToolNamePrefixGenerator.noPrefix();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>前缀生成器会通过 Spring 的 <code>ObjectProvider</code> 机制自动检测并应用于同步和异步 MCP 工具回调提供者。
+如果未提供自定义生成器 bean，将自动使用 <code>DefaultMcpToolNamePrefixGenerator</code>。</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+当使用 <code>McpToolNamePrefixGenerator.noPrefix()</code> 与多个 MCP 服务器时，重复的工具名称将导致 <code>IllegalStateException</code>。默认的 <code>DefaultMcpToolNamePrefixGenerator</code> 通过自动为重复的工具名称添加唯一前缀来防止此问题。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tool_context_to_mcp_meta_converter"><a class="anchor" href="#_tool_context_to_mcp_meta_converter"></a>工具上下文到 MCP 元数据转换器</h3>
+<div class="paragraph">
+<p>MCP 客户端 Boot Starter 支持通过 <code>ToolContextToMcpMetaConverter</code> 接口自定义地将 Spring AI 的 <a href="../tools.html#tool-context" class="xref page">ToolContext</a> 转换为 MCP 工具调用元数据。
+此功能允许您将额外的上下文信息（如用户 ID、密钥令牌）作为元数据与 LLM 生成的调用参数一起传递。</p>
+</div>
+<div class="paragraph">
+<p>例如，您可以在工具上下文中传递 MCP <code>progressToken</code> 到 <a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/utilities/progress#progress-flow">MCP 进度流程</a>，以跟踪长时间运行操作的进度：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatModel chatModel = ...
+
+String response = ChatClient.create(chatModel)
+        .prompt("Tell me more about the customer with ID 42")
+        .toolContext(Map.of("progressToken", "my-progress-token"))
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>默认情况下，如果未提供自定义转换器 bean，starter 使用 <code>ToolContextToMcpMetaConverter.defaultConverter()</code>，它会：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>过滤掉 MCP exchange 键（<code>McpToolUtils.TOOL_CONTEXT_MCP_EXCHANGE_KEY</code>）</p>
+</li>
+<li>
+<p>过滤掉值为 null 的条目</p>
+</li>
+<li>
+<p>将所有其他上下文条目作为元数据传递</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>您可以通过提供自己的实现来自定义此行为：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CustomToolContextToMcpMetaConverter implements ToolContextToMcpMetaConverter {
+
+    @Override
+    public Map&lt;String, Object&gt; convert(ToolContext toolContext) {
+        if (toolContext == null || toolContext.getContext() == null) {
+            return Map.of();
+        }
+
+        // Custom logic to convert tool context to MCP metadata
+        Map&lt;String, Object&gt; metadata = new HashMap&lt;&gt;();
+
+        // Example: Add custom prefix to all keys
+        for (Map.Entry&lt;String, Object&gt; entry : toolContext.getContext().entrySet()) {
+            if (entry.getValue() != null) {
+                metadata.put("app_" + entry.getKey(), entry.getValue());
+            }
+        }
+
+        // Example: Add additional metadata
+        metadata.put("timestamp", System.currentTimeMillis());
+        metadata.put("source", "spring-ai");
+
+        return metadata;
+    }
+}</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_built_in_converters"><a class="anchor" href="#_built_in_converters"></a>内置转换器</h4>
+<div class="paragraph">
+<p>框架提供内置转换器：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>ToolContextToMcpMetaConverter.defaultConverter()</code> - 过滤掉 MCP exchange 键和 null 值（如果未提供自定义 bean，则默认使用）</p>
+</li>
+<li>
+<p><code>ToolContextToMcpMetaConverter.noOp()</code> - 返回空映射，有效地禁用上下文到元数据的转换</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>要完全禁用上下文到元数据的转换：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class McpConfiguration {
+
+    @Bean
+    public ToolContextToMcpMetaConverter toolContextToMcpMetaConverter() {
+        return ToolContextToMcpMetaConverter.noOp();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>转换器会通过 Spring 的 <code>ObjectProvider</code> 机制自动检测并应用于同步和异步 MCP 工具回调。
+如果未提供自定义转换器 bean，将自动使用默认转换器。</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_disable_the_mcp_toolcallback_auto_configuration"><a class="anchor" href="#_disable_the_mcp_toolcallback_auto_configuration"></a>禁用 MCP ToolCallback 自动配置</h3>
+<div class="paragraph">
+<p>MCP ToolCallback 自动配置默认启用，但可以通过 <code>spring.ai.mcp.client.toolcallback.enabled=false</code> 属性禁用。</p>
+</div>
+<div class="paragraph">
+<p>禁用后，将不会从可用的 MCP 工具创建 <code>ToolCallbackProvider</code> bean。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_client_annotations"><a class="anchor" href="#_mcp_client_annotations"></a>MCP 客户端注解</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP 客户端 Boot Starter 自动检测并注册用于处理各种 MCP 客户端操作的注解方法：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>@McpLogging</strong> - 处理来自 MCP 服务器的日志消息通知</p>
+</li>
+<li>
+<p><strong>@McpSampling</strong> - 处理来自 MCP 服务器的 LLM 补全采样请求</p>
+</li>
+<li>
+<p><strong>@McpElicitation</strong> - 处理从用户收集额外信息的抽取请求</p>
+</li>
+<li>
+<p><strong>@McpProgress</strong> - 处理长时间运行操作的进度通知</p>
+</li>
+<li>
+<p><strong>@McpToolListChanged</strong> - 处理服务器工具列表变更时的通知</p>
+</li>
+<li>
+<p><strong>@McpResourceListChanged</strong> - 处理服务器资源列表变更时的通知</p>
+</li>
+<li>
+<p><strong>@McpPromptListChanged</strong> - 处理服务器提示列表变更时的通知</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>使用示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class McpClientHandlers {
+
+    @McpLogging(clients = "server1")
+    public void handleLoggingMessage(LoggingMessageNotification notification) {
+        System.out.println("Received log: " + notification.level() +
+                          " - " + notification.data());
+    }
+
+    @McpSampling(clients = "server1")
+    public CreateMessageResult handleSamplingRequest(CreateMessageRequest request) {
+        // Process the request and generate a response
+        String response = generateLLMResponse(request);
+
+        return CreateMessageResult.builder(Role.ASSISTANT, response, "gpt-4")
+            .build();
+    }
+
+    @McpProgress(clients = "server1")
+    public void handleProgressNotification(ProgressNotification notification) {
+        double percentage = notification.progress() * 100;
+        System.out.println(String.format("Progress: %.2f%% - %s",
+            percentage, notification.message()));
+    }
+
+    @McpToolListChanged(clients = "server1")
+    public void handleToolListChanged(List&lt;McpSchema.Tool&gt; updatedTools) {
+        System.out.println("Tool list updated: " + updatedTools.size() + " tools available");
+        // Update local tool registry
+        toolRegistry.updateTools(updatedTools);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>注解支持同步和异步实现，并且可以使用 <code>clients</code> 参数为特定客户端配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpLogging(clients = "server1")
+public void handleServer1Logs(LoggingMessageNotification notification) {
+    // Handle logs from specific server
+    logToFile("server1.log", notification);
+}
+
+@McpSampling(clients = "server1")
+public Mono&lt;CreateMessageResult&gt; handleAsyncSampling(CreateMessageRequest request) {
+    return Mono.fromCallable(() -&gt; {
+        String response = generateLLMResponse(request);
+        return CreateMessageResult.builder(Role.ASSISTANT, response, "gpt-4")
+            .build();
+    }).subscribeOn(Schedulers.boundedElastic());
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>有关所有可用注解及其使用模式的详细信息，请参阅 <a href="mcp-annotations-client.html" class="xref page">MCP 客户端注解</a> 文档。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_usage_example"><a class="anchor" href="#_usage_example"></a>使用示例</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>将适当的 starter 依赖添加到项目中，并在 <code>application.properties</code> 或 <code>application.yml</code> 中配置客户端：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        enabled: true
+        name: my-mcp-client
+        version: 1.0.0
+        request-timeout: 30s
+        type: SYNC  # or ASYNC for reactive applications
+        sse:
+          connections:
+            server1:
+              url: http://localhost:8080
+            server2:
+              url: http://otherserver:8081
+        streamable-http:
+          connections:
+            server3:
+              url: http://localhost:8083
+              endpoint: /mcp
+        stdio:
+          root-change-notification: false
+          connections:
+            server1:
+              command: /path/to/server
+              args:
+                - --port=8080
+                - --mode=production
+              env:
+                API_KEY: your-api-key
+                DEBUG: "true"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>MCP 客户端 bean 将自动配置并可供注入：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+private List&lt;McpSyncClient&gt; mcpSyncClients;  // For sync client
+
+// OR
+
+@Autowired
+private List&lt;McpAsyncClient&gt; mcpAsyncClients;  // For async client</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>当工具回调启用时（默认行为），所有 MCP 客户端注册的 MCP 工具以 <code>ToolCallbackProvider</code> 实例的形式提供：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+private SyncMcpToolCallbackProvider toolCallbackProvider;
+ToolCallback[] toolCallbacks = toolCallbackProvider.getToolCallbacks();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_example_applications"><a class="anchor" href="#_example_applications"></a>示例应用</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/web-search/brave-chatbot">Brave 网络搜索聊天机器人</a> - 使用模型上下文协议与网络搜索服务器交互的聊天机器人。</p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/client-starter/starter-default-client">默认 MCP 客户端 Starter</a> - 使用默认 <code>spring-ai-starter-mcp-client</code> MCP 客户端 Boot Starter 的简单示例。</p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/client-starter/starter-webflux-client">WebFlux MCP 客户端 Starter</a> - 使用 <code>spring-ai-starter-mcp-client-webflux</code> MCP 客户端 Boot Starter 的简单示例。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>其他资源</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://docs.spring.io/spring-ai/reference/">Spring AI 文档</a></p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.github.io/specification/">模型上下文协议规范</a></p>
+</li>
+<li>
+<p><a href="https://docs.spring.io/spring-boot/docs/current/reference/html/features.html#features.developing-auto-configuration">Spring Boot 自动配置</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp-overview.html">模型上下文协议 (MCP)</a></span>
+  <span class="next"><a href="mcp-server-boot-starter-docs.html">MCP 服务器 Boot Starter</a></span>
+</nav>
+</article>

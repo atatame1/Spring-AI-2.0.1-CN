@@ -1,0 +1,553 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../vectordbs.html">Vector Databases</a></li>
+      <li><a href="apache-cassandra.html">Apache Cassandra Vector Store</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Apache Cassandra Vector Store</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section walks you through setting up <code>CassandraVectorStore</code> to store document embeddings and perform similarity searches.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_what_is_apache_cassandra"><a class="anchor" href="#_what_is_apache_cassandra"></a>What is Apache Cassandra?</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://cassandra.apache.org">Apache Cassandra®</a> is a true open source distributed database renowned for linear scalability, proven fault-tolerance and low latency, making it the perfect platform for mission-critical transactional data.</p>
+</div>
+<div class="paragraph">
+<p>Its Vector Similarity Search (VSS) is based on the JVector library that ensures best-in-class performance and relevancy.</p>
+</div>
+<div class="paragraph">
+<p>A vector search in Apache Cassandra is done as simply as:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">SELECT content FROM table ORDER BY content_vector ANN OF query_embedding;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>More docs on this can be read <a href="https://cassandra.apache.org/doc/latest/cassandra/getting-started/vector-search-quickstart.html">here</a>.</p>
+</div>
+<div class="paragraph">
+<p>This Spring AI Vector Store is designed to work for both brand-new RAG applications and be able to be retrofitted on top of existing data and tables.</p>
+</div>
+<div class="paragraph">
+<p>The store can also be used for non-RAG use-cases in an existing database, e.g. semantic searches, geo-proximity searches, etc.</p>
+</div>
+<div class="paragraph">
+<p>The store will automatically create, or enhance, the schema as needed according to its configuration. If you don&#8217;t want the schema modifications, configure the store with <code>initializeSchema</code>.</p>
+</div>
+<div class="paragraph">
+<p>When using spring-boot-autoconfigure <code>initializeSchema</code> defaults to <code>false</code>, per Spring Boot standards, and you must opt-in to schema creation/modifications by setting <code>&#8230;&#8203;initialize-schema=true</code> in the <code>application.properties</code> file.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_what_is_jvector"><a class="anchor" href="#_what_is_jvector"></a>What is JVector?</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/jbellis/jvector">JVector</a> is a pure Java embedded vector search engine.</p>
+</div>
+<div class="paragraph">
+<p>It stands out from other HNSW Vector Similarity Search implementations by being:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Algorithmic-fast. JVector uses state of the art graph algorithms inspired by DiskANN and related research that offer high recall and low latency.</p>
+</li>
+<li>
+<p>Implementation-fast. JVector uses the Panama SIMD API to accelerate index build and queries.</p>
+</li>
+<li>
+<p>Memory efficient. JVector compresses vectors using product quantization so they can stay in memory during searches.</p>
+</li>
+<li>
+<p>Disk-aware. JVector&#8217;s disk layout is designed to do the minimum necessary iops at query time.</p>
+</li>
+<li>
+<p>Concurrent. Index builds scale linearly to at least 32 threads. Double the threads, half the build time.</p>
+</li>
+<li>
+<p>Incremental. Query your index as you build it. No delay between adding a vector and being able to find it in search results.</p>
+</li>
+<li>
+<p>Easy to embed. API designed for easy embedding, by people using it in production.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>A <code>EmbeddingModel</code> instance to compute the document embeddings. This is usually configured as a Spring Bean. Several options are available:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>Transformers Embedding</code> - computes the embedding in your local environment. The default is via ONNX and the all-MiniLM-L6-v2 Sentence Transformers. This just works.</p>
+</li>
+<li>
+<p>If you want to use OpenAI&#8217;s Embeddings - uses the OpenAI embedding endpoint. You need to create an account at <a href="https://platform.openai.com/signup">OpenAI Signup</a> and generate the api-key token at <a href="https://platform.openai.com/account/api-keys">API Keys</a>.</p>
+</li>
+<li>
+<p>There are many more choices, see <code>Embeddings API</code> docs.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>An Apache Cassandra instance, from version 5.0-beta1</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p><a href="https://cassandra.apache.org/_/quickstart.html">DIY Quick Start</a></p>
+</li>
+<li>
+<p>For a managed offering <a href="https://astra.datastax.com/">Astra DB</a> offers a healthy free tier offering.</p>
+</li>
+</ol>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_dependencies"><a class="anchor" href="#_dependencies"></a>Dependencies</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+For dependency management, we recommend using the Spring AI BOM as explained in the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Add these dependencies to your project:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>For just the Cassandra Vector Store:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-cassandra-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Or, for everything you need in a RAG application (using the default ONNX Embedding Model):</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-cassandra&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can use the following properties in your Spring Boot configuration to customize the Apache Cassandra vector store.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 66.6666%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.cassandra.keyspace</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">springframework</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.cassandra.table</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ai_vector_store</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.cassandra.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.cassandra.index-name</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.cassandra.content-column-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">content</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.cassandra.embedding-column-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">embedding</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.cassandra.fixed-thread-pool-executor-size</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">16</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_usage"><a class="anchor" href="#_usage"></a>Usage</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_basic_usage"><a class="anchor" href="#_basic_usage"></a>Basic Usage</h3>
+<div class="paragraph">
+<p>Create a CassandraVectorStore instance as a Spring Bean:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(CqlSession session, EmbeddingModel embeddingModel) {
+    return CassandraVectorStore.builder(embeddingModel)
+        .session(session)
+        .keyspace("my_keyspace")
+        .table("my_vectors")
+        .build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Once you have the vector store instance, you can add documents and perform searches:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Add documents
+vectorStore.add(List.of(
+    new Document("1", "content1", Map.of("key1", "value1")),
+    new Document("2", "content2", Map.of("key2", "value2"))
+));
+
+// Search with filters
+List&lt;Document&gt; results = vectorStore.similaritySearch(
+    SearchRequest.builder().query("search text")
+        .topK(5)
+        .similarityThreshold(0.7)
+        .filterExpression("metadata.key1 == 'value1'")
+        .build()
+);</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_advanced_configuration"><a class="anchor" href="#_advanced_configuration"></a>Advanced Configuration</h3>
+<div class="paragraph">
+<p>For more complex use cases, you can configure additional settings in your Spring Bean:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(CqlSession session, EmbeddingModel embeddingModel) {
+    return CassandraVectorStore.builder(embeddingModel)
+        .session(session)
+        .keyspace("my_keyspace")
+        .table("my_vectors")
+        // Configure primary keys
+        .partitionKeys(List.of(
+            new SchemaColumn("id", DataTypes.TEXT),
+            new SchemaColumn("category", DataTypes.TEXT)
+        ))
+        .clusteringKeys(List.of(
+            new SchemaColumn("timestamp", DataTypes.TIMESTAMP)
+        ))
+        // Add metadata columns with optional indexing
+        .addMetadataColumns(
+            new SchemaColumn("category", DataTypes.TEXT, SchemaColumnTags.INDEXED),
+            new SchemaColumn("score", DataTypes.DOUBLE)
+        )
+        // Customize column names
+        .contentColumnName("text")
+        .embeddingColumnName("vector")
+        // Performance tuning
+        .fixedThreadPoolExecutorSize(32)
+        // Schema management
+        .initializeSchema(true)
+        // Custom batching strategy
+        .batchingStrategy(new TokenCountBatchingStrategy())
+        .build();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_connection_configuration"><a class="anchor" href="#_connection_configuration"></a>Connection Configuration</h3>
+<div class="paragraph">
+<p>There are two ways to configure the connection to Cassandra:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Using an injected CqlSession (recommended):</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(CqlSession session, EmbeddingModel embeddingModel) {
+    return CassandraVectorStore.builder(embeddingModel)
+        .session(session)
+        .keyspace("my_keyspace")
+        .table("my_vectors")
+        .build();
+}</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Using connection details directly in the builder:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(EmbeddingModel embeddingModel) {
+    return CassandraVectorStore.builder(embeddingModel)
+        .contactPoint(new InetSocketAddress("localhost", 9042))
+        .localDatacenter("datacenter1")
+        .keyspace("my_keyspace")
+        .build();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>Metadata Filtering</h3>
+<div class="paragraph">
+<p>You can leverage the generic, portable metadata filters with the CassandraVectorStore. For metadata columns to be searchable they must be either primary keys or SAI indexed. To make non-primary-key columns indexed, configure the metadata column with the <code>SchemaColumnTags.INDEXED</code>.</p>
+</div>
+<div class="paragraph">
+<p>For example, you can use either the text expression language:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(
+    SearchRequest.builder().query("The World")
+        .topK(5)
+        .filterExpression("country in ['UK', 'NL'] &amp;&amp; year &gt;= 2020").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or programmatically using the expression DSL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Filter.Expression f = new FilterExpressionBuilder()
+    .and(
+        f.in("country", "UK", "NL"),
+        f.gte("year", 2020)
+    ).build();
+
+vectorStore.similaritySearch(
+    SearchRequest.builder().query("The World")
+        .topK(5)
+        .filterExpression(f).build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The portable filter expressions get automatically converted into <a href="https://cassandra.apache.org/doc/latest/cassandra/developing/cql/index.html">CQL queries</a>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_advanced_example_vector_store_on_top_of_wikipedia_dataset"><a class="anchor" href="#_advanced_example_vector_store_on_top_of_wikipedia_dataset"></a>Advanced Example: Vector Store on top of Wikipedia Dataset</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The following example demonstrates how to use the store on an existing schema. Here we use the schema from the <a href="https://github.com/datastax-labs/colbert-wikipedia-data" class="bare">github.com/datastax-labs/colbert-wikipedia-data</a> project which comes with the full wikipedia dataset ready vectorized for you.</p>
+</div>
+<div class="paragraph">
+<p>First, create the schema in the Cassandra database:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">wget https://s.apache.org/colbert-wikipedia-schema-cql -O colbert-wikipedia-schema.cql
+cqlsh -f colbert-wikipedia-schema.cql</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then configure the store using the builder pattern:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(CqlSession session, EmbeddingModel embeddingModel) {
+    List&lt;SchemaColumn&gt; partitionColumns = List.of(
+        new SchemaColumn("wiki", DataTypes.TEXT),
+        new SchemaColumn("language", DataTypes.TEXT),
+        new SchemaColumn("title", DataTypes.TEXT)
+    );
+
+    List&lt;SchemaColumn&gt; clusteringColumns = List.of(
+        new SchemaColumn("chunk_no", DataTypes.INT),
+        new SchemaColumn("bert_embedding_no", DataTypes.INT)
+    );
+
+    List&lt;SchemaColumn&gt; extraColumns = List.of(
+        new SchemaColumn("revision", DataTypes.INT),
+        new SchemaColumn("id", DataTypes.INT)
+    );
+
+    return CassandraVectorStore.builder()
+        .session(session)
+        .embeddingModel(embeddingModel)
+        .keyspace("wikidata")
+        .table("articles")
+        .partitionKeys(partitionColumns)
+        .clusteringKeys(clusteringColumns)
+        .contentColumnName("body")
+        .embeddingColumnName("all_minilm_l6_v2_embedding")
+        .indexName("all_minilm_l6_v2_ann")
+        .initializeSchema(false)
+        .addMetadataColumns(extraColumns)
+        .primaryKeyTranslator((List&lt;Object&gt; primaryKeys) -&gt; {
+            if (primaryKeys.isEmpty()) {
+                return "test§¶0";
+            }
+            return String.format("%s§¶%s", primaryKeys.get(2), primaryKeys.get(3));
+        })
+        .documentIdTranslator((id) -&gt; {
+            String[] parts = id.split("§¶");
+            String title = parts[0];
+            int chunk_no = parts.length &gt; 1 ? Integer.parseInt(parts[1]) : 0;
+            return List.of("simplewiki", "en", title, chunk_no, 0);
+        })
+        .build();
+}
+
+@Bean
+public EmbeddingModel embeddingModel() {
+    // default is ONNX all-MiniLM-L6-v2 which is what we want
+    return new TransformersEmbeddingModel();
+}</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_loading_the_complete_wikipedia_dataset"><a class="anchor" href="#_loading_the_complete_wikipedia_dataset"></a>Loading the Complete Wikipedia Dataset</h3>
+<div class="paragraph">
+<p>To load the full wikipedia dataset:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Download <code>simplewiki-sstable.tar</code> from <a href="https://s.apache.org/simplewiki-sstable-tar" class="bare">s.apache.org/simplewiki-sstable-tar</a> (this will take a while, the file is tens of GBs)</p>
+</li>
+<li>
+<p>Load the data:</p>
+</li>
+</ol>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>tar -xf simplewiki-sstable.tar -C ${CASSANDRA_DATA}/data/wikidata/articles-*/
+nodetool import wikidata articles ${CASSANDRA_DATA}/data/wikidata/articles-*/</pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="ulist">
+<ul>
+<li>
+<p>If you have existing data in this table, check the tarball&#8217;s files don&#8217;t clobber existing sstables when doing the <code>tar</code>.</p>
+</li>
+<li>
+<p>An alternative to <code>nodetool import</code> is to just restart Cassandra.</p>
+</li>
+<li>
+<p>If there are any failures in the indexes they will be rebuilt automatically.</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>Accessing the Native Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Cassandra Vector Store implementation provides access to the underlying native Cassandra client (<code>CqlSession</code>) through the <code>getNativeClient()</code> method:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">CassandraVectorStore vectorStore = context.getBean(CassandraVectorStore.class);
+Optional&lt;CqlSession&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    CqlSession session = nativeClient.get();
+    // Use the native client for Cassandra-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The native client gives you access to Cassandra-specific features and operations that might not be exposed through the <code>VectorStore</code> interface.</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="bedrock-knowledge-base.html">Amazon Bedrock Knowledge Base</a></span>
+  <span class="next"><a href="chroma.html">Chroma</a></span>
+</nav>
+</article>

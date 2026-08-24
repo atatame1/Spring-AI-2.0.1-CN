@@ -1,0 +1,227 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="chatclient.html">Chat Client API</a></li>
+      <li><a href="advisors.html">Advisors</a></li>
+      <li><a href="advisors-recursive.html">递归 Advisor</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">递归 Advisor</h1>
+<div class="sect1">
+<h2 id="_what_is_a_recursive_advisor"><a class="anchor" href="#_what_is_a_recursive_advisor"></a>什么是递归 Advisor？</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image right"><img src="../_images/advisors-recursive.png" alt="Advisors Recursive" width="230"></span>
+递归 Advisor 是一种特殊类型的 Advisor，它可以多次循环遍历下游 Advisor 链。
+当你需要反复调用 LLM 直到满足某个条件时，这种模式非常有用，例如：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>在循环中执行工具调用，直到不再需要调用工具</p>
+</li>
+<li>
+<p>验证结构化输出，如果验证失败则重试</p>
+</li>
+<li>
+<p>实现带有请求修改的评估逻辑</p>
+</li>
+<li>
+<p>实现带有请求修改的重试逻辑</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><code>CallAdvisorChain.copy(CallAdvisor after)</code> 方法是实现递归 Advisor 模式的关键工具。
+它创建一个新的 Advisor 链，该链仅包含原始链中指定 Advisor 之后的 Advisor，
+并允许递归 Advisor 根据需要调用此子链。
+这种方法确保了：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>递归 Advisor 可以循环遍历链中剩余的 Advisor</p>
+</li>
+<li>
+<p>链中的其他 Advisor 可以观察和拦截每次迭代</p>
+</li>
+<li>
+<p>Advisor 链保持正确的顺序和可观测性</p>
+</li>
+<li>
+<p>递归 Advisor 不会重新执行它之前执行过的 Advisor</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_built_in_recursive_advisors"><a class="anchor" href="#_built_in_recursive_advisors"></a>内置递归 Advisor</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 提供了两个内置的递归 Advisor 来演示这种模式。</p>
+</div>
+<div class="sect2">
+<h3 id="toolcallingadvisor"><a class="anchor" href="#toolcallingadvisor"></a><code>ToolCallingAdvisor</code></h3>
+<div class="paragraph">
+<p><code>ToolCallingAdvisor</code> 将工具调用循环实现为 Advisor 链的一部分，而不是依赖于每个 <code>ChatModel</code> 的内部执行。当存在工具时，它会被 <code>DefaultChatClient</code> 自动注册，并且是 <code>ChatClient</code> 驱动工具增强对话的默认机制。</p>
+</div>
+<div class="paragraph">
+<p>亮点：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>循环遍历 Advisor 链，直到 <code>ToolExecutionEligibilityChecker</code> 报告不再有工具调用。</p>
+</li>
+<li>
+<p>使用 <code>callAdvisorChain.copy(this)</code> 创建用于递归调用的子链——其他 Advisor 可以观察和拦截每次迭代。</p>
+</li>
+<li>
+<p>支持直接返回：当工具的结果具有 <code>returnDirect = true</code> 时，Advisor 会中断循环并将工具结果返回给调用者，而不会将其发送回 LLM。</p>
+</li>
+<li>
+<p>实现 <code>ToolAdvisor</code> 标记接口，<code>DefaultChatClient</code> 使用该接口来强制执行单工具 Advisor 不变性——自定义子类可以透明注册为替代品。</p>
+</li>
+<li>
+<p>在循环的每次迭代中累积 token 使用量，因此最终的 <code>ChatResponse</code> 报告所有模型调用的累积使用量，而不仅仅是最后一次调用的使用量（参见 <a href="usage-handling.html#_cumulative_usage_across_multi_step_flows" class="xref page">多步骤流程中的累积使用量</a>）。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>简短示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var toolCallingAdvisor = ToolCallingAdvisor.builder()
+    .toolCallingManager(toolCallingManager)
+    .advisorOrder(BaseAdvisor.HIGHEST_PRECEDENCE + 300)
+    .build();
+
+var chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(toolCallingAdvisor)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>有关完整的构建器 API、钩子方法、配置选项、memory-advisor 排序交互、用户控制的执行模式以及自定义子类扩展模式，请参阅 <a href="tools/tool-calling-advisor.html" class="xref page"><code>ToolCallingAdvisor</code></a>。</p>
+</div>
+<div class="paragraph">
+<p>有关工具循环如何融入更广泛的工具调用架构的概念概述，请参阅 <a href="tools.html#the-tool-calling-loop" class="xref page">工具调用：工具调用循环</a>。</p>
+</div>
+<div class="paragraph">
+<p>有关使用 `ToolCallingAdvisor 的扩展钩子实现渐进式工具披露的具体子类，请参阅 <a href="tools/tool-search-tool.html" class="xref page">Tool Search Tool</a>。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="structured-output-validation-advisor"><a class="anchor" href="#structured-output-validation-advisor"></a><code>StructuredOutputValidationAdvisor</code></h3>
+<div class="paragraph">
+<p><code>StructuredOutputValidationAdvisor</code> 根据 JSON schema 验证结构化的 JSON 输出，如果验证失败则重试调用，最多可重试可配置的次数。</p>
+</div>
+<div class="paragraph">
+<p>主要特性：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>从期望的输出类型派生 JSON schema，或接受预先提供的 schema 字符串。</p>
+</li>
+<li>
+<p>根据 schema 验证 LLM 响应。</p>
+</li>
+<li>
+<p>验证失败时重试调用（默认最多 3 次尝试）。</p>
+</li>
+<li>
+<p>在重试尝试时用验证错误消息增强提示，以帮助模型自我纠正。</p>
+</li>
+<li>
+<p>使用 <code>callAdvisorChain.copy(this)</code> 创建用于递归调用的子链。</p>
+</li>
+<li>
+<p>在每次验证尝试中累积 token 使用量，因此返回的 <code>ChatResponse</code> 报告所有重试的累积使用量，而不仅仅是最终尝试的使用量（参见 <a href="usage-handling.html#_cumulative_usage_across_multi_step_flows" class="xref page">多步骤流程中的累积使用量</a>）。</p>
+</li>
+<li>
+<p>可选地支持自定义 <code>JsonMapper</code>。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>该 Advisor 可以通过 <code>outputType</code>（自动派生 schema）或 <code>outputJsonSchema</code>（预先提供的 schema 字符串）进行配置；这两个选项是互斥的。</p>
+</div>
+<div class="paragraph">
+<p>使用 <code>outputType</code> 的示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var validationAdvisor = StructuredOutputValidationAdvisor.builder()
+    .outputType(MyResponseType.class)
+    .maxRepeatAttempts(3)
+    .build();
+
+var chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(validationAdvisor)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>使用预先提供的 JSON schema 的示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var validationAdvisor = StructuredOutputValidationAdvisor.builder()
+    .outputJsonSchema(myConverter.getJsonSchema())
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者，通过 <code>EntityParamSpec</code> consumer，直接在 <code>entity()</code> 调用上启用 schema 验证，无需手动配置 Advisor：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorFilms actorFilms = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorFilms.class, spec -&gt; spec.validateSchema());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>有关高级用法，请参阅 <a href="structured-output/validation.html" class="xref page">Schema 验证与自我纠正</a>。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accumulating_token_usage_in_custom_recursive_advisors"><a class="anchor" href="#_accumulating_token_usage_in_custom_recursive_advisors"></a>在自定义递归 Advisor 中累积 Token 使用量</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>递归 Advisor 每次调用会执行多次模型调用，因此必须累积每次调用的 token 使用量才能报告正确的累积总量；否则调用者只能看到最后一次调用的使用量。
+Spring AI 提供了 <code>org.springframework.ai.chat.client.advisor.UsageAccumulator</code> 来使这一过程变得简单。
+每次 <code>adviseCall</code> 调用创建一个实例（或在 <code>Flux.defer</code> 内部为每个流订阅创建一个实例，以保持订阅本地性），使用 <code>addRoundResponse(&#8230;&#8203;)</code> 折叠每轮的响应，并使用 <code>applyAccumulatedUsage(&#8230;&#8203;)</code> 将累积总量标记到最终响应上：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">UsageAccumulator usage = new UsageAccumulator();
+ChatClientResponse response;
+do {
+    response = callAdvisorChain.copy(this).nextCall(request);
+    usage.addRoundResponse(response.chatResponse());
+    // ... decide whether to loop again ...
+}
+while (loopAgain);
+return usage.applyAccumulatedUsage(response);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>底层的 token 计算逻辑位于 <code>org.springframework.ai.support.UsageCalculator</code>（<code>accumulateResponseUsage</code> 和 <code>withUsage</code>），<code>UsageAccumulator</code> 对其进行了封装。</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="advisors.html">Advisors</a></span>
+  <span class="next"><a href="prompt.html">Prompts</a></span>
+</nav>
+</article>

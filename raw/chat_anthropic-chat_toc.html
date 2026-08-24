@@ -1,0 +1,77 @@
+<nav class="toc-menu"><ul>
+<li class="toc-item toc-h2"><a href="#_prerequisites">Prerequisites</a></li>
+  <li class="toc-item toc-h3"><a href="#_add_repositories_and_bom">Add Repositories and BOM</a></li>
+<li class="toc-item toc-h2"><a href="#_auto_configuration">Auto-Configuration</a></li>
+  <li class="toc-item toc-h3"><a href="#_configuration_properties">Configuration Properties</a></li>
+<li class="toc-item toc-h2"><a href="#_manual_configuration">Manual Configuration</a></li>
+  <li class="toc-item toc-h3"><a href="#_authentication">Authentication</a></li>
+  <li class="toc-item toc-h3"><a href="#_basic_usage">Basic Usage</a></li>
+<li class="toc-item toc-h2"><a href="#chat-options">Runtime Options</a></li>
+  <li class="toc-item toc-h3"><a href="#_chat_options">Chat Options</a></li>
+  <li class="toc-item toc-h3"><a href="#_tool_calling_options">Tool Calling Options</a></li>
+<li class="toc-item toc-h2"><a href="#_rate_limit_metadata">Rate Limit Metadata</a></li>
+<li class="toc-item toc-h2"><a href="#_tool_calling">Tool Calling</a></li>
+  <li class="toc-item toc-h3"><a href="#_tool_choice_options">Tool Choice Options</a></li>
+<li class="toc-item toc-h2"><a href="#_streaming">Streaming</a></li>
+<li class="toc-item toc-h2"><a href="#_extended_thinking">Extended Thinking</a></li>
+  <li class="toc-item toc-h3"><a href="#_thinking_configuration">Thinking Configuration</a></li>
+  <li class="toc-item toc-h3"><a href="#_convenience_builder_methods">Convenience Builder Methods</a></li>
+  <li class="toc-item toc-h3"><a href="#_thinking_display_setting">Thinking Display Setting</a></li>
+  <li class="toc-item toc-h3"><a href="#_non_streaming_example">Non-streaming Example</a></li>
+  <li class="toc-item toc-h3"><a href="#_streaming_example">Streaming Example</a></li>
+  <li class="toc-item toc-h3"><a href="#_response_structure">Response Structure</a></li>
+  <li class="toc-item toc-h3"><a href="#_thinking_with_tool_calls">Thinking with Tool Calls</a></li>
+<li class="toc-item toc-h2"><a href="#_multi_modal_support">Multi-Modal Support</a></li>
+  <li class="toc-item toc-h3"><a href="#_image_input">Image Input</a></li>
+  <li class="toc-item toc-h3"><a href="#_pdf_document_input">PDF Document Input</a></li>
+  <li class="toc-item toc-h3"><a href="#_multiple_media_items">Multiple Media Items</a></li>
+<li class="toc-item toc-h2"><a href="#_citations">Citations</a></li>
+  <li class="toc-item toc-h3"><a href="#_creating_citation_documents">Creating Citation Documents</a></li>
+  <li class="toc-item toc-h3"><a href="#_using_citations_in_requests">Using Citations in Requests</a></li>
+  <li class="toc-item toc-h3"><a href="#_accessing_citations">Accessing Citations</a></li>
+  <li class="toc-item toc-h3"><a href="#_citation_types">Citation Types</a></li>
+  <li class="toc-item toc-h3"><a href="#_complete_example">Complete Example</a></li>
+  <li class="toc-item toc-h3"><a href="#_best_practices">Best Practices</a></li>
+  <li class="toc-item toc-h3"><a href="#_citation_document_options">Citation Document Options</a></li>
+<li class="toc-item toc-h2"><a href="#_prompt_caching">Prompt Caching</a></li>
+  <li class="toc-item toc-h3"><a href="#_caching_strategies">Caching Strategies</a></li>
+  <li class="toc-item toc-h3"><a href="#_basic_usage_2">Basic Usage</a></li>
+  <li class="toc-item toc-h3"><a href="#_cache_configuration_options">Cache Configuration Options</a></li>
+  <li class="toc-item toc-h3"><a href="#_caching_tool_results">Caching Tool Results</a></li>
+  <li class="toc-item toc-h3"><a href="#_multi_block_system_caching">Multi-Block System Caching</a></li>
+  <li class="toc-item toc-h3"><a href="#_spring_boot_configuration">Spring Boot Configuration</a></li>
+  <li class="toc-item toc-h3"><a href="#_accessing_cache_token_usage">Accessing Cache Token Usage</a></li>
+  <li class="toc-item toc-h3"><a href="#_conversation_history_caching">Conversation History Caching</a></li>
+<li class="toc-item toc-h2"><a href="#_structured_output">Structured Output</a></li>
+  <li class="toc-item toc-h3"><a href="#_json_schema_output">JSON Schema Output</a></li>
+  <li class="toc-item toc-h3"><a href="#_effort_control">Effort Control</a></li>
+  <li class="toc-item toc-h3"><a href="#_combined_schema_and_effort">Combined Schema and Effort</a></li>
+  <li class="toc-item toc-h3"><a href="#_direct_outputconfig">Direct OutputConfig</a></li>
+  <li class="toc-item toc-h3"><a href="#_structuredoutputchatoptions_interface">StructuredOutputChatOptions Interface</a></li>
+<li class="toc-item toc-h2"><a href="#_service_tier">Service Tier</a></li>
+<li class="toc-item toc-h2"><a href="#_per_request_http_headers">Per-Request HTTP Headers</a></li>
+<li class="toc-item toc-h2"><a href="#_sample_controller">Sample Controller</a></li>
+<li class="toc-item toc-h2"><a href="#_accessing_the_raw_response">Accessing the Raw Response</a></li>
+<li class="toc-item toc-h2"><a href="#_skills">Skills</a></li>
+  <li class="toc-item toc-h3"><a href="#_pre_built_anthropic_skills">Pre-built Anthropic Skills</a></li>
+  <li class="toc-item toc-h3"><a href="#_basic_usage_3">Basic Usage</a></li>
+  <li class="toc-item toc-h3"><a href="#_multiple_skills">Multiple Skills</a></li>
+  <li class="toc-item toc-h3"><a href="#_using_anthropicskillcontainer_for_advanced_configuration">Using AnthropicSkillContainer for Advanced Configuration</a></li>
+  <li class="toc-item toc-h3"><a href="#_downloading_generated_files">Downloading Generated Files</a></li>
+  <li class="toc-item toc-h3"><a href="#_complete_example_2">Complete Example</a></li>
+  <li class="toc-item toc-h3"><a href="#_best_practices_2">Best Practices</a></li>
+<li class="toc-item toc-h2"><a href="#_web_search">Web Search</a></li>
+  <li class="toc-item toc-h3"><a href="#_basic_usage_4">Basic Usage</a></li>
+  <li class="toc-item toc-h3"><a href="#_configuration_options">Configuration Options</a></li>
+  <li class="toc-item toc-h3"><a href="#_domain_filtering">Domain Filtering</a></li>
+  <li class="toc-item toc-h3"><a href="#_user_location">User Location</a></li>
+  <li class="toc-item toc-h3"><a href="#_accessing_web_search_results">Accessing Web Search Results</a></li>
+  <li class="toc-item toc-h3"><a href="#_spring_boot_configuration_2">Spring Boot Configuration</a></li>
+<li class="toc-item toc-h2"><a href="#_observability">Observability</a></li>
+  <li class="toc-item toc-h3"><a href="#_connection_pool_metrics_opt_in">Connection-pool metrics (opt-in)</a></li>
+  <li class="toc-item toc-h3"><a href="#_http_dispatcher_executor_advanced">HTTP dispatcher executor (advanced)</a></li>
+<li class="toc-item toc-h2"><a href="#_logging">Logging</a></li>
+<li class="toc-item toc-h2"><a href="#_limitations">Limitations</a></li>
+<li class="toc-item toc-h2"><a href="#_customizing_the_http_client">Customizing the HTTP Client</a></li>
+<li class="toc-item toc-h2"><a href="#_additional_resources">Additional Resources</a></li>
+</ul></nav>

@@ -1,0 +1,427 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../index.html">Models</a></li>
+      <li><a href="../embeddings.html">Embedding Models</a></li>
+      <li><a href="onnx.html">(ONNX) Transformers</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Transformers (ONNX) Embeddings</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>TransformersEmbeddingModel</code> is an <code>EmbeddingModel</code> implementation that locally computes <a href="https://www.sbert.net/examples/applications/computing-embeddings/README.html#sentence-embeddings-with-transformers">sentence embeddings</a> using a selected <a href="https://www.sbert.net/">sentence transformer</a>.</p>
+</div>
+<div class="paragraph">
+<p>You can use any <a href="https://huggingface.co/spaces/mteb/leaderboard">HuggingFace Embedding model</a>.</p>
+</div>
+<div class="paragraph">
+<p>It uses <a href="https://www.sbert.net/docs/pretrained_models.html">pre-trained</a> transformer models, serialized into the <a href="https://onnx.ai/">Open Neural Network Exchange (ONNX)</a> format.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="https://djl.ai/">Deep Java Library</a> and the Microsoft <a href="https://onnxruntime.ai/docs/get-started/with-java.html">ONNX Java Runtime</a> libraries are applied to run the ONNX models and compute the embeddings in Java.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To run things in Java, we need to <strong>serialize the Tokenizer and the Transformer Model</strong> into <code>ONNX</code> format.</p>
+</div>
+<div class="paragraph">
+<p>Serialize with optimum-cli - One, quick, way to achieve this, is to use the <a href="https://huggingface.co/docs/optimum/exporters/onnx/usage_guides/export_a_model#exporting-a-model-to-onnx-using-the-cli">optimum-cli</a> command line tool.
+The following snippet prepares a python virtual environment, installs the required packages and serializes (e.g. exports) the specified model using <code>optimum-cli</code> :</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">python3 -m venv venv
+source ./venv/bin/activate
+(venv) pip install --upgrade pip
+(venv) pip install optimum onnx onnxruntime sentence-transformers
+(venv) optimum-cli export onnx --model sentence-transformers/all-MiniLM-L6-v2 onnx-output-folder</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The snippet exports the <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">sentence-transformers/all-MiniLM-L6-v2</a> transformer into the <code>onnx-output-folder</code> folder. The latter includes the <code>tokenizer.json</code> and <code>model.onnx</code> files used by the embedding model.</p>
+</div>
+<div class="paragraph">
+<p>In place of the all-MiniLM-L6-v2 you can pick any huggingface transformer identifier or provide direct file path.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the ONNX Transformer Embedding Model.
+To enable it add the following dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-transformers&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-transformers'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+Refer to the <a href="../../getting-started.html#artifact-repositories" class="xref page">Artifact Repositories</a> section to add these repositories to your build system.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>To configure it, use the <code>spring.ai.embedding.transformer.*</code> properties.</p>
+</div>
+<div class="paragraph">
+<p>For example, add this to your <em>application.properties</em> file to configure the client with the <a href="https://huggingface.co/intfloat/e5-small-v2">intfloat/e5-small-v2</a> text embedding model:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>spring.ai.embedding.transformer.onnx.model-uri=https://huggingface.co/intfloat/e5-small-v2/resolve/main/model.onnx
+spring.ai.embedding.transformer.tokenizer.uri=https://huggingface.co/intfloat/e5-small-v2/raw/main/tokenizer.json</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The complete list of supported properties are:</p>
+</div>
+<div class="sect2">
+<h3 id="_embedding_properties"><a class="anchor" href="#_embedding_properties"></a>Embedding Properties</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Enabling and disabling of the embedding auto-configurations are now configured via top level properties with the prefix <code>spring.ai.model.embedding</code>.</p>
+</div>
+<div class="paragraph">
+<p>To enable, spring.ai.model.embedding=transformers (It is enabled by default)</p>
+</div>
+<div class="paragraph">
+<p>To disable, spring.ai.model.embedding=none (or any value which doesn&#8217;t match transformers)</p>
+</div>
+<div class="paragraph">
+<p>This change is done to allow configuration of multiple models.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.embedding.transformer.enabled (Removed and no longer valid)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable the Transformer Embedding model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.embedding</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable the Transformer Embedding model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">transformers</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.embedding.transformer.tokenizer.uri</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">URI of a pre-trained HuggingFaceTokenizer created by the ONNX engine (e.g. tokenizer.json).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">onnx/all-MiniLM-L6-v2/tokenizer.json</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.embedding.transformer.tokenizer.options</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HuggingFaceTokenizer options such as &#8216;addSpecialTokens&#8217;, &#8216;modelMaxLength&#8217;, &#8216;truncation&#8217;, &#8216;padding&#8217;, &#8216;maxLength&#8217;, &#8216;stride&#8217;, &#8216;padToMultipleOf&#8217;. Leave empty to fallback to the defaults.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.embedding.transformer.cache.enabled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable remote Resource caching.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.embedding.transformer.cache.directory</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Directory path to cache remote resources, such as the ONNX models</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">${java.io.tmpdir}/spring-ai-onnx-model</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.embedding.transformer.onnx.model-uri</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Existing, pre-trained ONNX model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">onnx/all-MiniLM-L6-v2/model.onnx</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.embedding.transformer.onnx.model-output-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The ONNX model&#8217;s output node name, which we&#8217;ll use for embedding calculation.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">last_hidden_state</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.embedding.transformer.onnx.gpu-device-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The GPU device ID to execute on. Only applicable if &gt;= 0. Ignored otherwise.(Requires additional onnxruntime_gpu dependency)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.embedding.transformer.metadata-mode</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specifies what parts of the Documents content and metadata will be used for computing the embeddings.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">NONE</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_errors_and_special_cases"><a class="anchor" href="#_errors_and_special_cases"></a>Errors and special cases</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>If you see an error like <code>Caused by: ai.onnxruntime.OrtException: Supplied array is ragged,..</code>, you need to also enable the tokenizer padding in <code>application.properties</code> as follows:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>spring.ai.embedding.transformer.tokenizer.options.padding=true</pre>
+</div>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>If you get an error like <code>The generative output names don&#8217;t contain expected: last_hidden_state. Consider one of the available model outputs: token_embeddings, &#8230;&#8203;.</code>, you need to set the model output name to a correct value per your models.
+Consider the names listed in the error message.
+For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>spring.ai.embedding.transformer.onnx.model-output-name=token_embeddings</pre>
+</div>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>If you get an error like <code>ai.onnxruntime.OrtException: Error code - ORT_FAIL - message: Deserialize tensor onnx::MatMul_10319 failed.GetFileLength for ./model.onnx_data failed:Invalid fd was supplied: -1</code>,
+that means that you model is larger than 2GB and is serialized in two files: <code>model.onnx</code> and <code>model.onnx_data</code>.</p>
+</div>
+<div class="paragraph">
+<p>The <code>model.onnx_data</code> is called <a href="https://onnx.ai/onnx/repo-docs/ExternalData.html#external-data">External Data</a> and is expected to be under the same directory of the <code>model.onnx</code>.</p>
+</div>
+<div class="paragraph">
+<p>Currently the only workaround is to copy the large <code>model.onnx_data</code> in the folder you run your Boot application.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>If you get an error like <code>ai.onnxruntime.OrtException: Error code - ORT_EP_FAIL - message: Failed to find CUDA shared provider</code>,
+that means that you are using the GPU parameters <code>spring.ai.embedding.transformer.onnx.gpu-device-id</code> , but the onnxruntime_gpu dependency are missing.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>&lt;dependency&gt;
+    &lt;groupId&gt;com.microsoft.onnxruntime&lt;/groupId&gt;
+    &lt;artifactId&gt;onnxruntime_gpu&lt;/artifactId&gt;
+&lt;/dependency&gt;</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Please select the appropriate onnxruntime_gpu version based on the CUDA version(<a href="https://onnxruntime.ai/docs/get-started/with-java.html">ONNX Java Runtime</a>).</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>If you are not using Spring Boot, you can manually configure the Onnx Transformers Embedding Model.
+For this add the <code>spring-ai-transformers</code> dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-ai-transformers&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>then create a new <code>TransformersEmbeddingModel</code> instance and use the <code>setTokenizerResource(tokenizerJsonUri)</code> and <code>setModelResource(modelOnnxUri)</code> methods to set the URIs  of the exported <code>tokenizer.json</code> and <code>model.onnx</code> files. (<code>classpath:</code>, <code>file:</code> or <code>https:</code> URI schemas are supported).</p>
+</div>
+<div class="paragraph">
+<p>If the model is not explicitly set, <code>TransformersEmbeddingModel</code> defaults to <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">sentence-transformers/all-MiniLM-L6-v2</a>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Dimensions</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">384</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Avg. performance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">58.80</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Speed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">14200 sentences/sec</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Size</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">80MB</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The following snippet illustrates how to use the <code>TransformersEmbeddingModel</code> manually:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">TransformersEmbeddingModel embeddingModel = new TransformersEmbeddingModel();
+
+// (optional) defaults to classpath:/onnx/all-MiniLM-L6-v2/tokenizer.json
+embeddingModel.setTokenizerResource("classpath:/onnx/all-MiniLM-L6-v2/tokenizer.json");
+
+// (optional) defaults to classpath:/onnx/all-MiniLM-L6-v2/model.onnx
+embeddingModel.setModelResource("classpath:/onnx/all-MiniLM-L6-v2/model.onnx");
+
+// (optional) defaults to ${java.io.tmpdir}/spring-ai-onnx-model
+// Only the http/https resources are cached by default.
+embeddingModel.setResourceCacheDirectory("/tmp/onnx-zoo");
+
+// (optional) Set the tokenizer padding if you see an errors like:
+// "ai.onnxruntime.OrtException: Supplied array is ragged, ..."
+embeddingModel.setTokenizerOptions(Map.of("padding", "true"));
+
+embeddingModel.afterPropertiesSet();
+
+List&lt;List&lt;Double&gt;&gt; embeddings = this.embeddingModel.embed(List.of("Hello world", "World is big"));</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+If you create an instance of <code>TransformersEmbeddingModel</code> manually, you must call the <code>afterPropertiesSet()</code> method after setting the properties and before using the client.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The first <code>embed()</code> call downloads the large ONNX model and caches it on the local file system.
+Therefore, the first call might take longer than usual.
+Use the <code>#setResourceCacheDirectory(&lt;path&gt;)</code> method to set the local folder where the ONNX models as stored.
+The default cache folder is <code>${java.io.tmpdir}/spring-ai-onnx-model</code>.</p>
+</div>
+<div class="paragraph">
+<p>It is more convenient (and preferred) to create the TransformersEmbeddingModel as a <code>Bean</code>.
+Then you don&#8217;t have to call the <code>afterPropertiesSet()</code> manually.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public EmbeddingModel embeddingModel() {
+   return new TransformersEmbeddingModel();
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="ollama-embeddings.html">Ollama</a></span>
+  <span class="next"><a href="openai-embeddings.html">OpenAI</a></span>
+</nav>
+</article>

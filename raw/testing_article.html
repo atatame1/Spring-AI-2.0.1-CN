@@ -1,0 +1,259 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="testing.html">Model Evaluation</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Evaluation Testing</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Testing AI applications requires evaluating the generated content to ensure the AI model has not produced a hallucinated response.</p>
+</div>
+<div class="paragraph">
+<p>One method to evaluate the response is to use the AI model itself for evaluation. Select the best AI model for the evaluation, which may not be the same model used to generate the response.</p>
+</div>
+<div class="paragraph">
+<p>The Spring AI interface for evaluating responses is <code>Evaluator</code>, defined as:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@FunctionalInterface
+public interface Evaluator {
+    EvaluationResponse evaluate(EvaluationRequest evaluationRequest);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The input to the evaluation is the <code>EvaluationRequest</code> defined as</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class EvaluationRequest {
+
+	private final String userText;
+
+	private final List&lt;Content&gt; dataList;
+
+	private final String responseContent;
+
+	public EvaluationRequest(String userText, List&lt;Content&gt; dataList, String responseContent) {
+		this.userText = userText;
+		this.dataList = dataList;
+		this.responseContent = responseContent;
+	}
+
+  ...
+}</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>userText</code>: The raw input from the user as a <code>String</code></p>
+</li>
+<li>
+<p><code>dataList</code>: Contextual data, such as from Retrieval Augmented Generation, appended to the raw input.</p>
+</li>
+<li>
+<p><code>responseContent</code>: The AI model&#8217;s response content as a <code>String</code></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_relevancy_evaluator"><a class="anchor" href="#_relevancy_evaluator"></a>Relevancy Evaluator</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>RelevancyEvaluator</code> is an implementation of the <code>Evaluator</code> interface, designed to assess the relevance of AI-generated responses against provided context. This evaluator helps assess the quality of a RAG flow by determining if the AI model&#8217;s response is relevant to the user&#8217;s input with respect to the retrieved context.</p>
+</div>
+<div class="paragraph">
+<p>The evaluation is based on the user input, the AI model&#8217;s response, and the context information. It uses a prompt template to ask the AI model if the response is relevant to the user input and context.</p>
+</div>
+<div class="paragraph">
+<p>This is the default prompt template used by the <code>RelevancyEvaluator</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">Your task is to evaluate if the response for the query
+is in line with the context information provided.
+
+You have two options to answer. Either YES or NO.
+
+Answer YES, if the response for the query
+is in line with context information otherwise NO.
+
+Query:
+{query}
+
+Response:
+{response}
+
+Context:
+{context}
+
+Answer:</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+You can customize the prompt template by providing your own <code>PromptTemplate</code> object via the <code>.promptTemplate()</code> builder method. See <a href="#_custom_template">Custom Template</a> for details.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_usage_in_integration_tests"><a class="anchor" href="#_usage_in_integration_tests"></a>Usage in Integration Tests</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Here is an example of usage of the <code>RelevancyEvaluator</code> in an integration test, validating the result of a RAG flow using the <code>RetrievalAugmentationAdvisor</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Test
+void evaluateRelevancy() {
+    String question = "Where does the adventure of Anacletus and Birba take place?";
+
+    RetrievalAugmentationAdvisor ragAdvisor = RetrievalAugmentationAdvisor.builder()
+        .documentRetriever(VectorStoreDocumentRetriever.builder()
+            .vectorStore(pgVectorStore)
+            .build())
+        .build();
+
+    ChatResponse chatResponse = ChatClient.builder(chatModel).build()
+        .prompt(question)
+        .advisors(ragAdvisor)
+        .call()
+        .chatResponse();
+
+    EvaluationRequest evaluationRequest = new EvaluationRequest(
+        // The original user question
+        question,
+        // The retrieved context from the RAG flow
+        chatResponse.getMetadata().get(RetrievalAugmentationAdvisor.DOCUMENT_CONTEXT),
+        // The AI model's response
+        chatResponse.getResult().getOutput().getText()
+    );
+
+    RelevancyEvaluator evaluator = new RelevancyEvaluator(ChatClient.builder(chatModel));
+
+    EvaluationResponse evaluationResponse = evaluator.evaluate(evaluationRequest);
+
+    assertThat(evaluationResponse.isPass()).isTrue();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can find several integration tests in the Spring AI project that use the <code>RelevancyEvaluator</code> to test the functionality of the <code>QuestionAnswerAdvisor</code> (see <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-integration-tests/src/test/java/org/springframework/ai/integration/tests/client/advisor/QuestionAnswerAdvisorIT.java">tests</a>) and <code>RetrievalAugmentationAdvisor</code> (see <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-integration-tests/src/test/java/org/springframework/ai/integration/tests/client/advisor/RetrievalAugmentationAdvisorIT.java">tests</a>).</p>
+</div>
+<div class="sect2">
+<h3 id="_custom_template"><a class="anchor" href="#_custom_template"></a>Custom Template</h3>
+<div class="paragraph">
+<p>The <code>RelevancyEvaluator</code> uses a default template to prompt the AI model for evaluation. You can customize this behavior by providing your own <code>PromptTemplate</code> object via the <code>.promptTemplate()</code> builder method.</p>
+</div>
+<div class="paragraph">
+<p>The custom <code>PromptTemplate</code> can use any <code>TemplateRenderer</code> implementation (by default, it uses <code>StPromptTemplate</code> based on the <a href="https://www.stringtemplate.org/">StringTemplate</a> engine). The important requirement is that the template must contain the following placeholders:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a <code>query</code> placeholder to receive the user question.</p>
+</li>
+<li>
+<p>a <code>response</code> placeholder to receive the AI model&#8217;s response.</p>
+</li>
+<li>
+<p>a <code>context</code> placeholder to receive the context information.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_factcheckingevaluator"><a class="anchor" href="#_factcheckingevaluator"></a>FactCheckingEvaluator</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The FactCheckingEvaluator is another implementation of the Evaluator interface, designed to assess the factual accuracy of AI-generated responses against provided context. This evaluator helps detect and reduce hallucinations in AI outputs by verifying if a given statement (claim) is logically supported by the provided context (document).</p>
+</div>
+<div class="paragraph">
+<p>The 'claim' and 'document' are presented to the AI model for evaluation. Smaller and more efficient AI models dedicated to this purpose are available, such as Bespoke&#8217;s Minicheck, which helps reduce the cost of performing these checks compared to flagship models like GPT-4. Minicheck is also available for use through Ollama.</p>
+</div>
+<div class="sect2">
+<h3 id="_usage"><a class="anchor" href="#_usage"></a>Usage</h3>
+<div class="paragraph">
+<p>The FactCheckingEvaluator constructor takes a ChatClient.Builder as a parameter:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public FactCheckingEvaluator(ChatClient.Builder chatClientBuilder) {
+  this.chatClientBuilder = chatClientBuilder;
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The evaluator uses the following prompt template for fact-checking:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">Document: {document}
+Claim: {claim}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Where <code>{document}</code> is the context information, and <code>{claim}</code> is the AI model&#8217;s response to be evaluated.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_example"><a class="anchor" href="#_example"></a>Example</h3>
+<div class="paragraph">
+<p>Here&#8217;s an example of how to use the FactCheckingEvaluator with an Ollama-based ChatModel, specifically the Bespoke-Minicheck model:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Test
+void testFactChecking() {
+  // Set up the Ollama API
+  OllamaApi ollamaApi = new OllamaApi("http://localhost:11434");
+
+  ChatModel chatModel = new OllamaChatModel(ollamaApi,
+				OllamaChatOptions.builder().model(BESPOKE_MINICHECK).numPredict(2).temperature(0.0d).build())
+
+
+  // Create the FactCheckingEvaluator
+  var factCheckingEvaluator = new FactCheckingEvaluator(ChatClient.builder(chatModel));
+
+  // Example context and claim
+  String context = "The Earth is the third planet from the Sun and the only astronomical object known to harbor life.";
+  String claim = "The Earth is the fourth planet from the Sun.";
+
+  // Create an EvaluationRequest
+  EvaluationRequest evaluationRequest = new EvaluationRequest(context, Collections.emptyList(), claim);
+
+  // Perform the evaluation
+  EvaluationResponse evaluationResponse = factCheckingEvaluator.evaluate(evaluationRequest);
+
+  assertFalse(evaluationResponse.isPass(), "The claim should not be supported by the context");
+
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="etl-pipeline.html">ETL Pipeline</a></span>
+  <span class="next"><a href="vectordbs.html">Vector Databases</a></span>
+</nav>
+</article>

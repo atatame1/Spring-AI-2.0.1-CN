@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Output Converters :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item is-current-page expanded" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">输出转换器</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>高层 <a href="structured-output.html" class="xref page"><code>.entity(&#8230;&#8203;)</code> API</a> 是建立在 <code>StructuredOutputConverter</code> 抽象之上的。
+大多数应用程序永远不会直接接触它。
+当你需要以下功能时，请使用这个低层 API：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>解析内置转换器拒绝的输出（例如，用 markdown 代码围栏包裹的 JSON）；</p>
+</li>
+<li>
+<p>生成非 JSON 格式，如 YAML 或 CSV；</p>
+</li>
+<li>
+<p>直接对低层 <a href="chatmodel.html" class="xref page"><code>ChatModel</code></a> API 使用转换器。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Spring AI <code>结构化输出转换器</code> 将 LLM 输出转换为结构化格式。
+如下图所示，这种方法围绕 LLM 文本补全端点进行操作：</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/structured-output-architecture.jpg" alt="结构化输出转换器架构" width="900">
+</div>
+</div>
+<div class="paragraph">
+<p>结构化输出转换器在 LLM 调用之前和之后都发挥作用。
+在调用之前，转换器将格式说明附加到提示词中，引导模型生成所需的输出结构。
+在调用之后，转换器解析模型的文本输出，并将其映射到结构化类型的实例中。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+<code>StructuredOutputConverter</code> 将尽力将模型输出转换为结构化输出。
+AI 模型并不保证按要求返回结构化输出。
+建议将其与 <a href="structured-output_validation.html" class="xref page">Schema 验证</a> 结合使用，以确保模型输出符合预期。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+<code>StructuredOutputConverter</code> 不用于 LLM <a href="tools.html" class="xref page">工具调用</a>，因为该功能本身默认就提供结构化输出。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_structured_output_api"><a class="anchor" href="#_structured_output_api"></a>结构化输出 API</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>StructuredOutputConverter</code> 接口允许你获取结构化输出，例如将基于文本的 AI 模型输出映射为 Java 类或值数组。
+接口定义如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface StructuredOutputConverter&lt;T&gt; extends Converter&lt;String, T&gt;, FormatProvider {
+
+    /**
+     * Returns the JSON schema for the structured output of an LLM call,
+     * or NO_JSON_SCHEMA ("") if not available.
+     */
+    default String getJsonSchema() {
+        return NO_JSON_SCHEMA;
+    }
+
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>它结合了 Spring <a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/convert/converter/Converter.html">Converter&lt;String, T&gt;</a> 接口和 <code>FormatProvider</code> 接口：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface FormatProvider {
+    String getFormat();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>下图展示了使用结构化输出 API 时的数据流。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/structured-output-api.jpg" alt="结构化输出 API" width="900">
+</div>
+</div>
+<div class="paragraph">
+<p><code>FormatProvider</code> 向 AI 模型提供特定的格式指南，使其能够生成可以使用 <code>Converter</code> 转换为指定目标类型 <code>T</code> 的文本输出。
+以下是此类格式说明的示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>  Your response should be in JSON format.
+  The data structure for the JSON should match this Java class: java.util.HashMap
+  Do not include any explanations, only provide a RFC8259 compliant JSON response following this format without deviation.</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>格式说明通常使用 <a href="prompt.html#_prompttemplate" class="xref page">PromptTemplate</a> 附加到用户输入的末尾，如下所示：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">    StructuredOutputConverter outputConverter = ...
+    String userInputTemplate = """
+        ... user text input ....
+        {format}
+        """; // user input with a "format" placeholder.
+    Prompt prompt = new Prompt(
+            PromptTemplate.builder()
+                    .template(this.userInputTemplate)
+                    .variables(Map.of(..., "format", this.outputConverter.getFormat())) // replace the "format" placeholder with the converter's format.
+                    .build().createMessage()
+    );</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>Converter&lt;String, T&gt;</code> 负责将模型的输出文本转换为指定类型 <code>T</code> 的实例。</p>
+</div>
+<div class="sect2">
+<h3 id="_getjsonschema"><a class="anchor" href="#_getjsonschema"></a><code>getJsonSchema()</code> 的作用</h3>
+<div class="paragraph">
+<p><code>getJsonSchema()</code> 作为 <code>StructuredOutputConverter</code> 上的默认方法在 2.0 版本中添加，它是让转换器参与 <a href="structured-output_native.html" class="xref page"><code>useProviderStructuredOutput()</code></a> 和 <a href="structured-output_validation.html" class="xref page"><code>validateSchema()</code></a> 的桥梁。
+实现该方法以返回你的 Schema（通常通过委托给 <code>BeanOutputConverter</code>），两个开关就都能生效；保持默认值不变，两个开关对该转换器都不会生效。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_available_converters"><a class="anchor" href="#_available_converters"></a>可用的转换器</h3>
+<div class="paragraph">
+<p>Spring AI 提供了 <code>AbstractConversionServiceOutputConverter</code>、<code>AbstractMessageOutputConverter</code>、<code>BeanOutputConverter</code>、<code>MapOutputConverter</code> 和 <code>ListOutputConverter</code> 实现：</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/structured-output-hierarchy4.jpg" alt="结构化输出类层次结构" width="900">
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>AbstractConversionServiceOutputConverter&lt;T&gt;</code> - 提供预配置的 <a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/convert/support/GenericConversionService.html">GenericConversionService</a>，用于将 LLM 输出转换为所需格式。不提供默认的 <code>FormatProvider</code> 实现。</p>
+</li>
+<li>
+<p><code>AbstractMessageOutputConverter&lt;T&gt;</code> - 提供预配置的 <a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/jms/support/converter/MessageConverter.html">MessageConverter</a>，用于将 LLM 输出转换为所需格式。不提供默认的 <code>FormatProvider</code> 实现。</p>
+</li>
+<li>
+<p><code>BeanOutputConverter&lt;T&gt;</code> - 配置一个指定的 Java 类（例如 Bean）或 <a href="https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/ParameterizedTypeReference.html">ParameterizedTypeReference</a>，此转换器采用 <code>FormatProvider</code> 实现来指导 AI 模型生成符合从指定 Java 类派生的 <code>DRAFT_2020_12</code> JSON Schema 的 JSON 响应。随后，它使用 <code>JsonMapper</code> 将 JSON 输出反序列化为目标类的 Java 对象实例。</p>
+</li>
+<li>
+<p><code>MapOutputConverter</code> - 扩展了 <code>AbstractMessageOutputConverter</code> 的功能，增加了 <code>FormatProvider</code> 实现来指导 AI 模型生成符合 RFC8259 标准的 JSON 响应。此外，它还包含一个转换器实现，使用提供的 <code>MessageConverter</code> 将 JSON 负载转换为 <code>java.util.Map&lt;String, Object&gt;</code> 实例。</p>
+</li>
+<li>
+<p><code>ListOutputConverter</code> - 扩展了 <code>AbstractConversionServiceOutputConverter</code>，并包含一个专为逗号分隔列表输出定制的 <code>FormatProvider</code> 实现。该转换器实现使用提供的 <code>ConversionService</code> 将模型文本输出转换为 <code>java.util.List</code>。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_using_converters"><a class="anchor" href="#_using_converters"></a>使用转换器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>以下各节展示了如何使用可用的转换器来生成结构化输出。
+每种转换器都分别展示了使用高层 <code>ChatClient</code> API 和低层 <code>ChatModel</code> API 的方式。</p>
+</div>
+<div class="sect2">
+<h3 id="_bean_output_converter"><a class="anchor" href="#_bean_output_converter"></a>Bean 输出转换器</h3>
+<div class="paragraph">
+<p>以下示例展示了如何使用 <code>BeanOutputConverter</code> 生成演员的电影作品列表。</p>
+</div>
+<div class="paragraph">
+<p>表示演员电影作品列表的目标 record：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">record ActorsFilms(String actor, List&lt;String&gt; movies) {
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>以下是使用高层流式 <code>ChatClient</code> API 应用 <code>BeanOutputConverter</code> 的方式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms actorsFilms = ChatClient.create(chatModel).prompt()
+        .user(u -&gt; u.text("Generate the filmography of 5 movies for {actor}.")
+                    .param("actor", "Tom Hanks"))
+        .call()
+        .entity(ActorsFilms.class);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者直接使用低层 <code>ChatModel</code> API：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">BeanOutputConverter&lt;ActorsFilms&gt; beanOutputConverter =
+    new BeanOutputConverter&lt;&gt;(ActorsFilms.class);
+
+String format = this.beanOutputConverter.getFormat();
+
+String actor = "Tom Hanks";
+
+String template = """
+        Generate the filmography of 5 movies for {actor}.
+        {format}
+        """;
+
+Generation generation = chatModel.call(
+    PromptTemplate.builder().template(this.template).variables(Map.of("actor", this.actor, "format", this.format)).build().create()).getResult();
+
+ActorsFilms actorsFilms = this.beanOutputConverter.convert(this.generation.getOutput().getText());</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_property_ordering_in_generated_schema"><a class="anchor" href="#_property_ordering_in_generated_schema"></a>生成 Schema 中的属性排序</h4>
+<div class="paragraph">
+<p><code>BeanOutputConverter</code> 支持通过 <code>@JsonPropertyOrder</code> 注解自定义生成的 JSON Schema 中的属性排序。
+此注解允许你指定属性在 Schema 中出现的确切顺序，而不管它们在类或 record 中的声明顺序如何。</p>
+</div>
+<div class="paragraph">
+<p>例如，要确保 <code>ActorsFilms</code> record 中属性的特定排序：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@JsonPropertyOrder({"actor", "movies"})
+record ActorsFilms(String actor, List&lt;String&gt; movies) {}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此注解适用于 record 和常规 Java 类。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_generic_bean_types"><a class="anchor" href="#_generic_bean_types"></a>泛型 Bean 类型</h4>
+<div class="paragraph">
+<p>使用 <code>ParameterizedTypeReference</code> 构造函数来指定更复杂的目标类结构。
+例如，要表示演员列表及其电影作品：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;ActorsFilms&gt; actorsFilms = ChatClient.create(chatModel).prompt()
+        .user("Generate the filmography of 5 movies for Tom Hanks and Bill Murray.")
+        .call()
+        .entity(new ParameterizedTypeReference&lt;List&lt;ActorsFilms&gt;&gt;() {});</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者直接使用低层 <code>ChatModel</code> API：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">BeanOutputConverter&lt;List&lt;ActorsFilms&gt;&gt; outputConverter = new BeanOutputConverter&lt;&gt;(
+        new ParameterizedTypeReference&lt;List&lt;ActorsFilms&gt;&gt;() { });
+
+String format = this.outputConverter.getFormat();
+String template = """
+        Generate the filmography of 5 movies for Tom Hanks and Bill Murray.
+        {format}
+        """;
+
+Prompt prompt = PromptTemplate.builder().template(this.template).variables(Map.of("format", this.format)).build().create();
+
+Generation generation = chatModel.call(this.prompt).getResult();
+
+List&lt;ActorsFilms&gt; actorsFilms = this.outputConverter.convert(this.generation.getOutput().getText());</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_map_output_converter"><a class="anchor" href="#_map_output_converter"></a>Map 输出转换器</h3>
+<div class="paragraph">
+<p>以下代码片段展示了如何使用 <code>MapOutputConverter</code> 将模型输出转换为 Map 中的数字列表。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Map&lt;String, Object&gt; result = ChatClient.create(chatModel).prompt()
+        .user(u -&gt; u.text("Provide me a List of {subject}")
+                    .param("subject", "an array of numbers from 1 to 9 under they key name 'numbers'"))
+        .call()
+        .entity(new ParameterizedTypeReference&lt;Map&lt;String, Object&gt;&gt;() {});</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者直接使用低层 <code>ChatModel</code> API：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MapOutputConverter mapOutputConverter = new MapOutputConverter();
+
+String format = this.mapOutputConverter.getFormat();
+String template = """
+        Provide me a List of {subject}
+        {format}
+        """;
+
+Prompt prompt = PromptTemplate.builder().template(this.template)
+.variables(Map.of("subject", "an array of numbers from 1 to 9 under they key name 'numbers'", "format", this.format)).build().create();
+
+Generation generation = chatModel.call(this.prompt).getResult();
+
+Map&lt;String, Object&gt; result = this.mapOutputConverter.convert(this.generation.getOutput().getText());</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_list_output_converter"><a class="anchor" href="#_list_output_converter"></a>List 输出转换器</h3>
+<div class="paragraph">
+<p>以下代码片段展示了如何使用 <code>ListOutputConverter</code> 将模型输出转换为冰淇淋口味列表。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;String&gt; flavors = ChatClient.create(chatModel).prompt()
+                .user(u -&gt; u.text("List five {subject}")
+                            .param("subject", "ice cream flavors"))
+                .call()
+                .entity(new ListOutputConverter(new DefaultConversionService()));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者直接使用低层 <code>ChatModel</code> API：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ListOutputConverter listOutputConverter = new ListOutputConverter(new DefaultConversionService());
+
+String format = this.listOutputConverter.getFormat();
+String template = """
+        List five {subject}
+        {format}
+        """;
+
+Prompt prompt = PromptTemplate.builder().template(this.template).variables(Map.of("subject", "ice cream flavors", "format", this.format)).build().create();
+
+Generation generation = this.chatModel.call(this.prompt).getResult();
+
+List&lt;String&gt; list = this.listOutputConverter.convert(this.generation.getOutput().getText());</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_custom_converters"><a class="anchor" href="#_custom_converters"></a>自定义转换器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>内置的 <code>BeanOutputConverter</code> 是严格的：它期望模型的响应是可解析的 JSON，仅此而已。
+但模型经常将其 JSON 用 markdown 代码围栏包裹起来：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">Here's the filmography:
+```json
+{ "actor": "Tom Hanks", "movies": ["Forrest Gump", "Cast Away"] }
+```</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>BeanOutputConverter</code> 会在 "Here's" 的第一个 <code>H</code> 处抛出异常。
+常见的解决方法是编写一个自定义转换器，在委托给默认解析器之前剥离代码围栏并提取 JSON：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class LenientJsonOutputConverter&lt;T&gt; implements StructuredOutputConverter&lt;T&gt; {
+
+    private static final Pattern FENCE = Pattern.compile("```(?:json)?\\s*([\\s\\S]*?)```");
+
+    private final BeanOutputConverter&lt;T&gt; delegate;
+
+    public LenientJsonOutputConverter(Class&lt;T&gt; targetType) {
+        this.delegate = new BeanOutputConverter&lt;&gt;(targetType);
+    }
+
+    @Override public String getFormat()     { return delegate.getFormat(); }
+    @Override public String getJsonSchema() { return delegate.getJsonSchema(); }
+
+    @Override
+    public T convert(String source) {
+        var matcher = FENCE.matcher(source);
+        String json = matcher.find() ? matcher.group(1).trim() : source.trim();
+        return delegate.convert(json);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>将其传递给 <code>.entity(&#8230;&#8203;)</code> 代替 <code>Class</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms films = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(new LenientJsonOutputConverter&lt;&gt;(ActorsFilms.class));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>由于此转换器将 <code>getJsonSchema()</code> 委托给底层的 <code>BeanOutputConverter</code>，两个可靠性开关仍然有效&#8201;&#8212;&#8201;<a href="structured-output_validation.html" class="xref page"><code>validateSchema()</code></a> 和 <a href="structured-output_native.html" class="xref page"><code>useProviderStructuredOutput()</code></a> 都会针对默认转换器使用的相同 Schema 进行操作。
+请参阅 <a href="#_getjsonschema"><code>getJsonSchema()</code> 的作用</a>。</p>
+</div>
+<div class="sect2">
+<h3 id="_non_json_formats"><a class="anchor" href="#_non_json_formats"></a>非 JSON 格式</h3>
+<div class="paragraph">
+<p>对于 JSON 无法涵盖的格式&#8201;&#8212;&#8201;如用于配置生成器的 YAML、用于数据提取的 CSV&#8201;&#8212;&#8201;请从头实现 <code>StructuredOutputConverter</code>：编写你自己的 <code>getFormat()</code> 提示词和你自己的 <code>convert(&#8230;&#8203;)</code> 解析器。
+将 <code>getJsonSchema()</code> 保持为默认值，两个可靠性开关将不起作用&#8201;&#8212;&#8201;基于提示词的路径将与内置转换器一样运行。</p>
+</div>
+</div>
+</div>
+</div>
+
+</article>
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="structured-output_native.html">‹ Provider 原生 Structured Output</a></span>
+  <span class="next"><a href="multimodality.html">多模态 ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc">
+  <ul>
+    <li><a href="#_structured_output_api">结构化输出 API</a>
+      <ul>
+        <li><a href="#_getjsonschema"><code>getJsonSchema()</code> 的作用</a></li>
+        <li><a href="#_available_converters">可用的转换器</a></li>
+      </ul>
+    </li>
+    <li><a href="#_using_converters">使用转换器</a>
+      <ul>
+        <li><a href="#_bean_output_converter">Bean 输出转换器</a>
+          <ul>
+            <li><a href="#_property_ordering_in_generated_schema">生成 Schema 中的属性排序</a></li>
+            <li><a href="#_generic_bean_types">泛型 Bean 类型</a></li>
+          </ul>
+        </li>
+        <li><a href="#_map_output_converter">Map 输出转换器</a></li>
+        <li><a href="#_list_output_converter">List 输出转换器</a></li>
+      </ul>
+    </li>
+    <li><a href="#_custom_converters">自定义转换器</a>
+      <ul>
+        <li><a href="#_non_json_formats">非 JSON 格式</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1408 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="mcp-overview.html">Model Context Protocol (MCP)</a></li>
+      <li><a href="mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">MCP Client Boot Starter</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Spring AI MCP (Model Context Protocol) Client Boot Starter provides auto-configuration for MCP client functionality in Spring Boot applications.
+It supports both synchronous and asynchronous client implementations with various transport options.</p>
+</div>
+<div class="paragraph">
+<p>The MCP Client Boot Starter provides:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Management of multiple client instances</p>
+</li>
+<li>
+<p>Automatic client initialization (if enabled)</p>
+</li>
+<li>
+<p>Support for multiple named transports (STDIO, Http/SSE and Streamable HTTP)</p>
+</li>
+<li>
+<p>Integration with Spring AI&#8217;s tool execution framework</p>
+</li>
+<li>
+<p>Tool filtering capabilities for selective tool inclusion/exclusion</p>
+</li>
+<li>
+<p>Customizable tool name prefix generation for avoiding naming conflicts</p>
+</li>
+<li>
+<p>Proper lifecycle management with automatic cleanup of resources when the application context is closed</p>
+</li>
+<li>
+<p>Customizable client creation through customizers</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_starters"><a class="anchor" href="#_starters"></a>Starters</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_standard_mcp_client"><a class="anchor" href="#_standard_mcp_client"></a>Standard MCP Client</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-mcp-client&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The standard starter connects simultaneously to one or more MCP servers over <code>STDIO</code> (in-process), <code>SSE</code>, <code>Streamable-HTTP</code> and <code>Stateless Streamable-HTTP</code> transports.
+The SSE and Streamable-Http transports use the JDK HttpClient-based transport implementation.
+Each connection to an MCP server creates a new MCP client instance.
+You can choose either <code>SYNC</code> or <code>ASYNC</code> MCP clients (note: you cannot mix sync and async clients).
+For production deployment, we recommend using the WebFlux-based SSE &amp; StreamableHttp connection with the <code>spring-ai-starter-mcp-client-webflux</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_webflux_client"><a class="anchor" href="#_webflux_client"></a>WebFlux Client</h3>
+<div class="paragraph">
+<p>The WebFlux starter provides similar functionality to the standard starter but uses a WebFlux-based Streamable-Http, Stateless Streamable-Http and SSE transport implementation.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-mcp-client-webflux&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_common_properties"><a class="anchor" href="#_common_properties"></a>Common Properties</h3>
+<div class="paragraph">
+<p>The common properties are prefixed with <code>spring.ai.mcp.client</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable/disable the MCP client</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the MCP client instance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-mcp-client</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>version</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Version of the MCP client instance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1.0.0</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>initialized</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to initialize clients on creation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>request-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Timeout duration for MCP client requests</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>20s</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Client type (SYNC or ASYNC). All clients must be either sync or async; mixing is not supported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SYNC</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>root-change-notification</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable/disable root change notifications for all clients</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>toolcallback.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable/disable the MCP tool callback integration with Spring AI&#8217;s tool execution framework</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_mcp_annotations_properties"><a class="anchor" href="#_mcp_annotations_properties"></a>MCP Annotations Properties</h3>
+<div class="paragraph">
+<p>MCP Client Annotations provide a declarative way to implement MCP client handlers using Java annotations.
+The client mcp-annotations properties are prefixed with <code>spring.ai.mcp.client.annotation-scanner</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable/disable the MCP client annotations auto-scanning</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_stdio_transport_properties"><a class="anchor" href="#_stdio_transport_properties"></a>Stdio Transport Properties</h3>
+<div class="paragraph">
+<p>Properties for Standard I/O transport are prefixed with <code>spring.ai.mcp.client.stdio</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>servers-configuration</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resource containing the MCP servers configuration in JSON format</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Map of named stdio connection configurations</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].command</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The command to execute for the MCP server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].args</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List of command arguments</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].env</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Map of environment variables for the server process</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Example configuration:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        stdio:
+          root-change-notification: true
+          connections:
+            server1:
+              command: /path/to/server
+              args:
+                - --port=8080
+                - --mode=production
+              env:
+                API_KEY: your-api-key
+                DEBUG: "true"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Alternatively, you can configure stdio connections using an external JSON file using the <a href="https://modelcontextprotocol.io/quickstart/user">Claude Desktop format</a>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        stdio:
+          servers-configuration: classpath:mcp-servers.json</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The Claude Desktop format looks like this:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/Users/username/Desktop",
+        "/Users/username/Downloads"
+      ]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_windows_stdio_configuration"><a class="anchor" href="#_windows_stdio_configuration"></a>Windows STDIO Configuration</h3>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+On Windows, commands like <code>npx</code>, <code>npm</code>, and <code>node</code> are implemented as <strong>batch files</strong> (<code>.cmd</code>), not native executables. Java&#8217;s <code>ProcessBuilder</code> cannot execute batch files directly and requires the <code>cmd.exe /c</code> wrapper.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_why_windows_needs_special_handling"><a class="anchor" href="#_why_windows_needs_special_handling"></a>Why Windows Needs Special Handling</h4>
+<div class="paragraph">
+<p>When Java&#8217;s <code>ProcessBuilder</code> (used internally by <code>StdioClientTransport</code>) attempts to spawn a process on Windows, it can only execute:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Native executables (<code>.exe</code> files)</p>
+</li>
+<li>
+<p>System commands available to <code>cmd.exe</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Windows batch files like <code>npx.cmd</code>, <code>npm.cmd</code>, and even <code>python.cmd</code> (from the Microsoft Store) require the <code>cmd.exe</code> shell to execute them.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_solution_cmd_exe_wrapper"><a class="anchor" href="#_solution_cmd_exe_wrapper"></a>Solution: cmd.exe Wrapper</h4>
+<div class="paragraph">
+<p>Wrap batch file commands with <code>cmd.exe /c</code>:</p>
+</div>
+<div class="paragraph">
+<p><strong>Windows Configuration:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "mcpServers": {
+    "filesystem": {
+      "command": "cmd.exe",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "C:\\Users\\username\\Desktop"
+      ]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Linux/macOS Configuration:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/Users/username/Desktop"
+      ]
+    }
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_cross_platform_programmatic_configuration"><a class="anchor" href="#_cross_platform_programmatic_configuration"></a>Cross-Platform Programmatic Configuration</h4>
+<div class="paragraph">
+<p>For applications that need to work across platforms without separate configuration files, use OS detection in your Spring Boot application:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean(destroyMethod = "close")
+@ConditionalOnMissingBean(McpSyncClient.class)
+public McpSyncClient mcpClient() {
+    ServerParameters stdioParams;
+
+    if (isWindows()) {
+        // Windows: cmd.exe /c npx approach
+        var winArgs = new ArrayList&lt;&gt;(Arrays.asList(
+            "/c", "npx", "-y", "@modelcontextprotocol/server-filesystem", "target"));
+        stdioParams = ServerParameters.builder("cmd.exe")
+                .args(winArgs)
+                .build();
+    } else {
+        // Linux/Mac: direct npx approach
+        stdioParams = ServerParameters.builder("npx")
+                .args("-y", "@modelcontextprotocol/server-filesystem", "target")
+                .build();
+    }
+
+    return McpClient.sync(new StdioClientTransport(stdioParams, McpJsonDefaults.getMapper()))
+            .requestTimeout(Duration.ofSeconds(10))
+            .build()
+            .initialize();
+}
+
+private static boolean isWindows() {
+    return System.getProperty("os.name").toLowerCase().contains("win");
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+When using programmatic configuration with <code>@Bean</code>, add <code>@ConditionalOnMissingBean(McpSyncClient.class)</code> to avoid conflicts with auto-configuration from JSON files.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_path_considerations"><a class="anchor" href="#_path_considerations"></a>Path Considerations</h4>
+<div class="paragraph">
+<p><strong>Relative paths</strong> (recommended for portability):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "command": "cmd.exe",
+  "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-filesystem", "target"]
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The MCP server resolves relative paths based on the application&#8217;s working directory.</p>
+</div>
+<div class="paragraph">
+<p><strong>Absolute paths</strong> (Windows requires backslashes or escaped forward slashes):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "command": "cmd.exe",
+  "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\username\\project\\target"]
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_common_windows_batch_files_requiring_cmd_exe"><a class="anchor" href="#_common_windows_batch_files_requiring_cmd_exe"></a>Common Windows Batch Files Requiring cmd.exe</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>npx.cmd</code>, <code>npm.cmd</code> - Node package managers</p>
+</li>
+<li>
+<p><code>python.cmd</code> - Python (Microsoft Store installation)</p>
+</li>
+<li>
+<p><code>pip.cmd</code> - Python package manager</p>
+</li>
+<li>
+<p><code>mvn.cmd</code> - Maven wrapper</p>
+</li>
+<li>
+<p><code>gradle.cmd</code> - Gradle wrapper</p>
+</li>
+<li>
+<p>Custom <code>.cmd</code> or <code>.bat</code> scripts</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_reference_implementation"><a class="anchor" href="#_reference_implementation"></a>Reference Implementation</h4>
+<div class="paragraph">
+<p>See <a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/filesystem">Spring AI Examples - Filesystem</a> for a complete cross-platform MCP client implementation that automatically detects the OS and configures the client appropriately.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_streamable_http_transport_properties"><a class="anchor" href="#_streamable_http_transport_properties"></a>Streamable-HTTP Transport Properties</h3>
+<div class="paragraph">
+<p>Used for connecting to Streamable-HTTP and Stateless Streamable-HTTP MCP servers.</p>
+</div>
+<div class="paragraph">
+<p>Properties for Streamable-HTTP transport are prefixed with <code>spring.ai.mcp.client.streamable-http</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Map of named Streamable-HTTP connection configurations</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].url</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base URL endpoint for Streamable-Http communication with the MCP server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].endpoint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the streamable-http endpoint (as url suffix) to use for the connection</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/mcp</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Example configuration:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        streamable-http:
+          connections:
+            server1:
+              url: http://localhost:8080
+            server2:
+              url: http://otherserver:8081
+              endpoint: /custom-sse</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_sse_transport_properties"><a class="anchor" href="#_sse_transport_properties"></a>SSE Transport Properties</h3>
+<div class="paragraph">
+<p>Properties for Server-Sent Events (SSE) transport are prefixed with <code>spring.ai.mcp.client.sse</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Map of named SSE connection configurations</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].url</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base URL endpoint for SSE communication with the MCP server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].sse-endpoint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the sse endpoint (as url suffix) to use for the connection</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/sse</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Example configurations:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        sse:
+          connections:
+            # Simple configuration using default /sse endpoint
+            server1:
+              url: http://localhost:8080
+            # Custom SSE endpoint
+            server2:
+              url: http://otherserver:8081
+              sse-endpoint: /custom-sse
+            # Complex URL with path and token (like MCP Hub)
+            mcp-hub:
+              url: http://localhost:3000
+              sse-endpoint: /mcp-hub/sse/cf9ec4527e3c4a2cbb149a85ea45ab01
+            # SSE endpoint with query parameters
+            api-server:
+              url: https://api.example.com
+              sse-endpoint: /v1/mcp/events?token=abc123&amp;format=json</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_url_splitting_guidelines"><a class="anchor" href="#_url_splitting_guidelines"></a>URL Splitting Guidelines</h4>
+<div class="paragraph">
+<p>When you have a full SSE URL, split it into base URL and endpoint path:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Full URL</th>
+<th class="tableblock halign-left valign-top">Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>http://localhost:3000/mcp-hub/sse/token123</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>url: <a href="http://localhost:3000" class="bare">localhost:3000</a></code><br>
+<code>sse-endpoint: /mcp-hub/sse/token123</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>https://api.service.com/v2/events?key=secret</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>url: <a href="https://api.service.com" class="bare">api.service.com</a></code><br>
+<code>sse-endpoint: /v2/events?key=secret</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>http://localhost:8080/sse</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>url: <a href="http://localhost:8080" class="bare">localhost:8080</a></code><br>
+<code>sse-endpoint: /sse</code> (or omit for default)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_troubleshooting_sse_connections"><a class="anchor" href="#_troubleshooting_sse_connections"></a>Troubleshooting SSE Connections</h4>
+<div class="paragraph">
+<p><strong>404 Not Found Errors:</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Verify URL splitting: ensure the base <code>url</code> contains only the scheme, host, and port</p>
+</li>
+<li>
+<p>Check the <code>sse-endpoint</code> starts with <code>/</code> and includes the full path and query parameters</p>
+</li>
+<li>
+<p>Test the full URL directly in a browser or curl to confirm it&#8217;s accessible</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_streamable_http_transport_properties_2"><a class="anchor" href="#_streamable_http_transport_properties_2"></a>Streamable Http Transport Properties</h3>
+<div class="paragraph">
+<p>Properties for Streamable Http transport are prefixed with <code>spring.ai.mcp.client.streamable-http</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Map of named Streamable Http connection configurations</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].url</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base URL endpoint for Streamable-Http communication with the MCP server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connections.[name].endpoint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the streamable-http endpoint (as url suffix) to use for the connection</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/mcp</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Example configuration:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        streamable-http:
+          connections:
+            server1:
+              url: http://localhost:8080
+            server2:
+              url: http://otherserver:8081
+              endpoint: /custom-sse</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_features"><a class="anchor" href="#_features"></a>Features</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_syncasync_client_types"><a class="anchor" href="#_syncasync_client_types"></a>Sync/Async Client Types</h3>
+<div class="paragraph">
+<p>The starter supports two types of clients:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Synchronous - default client type (<code>spring.ai.mcp.client.type=SYNC</code>), suitable for traditional request-response patterns with blocking operations</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>NOTE:</strong> The SYNC client will register only synchronous MCP annotated methods. Asynchronous methods will be ignored.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Asynchronous - suitable for reactive applications with non-blocking operations, configured using <code>spring.ai.mcp.client.type=ASYNC</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>NOTE:</strong> The ASYNC client will register only asynchronous MCP annotated methods. Synchronous methods will be ignored.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_client_customization"><a class="anchor" href="#_client_customization"></a>Client Customization</h3>
+<div class="paragraph">
+<p>The auto-configuration provides extensive client spec customization capabilities through callback interfaces. These customizers allow you to configure various aspects of the MCP client behavior, from request timeouts to event handling and message processing.</p>
+</div>
+<div class="sect3">
+<h4 id="_customization_types"><a class="anchor" href="#_customization_types"></a>Customization Types</h4>
+<div class="paragraph">
+<p>The following customization options are available:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Request Configuration</strong> - Set custom request timeouts</p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/client/sampling"><strong>Custom Sampling Handlers</strong></a> - standardized way for servers to request LLM sampling (<code>completions</code> or <code>generations</code>) from LLMs via clients. This flow allows clients to maintain control over model access, selection, and permissions while enabling servers to leverage AI capabilities — with no server API keys necessary.</p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/client/roots"><strong>File system (Roots) Access</strong></a> - standardized way for clients to expose filesystem <code>roots</code> to servers.
+Roots define the boundaries of where servers can operate within the filesystem, allowing them to understand which directories and files they have access to.
+Servers can request the list of roots from supporting clients and receive notifications when that list changes.</p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation"><strong>Elicitation Handlers</strong></a> - standardized way for servers to request additional information from users through the client during interactions.</p>
+</li>
+<li>
+<p><strong>Event Handlers</strong>  - client&#8217;s handler to be notified when a certain server event occurs:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Tools change notifications - when the list of available server tools changes</p>
+</li>
+<li>
+<p>Resources change notifications - when the list of available server resources changes.</p>
+</li>
+<li>
+<p>Prompts change notifications - when the list of available server prompts changes.</p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/server/utilities/logging"><strong>Logging Handlers</strong></a> - standardized way for servers to send structured log messages to clients.</p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/utilities/progress"><strong>Progress Handlers</strong></a> - standardized way for servers to send structured progress messages to clients.</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Clients can control logging verbosity by setting minimum log levels</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_client_customization_example"><a class="anchor" href="#_client_customization_example"></a>Client Customization Example</h4>
+<div class="paragraph">
+<p>You can implement <code>McpCustomizer&lt;McpClient.SyncSpec&gt;</code> for synchronous clients or <code>McpCustomizer&lt;McpClient.AsyncSpec&gt;</code> for asynchronous clients, depending on your application&#8217;s needs.</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_sync" class="tab">
+<p>Sync</p>
+</li>
+<li id="_tabs_1_async" class="tab">
+<p>Async</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_sync--panel" class="tabpanel" aria-labelledby="_tabs_1_sync">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CustomMcpSyncClientCustomizer implements McpClientCustomizer&lt;McpClient.SyncSpec&gt; {
+    @Override
+    public void customize(String serverConfigurationName, McpClient.SyncSpec spec) {
+
+        // Customize the request timeout configuration
+        spec.requestTimeout(Duration.ofSeconds(30));
+
+        // Sets the root URIs that this client can access.
+        spec.roots(roots);
+
+        // Sets a custom sampling handler for processing message creation requests.
+        spec.sampling((CreateMessageRequest messageRequest) -&gt; {
+            // Handle sampling
+            CreateMessageResult result = ...
+            return result;
+        });
+
+        // Sets a custom elicitation handler for processing elicitation requests.
+        spec.elicitation((ElicitRequest request) -&gt; {
+          // handle elicitation
+          return new ElicitResult(ElicitResult.Action.ACCEPT, Map.of("message", request.message()));
+        });
+
+        // Adds a consumer to be notified when progress notifications are received.
+        spec.progressConsumer((ProgressNotification progress) -&gt; {
+         // Handle progress notifications
+        });
+
+        // Adds a consumer to be notified when the available tools change, such as tools
+        // being added or removed.
+        spec.toolsChangeConsumer((List&lt;McpSchema.Tool&gt; tools) -&gt; {
+            // Handle tools change
+        });
+
+        // Adds a consumer to be notified when the available resources change, such as resources
+        // being added or removed.
+        spec.resourcesChangeConsumer((List&lt;McpSchema.Resource&gt; resources) -&gt; {
+            // Handle resources change
+        });
+
+        // Adds a consumer to be notified when the available prompts change, such as prompts
+        // being added or removed.
+        spec.promptsChangeConsumer((List&lt;McpSchema.Prompt&gt; prompts) -&gt; {
+            // Handle prompts change
+        });
+
+        // Adds a consumer to be notified when logging messages are received from the server.
+        spec.loggingConsumer((McpSchema.LoggingMessageNotification log) -&gt; {
+            // Handle log messages
+        });
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_async--panel" class="tabpanel" aria-labelledby="_tabs_1_async">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CustomMcpAsyncClientCustomizer implements McpClientCustomizer&lt;McpClient.AsyncSpec&gt; {
+    @Override
+    public void customize(String serverConfigurationName, McpClient.AsyncSpec spec) {
+        // Customize the async client configuration
+        spec.requestTimeout(Duration.ofSeconds(30));
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>serverConfigurationName</code> parameter is the name of the server configuration that the customizer is being applied to and the MCP Client is created for.</p>
+</div>
+<div class="paragraph">
+<p>The MCP client auto-configuration automatically detects and applies any customizers found in the application context.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_transport_support"><a class="anchor" href="#_transport_support"></a>Transport Support</h3>
+<div class="paragraph">
+<p>The auto-configuration supports multiple transport types:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Standard I/O (Stdio) (activated by the <code>spring-ai-starter-mcp-client</code> and <code>spring-ai-starter-mcp-client-webflux</code>)</p>
+</li>
+<li>
+<p>(HttpClient) HTTP/SSE and Streamable-HTTP (activated by the <code>spring-ai-starter-mcp-client</code>)</p>
+</li>
+<li>
+<p>(WebFlux) HTTP/SSE and Streamable-HTTP (activated by the <code>spring-ai-starter-mcp-client-webflux</code>)</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tool_filtering"><a class="anchor" href="#_tool_filtering"></a>Tool Filtering</h3>
+<div class="paragraph">
+<p>The MCP Client Boot Starter supports filtering of discovered tools through the <code>McpToolFilter</code> interface. This allows you to selectively include or exclude tools based on custom criteria such as the MCP connection information or tool properties.</p>
+</div>
+<div class="paragraph">
+<p>To implement tool filtering, create a bean that implements the <code>McpToolFilter</code> interface:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CustomMcpToolFilter implements McpToolFilter {
+
+    @Override
+    public boolean test(McpConnectionInfo connectionInfo, McpSchema.Tool tool) {
+        // Filter logic based on connection information and tool properties
+        // Return true to include the tool, false to exclude it
+
+        // Example: Exclude tools from a specific client
+        if (connectionInfo.clientInfo().name().equals("restricted-client")) {
+            return false;
+        }
+
+        // Example: Only include tools with specific names
+        if (tool.name().startsWith("allowed_")) {
+            return true;
+        }
+
+        // Example: Filter based on tool description or other properties
+        if (tool.description() != null &amp;&amp;
+            tool.description().contains("experimental")) {
+            return false;
+        }
+
+        return true; // Include all other tools by default
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>McpConnectionInfo</code> record provides access to:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>clientCapabilities</code> - The capabilities of the MCP client</p>
+</li>
+<li>
+<p><code>clientInfo</code> - Information about the MCP client (name and version)</p>
+</li>
+<li>
+<p><code>initializeResult</code> - The initialization result from the MCP server</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The filter is automatically detected and applied to both synchronous and asynchronous MCP tool callback providers.
+If no custom filter is provided, all discovered tools are included by default.</p>
+</div>
+<div class="paragraph">
+<p>Note: Only one <code>McpToolFilter</code> bean should be defined in the application context.
+If multiple filters are needed, combine them into a single composite filter implementation.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tool_name_prefix_generation"><a class="anchor" href="#_tool_name_prefix_generation"></a>Tool Name Prefix Generation</h3>
+<div class="paragraph">
+<p>The MCP Client Boot Starter supports customizable tool name prefix generation through the <code>McpToolNamePrefixGenerator</code> interface. This feature helps avoid naming conflicts when integrating tools from multiple MCP servers by adding unique prefixes to tool names.</p>
+</div>
+<div class="paragraph">
+<p>By default, if no custom <code>McpToolNamePrefixGenerator</code> bean is provided, the starter uses <code>DefaultMcpToolNamePrefixGenerator</code> which ensures unique tool names across all MCP client connections. The default generator:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Tracks all existing connections and tool names to ensure uniqueness</p>
+</li>
+<li>
+<p>Formats tool names by replacing non-alphanumeric characters with underscores (e.g., <code>my-tool</code> becomes <code>my_tool</code>)</p>
+</li>
+<li>
+<p>When duplicate tool names are detected across different connections, adds a counter prefix (e.g., <code>alt_1_toolName</code>, <code>alt_2_toolName</code>)</p>
+</li>
+<li>
+<p>Is thread-safe and maintains idempotency - the same combination of (client, server, tool) always gets the same unique name</p>
+</li>
+<li>
+<p>Ensures the final name doesn&#8217;t exceed 64 characters (truncating from the beginning if necessary)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For example:
+* First occurrence of tool <code>search</code> → <code>search</code>
+* Second occurrence of tool <code>search</code> from a different connection → <code>alt_1_search</code>
+* Tool with special characters <code>my-special-tool</code> → <code>my_special_tool</code></p>
+</div>
+<div class="paragraph">
+<p>You can customize this behavior by providing your own implementation:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CustomToolNamePrefixGenerator implements McpToolNamePrefixGenerator {
+
+    @Override
+    public String prefixedToolName(McpConnectionInfo connectionInfo, Tool tool) {
+        // Custom logic to generate prefixed tool names
+
+        // Example: Use server name and version as prefix
+        String serverName = connectionInfo.initializeResult().serverInfo().name();
+        String serverVersion = connectionInfo.initializeResult().serverInfo().version();
+        return serverName + "_v" + serverVersion.replace(".", "_") + "_" + tool.name();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>McpConnectionInfo</code> record provides comprehensive information about the MCP connection:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>clientCapabilities</code> - The capabilities of the MCP client</p>
+</li>
+<li>
+<p><code>clientInfo</code> - Information about the MCP client (name, title, and version)</p>
+</li>
+<li>
+<p><code>initializeResult</code> - The initialization result from the MCP server, including server information</p>
+</li>
+</ul>
+</div>
+<div class="sect3">
+<h4 id="_built_in_prefix_generators"><a class="anchor" href="#_built_in_prefix_generators"></a>Built-in Prefix Generators</h4>
+<div class="paragraph">
+<p>The framework provides several built-in prefix generators:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>DefaultMcpToolNamePrefixGenerator</code> - Ensures unique tool names by tracking duplicates and adding counter prefixes when needed (used by default if no custom bean is provided)</p>
+</li>
+<li>
+<p><code>McpToolNamePrefixGenerator.noPrefix()</code> - Returns tool names without any prefix (may cause conflicts if multiple servers provide tools with the same name)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>To disable prefixing entirely and use raw tool names (not recommended if using multiple MCP servers), register the no-prefix generator as a bean:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class McpConfiguration {
+
+    @Bean
+    public McpToolNamePrefixGenerator mcpToolNamePrefixGenerator() {
+        return McpToolNamePrefixGenerator.noPrefix();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The prefix generator is automatically detected and applied to both synchronous and asynchronous MCP tool callback providers through Spring&#8217;s <code>ObjectProvider</code> mechanism.
+If no custom generator bean is provided, the <code>DefaultMcpToolNamePrefixGenerator</code> is used automatically.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+When using <code>McpToolNamePrefixGenerator.noPrefix()</code> with multiple MCP servers, duplicate tool names will cause an <code>IllegalStateException</code>. The default <code>DefaultMcpToolNamePrefixGenerator</code> prevents this by automatically adding unique prefixes to duplicate tool names.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tool_context_to_mcp_meta_converter"><a class="anchor" href="#_tool_context_to_mcp_meta_converter"></a>Tool Context to MCP Meta Converter</h3>
+<div class="paragraph">
+<p>The MCP Client Boot Starter supports customizable conversion of Spring AI&#8217;s <a href="../tools.html#tool-context" class="xref page">ToolContext</a> to MCP tool-call metadata through the <code>ToolContextToMcpMetaConverter</code> interface.
+This feature allows you to pass additional contextual information (e.g. user id, secrets token) as metadata along with the LLM&#8217;s generated call arguments.</p>
+</div>
+<div class="paragraph">
+<p>For example you can pass the MCP <code>progressToken</code> to your <a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/utilities/progress#progress-flow">MCP Progress Flow</a> in the tool context to track the progress of long-running operations:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatModel chatModel = ...
+
+String response = ChatClient.create(chatModel)
+        .prompt("Tell me more about the customer with ID 42")
+        .toolContext(Map.of("progressToken", "my-progress-token"))
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>By default, if no custom converter bean is provided, the starter uses <code>ToolContextToMcpMetaConverter.defaultConverter()</code> which:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Filters out the MCP exchange key (<code>McpToolUtils.TOOL_CONTEXT_MCP_EXCHANGE_KEY</code>)</p>
+</li>
+<li>
+<p>Filters out entries with null values</p>
+</li>
+<li>
+<p>Passes through all other context entries as metadata</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>You can customize this behavior by providing your own implementation:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CustomToolContextToMcpMetaConverter implements ToolContextToMcpMetaConverter {
+
+    @Override
+    public Map&lt;String, Object&gt; convert(ToolContext toolContext) {
+        if (toolContext == null || toolContext.getContext() == null) {
+            return Map.of();
+        }
+
+        // Custom logic to convert tool context to MCP metadata
+        Map&lt;String, Object&gt; metadata = new HashMap&lt;&gt;();
+
+        // Example: Add custom prefix to all keys
+        for (Map.Entry&lt;String, Object&gt; entry : toolContext.getContext().entrySet()) {
+            if (entry.getValue() != null) {
+                metadata.put("app_" + entry.getKey(), entry.getValue());
+            }
+        }
+
+        // Example: Add additional metadata
+        metadata.put("timestamp", System.currentTimeMillis());
+        metadata.put("source", "spring-ai");
+
+        return metadata;
+    }
+}</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_built_in_converters"><a class="anchor" href="#_built_in_converters"></a>Built-in Converters</h4>
+<div class="paragraph">
+<p>The framework provides built-in converters:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>ToolContextToMcpMetaConverter.defaultConverter()</code> - Filters out MCP exchange key and null values (used by default if no custom bean is provided)</p>
+</li>
+<li>
+<p><code>ToolContextToMcpMetaConverter.noOp()</code> - Returns an empty map, effectively disabling context-to-metadata conversion</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>To disable context-to-metadata conversion entirely:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class McpConfiguration {
+
+    @Bean
+    public ToolContextToMcpMetaConverter toolContextToMcpMetaConverter() {
+        return ToolContextToMcpMetaConverter.noOp();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The converter is automatically detected and applied to both synchronous and asynchronous MCP tool callbacks through Spring&#8217;s <code>ObjectProvider</code> mechanism.
+If no custom converter bean is provided, the default converter is used automatically.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_disable_the_mcp_toolcallback_auto_configuration"><a class="anchor" href="#_disable_the_mcp_toolcallback_auto_configuration"></a>Disable the MCP ToolCallback Auto-Configuration</h3>
+<div class="paragraph">
+<p>The MCP ToolCallback auto-configuration is enabled by default, but can be disabled with the <code>spring.ai.mcp.client.toolcallback.enabled=false</code> property.</p>
+</div>
+<div class="paragraph">
+<p>When disabled, no <code>ToolCallbackProvider</code> bean is created from the available MCP tools.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_client_annotations"><a class="anchor" href="#_mcp_client_annotations"></a>MCP Client Annotations</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The MCP Client Boot Starter automatically detects and registers annotated methods for handling various MCP client operations:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>@McpLogging</strong> - Handles logging message notifications from MCP servers</p>
+</li>
+<li>
+<p><strong>@McpSampling</strong> - Handles sampling requests from MCP servers for LLM completions</p>
+</li>
+<li>
+<p><strong>@McpElicitation</strong> - Handles elicitation requests to gather additional information from users</p>
+</li>
+<li>
+<p><strong>@McpProgress</strong> - Handles progress notifications for long-running operations</p>
+</li>
+<li>
+<p><strong>@McpToolListChanged</strong> - Handles notifications when the server&#8217;s tool list changes</p>
+</li>
+<li>
+<p><strong>@McpResourceListChanged</strong> - Handles notifications when the server&#8217;s resource list changes</p>
+</li>
+<li>
+<p><strong>@McpPromptListChanged</strong> - Handles notifications when the server&#8217;s prompt list changes</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Example usage:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class McpClientHandlers {
+
+    @McpLogging(clients = "server1")
+    public void handleLoggingMessage(LoggingMessageNotification notification) {
+        System.out.println("Received log: " + notification.level() +
+                          " - " + notification.data());
+    }
+
+    @McpSampling(clients = "server1")
+    public CreateMessageResult handleSamplingRequest(CreateMessageRequest request) {
+        // Process the request and generate a response
+        String response = generateLLMResponse(request);
+
+        return CreateMessageResult.builder(Role.ASSISTANT, response, "gpt-4")
+            .build();
+    }
+
+    @McpProgress(clients = "server1")
+    public void handleProgressNotification(ProgressNotification notification) {
+        double percentage = notification.progress() * 100;
+        System.out.println(String.format("Progress: %.2f%% - %s",
+            percentage, notification.message()));
+    }
+
+    @McpToolListChanged(clients = "server1")
+    public void handleToolListChanged(List&lt;McpSchema.Tool&gt; updatedTools) {
+        System.out.println("Tool list updated: " + updatedTools.size() + " tools available");
+        // Update local tool registry
+        toolRegistry.updateTools(updatedTools);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The annotations support both synchronous and asynchronous implementations, and can be configured for specific clients using the <code>clients</code> parameter:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpLogging(clients = "server1")
+public void handleServer1Logs(LoggingMessageNotification notification) {
+    // Handle logs from specific server
+    logToFile("server1.log", notification);
+}
+
+@McpSampling(clients = "server1")
+public Mono&lt;CreateMessageResult&gt; handleAsyncSampling(CreateMessageRequest request) {
+    return Mono.fromCallable(() -&gt; {
+        String response = generateLLMResponse(request);
+        return CreateMessageResult.builder(Role.ASSISTANT, response, "gpt-4")
+            .build();
+    }).subscribeOn(Schedulers.boundedElastic());
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For detailed information about all available annotations and their usage patterns, see the <a href="mcp-annotations-client.html" class="xref page">MCP Client Annotations</a> documentation.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_usage_example"><a class="anchor" href="#_usage_example"></a>Usage Example</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Add the appropriate starter dependency to your project and configure the client in <code>application.properties</code> or <code>application.yml</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        enabled: true
+        name: my-mcp-client
+        version: 1.0.0
+        request-timeout: 30s
+        type: SYNC  # or ASYNC for reactive applications
+        sse:
+          connections:
+            server1:
+              url: http://localhost:8080
+            server2:
+              url: http://otherserver:8081
+        streamable-http:
+          connections:
+            server3:
+              url: http://localhost:8083
+              endpoint: /mcp
+        stdio:
+          root-change-notification: false
+          connections:
+            server1:
+              command: /path/to/server
+              args:
+                - --port=8080
+                - --mode=production
+              env:
+                API_KEY: your-api-key
+                DEBUG: "true"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The MCP client beans will be automatically configured and available for injection:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+private List&lt;McpSyncClient&gt; mcpSyncClients;  // For sync client
+
+// OR
+
+@Autowired
+private List&lt;McpAsyncClient&gt; mcpAsyncClients;  // For async client</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>When tool callbacks are enabled (the default behavior), the registered MCP Tools with all MCP clients are provided as a <code>ToolCallbackProvider</code> instance:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+private SyncMcpToolCallbackProvider toolCallbackProvider;
+ToolCallback[] toolCallbacks = toolCallbackProvider.getToolCallbacks();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_example_applications"><a class="anchor" href="#_example_applications"></a>Example Applications</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/web-search/brave-chatbot">Brave Web Search Chatbot</a> - A chatbot that uses the Model Context Protocol to interact with a web search server.</p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/client-starter/starter-default-client">Default MCP Client Starter</a> - A simple example of using the default <code>spring-ai-starter-mcp-client</code> MCP Client Boot Starter.</p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/client-starter/starter-webflux-client">WebFlux MCP Client Starter</a> - A simple example of using the <code>spring-ai-starter-mcp-client-webflux</code> MCP Client Boot Starter.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>Additional Resources</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://docs.spring.io/spring-ai/reference/">Spring AI Documentation</a></p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.github.io/specification/">Model Context Protocol Specification</a></p>
+</li>
+<li>
+<p><a href="https://docs.spring.io/spring-boot/docs/current/reference/html/features.html#features.developing-auto-configuration">Spring Boot Auto-configuration</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp-overview.html">Model Context Protocol (MCP)</a></span>
+  <span class="next"><a href="mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a></span>
+</nav>
+</article>

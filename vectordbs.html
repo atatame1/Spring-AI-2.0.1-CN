@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>向量数据库 :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item is-current-page has-children expanded" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">Vector 数据库</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Vector 数据库是一种专门类型的数据库，在 AI 应用中发挥着至关重要的作用。</p>
+</div>
+<div class="paragraph">
+<p>在 Vector 数据库中，查询方式与传统关系型数据库不同。
+它们不是进行精确匹配，而是执行相似性搜索。
+当给定一个向量作为查询时，Vector 数据库会返回与查询向量"相似"的向量。
+关于这种相似性如何在高层次上计算的更多细节，请参阅 <a href="vectordbs_understand-vectordbs.html#vectordbs-similarity" class="xref page">Vector 相似性</a>。</p>
+</div>
+<div class="paragraph">
+<p>Vector 数据库用于将您的数据与 AI 模型进行集成。
+使用的第一步是将数据加载到 Vector 数据库中。
+然后，当用户查询发送到 AI 模型时，首先会检索一组相似的文档。
+这些文档随后作为用户问题的上下文，与用户查询一起发送给 AI 模型。
+这种技术被称为 <a href="concepts.html#concept-rag" class="xref page">检索增强生成（RAG）</a>。</p>
+</div>
+<div class="paragraph">
+<p>以下各节描述了 Spring AI 用于多种 Vector 数据库实现的接口以及一些高层次的示例用法。</p>
+</div>
+<div class="paragraph">
+<p>最后一节旨在揭开 Vector 数据库中相似性搜索底层方法的神秘面纱。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="api-overview"><a class="anchor" href="#api-overview"></a>API 概览</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>本节作为 Spring AI 框架中 <code>VectorStore</code> 接口及其相关类的指南。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 提供了一个抽象化的 API，通过 <code>VectorStore</code> 接口及其只读对应接口 <code>VectorStoreRetriever</code> 与 Vector 数据库进行交互。</p>
+</div>
+<div class="sect2">
+<h3 id="_vectorstoreretriever_interface"><a class="anchor" href="#_vectorstoreretriever_interface"></a>VectorStoreRetriever 接口</h3>
+<div class="paragraph">
+<p>Spring AI 提供了一个名为 <code>VectorStoreRetriever</code> 的只读接口，仅暴露文档检索功能：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@FunctionalInterface
+public interface VectorStoreRetriever {
+
+    List&lt;Document&gt; similaritySearch(SearchRequest request);
+
+    default List&lt;Document&gt; similaritySearch(String query) {
+        return this.similaritySearch(SearchRequest.builder().query(query).build());
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这个函数式接口专为只需要从 Vector 存储中检索文档而不需要执行任何变更操作的使用场景而设计。它遵循最小权限原则，仅暴露文档检索所需的功能。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_vectorstore_interface"><a class="anchor" href="#_vectorstore_interface"></a>VectorStore 接口</h3>
+<div class="paragraph">
+<p><code>VectorStore</code> 接口扩展了 <code>VectorStoreRetriever</code>，并添加了变更能力：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface VectorStore extends DocumentWriter, VectorStoreRetriever {
+
+    default String getName() {
+		return this.getClass().getSimpleName();
+	}
+
+    void add(List&lt;Document&gt; documents);
+
+    void delete(List&lt;String&gt; idList);
+
+    void delete(Filter.Expression filterExpression);
+
+    default void delete(String filterExpression) { ... }
+
+    default &lt;T&gt; Optional&lt;T&gt; getNativeClient() {
+		return Optional.empty();
+	}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>VectorStore</code> 接口结合了读取和写入操作，允许您在 Vector 数据库中添加、删除和搜索文档。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_searchrequest_builder"><a class="anchor" href="#_searchrequest_builder"></a>SearchRequest 构建器</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class SearchRequest {
+
+	public static final double SIMILARITY_THRESHOLD_ACCEPT_ALL = 0.0;
+
+	public static final int DEFAULT_TOP_K = 4;
+
+	private String query = "";
+
+	private int topK = DEFAULT_TOP_K;
+
+	private double similarityThreshold = SIMILARITY_THRESHOLD_ACCEPT_ALL;
+
+	@Nullable
+	private Filter.Expression filterExpression;
+
+    public static Builder from(SearchRequest originalSearchRequest) {
+		return builder().query(originalSearchRequest.getQuery())
+			.topK(originalSearchRequest.getTopK())
+			.similarityThreshold(originalSearchRequest.getSimilarityThreshold())
+			.filterExpression(originalSearchRequest.getFilterExpression());
+	}
+
+	public static class Builder {
+
+		private final SearchRequest searchRequest = new SearchRequest();
+
+		public Builder query(String query) {
+			Assert.notNull(query, "Query can not be null.");
+			this.searchRequest.query = query;
+			return this;
+		}
+
+		public Builder topK(int topK) {
+			Assert.isTrue(topK &gt;= 0, "TopK should be positive.");
+			this.searchRequest.topK = topK;
+			return this;
+		}
+
+		public Builder similarityThreshold(double threshold) {
+			Assert.isTrue(threshold &gt;= 0 &amp;&amp; threshold &lt;= 1, "Similarity threshold must be in [0,1] range.");
+			this.searchRequest.similarityThreshold = threshold;
+			return this;
+		}
+
+		public Builder similarityThresholdAll() {
+			this.searchRequest.similarityThreshold = 0.0;
+			return this;
+		}
+
+		public Builder filterExpression(@Nullable Filter.Expression expression) {
+			this.searchRequest.filterExpression = expression;
+			return this;
+		}
+
+		public Builder filterExpression(@Nullable String textExpression) {
+			this.searchRequest.filterExpression = (textExpression != null)
+					? new FilterExpressionTextParser().parse(textExpression) : null;
+			return this;
+		}
+
+		public SearchRequest build() {
+			return this.searchRequest;
+		}
+
+	}
+
+	public String getQuery() {...}
+	public int getTopK() {...}
+	public double getSimilarityThreshold() {...}
+	public Filter.Expression getFilterExpression() {...}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>要向 Vector 数据库插入数据，需要将其封装在 <code>Document</code> 对象中。
+<code>Document</code> 类封装了来自数据源的内容（例如 PDF 或 Word 文档），并包含以字符串形式表示的文本。
+它还包含键值对形式的元数据，包括文件名等详细信息。</p>
+</div>
+<div class="paragraph">
+<p>插入 Vector 数据库时，文本内容会使用 Embedding 模型被转换为数值数组，即 <code>float[]</code>，称为 Vector Embedding。Embedding 模型（如 <a href="https://en.wikipedia.org/wiki/Word2vec">Word2Vec</a>、<a href="https://en.wikipedia.org/wiki/GloVe_(machine_learning)">GLoVE</a> 和 <a href="https://en.wikipedia.org/wiki/BERT_(language_model)">BERT</a>，或 OpenAI 的 <code>text-embedding-ada-002</code>）用于将单词、句子或段落转换为这些 Vector Embedding。</p>
+</div>
+<div class="paragraph">
+<p>Vector 数据库的角色是存储这些 Embedding 并促进相似性搜索。它本身不生成 Embedding。要创建 Vector Embedding，应使用 <code>EmbeddingModel</code>。</p>
+</div>
+<div class="paragraph">
+<p>接口中的 <code>similaritySearch</code> 方法允许检索与给定查询字符串相似的文档。这些方法可以通过以下参数进行微调：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>k</code>：一个整数，指定要返回的最大相似文档数。这通常被称为"top K"搜索或"K 近邻"（KNN）。</p>
+</li>
+<li>
+<p><code>threshold</code>：一个范围从 0 到 1 的双精度值，值越接近 1 表示相似度越高。默认情况下，例如设置阈值为 0.75，则只返回相似度高于此值的文档。</p>
+</li>
+<li>
+<p><code>Filter.Expression</code>：一个用于传递流式 DSL（领域特定语言）表达式的类，其功能类似于 SQL 中的"where"子句，但仅适用于 <code>Document</code> 的元数据键值对。</p>
+</li>
+<li>
+<p><code>filterExpression</code>：一个基于 ANTLR4 的外部 DSL，接受字符串形式的过滤表达式。例如，对于 country、year 和 <code>isActive</code> 等元数据键，您可以使用如下表达式：<code>country == 'UK' &amp;&amp; year &gt;= 2020 &amp;&amp; isActive == true.</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>有关 <code>Filter.Expression</code> 的更多信息，请参阅 <a href="#metadata-filters">元数据过滤器</a> 章节。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_schema_initialization"><a class="anchor" href="#_schema_initialization"></a>Schema 初始化</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>某些 Vector 存储在使用前需要初始化其后端 Schema。
+默认情况下不会为您初始化。
+您必须通过向相应的构造函数参数传递 <code>boolean</code> 值来选择启用，或者如果使用 Spring Boot，则在 <code>application.properties</code> 或 <code>application.yml</code> 中将相应的 <code>initialize-schema</code> 属性设置为 <code>true</code>。
+请查看您所使用的 Vector 存储文档以获取具体的属性名称。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_batching_strategy"><a class="anchor" href="#_batching_strategy"></a>批处理策略</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>在使用 Vector 存储时，通常需要对大量文档进行 Embedding。
+虽然一次性调用嵌入所有文档看似简单直接，但这种方法可能会导致问题。
+Embedding 模型将文本作为 token 处理，并且有最大 token 限制，通常称为上下文窗口大小。
+此限制约束了单次 Embedding 请求中可以处理的文本量。
+尝试在一次调用中嵌入过多 token 可能会导致错误或 Embedding 被截断。</p>
+</div>
+<div class="paragraph">
+<p>为了解决这个 token 限制问题，Spring AI 实现了一种批处理策略。
+这种方法将大量文档集分解为适合 Embedding 模型最大上下文窗口的小批次。
+批处理不仅解决了 token 限制问题，还可以提高性能并更有效地利用 API 速率限制。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 通过 <code>BatchingStrategy</code> 接口提供此功能，该接口允许根据 token 计数以子批次方式处理文档。</p>
+</div>
+<div class="paragraph">
+<p>核心 <code>BatchingStrategy</code> 接口定义如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface BatchingStrategy {
+    List&lt;List&lt;Document&gt;&gt; batch(List&lt;Document&gt; documents);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此接口定义了一个 <code>batch</code> 方法，它接受一个文档列表并返回一个文档批次列表。</p>
+</div>
+<div class="sect2">
+<h3 id="_default_implementation"><a class="anchor" href="#_default_implementation"></a>默认实现</h3>
+<div class="paragraph">
+<p>Spring AI 提供了一个名为 <code>TokenCountBatchingStrategy</code> 的默认实现。
+此策略根据文档的 token 计数进行批处理，确保每个批次不超过计算出的最大输入 token 数。</p>
+</div>
+<div class="paragraph">
+<p><code>TokenCountBatchingStrategy</code> 的主要特性：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>使用 <a href="https://platform.openai.com/docs/guides/embeddings/embedding-models">OpenAI 的最大输入 token 数</a>（8191）作为默认上限。</p>
+</li>
+<li>
+<p>包含一个预留百分比（默认 10%）作为潜在开销的缓冲区。</p>
+</li>
+<li>
+<p>实际最大输入 token 数的计算公式为：<code>actualMaxInputTokenCount = originalMaxInputTokenCount * (1 - RESERVE_PERCENTAGE)</code></p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>该策略估算每个文档的 token 数，将它们分组为不超过最大输入 token 数的批次，如果单个文档超过此限制则抛出异常。</p>
+</div>
+<div class="paragraph">
+<p>您还可以自定义 <code>TokenCountBatchingStrategy</code> 以更好地满足特定需求。这可以通过在 Spring Boot <code>@Configuration</code> 类中使用自定义参数创建新实例来实现。</p>
+</div>
+<div class="paragraph">
+<p>以下是创建自定义 <code>TokenCountBatchingStrategy</code> Bean 的示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class EmbeddingConfig {
+    @Bean
+    public BatchingStrategy customTokenCountBatchingStrategy() {
+        return new TokenCountBatchingStrategy(
+            EncodingType.CL100K_BASE,  // Specify the encoding type
+            8000,                      // Set the maximum input token count
+            0.1                        // Set the reserve percentage
+        );
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在此配置中：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>EncodingType.CL100K_BASE</code>：指定用于分词的编码类型。<code>JTokkitTokenCountEstimator</code> 使用此编码类型来准确估算 token 数。</p>
+</li>
+<li>
+<p><code>8000</code>：设置最大输入 token 数。此值应小于或等于 Embedding 模型的最大上下文窗口大小。</p>
+</li>
+<li>
+<p><code>0.1</code>：设置预留百分比。从最大输入 token 数中预留的 token 百分比。这为处理过程中可能出现的 token 数增加创建了缓冲区。</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>默认情况下，此构造函数使用 <code>Document.DEFAULT_CONTENT_FORMATTER</code> 进行内容格式化，使用 <code>MetadataMode.NONE</code> 进行元数据处理。如果需要自定义这些参数，可以使用包含额外参数的完整构造函数。</p>
+</div>
+<div class="paragraph">
+<p>定义后，此自定义 <code>TokenCountBatchingStrategy</code> Bean 将被应用程序中的 <code>EmbeddingModel</code> 实现自动使用，替换默认策略。</p>
+</div>
+<div class="paragraph">
+<p><code>TokenCountBatchingStrategy</code> 内部使用 <code>TokenCountEstimator</code>（具体为 <code>JTokkitTokenCountEstimator</code>）来计算 token 数以实现高效批处理。这确保了基于指定编码类型的准确 token 估算。</p>
+</div>
+<div class="paragraph">
+<p>此外，<code>TokenCountBatchingStrategy</code> 提供了灵活性，允许您传入自己的 <code>TokenCountEstimator</code> 接口实现。此功能使您能够使用针对特定需求定制的自定义 token 计数策略。例如：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">TokenCountEstimator customEstimator = new YourCustomTokenCountEstimator();
+TokenCountBatchingStrategy strategy = new TokenCountBatchingStrategy(
+		this.customEstimator,
+    8000,  // maxInputTokenCount
+    0.1,   // reservePercentage
+    Document.DEFAULT_CONTENT_FORMATTER,
+    MetadataMode.NONE
+);</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_working_with_auto_truncation"><a class="anchor" href="#_working_with_auto_truncation"></a>使用自动截断</h3>
+<div class="paragraph">
+<p>某些 Embedding 模型（如 Vertex AI text embedding）支持 <code>auto_truncate</code> 功能。启用后，模型会静默截断超过最大大小的文本输入并继续处理；禁用时，对于过大的输入会抛出明确的错误。</p>
+</div>
+<div class="paragraph">
+<p>在使用自动截断与批处理策略时，您必须将批处理策略配置为使用比模型实际最大值高得多的输入 token 数。这可以防止批处理策略对大文档抛出异常，让 Embedding 模型在内部处理截断。</p>
+</div>
+<div class="sect3">
+<h4 id="_configuration_for_auto_truncation"><a class="anchor" href="#_configuration_for_auto_truncation"></a>自动截断配置</h4>
+<div class="paragraph">
+<p>启用自动截断时，请将批处理策略的最大输入 token 数设置为远高于模型的实际限制。这可以防止批处理策略对大文档抛出异常，让 Embedding 模型在内部处理截断。</p>
+</div>
+<div class="paragraph">
+<p>以下是使用 Vertex AI 配合自动截断和自定义 <code>BatchingStrategy</code>，然后在 PgVectorStore 中使用的配置示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class AutoTruncationEmbeddingConfig {
+
+    @Bean
+    public VertexAiTextEmbeddingModel vertexAiEmbeddingModel(
+            VertexAiEmbeddingConnectionDetails connectionDetails) {
+
+        VertexAiTextEmbeddingOptions options = VertexAiTextEmbeddingOptions.builder()
+                .model(VertexAiTextEmbeddingOptions.DEFAULT_MODEL_NAME)
+                .autoTruncate(true)  // Enable auto-truncation
+                .build();
+
+        return new VertexAiTextEmbeddingModel(connectionDetails, options);
+    }
+
+    @Bean
+    public BatchingStrategy batchingStrategy() {
+        // Only use a high token limit if auto-truncation is enabled in your embedding model.
+        // Set a much higher token count than the model actually supports
+        // (e.g., 132,900 when Vertex AI supports only up to 20,000)
+        return new TokenCountBatchingStrategy(
+                EncodingType.CL100K_BASE,
+                132900,  // Artificially high limit
+                0.1      // 10% reserve
+        );
+    }
+
+    @Bean
+    public VectorStore vectorStore(JdbcTemplate jdbcTemplate, EmbeddingModel embeddingModel, BatchingStrategy batchingStrategy) {
+        return PgVectorStore.builder(jdbcTemplate, embeddingModel)
+            // other properties omitted here
+            .build();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在此配置中：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Embedding 模型启用了自动截断，能够优雅地处理超大输入。</p>
+</li>
+<li>
+<p>批处理策略使用了人为设定的高 token 限制（132,900），远高于模型的实际限制（20,000）。</p>
+</li>
+<li>
+<p>Vector 存储使用了配置好的 Embedding 模型和自定义 <code>BatchingStrategy</code> Bean。</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_why_this_works"><a class="anchor" href="#_why_this_works"></a>为什么这样可行</h4>
+<div class="paragraph">
+<p>这种方法可行的原因是：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>TokenCountBatchingStrategy</code> 会检查是否有任何单个文档超过配置的最大值，如果超过则抛出 <code>IllegalArgumentException</code>。</p>
+</li>
+<li>
+<p>通过在批处理策略中设置非常高的限制，我们确保此检查永远不会失败。</p>
+</li>
+<li>
+<p>超过模型限制的文档或批次会被 Embedding 模型的自动截断功能静默截断并处理。</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_best_practices"><a class="anchor" href="#_best_practices"></a>最佳实践</h4>
+<div class="paragraph">
+<p>使用自动截断时：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>将批处理策略的最大输入 token 数设置为模型实际限制的至少 5-10 倍，以避免批处理策略过早抛出异常。</p>
+</li>
+<li>
+<p>监控日志中的 Embedding 模型截断警告（注意：并非所有模型都会记录截断事件）。</p>
+</li>
+<li>
+<p>考虑静默截断对 Embedding 质量的影响。</p>
+</li>
+<li>
+<p>使用示例文档进行测试，确保截断后的 Embedding 仍然满足您的需求。</p>
+</li>
+<li>
+<p>为后续维护人员记录此配置，因为它属于非标准配置。</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock caution">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-caution" title="Caution"></i>
+</td>
+<td class="content">
+虽然自动截断可以防止错误，但它可能导致不完整的 Embedding。长文档末尾的重要信息可能会丢失。如果您的应用要求所有内容都被嵌入，请在嵌入之前将文档拆分为较小的块。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_spring_boot_auto_configuration"><a class="anchor" href="#_spring_boot_auto_configuration"></a>Spring Boot 自动配置</h4>
+<div class="paragraph">
+<p>如果您使用 Spring Boot 自动配置，必须提供一个自定义的 <code>BatchingStrategy</code> Bean 来覆盖 Spring AI 自带的默认值：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public BatchingStrategy customBatchingStrategy() {
+    // This bean will override the default BatchingStrategy
+    return new TokenCountBatchingStrategy(
+            EncodingType.CL100K_BASE,
+            132900,  // Much higher than model's actual limit
+            0.1
+    );
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在应用上下文中存在此 Bean 将自动替换所有 Vector 存储使用的默认批处理策略。</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_custom_implementation"><a class="anchor" href="#_custom_implementation"></a>自定义实现</h3>
+<div class="paragraph">
+<p>虽然 <code>TokenCountBatchingStrategy</code> 提供了可靠的默认实现，但您可以自定义批处理策略以满足特定需求。
+这可以通过 Spring Boot 的自动配置来实现。</p>
+</div>
+<div class="paragraph">
+<p>要自定义批处理策略，请在 Spring Boot 应用中定义一个 <code>BatchingStrategy</code> Bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class EmbeddingConfig {
+    @Bean
+    public BatchingStrategy customBatchingStrategy() {
+        return new CustomBatchingStrategy();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此自定义 <code>BatchingStrategy</code> 将自动被应用程序中的 <code>EmbeddingModel</code> 实现使用。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Spring AI 支持的 Vector 存储配置为使用默认的 <code>TokenCountBatchingStrategy</code>。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_vectorstore_implementations"><a class="anchor" href="#_vectorstore_implementations"></a>VectorStore 实现</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>以下是 <code>VectorStore</code> 接口的可用实现：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="vectordbs_azure.html" class="xref page">Azure Vector Search</a> - <a href="https://learn.microsoft.com/en-us/azure/search/vector-search-overview">Azure</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_apache-cassandra.html" class="xref page">Apache Cassandra</a> - <a href="https://cassandra.apache.org/doc/latest/cassandra/vector-search/overview.html">Apache Cassandra</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_chroma.html" class="xref page">Chroma Vector Store</a> - <a href="https://www.trychroma.com/">Chroma</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_elasticsearch.html" class="xref page">Elasticsearch Vector Store</a> - <a href="https://www.elastic.co/">Elasticsearch</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_gemfire.html" class="xref page">GemFire Vector Store</a> - <a href="https://tanzu.vmware.com/content/blog/vmware-gemfire-vector-database-extension">GemFire</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_mariadb.html" class="xref page">MariaDB Vector Store</a> - <a href="https://mariadb.com/">MariaDB</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_milvus.html" class="xref page">Milvus Vector Store</a> - <a href="https://milvus.io/">Milvus</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_mongodb.html" class="xref page">MongoDB Atlas Vector Store</a> - <a href="https://www.mongodb.com/atlas/database">MongoDB Atlas</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_neo4j.html" class="xref page">Neo4j Vector Store</a> - <a href="https://neo4j.com/">Neo4j</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_opensearch.html" class="xref page">OpenSearch Vector Store</a> - <a href="https://opensearch.org/platform/search/vector-database.html">OpenSearch</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_oracle.html" class="xref page">Oracle Vector Store</a> - <a href="https://docs.oracle.com/en/database/oracle/oracle-database/23/vecse/overview-ai-vector-search.html">Oracle Database</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_pgvector.html" class="xref page">PgVector Store</a> - <a href="https://github.com/pgvector/pgvector">PostgreSQL/PGVector</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_pinecone.html" class="xref page">Pinecone Vector Store</a> - <a href="https://www.pinecone.io/">Pinecone</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_qdrant.html" class="xref page">Qdrant Vector Store</a> - <a href="https://www.qdrant.tech/">Qdrant</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_redis.html" class="xref page">Redis Vector Store</a> - <a href="https://redis.io/">Redis</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_typesense.html" class="xref page">Typesense Vector Store</a> - <a href="https://typesense.org/docs/0.24.0/api/vector-search.html">Typesense</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_weaviate.html" class="xref page">Weaviate Vector Store</a> - <a href="https://weaviate.io/">Weaviate</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="vectordbs_s3-vector-store.html" class="xref page">S3 Vector Store</a> - <a href="https://aws.amazon.com/s3/features/vectors/">AWS S3</a> Vector 存储。</p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-vector-store/src/main/java/org/springframework/ai/vectorstore/SimpleVectorStore.java">SimpleVectorStore</a> - 一个简单的 Vector 存储实现，仅适用于测试目的。</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Azure Cosmos DB Vector 存储支持作为由 Azure Cosmos DB 团队维护的外部模块提供。
+请参阅 <a href="https://azurecosmosdb.github.io/spring-ai/docs/index.html" class="bare">azurecosmosdb.github.io/spring-ai/docs/index.html</a> 了解更多信息。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<code>SimpleVectorStore</code> 实现不是为生产使用而设计的，仅应用于测试或演示目的。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>未来的版本可能会支持更多实现。</p>
+</div>
+<div class="paragraph">
+<p>如果您有需要 Spring AI 支持的 Vector 数据库，请在 GitHub 上提交 issue，或者更好的是，提交包含实现的 pull request。</p>
+</div>
+<div class="paragraph">
+<p>每个 <code>VectorStore</code> 实现的信息可以在本章的子章节中找到。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_example_usage"><a class="anchor" href="#_example_usage"></a>示例用法</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>要为 Vector 数据库计算 Embedding，您需要选择一个与所使用的高级 AI 模型相匹配的 Embedding 模型。</p>
+</div>
+<div class="paragraph">
+<p>例如，对于 OpenAI 的 ChatGPT，我们使用 <code>OpenAiEmbeddingModel</code> 和名为 <code>text-embedding-ada-002</code> 的模型。</p>
+</div>
+<div class="paragraph">
+<p>Spring Boot Starter 的 OpenAI 自动配置使得 <code>EmbeddingModel</code> 的实现在 Spring 应用上下文中可用于依赖注入。</p>
+</div>
+<div class="sect2">
+<h3 id="_writing_to_a_vector_store"><a class="anchor" href="#_writing_to_a_vector_store"></a>写入 Vector 存储</h3>
+<div class="paragraph">
+<p>将数据加载到 Vector 存储的一般用法是您在类似批处理的作业中执行的操作，首先将数据加载到 Spring AI 的 <code>Document</code> 类中，然后调用 <code>VectorStore</code> 接口的 <code>add</code> 方法。</p>
+</div>
+<div class="paragraph">
+<p>给定一个表示 JSON 文件的 <code>String</code> 引用，其中包含我们想要加载到 Vector 数据库的数据，我们使用 Spring AI 的 <code>JsonReader</code> 来加载 JSON 中的特定字段，将其拆分为小片段，然后将这些小片段传递给 Vector 存储实现。
+<code>VectorStore</code> 实现计算 Embedding 并将 JSON 和 Embedding 存储在 Vector 数据库中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+VectorStore vectorStore;
+
+void load(String sourceFile) {
+    JsonReader jsonReader = new JsonReader(new FileSystemResource(sourceFile),
+            "price", "name", "shortDescription", "description", "tags");
+    List&lt;Document&gt; documents = jsonReader.get();
+    this.vectorStore.add(documents);
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_reading_from_a_vector_store"><a class="anchor" href="#_reading_from_a_vector_store"></a>从 Vector 存储读取</h3>
+<div class="paragraph">
+<p>之后，当用户问题传递给 AI 模型时，会执行相似性搜索以检索相似的文档，然后将这些文档"填充"到提示中作为用户问题的上下文。</p>
+</div>
+<div class="paragraph">
+<p>对于只读操作，您可以使用 <code>VectorStore</code> 接口或更专注的 <code>VectorStoreRetriever</code> 接口：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+VectorStoreRetriever retriever; // Could also use VectorStore here
+
+String question = "&lt;question from user&gt;";
+List&lt;Document&gt; similarDocuments = retriever.similaritySearch(question);
+
+// Or with more specific search parameters
+SearchRequest request = SearchRequest.builder()
+    .query(question)
+    .topK(5)                       // Return top 5 results
+    .similarityThreshold(0.7)      // Only return results with similarity score &gt;= 0.7
+    .build();
+
+List&lt;Document&gt; filteredDocuments = retriever.similaritySearch(request);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>可以向 <code>similaritySearch</code> 方法传入额外的选项，以定义要检索的文档数量和相似性搜索的阈值。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_separation_of_read_and_write_operations"><a class="anchor" href="#_separation_of_read_and_write_operations"></a>读写操作分离</h3>
+<div class="paragraph">
+<p>使用独立的接口可以让您明确定义哪些组件需要写访问权限，哪些只需要读访问权限：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Write operations in a service that needs full access
+@Service
+class DocumentIndexer {
+    private final VectorStore vectorStore;
+
+    DocumentIndexer(VectorStore vectorStore) {
+        this.vectorStore = vectorStore;
+    }
+
+    public void indexDocuments(List&lt;Document&gt; documents) {
+        vectorStore.add(documents);
+    }
+}
+
+// Read-only operations in a service that only needs retrieval
+@Service
+class DocumentRetriever {
+    private final VectorStoreRetriever retriever;
+
+    DocumentRetriever(VectorStoreRetriever retriever) {
+        this.retriever = retriever;
+    }
+
+    public List&lt;Document&gt; findSimilar(String query) {
+        return retriever.similaritySearch(query);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这种关注点分离有助于创建更易维护和更安全的应用程序，通过将变更操作的访问权限限制为仅真正需要它们的组件。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_retrieval_operations_with_vectorstoreretriever"><a class="anchor" href="#_retrieval_operations_with_vectorstoreretriever"></a>使用 VectorStoreRetriever 的检索操作</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>VectorStoreRetriever</code> 接口提供了 Vector 存储的只读视图，仅暴露相似性搜索功能。这遵循了最小权限原则，在 RAG（检索增强生成）应用中特别有用，因为您只需要检索文档而不需要修改底层数据。</p>
+</div>
+<div class="sect2">
+<h3 id="_benefits_of_using_vectorstoreretriever"><a class="anchor" href="#_benefits_of_using_vectorstoreretriever"></a>使用 VectorStoreRetriever 的优势</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>关注点分离</strong>：清晰地将读操作与写操作分离。</p>
+</li>
+<li>
+<p><strong>接口隔离</strong>：只需要检索功能的客户端不会暴露给变更方法。</p>
+</li>
+<li>
+<p><strong>函数式接口</strong>：对于简单用例，可以使用 lambda 表达式或方法引用实现。</p>
+</li>
+<li>
+<p><strong>减少依赖</strong>：只需要执行搜索的组件不需要依赖完整的 <code>VectorStore</code> 接口。</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_example_usage_2"><a class="anchor" href="#_example_usage_2"></a>示例用法</h3>
+<div class="paragraph">
+<p>当您只需要执行相似性搜索时，可以直接使用 <code>VectorStoreRetriever</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Service
+public class DocumentRetrievalService {
+
+    private final VectorStoreRetriever retriever;
+
+    public DocumentRetrievalService(VectorStoreRetriever retriever) {
+        this.retriever = retriever;
+    }
+
+    public List&lt;Document&gt; findSimilarDocuments(String query) {
+        return retriever.similaritySearch(query);
+    }
+
+    public List&lt;Document&gt; findSimilarDocumentsWithFilters(String query, String country) {
+        SearchRequest request = SearchRequest.builder()
+            .query(query)
+            .topK(5)
+            .filterExpression("country == '" + country + "'")
+            .build();
+
+        return retriever.similaritySearch(request);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在此示例中，该服务仅依赖于 <code>VectorStoreRetriever</code> 接口，明确表明它只执行检索操作而不修改 Vector 存储。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_integration_with_rag_applications"><a class="anchor" href="#_integration_with_rag_applications"></a>与 RAG 应用集成</h3>
+<div class="paragraph">
+<p><code>VectorStoreRetriever</code> 接口在 RAG 应用中特别有用，您需要检索相关文档以为 AI 模型提供上下文：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Service
+public class RagService {
+
+    private final VectorStoreRetriever retriever;
+    private final ChatModel chatModel;
+
+    public RagService(VectorStoreRetriever retriever, ChatModel chatModel) {
+        this.retriever = retriever;
+        this.chatModel = chatModel;
+    }
+
+    public String generateResponse(String userQuery) {
+        // Retrieve relevant documents
+        List&lt;Document&gt; relevantDocs = retriever.similaritySearch(userQuery);
+
+        // Extract content from documents to use as context
+        String context = relevantDocs.stream()
+            .map(Document::getContent)
+            .collect(Collectors.joining("\n\n"));
+
+        // Generate response using the retrieved context
+        String prompt = "Context information:\n" + context + "\n\nUser query: " + userQuery;
+        return chatModel.generate(prompt);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这种模式允许在 RAG 应用中实现检索组件和生成组件之间的清晰分离。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="metadata-filters"><a class="anchor" href="#metadata-filters"></a>元数据过滤器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>本节描述了您可以对查询结果使用的各种过滤器。</p>
+</div>
+<div class="sect2">
+<h3 id="_filter_string"><a class="anchor" href="#_filter_string"></a>过滤字符串</h3>
+<div class="paragraph">
+<p>您可以将类似 SQL 的过滤表达式作为 <code>String</code> 传递给 <code>similaritySearch</code> 的某个重载方法。</p>
+</div>
+<div class="paragraph">
+<p>请参考以下示例：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>"country == 'BG'"</code></p>
+</li>
+<li>
+<p><code>"genre == 'drama' &amp;&amp; year &gt;= 2020"</code></p>
+</li>
+<li>
+<p><code>"genre in ['comedy', 'documentary', 'drama']"</code></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_filter_expression"><a class="anchor" href="#_filter_expression"></a>Filter.Expression</h3>
+<div class="paragraph">
+<p>您可以使用暴露流式 API 的 <code>FilterExpressionBuilder</code> 创建 <code>Filter.Expression</code> 实例。
+一个简单的示例如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+Expression expression = this.b.eq("country", "BG").build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您可以使用以下运算符构建复杂的表达式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">EQUALS: '=='
+MINUS : '-'
+PLUS: '+'
+GT: '&gt;'
+GE: '&gt;='
+LT: '&lt;'
+LE: '&lt;='
+NE: '!='</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您可以使用以下运算符组合表达式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">AND: 'AND' | 'and' | '&amp;&amp;';
+OR: 'OR' | 'or' | '||';</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>请参考以下示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Expression exp = b.and(b.eq("genre", "drama"), b.gte("year", 2020)).build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您还可以使用以下运算符：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">IN: 'IN' | 'in';
+NIN: 'NIN' | 'nin';
+NOT: 'NOT' | 'not';</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>请参考以下示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Expression exp = b.and(b.in("genre", "drama", "documentary"), b.not(b.lt("year", 2020))).build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您还可以使用以下运算符：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">IS: 'IS' | 'is';
+NULL: 'NULL' | 'null';
+NOT NULL: 'NOT NULL' | 'not null';</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>请参考以下示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Expression exp = b.and(b.isNull("year")).build();
+Expression exp = b.and(b.isNotNull("year")).build();</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<code>IS NULL</code> 和 <code>IS NOT NULL</code> 尚未在所有 Vector 存储中实现。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_partitioning_a_shared_index"><a class="anchor" href="#_partitioning_a_shared_index"></a>共享索引分区</h3>
+<div class="paragraph">
+<p>单个 Vector 存储通常被许多逻辑文档组共享——例如，一个索引包含多个客户、项目或知识库的内容。
+<code>VectorStore</code> 在整个索引上操作，根据相似性和您提供的过滤器返回或删除文档，因此过滤表达式用于选择您要操作的组。</p>
+</div>
+<div class="paragraph">
+<p>这种方法是在写入时为每个文档标记标识其组的元数据，然后在搜索和删除时应用匹配的过滤器：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// When writing, record the group the document belongs to.
+Document document = new Document(content, Map.of("group", groupId));
+vectorStore.add(List.of(document));
+
+// When searching, select documents from that group.
+List&lt;Document&gt; results = vectorStore.similaritySearch(SearchRequest.builder()
+    .query(query)
+    .filterExpression("group == '" + groupId + "'")
+    .build());
+
+// When deleting by filter, target the same group.
+Filter.Expression scoped = new FilterExpressionBuilder().eq("group", groupId).build();
+vectorStore.delete(scoped);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>以下实践可以保持各组的清晰分离：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>在写入时为每个文档添加标识元数据，以便后续过滤时始终可用。</p>
+</li>
+<li>
+<p>在搜索和删除时一致地应用相应的过滤器，确保操作仅影响目标组。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_deleting_documents_from_vector_store"><a class="anchor" href="#_deleting_documents_from_vector_store"></a>从 Vector 存储删除文档</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Vector Store 接口提供了多种删除文档的方法，允许您通过特定文档 ID 或使用过滤表达式删除数据。</p>
+</div>
+<div class="sect2">
+<h3 id="_delete_by_document_ids"><a class="anchor" href="#_delete_by_document_ids"></a>按文档 ID 删除</h3>
+<div class="paragraph">
+<p>删除文档最简单的方法是提供文档 ID 列表：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">void delete(List&lt;String&gt; idList);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此方法删除所有 ID 与提供的列表中匹配的文档。
+如果列表中的任何 ID 在存储中不存在，将被忽略。</p>
+</div>
+<div class="listingblock">
+<div class="title">示例用法</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Create and add document
+Document document = new Document("The World is Big",
+    Map.of("country", "Netherlands"));
+vectorStore.add(List.of(document));
+
+// Delete document by ID
+vectorStore.delete(List.of(document.getId()));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_delete_by_filter_expression"><a class="anchor" href="#_delete_by_filter_expression"></a>按过滤表达式删除</h3>
+<div class="paragraph">
+<p>对于更复杂的删除条件，您可以使用过滤表达式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">void delete(Filter.Expression filterExpression);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此方法接受一个 <code>Filter.Expression</code> 对象，该对象定义了应删除哪些文档的条件。
+当您需要根据文档的元数据属性删除文档时，此方法特别有用。</p>
+</div>
+<div class="listingblock">
+<div class="title">示例用法</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Create test documents with different metadata
+Document bgDocument = new Document("The World is Big",
+    Map.of("country", "Bulgaria"));
+Document nlDocument = new Document("The World is Big",
+    Map.of("country", "Netherlands"));
+
+// Add documents to the store
+vectorStore.add(List.of(bgDocument, nlDocument));
+
+// Delete documents from Bulgaria using filter expression
+Filter.Expression filterExpression = new Filter.Expression(
+    Filter.ExpressionType.EQ,
+    new Filter.Key("country"),
+    new Filter.Value("Bulgaria")
+);
+vectorStore.delete(filterExpression);
+
+// Verify deletion with search
+SearchRequest request = SearchRequest.builder()
+    .query("World")
+    .filterExpression("country == 'Bulgaria'")
+    .build();
+List&lt;Document&gt; results = vectorStore.similaritySearch(request);
+// results will be empty as Bulgarian document was deleted</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_delete_by_string_filter_expression"><a class="anchor" href="#_delete_by_string_filter_expression"></a>按字符串过滤表达式删除</h3>
+<div class="paragraph">
+<p>为方便起见，您也可以使用基于字符串的过滤表达式删除文档：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">void delete(String filterExpression);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此方法在内部将提供的字符串过滤器转换为 <code>Filter.Expression</code> 对象。
+当您拥有字符串格式的过滤条件时，此方法非常有用。</p>
+</div>
+<div class="listingblock">
+<div class="title">示例用法</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Create and add documents
+Document bgDocument = new Document("The World is Big",
+    Map.of("country", "Bulgaria"));
+Document nlDocument = new Document("The World is Big",
+    Map.of("country", "Netherlands"));
+vectorStore.add(List.of(bgDocument, nlDocument));
+
+// Delete Bulgarian documents using string filter
+vectorStore.delete("country == 'Bulgaria'");
+
+// Verify remaining documents
+SearchRequest request = SearchRequest.builder()
+    .query("World")
+    .topK(5)
+    .build();
+List&lt;Document&gt; results = vectorStore.similaritySearch(request);
+// results will only contain the Netherlands document</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_error_handling_when_calling_the_delete_api"><a class="anchor" href="#_error_handling_when_calling_the_delete_api"></a>调用删除 API 时的错误处理</h3>
+<div class="paragraph">
+<p>所有删除方法在出错时都可能抛出异常：</p>
+</div>
+<div class="paragraph">
+<p>最佳实践是将删除操作包装在 try-catch 块中：</p>
+</div>
+<div class="listingblock">
+<div class="title">示例用法</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">try {
+    vectorStore.delete("country == 'Bulgaria'");
+}
+catch (Exception  e) {
+    logger.error("Invalid filter expression", e);
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_document_versioning_use_case"><a class="anchor" href="#_document_versioning_use_case"></a>文档版本控制用例</h3>
+<div class="paragraph">
+<p>一个常见的场景是管理文档版本，您需要上传文档的新版本同时删除旧版本。以下是使用过滤表达式处理此场景的方法：</p>
+</div>
+<div class="listingblock">
+<div class="title">示例用法</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Create initial document (v1) with version metadata
+Document documentV1 = new Document(
+    "AI and Machine Learning Best Practices",
+    Map.of(
+        "docId", "AIML-001",
+        "version", "1.0",
+        "lastUpdated", "2024-01-01"
+    )
+);
+
+// Add v1 to the vector store
+vectorStore.add(List.of(documentV1));
+
+// Create updated version (v2) of the same document
+Document documentV2 = new Document(
+    "AI and Machine Learning Best Practices - Updated",
+    Map.of(
+        "docId", "AIML-001",
+        "version", "2.0",
+        "lastUpdated", "2024-02-01"
+    )
+);
+
+// First, delete the old version using filter expression
+Filter.Expression deleteOldVersion = new Filter.Expression(
+    Filter.ExpressionType.AND,
+    new Filter.Expression(
+        Filter.ExpressionType.EQ,
+        new Filter.Key("docId"),
+        new Filter.Value("AIML-001")
+    ),
+    new Filter.Expression(
+        Filter.ExpressionType.EQ,
+        new Filter.Key("version"),
+        new Filter.Value("1.0")
+    )
+);
+vectorStore.delete(deleteOldVersion);
+
+// Add the new version
+vectorStore.add(List.of(documentV2));
+
+// Verify only v2 exists
+SearchRequest request = SearchRequest.builder()
+    .query("AI and Machine Learning")
+    .filterExpression("docId == 'AIML-001'")
+    .build();
+List&lt;Document&gt; results = vectorStore.similaritySearch(request);
+// results will contain only v2 of the document</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您也可以使用字符串过滤表达式实现相同的功能：</p>
+</div>
+<div class="listingblock">
+<div class="title">示例用法</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Delete old version using string filter
+vectorStore.delete("docId == 'AIML-001' AND version == '1.0'");
+
+// Add new version
+vectorStore.add(List.of(documentV2));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_performance_considerations_while_deleting_documents"><a class="anchor" href="#_performance_considerations_while_deleting_documents"></a>删除文档时的性能考虑</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>当您确切知道要删除哪些文档时，按 ID 列表删除通常更快。</p>
+</li>
+<li>
+<p>基于过滤器的删除可能需要扫描索引以查找匹配的文档；但是，这取决于具体的 Vector 存储实现。</p>
+</li>
+<li>
+<p>大型删除操作应该分批进行，以避免系统过载。</p>
+</li>
+<li>
+<p>当基于文档属性进行删除时，考虑使用过滤表达式，而不是先收集 ID。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_understanding_vectors"><a class="anchor" href="#_understanding_vectors"></a>理解向量</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="vectordbs_understand-vectordbs.html" class="xref page">理解向量</a></p>
+</div>
+</div>
+</div>
+
+</article>
+
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="testing.html">‹ 模型评估</a></span>
+  <span class="next"><a href="vectordbs_azure.html">Azure AI Service ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc" data-depth="3">
+  <ul class="toc-menu">
+    <li>
+      <a href="#api-overview">API 概览</a>
+      <ul class="toc-menu">
+        <li><a href="#_vectorstoreretriever_interface">VectorStoreRetriever 接口</a></li>
+        <li><a href="#_vectorstore_interface">VectorStore 接口</a></li>
+        <li><a href="#_searchrequest_builder">SearchRequest 构建器</a></li>
+      </ul>
+    </li>
+    <li><a href="#_schema_initialization">Schema 初始化</a></li>
+    <li>
+      <a href="#_batching_strategy">批处理策略</a>
+      <ul class="toc-menu">
+        <li><a href="#_default_implementation">默认实现</a></li>
+        <li>
+          <a href="#_working_with_auto_truncation">使用自动截断</a>
+          <ul class="toc-menu">
+            <li><a href="#_configuration_for_auto_truncation">自动截断配置</a></li>
+            <li><a href="#_why_this_works">为什么这样可行</a></li>
+            <li><a href="#_best_practices">最佳实践</a></li>
+            <li><a href="#_spring_boot_auto_configuration">Spring Boot 自动配置</a></li>
+          </ul>
+        </li>
+        <li><a href="#_custom_implementation">自定义实现</a></li>
+      </ul>
+    </li>
+    <li><a href="#_vectorstore_implementations">VectorStore 实现</a></li>
+    <li>
+      <a href="#_example_usage">示例用法</a>
+      <ul class="toc-menu">
+        <li><a href="#_writing_to_a_vector_store">写入 Vector 存储</a></li>
+        <li><a href="#_reading_from_a_vector_store">从 Vector 存储读取</a></li>
+        <li><a href="#_separation_of_read_and_write_operations">读写操作分离</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#_retrieval_operations_with_vectorstoreretriever">使用 VectorStoreRetriever 的检索操作</a>
+      <ul class="toc-menu">
+        <li><a href="#_benefits_of_using_vectorstoreretriever">使用 VectorStoreRetriever 的优势</a></li>
+        <li><a href="#_example_usage_2">示例用法</a></li>
+        <li><a href="#_integration_with_rag_applications">与 RAG 应用集成</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#metadata-filters">元数据过滤器</a>
+      <ul class="toc-menu">
+        <li><a href="#_filter_string">过滤字符串</a></li>
+        <li><a href="#_filter_expression">Filter.Expression</a></li>
+        <li><a href="#_partitioning_a_shared_index">共享索引分区</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#_deleting_documents_from_vector_store">从 Vector 存储删除文档</a>
+      <ul class="toc-menu">
+        <li><a href="#_delete_by_document_ids">按文档 ID 删除</a></li>
+        <li><a href="#_delete_by_filter_expression">按过滤表达式删除</a></li>
+        <li><a href="#_delete_by_string_filter_expression">按字符串过滤表达式删除</a></li>
+        <li><a href="#_error_handling_when_calling_the_delete_api">调用删除 API 时的错误处理</a></li>
+        <li><a href="#_document_versioning_use_case">文档版本控制用例</a></li>
+        <li><a href="#_performance_considerations_while_deleting_documents">删除文档时的性能考虑</a></li>
+      </ul>
+    </li>
+    <li><a href="#_understanding_vectors">理解向量</a></li>
+  </ul>
+</nav>
+
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

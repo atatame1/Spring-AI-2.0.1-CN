@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服务端注解 :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children expanded" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item is-current-page expanded" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">MCP 服务端注解</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP 服务端注解提供了一种使用 Java 注解来声明式实现 MCP 服务端功能的方式。
+这些注解简化了工具、资源、提示词和补全处理器的创建。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_server_annotations"><a class="anchor" href="#_server_annotations"></a>服务端注解</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_mcptool"><a class="anchor" href="#_mcptool"></a>@McpTool</h3>
+<div class="paragraph">
+<p><code>@McpTool</code> 注解将方法标记为 MCP 工具实现，并自动生成 JSON Schema。</p>
+</div>
+<div class="sect3">
+<h4 id="_basic_usage"><a class="anchor" href="#_basic_usage"></a>基本用法</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CalculatorTools {
+
+    @McpTool(name = "add", description = "Add two numbers together")
+    public int add(
+            @McpToolParam(description = "First number", required = true) int a,
+            @McpToolParam(description = "Second number", required = true) int b) {
+        return a + b;
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_annotation_attributes"><a class="anchor" href="#_annotation_attributes"></a>注解属性</h4>
+<div class="paragraph">
+<p><code>@McpTool</code> 注解支持以下属性：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+<th class="tableblock halign-left valign-top">描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">方法名</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">工具标识符。如果未提供，则默认使用方法名。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>description</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">方法名</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">工具的人类可读描述。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>title</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于 UI 和终端用户场景 —— 优化为人类可读格式。如果未提供，则使用 <code>name</code> 进行显示。（优先级：<code>annotations.title</code> &gt; <code>title</code> &gt; <code>name</code>）</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>generateOutputSchema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">如果为 <code>true</code>，将自动为非基本类型的返回值生成 JSON 输出 Schema。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>annotations</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>@McpAnnotations</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">为客户端提供的额外提示信息（参见下方的工具注解）。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>metaProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DefaultMetaProvider.class</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">实现 <code>MetaProvider</code> 的类，用于提供工具声明中 <code>_meta</code> 字段的数据。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_tool_annotations_hints"><a class="anchor" href="#_tool_annotations_hints"></a>工具注解（提示）</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "calculate-area",
+         description = "Calculate the area of a rectangle",
+         title = "Rectangle Area Calculator",
+         generateOutputSchema = true,
+         annotations = @McpTool.McpAnnotations(
+             title = "Rectangle Area Calculator",
+             readOnlyHint = true,
+             destructiveHint = false,
+             idempotentHint = true
+         ))
+public AreaResult calculateRectangleArea(
+        @McpToolParam(description = "Width", required = true) double width,
+        @McpToolParam(description = "Height", required = true) double height) {
+
+    return new AreaResult(width * height, "square units");
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>McpAnnotations</code> 嵌套注解提供客户端提示信息：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">提示</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+<th class="tableblock halign-left valign-top">描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>title</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">工具的人类可读标题。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>readOnlyHint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">如果为 <code>true</code>，表示该工具不会修改其环境。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>destructiveHint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">如果为 <code>true</code>，表示该工具可能执行破坏性更新（仅在 <code>readOnlyHint == false</code> 时有意义）。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>idempotentHint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">如果为 <code>true</code>，表示使用相同参数调用不会产生额外效果（仅在 <code>readOnlyHint == false</code> 时有意义）。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>openWorldHint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">如果为 <code>true</code>，表示该工具可能与外部实体交互（例如网络搜索）。如果为 <code>false</code>，则域是封闭的。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_with_request_context"><a class="anchor" href="#_with_request_context"></a>使用请求上下文</h4>
+<div class="paragraph">
+<p>工具可以访问请求上下文来执行高级操作：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "process-data", description = "Process data with request context")
+public String processData(
+        McpSyncRequestContext context,
+        @McpToolParam(description = "Data to process", required = true) String data) {
+
+    // Send logging notification
+    context.info("Processing data: " + data);
+
+    // Send progress notification (using convenient method)
+    context.progress(p -&gt; p.progress(0.5).total(1.0).message("Processing..."));
+
+    // Ping the client
+    context.ping();
+
+    return "Processed: " + data.toUpperCase();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_dynamic_schema_support"><a class="anchor" href="#_dynamic_schema_support"></a>动态 Schema 支持</h4>
+<div class="paragraph">
+<p>工具可以接受 <code>CallToolRequest</code> 来处理运行时 Schema：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "flexible-tool", description = "Process dynamic schema")
+public CallToolResult processDynamic(CallToolRequest request) {
+    Map&lt;String, Object&gt; args = request.arguments();
+
+    // Process based on runtime schema
+    String result = "Processed " + args.size() + " arguments dynamically";
+
+    return CallToolResult.builder()
+        .addTextContent(result)
+        .build();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_progress_tracking"><a class="anchor" href="#_progress_tracking"></a>进度跟踪</h4>
+<div class="paragraph">
+<p>工具可以接收进度令牌来跟踪长时间运行的操作：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "long-task", description = "Long-running task with progress")
+public String performLongTask(
+        McpSyncRequestContext context,
+        @McpToolParam(description = "Task name", required = true) String taskName) {
+
+    // Access progress token from context
+    String progressToken = context.request().progressToken();
+
+    if (progressToken != null) {
+        context.progress(p -&gt; p.progress(0.0).total(1.0).message("Starting task"));
+
+        // Perform work...
+
+        context.progress(p -&gt; p.progress(1.0).total(1.0).message("Task completed"));
+    }
+
+    return "Task " + taskName + " completed";
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_exception_handling"><a class="anchor" href="#_exception_handling"></a>异常处理</h4>
+<div class="paragraph">
+<p><code>@McpTool</code> 方法抛出的异常遵循与常规 <a href="tools.html#exception-handling" class="xref page">Spring AI <code>@Tool</code> 方法</a>相同的约定。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>RuntimeException</code> 会被转换为错误 <code>CallToolResult</code> 并传递给模型，模型可以对其进行推理或重试。</p>
+</li>
+<li>
+<p>声明的受检异常或 <code>Error</code> 会向上冒泡并使工具调用失败，因此不会传递给模型。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>换句话说，如果您不希望将失败传递给模型，请在工具方法签名中声明受检异常并抛出它。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "read-file", description = "Read a file from disk")
+public String readFile(@McpToolParam(description = "Path", required = true) String path) throws IOException {
+    // An IOException bubbles up and fails the tool call instead of being
+    // sent back to the model as an error result.
+    return Files.readString(Path.of(path));
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>相反，<code>RuntimeException</code> 会作为错误结果报告给模型，以便模型可以恢复。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "divide", description = "Divide two numbers")
+public double divide(int a, int b) {
+    if (b == 0) {
+        // Conveyed to the model as an error result.
+        throw new IllegalArgumentException("Cannot divide by zero");
+    }
+    return (double) a / b;
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+协议级别的 <code>McpError</code> 异常（例如用于 URL 引出和其他 MCP 协议流程的异常）始终会传播到 MCP 协议层，而不是被转换为错误 <code>CallToolResult</code>。
+无论 <code>McpError</code> 是直接抛出还是通过响应式返回类型（<code>Mono</code> 或 <code>Flux</code>）发出，此规则都适用。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcpresource"><a class="anchor" href="#_mcpresource"></a>@McpResource</h3>
+<div class="paragraph">
+<p><code>@McpResource</code> 注解通过 URI 模板提供对资源的访问。</p>
+</div>
+<div class="sect3">
+<h4 id="_annotation_attributes_2"><a class="anchor" href="#_annotation_attributes_2"></a>注解属性</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+<th class="tableblock halign-left valign-top">描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>uri</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">资源的 URI（或 URI 模板）。使用 <code>{varName}</code> 表示模板变量。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">编程标识符。当 <code>title</code> 未设置时也用作显示名称。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>title</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选的人类可读名称，用于显示目的。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>description</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">资源所代表内容的描述。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mimeType</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"text/plain"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">资源内容的 MIME 类型。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>metaProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DefaultMetaProvider.class</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">实现 <code>MetaProvider</code> 的类，用于提供 <code>_meta</code> 字段的数据。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>annotations</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>@McpAnnotations(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于受众、优先级和最后修改元数据的客户端注解。</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>资源的嵌套 <code>McpAnnotations</code> 支持：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+<th class="tableblock halign-left valign-top">描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>audience</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{Role.USER}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述预期消费者（<code>Role.USER</code>、<code>Role.ASSISTANT</code> 或两者）。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>priority</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0.5</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">重要性，范围从 <code>0.0</code>（最低）到 <code>1.0</code>（最高）。值为 <code>1.0</code> 表示实际上是必需的。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lastModified</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">资源最后修改的 ISO 8601 日期时间。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_basic_usage_2"><a class="anchor" href="#_basic_usage_2"></a>基本用法</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class ResourceProvider {
+
+    @McpResource(
+        uri = "config://{key}",
+        name = "Configuration",
+        title = "App Configuration",
+        description = "Provides configuration data")
+    public String getConfig(String key) {
+        return configData.get(key);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_readresourceresult"><a class="anchor" href="#_with_readresourceresult"></a>使用 ReadResourceResult</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpResource(
+    uri = "user-profile://{username}",
+    name = "User Profile",
+    description = "Provides user profile information")
+public ReadResourceResult getUserProfile(String username) {
+    String profileData = loadUserProfile(username);
+
+    return ReadResourceResult.builder(List.of(
+        TextResourceContents.builder(
+            "user-profile://" + username,
+            profileData).mimeType("application/json").build()
+    )).build();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_request_context_2"><a class="anchor" href="#_with_request_context_2"></a>使用请求上下文</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpResource(
+    uri = "data://{id}",
+    name = "Data Resource",
+    description = "Resource with request context")
+public ReadResourceResult getData(
+        McpSyncRequestContext context,
+        String id) {
+
+    // Send logging notification using convenient method
+    context.info("Accessing resource: " + id);
+
+    // Ping the client
+    context.ping();
+
+    String data = fetchData(id);
+
+    return ReadResourceResult.builder(List.of(
+        TextResourceContents.builder("data://" + id, data).mimeType("text/plain").build()
+    )).build();
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcpprompt"><a class="anchor" href="#_mcpprompt"></a>@McpPrompt</h3>
+<div class="paragraph">
+<p><code>@McpPrompt</code> 注解用于为 AI 交互生成提示词消息。</p>
+</div>
+<div class="sect3">
+<h4 id="_annotation_attributes_3"><a class="anchor" href="#_annotation_attributes_3"></a>注解属性</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+<th class="tableblock halign-left valign-top">描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">提示词的唯一标识符。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>title</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选的人类可读名称，用于显示目的。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>description</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>""</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选的人类可读描述。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>metaProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DefaultMetaProvider.class</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">实现 <code>MetaProvider</code> 的类，用于提供 <code>_meta</code> 字段的数据。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_basic_usage_3"><a class="anchor" href="#_basic_usage_3"></a>基本用法</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class PromptProvider {
+
+    @McpPrompt(
+        name = "greeting",
+        description = "Generate a greeting message")
+    public GetPromptResult greeting(
+            @McpArg(name = "name", description = "User's name", required = true)
+            String name) {
+
+        String message = "Hello, " + name + "! How can I help you today?";
+
+        return GetPromptResult.builder(List.of(new PromptMessage(Role.ASSISTANT, TextContent.builder(message).build())))
+            .description("Greeting")
+            .build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_optional_arguments"><a class="anchor" href="#_with_optional_arguments"></a>使用可选参数</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpPrompt(
+    name = "personalized-message",
+    description = "Generate a personalized message")
+public GetPromptResult personalizedMessage(
+        @McpArg(name = "name", required = true) String name,
+        @McpArg(name = "age", required = false) Integer age,
+        @McpArg(name = "interests", required = false) String interests) {
+
+    StringBuilder message = new StringBuilder();
+    message.append("Hello, ").append(name).append("!\n\n");
+
+    if (age != null) {
+        message.append("At ").append(age).append(" years old, ");
+        // Add age-specific content
+    }
+
+    if (interests != null &amp;&amp; !interests.isEmpty()) {
+        message.append("Your interest in ").append(interests);
+        // Add interest-specific content
+    }
+
+    return GetPromptResult.builder(List.of(new PromptMessage(Role.ASSISTANT, TextContent.builder(message.toString()).build())))
+        .description("Personalized Message")
+        .build();
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcpcomplete"><a class="anchor" href="#_mcpcomplete"></a>@McpComplete</h3>
+<div class="paragraph">
+<p><code>@McpComplete</code> 注解为提示词和资源 URI 模板提供自动补全功能。</p>
+</div>
+<div class="paragraph">
+<p>使用 <code>prompt</code> 或 <code>uri</code> 属性 —— 不要同时使用两者：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>prompt</code> —— 补全指定提示词的参数</p>
+</li>
+<li>
+<p><code>uri</code> —— 补全指定资源 URI 的 URI 模板表达式</p>
+</li>
+</ul>
+</div>
+<div class="sect3">
+<h4 id="_prompt_argument_completion"><a class="anchor" href="#_prompt_argument_completion"></a>提示词参数补全</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CompletionProvider {
+
+    @McpComplete(prompt = "city-search")
+    public List&lt;String&gt; completeCityName(String prefix) {
+        return cities.stream()
+            .filter(city -&gt; city.toLowerCase().startsWith(prefix.toLowerCase()))
+            .limit(10)
+            .toList();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_resource_uri_completion"><a class="anchor" href="#_resource_uri_completion"></a>资源 URI 补全</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpComplete(uri = "config://{key}")
+public List&lt;String&gt; completeConfigKey(String prefix) {
+    return configKeys.stream()
+        .filter(key -&gt; key.startsWith(prefix))
+        .limit(10)
+        .toList();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_completerequest_completeargument"><a class="anchor" href="#_with_completerequest_completeargument"></a>使用 CompleteRequest.CompleteArgument</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpComplete(prompt = "travel-planner")
+public List&lt;String&gt; completeTravelDestination(CompleteRequest.CompleteArgument argument) {
+    String prefix = argument.value().toLowerCase();
+    String argumentName = argument.name();
+
+    // Different completions based on argument name
+    if ("city".equals(argumentName)) {
+        return completeCities(prefix);
+    } else if ("country".equals(argumentName)) {
+        return completeCountries(prefix);
+    }
+
+    return List.of();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_completeresult"><a class="anchor" href="#_with_completeresult"></a>使用 CompleteResult</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpComplete(prompt = "code-completion")
+public CompleteResult completeCode(String prefix) {
+    List&lt;String&gt; completions = generateCodeCompletions(prefix);
+
+    return new CompleteResult(
+        new CompleteResult.CompleteCompletion(
+            completions,
+            completions.size(),  // total
+            hasMoreCompletions   // hasMore flag
+        )
+    );
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_stateless_vs_stateful_implementations"><a class="anchor" href="#_stateless_vs_stateful_implementations"></a>无状态与有状态实现</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_unified_request_context_recommended"><a class="anchor" href="#_unified_request_context_recommended"></a>统一请求上下文（推荐）</h3>
+<div class="paragraph">
+<p>使用 <code>McpSyncRequestContext</code> 或 <code>McpAsyncRequestContext</code> 作为统一接口，可同时用于有状态和无状态操作：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public record UserInfo(String name, String email, int age) {}
+
+@McpTool(name = "unified-tool", description = "Tool with unified request context")
+public String unifiedTool(
+        McpSyncRequestContext context,
+        @McpToolParam(description = "Input", required = true) String input) {
+
+    // Access request and metadata
+    String progressToken = context.request().progressToken();
+
+    // Logging with convenient methods
+    context.info("Processing: " + input);
+
+    // Progress notifications (Note client should set a progress token
+    // with its request to be able to receive progress updates)
+    context.progress(50); // Simple percentage
+
+    // Ping client
+    context.ping();
+
+    // Check capabilities before using
+    if (context.elicitEnabled()) {
+        // Request user input (only in stateful mode)
+        StructuredElicitResult&lt;UserInfo&gt; elicitResult = context.elicit(UserInfo.class);
+        if (elicitResult.action() == ElicitResult.Action.ACCEPT) {
+            // Use elicited data
+        }
+    }
+
+    if (context.sampleEnabled()) {
+        // Request LLM sampling (only in stateful mode)
+        CreateMessageResult samplingResult = context.sample("Generate response");
+        // Use sampling result
+    }
+
+    // Access root directories (only in stateful mode)
+    if (context.rootsEnabled()) {
+        ListRootsResult roots = context.roots();
+        roots.roots().forEach(root -&gt; context.info("Root: " + root.uri()));
+    }
+
+    return "Processed with unified context";
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_simple_operations_no_context"><a class="anchor" href="#_simple_operations_no_context"></a>简单操作（无上下文）</h3>
+<div class="paragraph">
+<p>对于简单操作，您可以完全省略上下文参数：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "simple-add", description = "Simple addition")
+public int simpleAdd(
+        @McpToolParam(description = "First number", required = true) int a,
+        @McpToolParam(description = "Second number", required = true) int b) {
+    return a + b;
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_lightweight_stateless_with_mcptransportcontext"><a class="anchor" href="#_lightweight_stateless_with_mcptransportcontext"></a>轻量级无状态（使用 McpTransportContext）</h3>
+<div class="paragraph">
+<p>对于需要最少传输上下文的无状态操作：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool(name = "stateless-tool", description = "Stateless with transport context")
+public String statelessTool(
+        McpTransportContext context,
+        @McpToolParam(description = "Input", required = true) String input) {
+    // Access transport-level context only
+    // No bidirectional operations (roots, elicitation, sampling)
+    return "Processed: " + input;
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<strong>无状态服务器不支持双向操作：</strong>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>因此，在无状态模式下使用 <code>McpSyncRequestContext</code> 或 <code>McpAsyncRequestContext</code> 的方法会被忽略。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_method_filtering_by_server_type"><a class="anchor" href="#_method_filtering_by_server_type"></a>按服务器类型筛选方法</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP 注解框架会根据服务器类型和方法特征自动筛选已注解的方法。这确保了每种服务器配置只注册合适的方法。
+对于每个被筛选掉的方法，会记录一条警告以帮助调试。</p>
+</div>
+<div class="sect2">
+<h3 id="_synchronous_vs_asynchronous_filtering"><a class="anchor" href="#_synchronous_vs_asynchronous_filtering"></a>同步与异步筛选</h3>
+<div class="sect3">
+<h4 id="_synchronous_servers"><a class="anchor" href="#_synchronous_servers"></a>同步服务器</h4>
+<div class="paragraph">
+<p>同步服务器（通过 <code>spring.ai.mcp.server.type=SYNC</code> 配置）使用同步提供者，它们：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>接受</strong>具有非响应式返回类型的方法：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>基本类型（<code>int</code>、<code>double</code>、<code>boolean</code>）</p>
+</li>
+<li>
+<p>对象类型（<code>String</code>、<code>Integer</code>、自定义 POJO）</p>
+</li>
+<li>
+<p>MCP 类型（<code>CallToolResult</code>、<code>ReadResourceResult</code>、<code>GetPromptResult</code>、<code>CompleteResult</code>）</p>
+</li>
+<li>
+<p>集合（<code>List&lt;String&gt;</code>、<code>Map&lt;String, Object&gt;</code>）</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>筛选掉</strong>具有响应式返回类型的方法：</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>Mono&lt;T&gt;</code></p>
+</li>
+<li>
+<p><code>Flux&lt;T&gt;</code></p>
+</li>
+<li>
+<p><code>Publisher&lt;T&gt;</code></p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class SyncTools {
+
+    @McpTool(name = "sync-tool", description = "Synchronous tool")
+    public String syncTool(String input) {
+        // This method WILL be registered on sync servers
+        return "Processed: " + input;
+    }
+
+    @McpTool(name = "async-tool", description = "Async tool")
+    public Mono&lt;String&gt; asyncTool(String input) {
+        // This method will be FILTERED OUT on sync servers
+        // A warning will be logged
+        return Mono.just("Processed: " + input);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_asynchronous_servers"><a class="anchor" href="#_asynchronous_servers"></a>异步服务器</h4>
+<div class="paragraph">
+<p>异步服务器（通过 <code>spring.ai.mcp.server.type=ASYNC</code> 配置）使用异步提供者，它们：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>接受</strong>具有响应式返回类型的方法：</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>Mono&lt;T&gt;</code>（用于单个结果）</p>
+</li>
+<li>
+<p><code>Flux&lt;T&gt;</code>（用于流式结果）</p>
+</li>
+<li>
+<p><code>Publisher&lt;T&gt;</code>（通用响应式类型）</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>筛选掉</strong>具有非响应式返回类型的方法：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>基本类型</p>
+</li>
+<li>
+<p>对象类型</p>
+</li>
+<li>
+<p>集合</p>
+</li>
+<li>
+<p>MCP 结果类型</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class AsyncTools {
+
+    @McpTool(name = "async-tool", description = "Async tool")
+    public Mono&lt;String&gt; asyncTool(String input) {
+        // This method WILL be registered on async servers
+        return Mono.just("Processed: " + input);
+    }
+
+    @McpTool(name = "sync-tool", description = "Sync tool")
+    public String syncTool(String input) {
+        // This method will be FILTERED OUT on async servers
+        // A warning will be logged
+        return "Processed: " + input;
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_stateful_vs_stateless_filtering"><a class="anchor" href="#_stateful_vs_stateless_filtering"></a>有状态与无状态筛选</h3>
+<div class="sect3">
+<h4 id="_stateful_servers"><a class="anchor" href="#_stateful_servers"></a>有状态服务器</h4>
+<div class="paragraph">
+<p>有状态服务器支持双向通信，接受具有以下特征的方法：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>双向上下文参数</strong>：</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>McpSyncRequestContext</code>（用于同步操作）</p>
+</li>
+<li>
+<p><code>McpAsyncRequestContext</code>（用于异步操作）</p>
+</li>
+<li>
+<p><code>McpSyncServerExchange</code>（旧版，用于同步操作）</p>
+</li>
+<li>
+<p><code>McpAsyncServerExchange</code>（旧版，用于异步操作）</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>支持双向操作：</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>roots()</code> - 访问根目录</p>
+</li>
+<li>
+<p><code>elicit()</code> - 请求用户输入</p>
+</li>
+<li>
+<p><code>sample()</code> - 请求 LLM 采样</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class StatefulTools {
+
+    @McpTool(name = "interactive-tool", description = "Tool with bidirectional operations")
+    public String interactiveTool(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "Input", required = true) String input) {
+
+        // This method WILL be registered on stateful servers
+        // Can use elicitation, sampling, roots
+        if (context.sampleEnabled()) {
+            var samplingResult = context.sample("Generate response");
+            // Process sampling result...
+        }
+
+        return "Processed with context";
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_stateless_servers"><a class="anchor" href="#_stateless_servers"></a>无状态服务器</h4>
+<div class="paragraph">
+<p>无状态服务器针对简单的请求-响应模式进行了优化：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>筛选掉</strong>具有双向上下文参数的方法：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>使用 <code>McpSyncRequestContext</code> 的方法会被跳过</p>
+</li>
+<li>
+<p>使用 <code>McpAsyncRequestContext</code> 的方法会被跳过</p>
+</li>
+<li>
+<p>使用 <code>McpSyncServerExchange</code> 的方法会被跳过</p>
+</li>
+<li>
+<p>使用 <code>McpAsyncServerExchange</code> 的方法会被跳过</p>
+</li>
+<li>
+<p>对于每个被筛选掉的方法，会记录一条警告</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>接受</strong>具有以下特征的方法：</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>McpTransportContext</code>（轻量级无状态上下文）</p>
+</li>
+<li>
+<p>完全没有上下文参数</p>
+</li>
+<li>
+<p>只有常规的 <code>@McpToolParam</code> 参数</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>不</strong>支持双向操作：</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>roots()</code> - 不可用</p>
+</li>
+<li>
+<p><code>elicit()</code> - 不可用</p>
+</li>
+<li>
+<p><code>sample()</code> - 不可用</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class StatelessTools {
+
+    @McpTool(name = "simple-tool", description = "Simple stateless tool")
+    public String simpleTool(@McpToolParam(description = "Input") String input) {
+        // This method WILL be registered on stateless servers
+        return "Processed: " + input;
+    }
+
+    @McpTool(name = "context-tool", description = "Tool with transport context")
+    public String contextTool(
+            McpTransportContext context,
+            @McpToolParam(description = "Input") String input) {
+        // This method WILL be registered on stateless servers
+        return "Processed: " + input;
+    }
+
+    @McpTool(name = "bidirectional-tool", description = "Tool with bidirectional context")
+    public String bidirectionalTool(
+            McpSyncRequestContext context,
+            @McpToolParam(description = "Input") String input) {
+        // This method will be FILTERED OUT on stateless servers
+        // A warning will be logged
+        return "Processed with sampling";
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_filtering_summary"><a class="anchor" href="#_filtering_summary"></a>筛选总结</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 40%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">服务器类型</th>
+<th class="tableblock halign-left valign-top">接受的方法</th>
+<th class="tableblock halign-left valign-top">筛选掉的方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>同步有状态</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">非响应式返回 + 双向上下文</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">响应式返回 (Mono/Flux)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>异步有状态</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">响应式返回 (Mono/Flux) + 双向上下文</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">非响应式返回</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>同步无状态</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">非响应式返回 + 无双向上下文</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">响应式返回或双向上下文参数</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>异步无状态</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">响应式返回 (Mono/Flux) + 无双向上下文</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">非响应式返回或双向上下文参数</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+<strong>方法筛选最佳实践：</strong>
+</td>
+</tr>
+</table>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>保持方法与服务器类型一致</strong> —— 同步服务器使用同步方法，异步服务器使用异步方法</p>
+</li>
+<li>
+<p><strong>将有状态和无状态</strong>实现分离到不同的类中以提高清晰度</p>
+</li>
+<li>
+<p><strong>检查日志</strong> —— 启动时查看被筛选掉的方法警告</p>
+</li>
+<li>
+<p><strong>使用正确的上下文</strong> —— 有状态使用 <code>McpSyncRequestContext</code>/<code>McpAsyncRequestContext</code>，无状态使用 <code>McpTransportContext</code></p>
+</li>
+<li>
+<p><strong>测试两种模式</strong> —— 如果您同时支持有状态和无状态部署</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_async_support"><a class="anchor" href="#_async_support"></a>异步支持</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>所有服务端注解都支持使用 Reactor 进行异步实现：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class AsyncTools {
+
+    @McpTool(name = "async-fetch", description = "Fetch data asynchronously")
+    public Mono&lt;String&gt; asyncFetch(
+            @McpToolParam(description = "URL", required = true) String url) {
+
+        return Mono.fromCallable(() -&gt; {
+            // Simulate async operation
+            return fetchFromUrl(url);
+        }).subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @McpResource(uri = "async-data://{id}", name = "Async Data")
+    public Mono&lt;ReadResourceResult&gt; asyncResource(String id) {
+        return Mono.fromCallable(() -&gt; {
+            String data = loadData(id);
+            return ReadResourceResult.builder(List.of(
+                TextResourceContents.builder("async-data://" + id, data).mimeType("text/plain").build()
+            )).build();
+        }).delayElements(Duration.ofMillis(100));
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_spring_boot_integration"><a class="anchor" href="#_spring_boot_integration"></a>Spring Boot 集成</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>通过 Spring Boot 自动配置，带有注解的 Bean 会被自动检测和注册：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@SpringBootApplication
+public class McpServerApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(McpServerApplication.class, args);
+    }
+}
+
+@Component
+public class MyMcpTools {
+    // Your @McpTool annotated methods
+}
+
+@Component
+public class MyMcpResources {
+    // Your @McpResource annotated methods
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>自动配置将会：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>扫描带有 MCP 注解的 Bean</p>
+</li>
+<li>
+<p>创建相应的规范</p>
+</li>
+<li>
+<p>将它们注册到 MCP 服务器</p>
+</li>
+<li>
+<p>根据配置处理同步和异步实现</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>配置属性</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>配置服务端注解扫描器：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      server:
+        type: SYNC  # or ASYNC
+        annotation-scanner:
+          enabled: true</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>更多资源</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp_mcp-annotations-overview.html" class="xref page">MCP 注解概述</a></p>
+</li>
+<li>
+<p><a href="mcp_mcp-annotations-client.html" class="xref page">客户端注解</a></p>
+</li>
+<li>
+<p><a href="mcp_mcp-annotations-special-params.html" class="xref page">特殊参数</a></p>
+</li>
+<li>
+<p><a href="mcp_mcp-server-boot-starter-docs.html" class="xref page">MCP 服务器 Boot Starter</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+
+</article>
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="mcp_mcp-annotations-client.html">‹ 客户端注解</a></span>
+  <span class="next"><a href="mcp_mcp-annotations-special-params.html">特殊参数 ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc-menu"><ul>
+<li class="toc-item toc-h2"><a href="#_server_annotations">服务端注解</a></li>
+  <li class="toc-item toc-h3"><a href="#_mcptool">@McpTool</a></li>
+  <li class="toc-item toc-h3"><a href="#_mcpresource">@McpResource</a></li>
+  <li class="toc-item toc-h3"><a href="#_mcpprompt">@McpPrompt</a></li>
+  <li class="toc-item toc-h3"><a href="#_mcpcomplete">@McpComplete</a></li>
+<li class="toc-item toc-h2"><a href="#_stateless_vs_stateful_implementations">无状态与有状态实现</a></li>
+  <li class="toc-item toc-h3"><a href="#_unified_request_context_recommended">统一请求上下文（推荐）</a></li>
+  <li class="toc-item toc-h3"><a href="#_simple_operations_no_context">简单操作（无上下文）</a></li>
+  <li class="toc-item toc-h3"><a href="#_lightweight_stateless_with_mcptransportcontext">轻量级无状态（使用 McpTransportContext）</a></li>
+<li class="toc-item toc-h2"><a href="#_method_filtering_by_server_type">按服务器类型筛选方法</a></li>
+  <li class="toc-item toc-h3"><a href="#_synchronous_vs_asynchronous_filtering">同步与异步筛选</a></li>
+  <li class="toc-item toc-h3"><a href="#_stateful_vs_stateless_filtering">有状态与无状态筛选</a></li>
+  <li class="toc-item toc-h3"><a href="#_filtering_summary">筛选总结</a></li>
+<li class="toc-item toc-h2"><a href="#_async_support">异步支持</a></li>
+<li class="toc-item toc-h2"><a href="#_spring_boot_integration">Spring Boot 集成</a></li>
+<li class="toc-item toc-h2"><a href="#_configuration_properties">配置属性</a></li>
+<li class="toc-item toc-h2"><a href="#_additional_resources">更多资源</a></li>
+</ul></nav>
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

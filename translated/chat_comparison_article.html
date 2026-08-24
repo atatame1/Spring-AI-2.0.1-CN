@@ -1,0 +1,508 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="../index.html">模型</a></li>
+      <li><a href="../chatmodel.html">聊天模型</a></li>
+      <li><a href="comparison.html">聊天模型对比</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">聊天模型对比</h1>
+<div class="paragraph">
+<p>此表格比较了 Spring AI 支持的各种聊天模型及其功能特性：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="../multimodality.html" class="xref page">多模态</a>：模型可处理的输入类型（例如文本、图像、音频、视频）。</p>
+</li>
+<li>
+<p><a href="../tools.html" class="xref page">工具/函数调用</a>：模型是否支持函数调用或工具使用。</p>
+</li>
+<li>
+<p>流式传输：模型是否提供流式响应。</p>
+</li>
+<li>
+<p>重试：是否支持重试机制。</p>
+</li>
+<li>
+<p><a href="../../observability/index.html" class="xref page">可观测性</a>：用于监控和调试的功能。</p>
+</li>
+<li>
+<p><a href="../structured-output/native.html#_provider_built_in_json_mode" class="xref page">内置 JSON</a>：原生支持 JSON 输出。</p>
+</li>
+<li>
+<p>本地部署：模型是否可以在本地运行。</p>
+</li>
+<li>
+<p>OpenAI API 兼容性：模型是否兼容 OpenAI 的 API。</p>
+</li>
+</ul>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 45.4545%;">
+<col style="width: 22.7272%;">
+<col style="width: 4.5454%;">
+<col style="width: 4.5454%;">
+<col style="width: 4.5454%;">
+<col style="width: 4.5454%;">
+<col style="width: 4.5454%;">
+<col style="width: 4.5454%;">
+<col style="width: 4.5459%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">提供商</th>
+<th class="tableblock halign-left valign-top">多模态</th>
+<th class="tableblock halign-center valign-top">工具/函数</th>
+<th class="tableblock halign-center valign-top">流式传输</th>
+<th class="tableblock halign-center valign-top">重试</th>
+<th class="tableblock halign-center valign-top">可观测性</th>
+<th class="tableblock halign-center valign-top">内置 JSON</th>
+<th class="tableblock halign-center valign-top">本地</th>
+<th class="tableblock halign-center valign-top">OpenAI API 兼容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="anthropic-chat.html" class="xref page">Anthropic Claude</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">文本、PDF、图像</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="deepseek-chat.html" class="xref page">DeepSeek（OpenAI 代理）</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">文本</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="google-genai-chat.html" class="xref page">Google GenAI</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">文本、PDF、图像、音频、视频</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="groq-chat.html" class="xref page">Groq（OpenAI 代理）</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">文本、图像</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mistralai-chat.html" class="xref page">Mistral AI</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">文本、图像、音频</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="minimax-chat.html" class="xref page">MiniMax（Anthropic 代理）</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">文本、图像</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="nvidia-chat.html" class="xref page">NVIDIA（OpenAI 代理）</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">文本、图像</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="ollama-chat.html" class="xref page">Ollama</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">文本、图像</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="openai-chat.html" class="xref page">OpenAI</a></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>输入：文本、图像、音频
+输出：文本、音频</p>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="perplexity-chat.html" class="xref page">Perplexity（OpenAI 代理）</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">文本</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="bedrock-converse.html" class="xref page">Amazon Bedrock Converse</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">文本、图像、视频、文档（PDF、HTML、MD、DOCX 等）</p></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/yes.svg" alt="yes" width="16">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+<td class="tableblock halign-center valign-top"><div class="content"><div class="imageblock">
+<div class="content">
+<img src="../../_images/no.svg" alt="no" width="12">
+</div>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<nav class="pagination">
+  <span class="prev"><a href="../chatmodel.html">聊天模型</a></span>
+  <span class="next"><a href="bedrock-converse.html">Amazon Bedrock Converse</a></span>
+</nav>
+</article>

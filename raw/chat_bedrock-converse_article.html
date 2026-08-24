@@ -1,0 +1,1542 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../index.html">Models</a></li>
+      <li><a href="../chatmodel.html">Chat Models</a></li>
+      <li><a href="bedrock-converse.html">Amazon Bedrock Converse</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Bedrock Converse API</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html">Amazon Bedrock Converse API</a> provides a unified interface for conversational AI models with enhanced capabilities including function/tool calling, multimodal inputs, and streaming responses.</p>
+</div>
+<div class="paragraph">
+<p>The Bedrock Converse API has the following high-level features:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Tool/Function Calling: Support for function definitions and tool use during conversations</p>
+</li>
+<li>
+<p>Multimodal Input: Ability to process both text and image inputs in conversations</p>
+</li>
+<li>
+<p>Streaming Support: Real-time streaming of model responses</p>
+</li>
+<li>
+<p>System Messages: Support for system-level instructions and context setting</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+The Bedrock Converse API provides a unified interface across multiple model providers while handling AWS-specific authentication and infrastructure concerns.
+Currently, the Converse API <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html">Supported Models</a> include:
+<code>Amazon Titan</code>, <code>Amazon Nova</code>, <code>AI21 Labs</code>, <code>Anthropic Claude</code>, <code>Cohere Command</code>, <code>Meta Llama</code>, <code>Mistral AI</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Following the Bedrock recommendations, Spring AI is transitioning to using Amazon Bedrock&#8217;s Converse API for all chat conversation implementations in Spring AI.
+While the existing <a href="../bedrock-chat.html" class="xref page">InvokeModel API</a> supports conversation applications, we strongly recommend adopting the Converse API for all Chat conversation models.</p>
+</div>
+<div class="paragraph">
+<p>The Converse API does not support embedding operations, so these will remain in the current API and the embedding model functionality in the existing <code>InvokeModel API</code> will be maintained</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Refer to <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/getting-started.html">Getting started with Amazon Bedrock</a> for setting up API access</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Obtain AWS credentials: If you don&#8217;t have an AWS account and AWS CLI configured yet, this video guide can help you configure it: <a href="https://youtu.be/gswVHTrRX8I?si=buaY7aeI0l3-bBVb">AWS CLI &amp; SDK Setup in Less Than 4 Minutes!</a>. You should be able to obtain your access and security keys.</p>
+</li>
+<li>
+<p>Enable the Models to use: Go to <a href="https://us-east-1.console.aws.amazon.com/bedrock/home">Amazon Bedrock</a> and from the <a href="https://us-east-1.console.aws.amazon.com/bedrock/home?region=us-east-1#/modelaccess">Model Access</a> menu on the left, configure access to the models you are going to use.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Add the <code>spring-ai-starter-model-bedrock-converse</code> dependency to your project&#8217;s Maven <code>pom.xml</code> or Gradle <code>build.gradle</code> build files:</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-bedrock-converse&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-gradle hljs" data-lang="gradle">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-bedrock-converse'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_chat_properties"><a class="anchor" href="#_chat_properties"></a>Chat Properties</h3>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.bedrock.aws</code> is the property prefix to configure the connection to AWS Bedrock.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 42.8571%;">
+<col style="width: 42.8571%;">
+<col style="width: 14.2858%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.aws.region</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS region to use</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">us-east-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.aws.timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS max duration for entire API call</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5m</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.aws.connection-timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Max duration to wait while establishing connection</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.aws.connection-acquisition-timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Max duration to wait for new connection from the pool</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.aws.async-read-timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Max duration spent reading asynchronous responses</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">30s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.aws.access-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS access key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.aws.secret-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS secret key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.aws.session-token</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS session token for temporary credentials</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.aws.profile.name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS profile name.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.aws.profile.credentials-path</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS credentials file path.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.aws.profile.configuration-path</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS config file path.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Enabling and disabling of the chat auto-configurations are now configured via top level properties with the prefix <code>spring.ai.model.chat</code>.</p>
+</div>
+<div class="paragraph">
+<p>To enable, spring.ai.model.chat=bedrock-converse (It is enabled by default)</p>
+</div>
+<div class="paragraph">
+<p>To disable, spring.ai.model.chat=none (or any value which doesn&#8217;t match bedrock-converse)</p>
+</div>
+<div class="paragraph">
+<p>This change is done to allow configuration of multiple models.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.bedrock.converse.chat</code> is the property prefix that configures the chat model implementation for the Converse API.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.converse.chat.enabled (Removed and no longer valid)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable Bedrock Converse chat model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.chat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable Bedrock Converse chat model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">bedrock-converse</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.converse.chat.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The model ID to use. You can use the <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html">Supported models and model features</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">None. Select your <a href="https://us-east-1.console.aws.amazon.com/bedrock/home?region=us-east-1#/models">modelId</a> from the AWS Bedrock console.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.converse.chat.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Controls the randomness of the output. Values can range over [0.0,1.0]</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.8</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.converse.chat.top-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum cumulative probability of tokens to consider when sampling.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS Bedrock default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.converse.chat.top-k</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of token choices for generating the next token.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS Bedrock default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.bedrock.converse.chat.max-tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of tokens in the generated response.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">500</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="chat-options"><a class="anchor" href="#chat-options"></a>Runtime Options</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use the portable <code>ChatOptions</code> or <code>BedrockChatOptions</code> portable builders to create model configurations, such as temperature, maxToken, topP, etc.</p>
+</div>
+<div class="paragraph">
+<p>On start-up, the default options can be configured with the <code>BedrockConverseProxyChatModel(api, options)</code> constructor or the <code>spring.ai.bedrock.converse.chat.*</code> properties.</p>
+</div>
+<div class="paragraph">
+<p>At run-time you can override the default options by adding new, request specific, options to the <code>Prompt</code> call:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var options = BedrockChatOptions.builder()
+        .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+        .temperature(0.6)
+        .maxTokens(300)
+        .toolCallbacks(List.of(FunctionToolCallback.builder("getCurrentWeather", new WeatherService())
+            .description("Get the weather in location. Return temperature in 36°F or 36°C format. Use multi-turn if needed.")
+            .inputType(WeatherService.Request.class)
+            .build()))
+        .build();
+
+String response = ChatClient.create(this.chatModel)
+    .prompt("What is current weather in Amsterdam?")
+    .options(options)
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prompt_caching"><a class="anchor" href="#_prompt_caching"></a>Prompt Caching</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>AWS Bedrock&#8217;s <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html">prompt caching feature</a> allows you to cache frequently used prompts to reduce costs and improve response times for repeated interactions.
+When you cache a prompt, subsequent identical requests can reuse the cached content, significantly reducing the number of input tokens processed.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>Supported Models</strong></p>
+</div>
+<div class="paragraph">
+<p>Prompt caching is supported on Claude 3.x, Claude 4.x, and Amazon Nova models available through AWS Bedrock.</p>
+</div>
+<div class="paragraph">
+<p><strong>Token Requirements</strong></p>
+</div>
+<div class="paragraph">
+<p>Different models have different minimum token thresholds for cache effectiveness:
+- Claude Sonnet 4 and most models: 1024+ tokens
+- Model-specific requirements may vary - consult AWS Bedrock documentation</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_cache_strategies"><a class="anchor" href="#_cache_strategies"></a>Cache Strategies</h3>
+<div class="paragraph">
+<p>Spring AI provides strategic cache placement through the <code>BedrockCacheStrategy</code> enum:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>NONE</code>: Disables prompt caching completely (default)</p>
+</li>
+<li>
+<p><code>SYSTEM_ONLY</code>: Caches only the system message content</p>
+</li>
+<li>
+<p><code>TOOLS_ONLY</code>: Caches tool definitions only (Claude models only)</p>
+</li>
+<li>
+<p><code>SYSTEM_AND_TOOLS</code>: Caches both system message and tool definitions (Claude models only)</p>
+</li>
+<li>
+<p><code>CONVERSATION_HISTORY</code>: Caches entire conversation history in chat memory scenarios</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>This strategic approach ensures optimal cache breakpoint placement while staying within AWS Bedrock&#8217;s 4-breakpoint limit.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>Amazon Nova Limitations</strong></p>
+</div>
+<div class="paragraph">
+<p>Amazon Nova models (Nova Micro, Lite, Pro, Premier) only support caching for <code>system</code> and <code>messages</code> content.
+They do <strong>not</strong> support caching for <code>tools</code>.</p>
+</div>
+<div class="paragraph">
+<p>If you attempt to use <code>TOOLS_ONLY</code> or <code>SYSTEM_AND_TOOLS</code> strategies with Nova models, AWS will return a <code>ValidationException</code>.
+Use <code>SYSTEM_ONLY</code> strategy for Amazon Nova models.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_enabling_prompt_caching"><a class="anchor" href="#_enabling_prompt_caching"></a>Enabling Prompt Caching</h3>
+<div class="paragraph">
+<p>Enable prompt caching by setting <code>cacheOptions</code> on <code>BedrockChatOptions</code> and choosing a <code>strategy</code>.</p>
+</div>
+<div class="sect3">
+<h4 id="_system_only_caching"><a class="anchor" href="#_system_only_caching"></a>System-Only Caching</h4>
+<div class="paragraph">
+<p>The most common use case - cache system instructions across multiple requests:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Cache system message content
+ChatResponse response = chatModel.call(
+    new Prompt(
+        List.of(
+            new SystemMessage("You are a helpful AI assistant with extensive knowledge..."),
+            new UserMessage("What is machine learning?")
+        ),
+        BedrockChatOptions.builder()
+            .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+            .cacheOptions(BedrockCacheOptions.builder()
+                .strategy(BedrockCacheStrategy.SYSTEM_ONLY)
+                .build())
+            .maxTokens(500)
+            .build()
+    )
+);</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_tools_only_caching"><a class="anchor" href="#_tools_only_caching"></a>Tools-Only Caching</h4>
+<div class="paragraph">
+<p>Cache large tool definitions while keeping system prompts dynamic (Claude models only):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Cache tool definitions only
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "What's the weather in San Francisco?",
+        BedrockChatOptions.builder()
+            .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+            .cacheOptions(BedrockCacheOptions.builder()
+                .strategy(BedrockCacheStrategy.TOOLS_ONLY)
+                .build())
+            .toolCallbacks(weatherToolCallbacks)  // Large tool definitions
+            .maxTokens(500)
+            .build()
+    )
+);</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This strategy is only supported on Claude models.
+Amazon Nova models will return a <code>ValidationException</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_system_and_tools_caching"><a class="anchor" href="#_system_and_tools_caching"></a>System and Tools Caching</h4>
+<div class="paragraph">
+<p>Cache both system instructions and tool definitions for maximum reuse (Claude models only):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Cache system message and tool definitions
+ChatResponse response = chatModel.call(
+    new Prompt(
+        List.of(
+            new SystemMessage("You are a weather analysis assistant..."),
+            new UserMessage("What's the weather like in Tokyo?")
+        ),
+        BedrockChatOptions.builder()
+            .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+            .cacheOptions(BedrockCacheOptions.builder()
+                .strategy(BedrockCacheStrategy.SYSTEM_AND_TOOLS)
+                .build())
+            .toolCallbacks(weatherToolCallbacks)
+            .maxTokens(500)
+            .build()
+    )
+);</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This strategy uses 2 cache breakpoints (one for tools, one for system).
+Only supported on Claude models.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_conversation_history_caching"><a class="anchor" href="#_conversation_history_caching"></a>Conversation History Caching</h4>
+<div class="paragraph">
+<p>Cache growing conversation history for multi-turn chatbots and assistants:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Cache conversation history with ChatClient and memory
+ChatClient chatClient = ChatClient.builder(chatModel)
+    .defaultSystem("You are a personalized career counselor...")
+    .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+    .build();
+
+String response = chatClient.prompt()
+    .user("What career advice would you give me?")
+    .advisors(a -&gt; a.param(ChatMemory.CONVERSATION_ID, conversationId))
+    .options(BedrockChatOptions.builder()
+        .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+        .cacheOptions(BedrockCacheOptions.builder()
+            .strategy(BedrockCacheStrategy.CONVERSATION_HISTORY)
+            .build())
+        .maxTokens(500)
+        .build())
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_multi_block_system_message_caching"><a class="anchor" href="#_multi_block_system_message_caching"></a>Multi-Block System Message Caching</h4>
+<div class="paragraph">
+<p>When using advisors (e.g., RAG context injection), your system prompt may consist of multiple <code>SystemMessage</code> instances: a static prefix (your base instructions) and a dynamic suffix (advisor-injected context that changes each request).</p>
+</div>
+<div class="paragraph">
+<p>By default, when <code>SYSTEM_ONLY</code> or <code>SYSTEM_AND_TOOLS</code> caching is enabled, each <code>SystemMessage</code> is emitted as a separate <code>SystemContentBlock</code> and the cache point is placed <strong>after the last block</strong>.
+If any part of that content changes between requests, the entire system cache is invalidated — resulting in a 1.25x cache write cost on every request instead of the much cheaper cache read.</p>
+</div>
+<div class="paragraph">
+<p>The <code>multiBlockSystemCaching</code> option solves this by placing the cache point <strong>after the second-to-last</strong> system block (i.e., at the boundary between the static prefix and the dynamic suffix), so the static portion remains cached even as the last block changes freely.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">BedrockCacheOptions cacheOptions = BedrockCacheOptions.builder()
+    .strategy(BedrockCacheStrategy.SYSTEM_ONLY)
+    .multiBlockSystemCaching(true)
+    .ttl(BedrockCacheTtl.ONE_HOUR)
+    .build();
+
+BedrockChatOptions chatOptions = BedrockChatOptions.builder()
+    .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+    .cacheOptions(cacheOptions)
+    .build();
+
+// Static system prompt (will be cached)
+SystemMessage staticPrompt = new SystemMessage("You are an expert assistant...");
+// Dynamic RAG context (injected by advisor, changes each request)
+SystemMessage dynamicContext = new SystemMessage("Relevant context: " + ragResults);
+
+Prompt prompt = new Prompt(List.of(staticPrompt, dynamicContext, new UserMessage("...")), chatOptions);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This produces a Bedrock <code>system</code> array of the form <code>[text(static), cachePoint, text(dynamic)]</code> so only the static prefix participates in the cache key.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+If only a single <code>SystemMessage</code> is present, the cache point is placed after that single block (same as the default behavior).
+The <code>multiBlockSystemCaching</code> option only changes placement when there are two or more system messages.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Message ordering matters. The cache point is always placed after the second-to-last system block, so static content must come before dynamic content in the message list. If you register your base instructions as the first <code>SystemMessage</code> and let advisors append dynamic context after, this ordering is naturally satisfied.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_using_chatclient_fluent_api"><a class="anchor" href="#_using_chatclient_fluent_api"></a>Using ChatClient Fluent API</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String response = ChatClient.create(chatModel)
+    .prompt()
+    .system("You are an expert document analyst...")
+    .user("Analyze this large document: " + document)
+    .options(BedrockChatOptions.builder()
+        .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+        .cacheOptions(BedrockCacheOptions.builder()
+            .strategy(BedrockCacheStrategy.SYSTEM_ONLY)
+            .build())
+        .build())
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_usage_example"><a class="anchor" href="#_usage_example"></a>Usage Example</h3>
+<div class="paragraph">
+<p>Here&#8217;s a complete example demonstrating prompt caching with cost tracking:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Create system content that will be reused multiple times
+String largeSystemPrompt = "You are an expert software architect specializing in distributed systems...";
+// (Ensure this is 1024+ tokens for cache effectiveness)
+
+// First request - creates cache
+ChatResponse firstResponse = chatModel.call(
+    new Prompt(
+        List.of(
+            new SystemMessage(largeSystemPrompt),
+            new UserMessage("What is microservices architecture?")
+        ),
+        BedrockChatOptions.builder()
+            .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+            .cacheOptions(BedrockCacheOptions.builder()
+                .strategy(BedrockCacheStrategy.SYSTEM_ONLY)
+                .build())
+            .maxTokens(500)
+            .build()
+    )
+);
+
+// Access cache-related token usage from metadata
+Integer cacheWrite1 = (Integer) firstResponse.getMetadata()
+    .getMetadata()
+    .get("cacheWriteInputTokens");
+Integer cacheRead1 = (Integer) firstResponse.getMetadata()
+    .getMetadata()
+    .get("cacheReadInputTokens");
+
+System.out.println("Cache creation tokens: " + cacheWrite1);
+System.out.println("Cache read tokens: " + cacheRead1);
+
+// Second request with same system prompt - reads from cache
+ChatResponse secondResponse = chatModel.call(
+    new Prompt(
+        List.of(
+            new SystemMessage(largeSystemPrompt),  // Same prompt - cache hit
+            new UserMessage("What are the benefits of event sourcing?")
+        ),
+        BedrockChatOptions.builder()
+            .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+            .cacheOptions(BedrockCacheOptions.builder()
+                .strategy(BedrockCacheStrategy.SYSTEM_ONLY)
+                .build())
+            .maxTokens(500)
+            .build()
+    )
+);
+
+Integer cacheWrite2 = (Integer) secondResponse.getMetadata()
+    .getMetadata()
+    .get("cacheWriteInputTokens");
+Integer cacheRead2 = (Integer) secondResponse.getMetadata()
+    .getMetadata()
+    .get("cacheReadInputTokens");
+
+System.out.println("Cache creation tokens: " + cacheWrite2); // Should be 0
+System.out.println("Cache read tokens: " + cacheRead2);      // Should be &gt; 0</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_token_usage_tracking"><a class="anchor" href="#_token_usage_tracking"></a>Token Usage Tracking</h3>
+<div class="paragraph">
+<p>AWS Bedrock provides cache-specific metrics through the response.
+Cache metrics are accessible via two methods:</p>
+</div>
+<div class="sect3">
+<h4 id="_native_usage_object_recommended_for_observability"><a class="anchor" href="#_native_usage_object_recommended_for_observability"></a>Native Usage Object (Recommended for Observability)</h4>
+<div class="paragraph">
+<p>For observability handlers and metrics collection, access cache metrics through the native <code>TokenUsage</code> object:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import software.amazon.awssdk.services.bedrockruntime.model.TokenUsage;
+
+</span><span class="fold-block">ChatResponse response = chatModel.call(/* ... */);
+
+// Access cache metrics from native TokenUsage object
+TokenUsage tokenUsage = (TokenUsage) response.getMetadata()
+    .getUsage()
+    .getNativeUsage();
+
+if (tokenUsage != null) {
+    Integer cacheWrite = tokenUsage.cacheWriteInputTokens();
+    Integer cacheRead = tokenUsage.cacheReadInputTokens();
+    System.out.println("Cache write: " + cacheWrite + ", Cache read: " + cacheRead);
+}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_metadata_map_backward_compatible"><a class="anchor" href="#_metadata_map_backward_compatible"></a>Metadata Map (Backward Compatible)</h4>
+<div class="paragraph">
+<p>Cache metrics are also available via the metadata Map for backward compatibility:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(/* ... */);
+
+// Access cache metrics from metadata Map
+Integer cacheWrite = (Integer) response.getMetadata()
+    .getMetadata()
+    .get("cacheWriteInputTokens");
+Integer cacheRead = (Integer) response.getMetadata()
+    .getMetadata()
+    .get("cacheReadInputTokens");</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Cache-specific metrics include:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>cacheWriteInputTokens</code>: Returns the number of tokens used when creating a cache entry</p>
+</li>
+<li>
+<p><code>cacheReadInputTokens</code>: Returns the number of tokens read from an existing cache entry</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When you first send a cached prompt:
+- <code>cacheWriteInputTokens</code> will be greater than 0
+- <code>cacheReadInputTokens</code> will be 0</p>
+</div>
+<div class="paragraph">
+<p>When you send the same cached prompt again (within 5-minute TTL):
+- <code>cacheWriteInputTokens</code> will be 0
+- <code>cacheReadInputTokens</code> will be greater than 0</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_real_world_use_cases"><a class="anchor" href="#_real_world_use_cases"></a>Real-World Use Cases</h3>
+<div class="sect3">
+<h4 id="_legal_document_analysis"><a class="anchor" href="#_legal_document_analysis"></a>Legal Document Analysis</h4>
+<div class="paragraph">
+<p>Analyze large legal contracts or compliance documents efficiently by caching document content across multiple questions:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Load a legal contract (PDF or text)
+String legalContract = loadDocument("merger-agreement.pdf"); // ~3000 tokens
+
+// System prompt with legal expertise
+String legalSystemPrompt = "You are an expert legal analyst specializing in corporate law. " +
+    "Analyze the following contract and provide precise answers about terms, obligations, and risks: " +
+    legalContract;
+
+// First analysis - creates cache
+ChatResponse riskAnalysis = chatModel.call(
+    new Prompt(
+        List.of(
+            new SystemMessage(legalSystemPrompt),
+            new UserMessage("What are the key termination clauses and associated penalties?")
+        ),
+        BedrockChatOptions.builder()
+            .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+            .cacheOptions(BedrockCacheOptions.builder()
+                .strategy(BedrockCacheStrategy.SYSTEM_ONLY)
+                .build())
+            .maxTokens(1000)
+            .build()
+    )
+);
+
+// Subsequent questions reuse cached document - 90% cost savings
+ChatResponse obligationAnalysis = chatModel.call(
+    new Prompt(
+        List.of(
+            new SystemMessage(legalSystemPrompt), // Same content - cache hit
+            new UserMessage("List all financial obligations and payment schedules.")
+        ),
+        BedrockChatOptions.builder()
+            .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+            .cacheOptions(BedrockCacheOptions.builder()
+                .strategy(BedrockCacheStrategy.SYSTEM_ONLY)
+                .build())
+            .maxTokens(1000)
+            .build()
+    )
+);</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_batch_code_review"><a class="anchor" href="#_batch_code_review"></a>Batch Code Review</h4>
+<div class="paragraph">
+<p>Process multiple code files with consistent review criteria while caching the review guidelines:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Define comprehensive code review guidelines
+String reviewGuidelines = """
+    You are a senior software engineer conducting code reviews. Apply these criteria:
+    - Security vulnerabilities and best practices
+    - Performance optimizations and memory usage
+    - Code maintainability and readability
+    - Testing coverage and edge cases
+    - Design patterns and architecture compliance
+    """;
+
+List&lt;String&gt; codeFiles = Arrays.asList(
+    "UserService.java", "PaymentController.java", "SecurityConfig.java"
+);
+
+List&lt;String&gt; reviews = new ArrayList&lt;&gt;();
+
+for (String filename : codeFiles) {
+    String sourceCode = loadSourceFile(filename);
+
+    ChatResponse review = chatModel.call(
+        new Prompt(
+            List.of(
+                new SystemMessage(reviewGuidelines), // Cached across all reviews
+                new UserMessage("Review this " + filename + " code:\n\n" + sourceCode)
+            ),
+            BedrockChatOptions.builder()
+                .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+                .cacheOptions(BedrockCacheOptions.builder()
+                    .strategy(BedrockCacheStrategy.SYSTEM_ONLY)
+                    .build())
+                .maxTokens(800)
+                .build()
+        )
+    );
+
+    reviews.add(review.getResult().getOutput().getText());
+}
+
+// Guidelines cached after first request, subsequent reviews are faster and cheaper</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_customer_support_with_knowledge_base"><a class="anchor" href="#_customer_support_with_knowledge_base"></a>Customer Support with Knowledge Base</h4>
+<div class="paragraph">
+<p>Create a customer support system that caches your product knowledge base for consistent, accurate responses:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Load comprehensive product knowledge
+String knowledgeBase = """
+    PRODUCT DOCUMENTATION:
+    - API endpoints and authentication methods
+    - Common troubleshooting procedures
+    - Billing and subscription details
+    - Integration guides and examples
+    - Known issues and workarounds
+    """ + loadProductDocs(); // ~2500 tokens
+
+@Service
+public class CustomerSupportService {
+
+    public String handleCustomerQuery(String customerQuery, String customerId) {
+        ChatResponse response = chatModel.call(
+            new Prompt(
+                List.of(
+                    new SystemMessage("You are a helpful customer support agent. " +
+                        "Use this knowledge base to provide accurate solutions: " + knowledgeBase),
+                    new UserMessage("Customer " + customerId + " asks: " + customerQuery)
+                ),
+                BedrockChatOptions.builder()
+                    .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+                    .cacheOptions(BedrockCacheOptions.builder()
+                        .strategy(BedrockCacheStrategy.SYSTEM_ONLY)
+                        .build())
+                    .maxTokens(600)
+                    .build()
+            )
+        );
+
+        return response.getResult().getOutput().getText();
+    }
+}
+
+// Knowledge base is cached across all customer queries
+// Multiple support agents can benefit from the same cached content</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_multi_tenant_saas_application"><a class="anchor" href="#_multi_tenant_saas_application"></a>Multi-Tenant SaaS Application</h4>
+<div class="paragraph">
+<p>Cache shared tool definitions across different tenants while customizing system prompts per tenant:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Shared tool definitions (cached once, used across all tenants)
+List&lt;FunctionToolCallback&gt; sharedTools = createLargeToolRegistry(); // ~2000 tokens
+
+// Tenant-specific configuration
+@Service
+public class MultiTenantAIService {
+
+    public String processRequest(String tenantId, String userQuery) {
+        // Load tenant-specific system prompt (changes per tenant)
+        String tenantPrompt = loadTenantSystemPrompt(tenantId);
+
+        ChatResponse response = chatModel.call(
+            new Prompt(
+                List.of(
+                    new SystemMessage(tenantPrompt), // Tenant-specific, not cached
+                    new UserMessage(userQuery)
+                ),
+                BedrockChatOptions.builder()
+                    .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+                    .cacheOptions(BedrockCacheOptions.builder()
+                        .strategy(BedrockCacheStrategy.TOOLS_ONLY)
+                        .build())
+                    .toolCallbacks(sharedTools) // Shared tools - cached
+                    .maxTokens(500)
+                    .build()
+            )
+        );
+
+        return response.getResult().getOutput().getText();
+    }
+}
+
+// Tools cached once, each tenant gets customized system prompt</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_best_practices"><a class="anchor" href="#_best_practices"></a>Best Practices</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Choose the Right Strategy</strong>:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Use <code>SYSTEM_ONLY</code> for reusable system prompts and instructions (works with all models)</p>
+</li>
+<li>
+<p>Use <code>TOOLS_ONLY</code> when you have large stable tools but dynamic system prompts (Claude only)</p>
+</li>
+<li>
+<p>Use <code>SYSTEM_AND_TOOLS</code> when both system and tools are large and stable (Claude only)</p>
+</li>
+<li>
+<p>Use <code>CONVERSATION_HISTORY</code> with ChatClient memory for multi-turn conversations</p>
+</li>
+<li>
+<p>Use <code>NONE</code> to explicitly disable caching</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Meet Token Requirements</strong>: Focus on caching content that meets the minimum token requirements (1024+ tokens for most models).</p>
+</li>
+<li>
+<p><strong>Reuse Identical Content</strong>: Caching works best with exact matches of prompt content.
+Even small changes will require a new cache entry.</p>
+</li>
+<li>
+<p><strong>Monitor Token Usage</strong>: Track cache effectiveness using the metadata metrics:</p>
+<div class="literalblock">
+<div class="content">
+<pre>Integer cacheWrite = (Integer) response.getMetadata().getMetadata().get("cacheWriteInputTokens");
+Integer cacheRead = (Integer) response.getMetadata().getMetadata().get("cacheReadInputTokens");
+if (cacheRead != null &amp;&amp; cacheRead &gt; 0) {
+    System.out.println("Cache hit: " + cacheRead + " tokens saved");
+}</pre>
+</div>
+</div>
+</li>
+<li>
+<p><strong>Strategic Cache Placement</strong>: The implementation automatically places cache breakpoints at optimal locations based on your chosen strategy, ensuring compliance with AWS Bedrock&#8217;s 4-breakpoint limit.</p>
+</li>
+<li>
+<p><strong>Cache Lifetime</strong>: AWS Bedrock caches have a default 5-minute TTL (Time To Live), but they also support a 1-hour TTL duration.
+Each cache access resets the timer.
+This can be configured using <code>BedrockCacheTtl</code> on <code>BedrockCacheOptions</code> or via the <code>spring.ai.bedrock.converse.chat.cache-options.ttl</code> property.</p>
+</li>
+<li>
+<p><strong>Model Compatibility</strong>: Be aware of model-specific limitations:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Claude models</strong>: Support all caching strategies</p>
+</li>
+<li>
+<p><strong>Amazon Nova models</strong>: Only support <code>SYSTEM_ONLY</code> and <code>CONVERSATION_HISTORY</code> (tool caching not supported)</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Tool Stability</strong>: When using <code>TOOLS_ONLY</code>, <code>SYSTEM_AND_TOOLS</code>, or <code>CONVERSATION_HISTORY</code> strategies, ensure tools remain stable.
+Changing tool definitions will invalidate all downstream cache breakpoints due to cascade invalidation.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cache_invalidation_and_cascade_behavior"><a class="anchor" href="#_cache_invalidation_and_cascade_behavior"></a>Cache Invalidation and Cascade Behavior</h3>
+<div class="paragraph">
+<p>AWS Bedrock follows a hierarchical cache model with cascade invalidation:</p>
+</div>
+<div class="paragraph">
+<p><strong>Cache Hierarchy</strong>: <code>Tools → System → Messages</code></p>
+</div>
+<div class="paragraph">
+<p>Changes at each level invalidate that level and all subsequent levels:</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">What Changes</th>
+<th class="tableblock halign-left valign-top">Tools Cache</th>
+<th class="tableblock halign-left valign-top">System Cache</th>
+<th class="tableblock halign-left valign-top">Messages Cache</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">❌ Invalid</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">❌ Invalid</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">❌ Invalid</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">System</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">✅ Valid</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">❌ Invalid</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">❌ Invalid</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Messages</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">✅ Valid</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">✅ Valid</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">❌ Invalid</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Example with <code>SYSTEM_AND_TOOLS</code> strategy</strong>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Request 1: Cache both tools and system
+ChatResponse r1 = chatModel.call(
+    new Prompt(
+        List.of(new SystemMessage("System prompt"), new UserMessage("Question")),
+        BedrockChatOptions.builder()
+            .cacheOptions(BedrockCacheOptions.builder()
+                .strategy(BedrockCacheStrategy.SYSTEM_AND_TOOLS)
+                .build())
+            .toolCallbacks(tools)
+            .build()
+    )
+);
+// Result: Both caches created
+
+// Request 2: Change only system prompt (tools same)
+ChatResponse r2 = chatModel.call(
+    new Prompt(
+        List.of(new SystemMessage("DIFFERENT system prompt"), new UserMessage("Question")),
+        BedrockChatOptions.builder()
+            .cacheOptions(BedrockCacheOptions.builder()
+                .strategy(BedrockCacheStrategy.SYSTEM_AND_TOOLS)
+                .build())
+            .toolCallbacks(tools) // SAME tools
+            .build()
+    )
+);
+// Result: Tools cache HIT (reused), system cache MISS (recreated)
+
+// Request 3: Change tools (system same as Request 2)
+ChatResponse r3 = chatModel.call(
+    new Prompt(
+        List.of(new SystemMessage("DIFFERENT system prompt"), new UserMessage("Question")),
+        BedrockChatOptions.builder()
+            .cacheOptions(BedrockCacheOptions.builder()
+                .strategy(BedrockCacheStrategy.SYSTEM_AND_TOOLS)
+                .build())
+            .toolCallbacks(newTools) // DIFFERENT tools
+            .build()
+    )
+);
+// Result: BOTH caches MISS (tools change invalidates everything downstream)</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_implementation_details"><a class="anchor" href="#_implementation_details"></a>Implementation Details</h3>
+<div class="paragraph">
+<p>The prompt caching implementation in Spring AI follows these key design principles:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Strategic Cache Placement</strong>: Cache breakpoints are automatically placed at optimal locations based on the chosen strategy, ensuring compliance with AWS Bedrock&#8217;s 4-breakpoint limit.</p>
+</li>
+<li>
+<p><strong>Provider Portability</strong>: Cache configuration is done through <code>BedrockChatOptions</code> rather than individual messages, preserving compatibility when switching between different AI providers.</p>
+</li>
+<li>
+<p><strong>Thread Safety</strong>: The cache breakpoint tracking is implemented with thread-safe mechanisms to handle concurrent requests correctly.</p>
+</li>
+<li>
+<p><strong>UNION Type Pattern</strong>: AWS SDK uses UNION types where cache points are added as separate blocks rather than properties.
+This is different from direct API approaches but ensures type safety and API compliance.</p>
+</li>
+<li>
+<p><strong>Incremental Caching</strong>: The <code>CONVERSATION_HISTORY</code> strategy places cache breakpoints on the last user message, enabling incremental caching where each conversation turn builds on the previous cached prefix.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cost_considerations"><a class="anchor" href="#_cost_considerations"></a>Cost Considerations</h3>
+<div class="paragraph">
+<p>AWS Bedrock pricing for prompt caching (approximate, varies by model):</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Cache writes</strong>: ~25% more expensive than base input tokens</p>
+</li>
+<li>
+<p><strong>Cache reads</strong>: ~90% cheaper (only 10% of base input token price)</p>
+</li>
+<li>
+<p><strong>Break-even point</strong>: After just 1 cache read, you&#8217;ve saved money</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Example cost calculation</strong>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// System prompt: 2000 tokens
+// User question: 50 tokens
+
+// Without caching (5 requests):
+// Cost: 5 × (2000 + 50) = 10,250 tokens at base rate
+
+// With caching (5 requests):
+// Request 1: 2000 tokens × 1.25 (cache write) + 50 = 2,550 tokens
+// Requests 2-5: 4 × (2000 × 0.10 (cache read) + 50) = 4 × 250 = 1,000 tokens
+// Total: 2,550 + 1,000 = 3,550 tokens equivalent
+
+// Savings: (10,250 - 3,550) / 10,250 = 65% cost reduction</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tool_calling"><a class="anchor" href="#_tool_calling"></a>Tool Calling</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>BedrockProxyChatModel</code> supports tool calling. The model can request tool execution but does not run tools itself — Spring AI handles execution.</p>
+</div>
+<div class="paragraph">
+<p>For most applications, use <code>ChatClient</code> with the auto-registered <code>ToolCallingAdvisor</code> — see <a href="../tools.html" class="xref page">Tool Calling</a>. For low-level control where you drive the loop yourself (for example, when combining tool calling with prompt caching), see <a href="../tools/chatmodel-tool-calling.html" class="xref page">ChatModel Tool Calling</a>.</p>
+</div>
+<div class="sect2">
+<h3 id="_reasoning_with_tool_calls"><a class="anchor" href="#_reasoning_with_tool_calls"></a>Reasoning with Tool Calls</h3>
+<div class="paragraph">
+<p>When extended thinking is enabled and the model decides to call a tool, the signed reasoning blocks from that response are automatically preserved and replayed in the follow-up request alongside the tool results.
+Amazon Bedrock requires those reasoning blocks to be present in the replay — omitting them causes an API error.</p>
+</div>
+<div class="paragraph">
+<p>No special configuration is needed.
+Spring AI handles the replay transparently whether you use the auto-managed tool loop (<code>ChatClient</code> with <code>ToolCallingAdvisor</code>) or drive the loop manually via <code>ToolCallingManager</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="structured-output"><a class="anchor" href="#structured-output"></a>Structured Output</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>AWS Bedrock supports native structured outputs through JSON Schema, ensuring the model generates responses that strictly conform to your specified structure.
+This feature is available for <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html">supported models</a> including Anthropic Claude and Amazon Nova.</p>
+</div>
+<div class="sect2">
+<h3 id="_using_chatclient_with_native_structured_output"><a class="anchor" href="#_using_chatclient_with_native_structured_output"></a>Using ChatClient with Native Structured Output</h3>
+<div class="paragraph">
+<p>The simplest way to use structured output is with the <code>ChatClient</code> high-level API and the <code>ENABLE_NATIVE_STRUCTURED_OUTPUT</code> advisor:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">record ActorsFilms(String actor, List&lt;String&gt; movies) {}
+
+ActorsFilms actorsFilms = ChatClient.create(chatModel).prompt()
+    .options(ToolCallingChatOptions.builder()
+        .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+        .build())
+    .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorsFilms.class);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This approach automatically:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Generates a JSON schema from your Java class</p>
+</li>
+<li>
+<p>Sets the <code>outputSchema</code> on <code>BedrockChatOptions</code> via the AWS Bedrock <code>OutputConfig</code> API</p>
+</li>
+<li>
+<p>Parses the JSON response into your specified type</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_outputschema_directly"><a class="anchor" href="#_using_outputschema_directly"></a>Using outputSchema Directly</h3>
+<div class="paragraph">
+<p>For more control, you can set the JSON schema directly on <code>BedrockChatOptions</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String jsonSchema = """
+        {
+            "type": "object",
+            "properties": {
+                "actor": { "type": "string" },
+                "movies": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                }
+            },
+            "required": ["actor", "movies"],
+            "additionalProperties": false
+        }
+        """;
+
+ChatResponse response = chatModel.call(
+    new Prompt("Generate the filmography for a random actor.",
+        BedrockChatOptions.builder()
+            .model("us.anthropic.claude-haiku-4-5-20251001-v1:0")
+            .outputSchema(jsonSchema)
+            .build()));
+
+String content = response.getResult().getOutput().getText();</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+AWS Bedrock structured output uses a fixed schema name <code>response_schema</code> internally when constructing the <code>OutputConfig</code>.
+The schema JSON is passed directly to the AWS SDK&#8217;s <code>JsonSchemaDefinition</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>For more information, see the <a href="../structured-output.html" class="xref page">Structured Output</a> documentation.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_multimodal"><a class="anchor" href="#_multimodal"></a>Multimodal</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Multimodality refers to a model&#8217;s ability to simultaneously understand and process information from various sources, including text, images, video, pdf, doc, html, md and more data formats.</p>
+</div>
+<div class="paragraph">
+<p>The Bedrock Converse API supports multimodal inputs, including text and image inputs, and can generate a text response based on the combined input.</p>
+</div>
+<div class="paragraph">
+<p>You need a model that supports multimodal inputs, such as the Anthropic Claude or Amazon Nova models.</p>
+</div>
+<div class="sect2">
+<h3 id="_images"><a class="anchor" href="#_images"></a>Images</h3>
+<div class="paragraph">
+<p>For <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html">models</a> that support vision multimodality, such as Amazon Nova, Anthropic Claude, Llama 3.2, the Bedrock Converse API Amazon allows you to include multiple images in the payload. Those models can analyze the passed images and answer questions, classify an image, as well as summarize images based on provided instructions.</p>
+</div>
+<div class="paragraph">
+<p>Currently, Bedrock Converse supports the <code>base64</code> encoded images of <code>image/jpeg</code>, <code>image/png</code>, <code>image/gif</code> and <code>image/webp</code> mime types.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI&#8217;s <code>Message</code> interface supports multimodal AI models by introducing the <code>Media</code> type.
+It contains data and information about media attachments in messages, using Spring&#8217;s <code>org.springframework.util.MimeType</code> and a <code>java.lang.Object</code> for the raw media data.</p>
+</div>
+<div class="paragraph">
+<p>Below is a simple code example, demonstrating the combination of user text with an image.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String response = ChatClient.create(chatModel)
+    .prompt()
+    .user(u -&gt; u.text("Explain what do you see on this picture?")
+        .media(Media.Format.IMAGE_PNG, new ClassPathResource("/test.png")))
+    .call()
+    .content();
+
+logger.info(response);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It takes as an input the <code>test.png</code> image:</p>
+</div>
+<div class="imageblock text-left">
+<div class="content">
+<img src="../../_images/multimodal.test.png" alt="Multimodal Test Image" width="200" height="200">
+</div>
+</div>
+<div class="paragraph">
+<p>along with the text message "Explain what do you see on this picture?", and generates a response something like:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>The image shows a close-up view of a wire fruit basket containing several pieces of fruit.
+...</pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_video"><a class="anchor" href="#_video"></a>Video</h3>
+<div class="paragraph">
+<p>The <a href="https://docs.aws.amazon.com/nova/latest/userguide/modalities-video.html">Amazon Nova models</a> allow you to include a single video in the payload, which can be provided either in base64 format or through an Amazon S3 URI.</p>
+</div>
+<div class="paragraph">
+<p>Currently, Bedrock Nova supports the videos of <code>video/x-matroska</code>, <code>video/quicktime</code>, <code>video/mp4</code>, <code>video/webm</code>, <code>video/x-flv</code>, <code>video/mpeg</code>, <code>video/x-ms-wmv</code> and <code>video/3gpp</code> mime types.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI&#8217;s <code>Message</code> interface supports multimodal AI models by introducing the <code>Media</code> type.
+It contains data and information about media attachments in messages, using Spring&#8217;s <code>org.springframework.util.MimeType</code> and a <code>java.lang.Object</code> for the raw media data.</p>
+</div>
+<div class="paragraph">
+<p>Below is a simple code example, demonstrating the combination of user text with a video.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String response = ChatClient.create(chatModel)
+    .prompt()
+    .user(u -&gt; u.text("Explain what do you see in this video?")
+        .media(Media.Format.VIDEO_MP4, new ClassPathResource("/test.video.mp4")))
+    .call()
+    .content();
+
+logger.info(response);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It takes as an input the <code>test.video.mp4</code> image:</p>
+</div>
+<div class="imageblock text-left">
+<div class="content">
+<img src="../../_images/test.video.jpeg" alt="Multimodal Test Video" width="200" height="200">
+</div>
+</div>
+<div class="paragraph">
+<p>along with the text message "Explain what do you see in this video?", and generates a response something like:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>The video shows a group of baby chickens, also known as chicks, huddled together on a surface
+...</pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_documents"><a class="anchor" href="#_documents"></a>Documents</h3>
+<div class="paragraph">
+<p>For some models, Bedrock allows you to include documents in the payload through Converse API document support, which can be provided in bytes.
+The document support has two different variants as explained below:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Text document types</strong> (txt, csv, html, md, and so on), where the emphasis is on text understanding. These use case include answering based on textual elements of the document.</p>
+</li>
+<li>
+<p><strong>Media document types</strong> (pdf, docx, xlsx), where the emphasis is on vision-based understanding to answer questions. These use cases include answering questions based on charts, graphs, and so on.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Currently the Anthropic <a href="https://docs.anthropic.com/en/docs/build-with-claude/pdf-support">PDF support (beta)</a> and Amazon Bedrock Nova models support document multimodality.</p>
+</div>
+<div class="paragraph">
+<p>Below is a simple code example, demonstrating the combination of user text with a media document.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String response = ChatClient.create(chatModel)
+    .prompt()
+    .user(u -&gt; u.text(
+            "You are a very professional document summarization specialist. Please summarize the given document.")
+        .media(Media.Format.DOC_PDF, new ClassPathResource("/spring-ai-reference-overview.pdf")))
+    .call()
+    .content();
+
+logger.info(response);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It takes as an input the <code>spring-ai-reference-overview.pdf</code> document:</p>
+</div>
+<div class="imageblock text-left">
+<div class="content">
+<img src="../../_images/test.pdf.png" alt="Multimodal Test PNG" width="200" height="200">
+</div>
+</div>
+<div class="paragraph">
+<p>along with the text message "You are a very professional document summarization specialist. Please summarize the given document.", and generates a response something like:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>**Introduction:**
+- Spring AI is designed to simplify the development of applications with artificial intelligence (AI) capabilities, aiming to avoid unnecessary complexity.
+...</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller"><a class="anchor" href="#_sample_controller"></a>Sample Controller</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Create a new Spring Boot project and add the <code>spring-ai-starter-model-bedrock-converse</code> to your dependencies.</p>
+</div>
+<div class="paragraph">
+<p>Add an <code>application.properties</code> file under <code>src/main/resources</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.bedrock.aws.region=eu-central-1
+spring.ai.bedrock.aws.timeout=10m
+spring.ai.bedrock.aws.access-key=${AWS_ACCESS_KEY_ID}
+spring.ai.bedrock.aws.secret-key=${AWS_SECRET_ACCESS_KEY}
+# session token is only required for temporary credentials
+spring.ai.bedrock.aws.session-token=${AWS_SESSION_TOKEN}
+
+spring.ai.bedrock.converse.chat.temperature=0.8
+spring.ai.bedrock.converse.chat.top-k=15</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Here&#8217;s an example controller using the chat model:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class ChatController {
+
+    private final ChatClient chatClient;
+
+    @Autowired
+    public ChatController(ChatClient.Builder builder) {
+        this.chatClient = builder.build();
+    }
+
+    @GetMapping("/ai/generate")
+    public Map generate(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return Map.of("generation", this.chatClient.prompt(message).call().content());
+    }
+
+    @GetMapping("/ai/generateStream")
+    public Flux&lt;ChatResponse&gt; generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return this.chatClient.prompt(message).stream().content();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="comparison.html">Chat Models Comparison</a></span>
+  <span class="next"><a href="anthropic-chat.html">Anthropic</a></span>
+</nav>
+</article>

@@ -1,0 +1,432 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="../vectordbs.html">向量数据库</a></li>
+      <li><a href="qdrant.html">Qdrant</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Qdrant</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>本节将引导您设置 Qdrant <code>VectorStore</code>，用于存储文档嵌入并执行相似性搜索。</p>
+</div>
+<div class="paragraph">
+<p><a href="https://www.qdrant.tech/">Qdrant</a> 是一个开源、高性能的向量搜索引擎/数据库。它使用 HNSW（分层可导航小世界）算法进行高效的 k-NN 搜索操作，并提供基于元数据查询的高级过滤功能。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前提条件</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Qdrant 实例：按照 Qdrant 文档中的<a href="https://qdrant.tech/documentation/guides/installation/">安装说明</a>设置 Qdrant 实例。</p>
+</li>
+<li>
+<p>如果需要，为 <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> 提供 API 密钥，以生成 <code>QdrantVectorStore</code> 存储的嵌入。</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+建议提前<a href="https://qdrant.tech/documentation/concepts/collections/#create-a-collection">创建</a>具有适当维度和配置的 Qdrant 集合。
+如果未创建集合，<code>QdrantVectorStore</code> 将尝试使用 <code>Cosine</code> 相似度和已配置的 <code>EmbeddingModel</code> 的维度来创建一个集合。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 的自动配置和 starter 模块的构件名称发生了重大变化。
+请参阅<a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a>获取更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 Qdrant 向量存储提供了 Spring Boot 自动配置。
+要启用此功能，请将以下依赖项添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-qdrant&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-qdrant'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>章节，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>请查看向量存储的<a href="#qdrant-vectorstore-properties">配置参数</a>列表，了解默认值和配置选项。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#artifact-repositories" class="xref page">构件仓库</a>章节，将 Maven Central 和/或 Snapshot 仓库添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>向量存储实现可以为您初始化所需的模式，但您必须通过在构建器中指定 <code>initializeSchema</code> 布尔值或在 <code>application.properties</code> 文件中设置 <code>&#8230;&#8203;initialize-schema=true</code> 来选择启用。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+这是一个破坏性变更！在早期版本的 Spring AI 中，此模式初始化是默认执行的。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>此外，您还需要一个已配置的 <code>EmbeddingModel</code> Bean。请参阅 <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> 章节获取更多信息。</p>
+</div>
+<div class="paragraph">
+<p>现在您可以在应用程序中自动注入 <code>QdrantVectorStore</code> 作为向量存储。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired VectorStore vectorStore;
+
+// ...
+
+List&lt;Document&gt; documents = List.of(
+    new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
+    new Document("The World is Big and Salvation Lurks Around the Corner"),
+    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
+
+// Add the documents to Qdrant
+vectorStore.add(documents);
+
+// Retrieve documents similar to a query
+List&lt;Document&gt; results = vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="qdrant-vectorstore-properties"><a class="anchor" href="#qdrant-vectorstore-properties"></a>配置属性</h3>
+<div class="paragraph">
+<p>要连接到 Qdrant 并使用 <code>QdrantVectorStore</code>，您需要提供实例的访问详细信息。
+可以通过 Spring Boot 的 <code>application.yml</code> 提供简单配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    vectorstore:
+      qdrant:
+        host: &lt;qdrant host&gt;
+        port: &lt;qdrant grpc port&gt;
+        api-key: &lt;qdrant api key&gt;
+        collection-name: &lt;collection name&gt;
+        content-field-name: &lt;content field name&gt;
+        use-tls: false
+        initialize-schema: true</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>以 <code>spring.ai.vectorstore.qdrant.*</code> 开头的属性用于配置 <code>QdrantVectorStore</code>：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.host</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Qdrant 服务器的主机地址</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>localhost</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Qdrant 服务器的 gRPC 端口</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>6334</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.api-key</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于身份验证的 API 密钥</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.collection-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的集合名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>vector_store</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.content-field-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在 Qdrant 载荷中存储文档内容的字段名称。在与使用不同字段名称（如 "page_content"、"text"、"content"）的现有集合集成时非常有用。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>doc_content</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.use-tls</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否使用 TLS（HTTPS）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.qdrant.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否初始化模式</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>除了使用 Spring Boot 自动配置外，您还可以手动配置 Qdrant 向量存储。为此，您需要将 <code>spring-ai-qdrant-store</code> 添加到项目中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-qdrant-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-qdrant-store'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>章节，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>创建一个 Qdrant 客户端 Bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public QdrantClient qdrantClient() {
+    QdrantGrpcClient.Builder grpcClientBuilder =
+        QdrantGrpcClient.newBuilder(
+            "&lt;QDRANT_HOSTNAME&gt;",
+            &lt;QDRANT_GRPC_PORT&gt;,
+            &lt;IS_TLS&gt;);
+    grpcClientBuilder.withApiKey("&lt;QDRANT_API_KEY&gt;");
+
+    return new QdrantClient(grpcClientBuilder.build());
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后使用构建器模式创建 <code>QdrantVectorStore</code> Bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(QdrantClient qdrantClient, EmbeddingModel embeddingModel) {
+    return QdrantVectorStore.builder(qdrantClient, embeddingModel)
+        .collectionName("custom-collection")     // Optional: defaults to "vector_store"
+        .contentFieldName("page_content")        // Optional: defaults to "doc_content"
+        .initializeSchema(true)                  // Optional: defaults to false
+        .batchingStrategy(new TokenCountBatchingStrategy()) // Optional: defaults to TokenCountBatchingStrategy
+        .build();
+}
+
+// This can be any EmbeddingModel implementation
+@Bean
+public EmbeddingModel embeddingModel() {
+    return new OpenAiEmbeddingModel(OpenAiEmbeddingOptions.builder().apiKey(System.getenv("OPENAI_API_KEY")).build());
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_working_with_existing_collections"><a class="anchor" href="#_working_with_existing_collections"></a>使用现有集合</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>将 Spring AI 与现有 Qdrant 集成时，您可能需要配置内容字段名称以匹配已在使用的模式。</p>
+</div>
+<div class="paragraph">
+<p>默认情况下，<code>QdrantVectorStore</code> 将文档内容存储在名为 <code>doc_content</code> 的字段中。但是，现有集合可能使用不同的命名约定，如 <code>page_content</code>、<code>text</code>、<code>content</code> 或其他自定义名称。</p>
+</div>
+<div class="sect2">
+<h3 id="_using_custom_content_field_names"><a class="anchor" href="#_using_custom_content_field_names"></a>使用自定义内容字段名称</h3>
+<div class="paragraph">
+<p>您可以配置内容字段名称以匹配现有集合模式：</p>
+</div>
+<div class="paragraph">
+<p><strong>通过属性配置：</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    vectorstore:
+      qdrant:
+        collection-name: my_existing_collection
+        content-field-name: page_content  # Match existing schema</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>通过编程方式：</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(QdrantClient qdrantClient, EmbeddingModel embeddingModel) {
+    return QdrantVectorStore.builder(qdrantClient, embeddingModel)
+        .collectionName("my_existing_collection")
+        .contentFieldName("text")  // Use existing field name
+        .initializeSchema(false)   // Don't recreate existing schema
+        .build();
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>元数据过滤</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您也可以在 Qdrant 存储中使用通用的、可移植的<a href="../vectordbs.html#metadata-filters" class="xref page">元数据过滤器</a>。</p>
+</div>
+<div class="paragraph">
+<p>例如，您可以使用文本表达式语言：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(
+    SearchRequest.builder()
+        .query("The World")
+        .topK(TOP_K)
+        .similarityThreshold(SIMILARITY_THRESHOLD)
+        .filterExpression("author in ['john', 'jill'] &amp;&amp; article_type == 'blog'").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或使用 <code>Filter.Expression</code> DSL 以编程方式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+    .query("The World")
+    .topK(TOP_K)
+    .similarityThreshold(SIMILARITY_THRESHOLD)
+    .filterExpression(b.and(
+        b.in("author", "john", "jill"),
+        b.eq("article_type", "blog")).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+这些（可移植的）过滤表达式会自动转换为 Qdrant 专有的<a href="https://qdrant.tech/documentation/concepts/filtering/">过滤表达式</a>。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>访问原生客户端</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Qdrant 向量存储实现通过 <code>getNativeClient()</code> 方法提供对底层原生 Qdrant 客户端（<code>QdrantClient</code>）的访问：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">QdrantVectorStore vectorStore = context.getBean(QdrantVectorStore.class);
+Optional&lt;QdrantClient&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    QdrantClient client = nativeClient.get();
+    // Use the native client for Qdrant-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>原生客户端使您可以访问可能未通过 <code>VectorStore</code> 接口暴露的 Qdrant 特定功能和操作。</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="pinecone.html">Pinecone</a></span>
+  <span class="next"><a href="redis.html">Redis</a></span>
+</nav>
+</article>

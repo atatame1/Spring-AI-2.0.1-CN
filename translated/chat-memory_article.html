@@ -1,0 +1,1181 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="chat-memory.html">Chat Memory</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Chat Memory</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>大语言模型（LLM）是无状态的，这意味着它们不会保留有关先前交互的信息。当你希望在多次交互中维护上下文或状态时，这可能成为一个限制。为了解决这个问题，Spring AI 提供了 Chat Memory 功能，允许你在与 LLM 的多次交互中存储和检索信息。</p>
+</div>
+<div class="paragraph">
+<p><code>ChatMemory</code> 抽象允许你实现各种类型的内存以支持不同的用例。消息的底层存储由 <code>ChatMemoryRepository</code> 处理，其唯一职责是存储和检索消息。由 <code>ChatMemory</code> 实现来决定保留哪些消息以及何时删除它们。策略示例包括保留最近的 N 条消息、保留特定时间段内的消息，或保留到特定 token 限制的消息。</p>
+</div>
+<div class="paragraph">
+<p>在选择内存类型之前，理解 Chat Memory 和 Chat History 之间的区别至关重要。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Chat Memory</strong>。大语言模型保留并用于在整个对话过程中维持上下文感知的信息。</p>
+</li>
+<li>
+<p><strong>Chat History</strong>。整个对话历史，包括用户和模型之间交换的所有消息。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><code>ChatMemory</code> 抽象旨在管理 <em>chat memory</em>。它允许你存储和检索与当前对话上下文相关的消息。然而，它并不适合存储 <em>chat history</em>。如果你需要维护所有交换消息的完整记录，你应该考虑使用不同的方法，例如依赖 Spring Data 来高效存储和检索完整的聊天历史。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_quick_start"><a class="anchor" href="#_quick_start"></a>快速开始</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 自动配置了一个 <code>ChatMemory</code> bean，你可以直接在应用程序中使用。默认情况下，它使用内存存储库来存储消息（<code>InMemoryChatMemoryRepository</code>），并使用 <code>MessageWindowChatMemory</code> 实现来管理对话历史。如果已经配置了其他存储库（例如 Cassandra、JDBC 或 Neo4j），Spring AI 将使用该存储库。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+ChatMemory chatMemory;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>以下章节将更详细地描述 Spring AI 中可用的不同内存类型和存储库。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_working_with_conversation_ids"><a class="anchor" href="#_working_with_conversation_ids"></a>使用对话 ID</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>每个 Chat Memory 操作都以对话 ID 为键。
+<code>ChatMemory</code> 和 <code>ChatMemoryRepository</code> 抽象使用此标识符来决定要读取、追加或删除哪个对话，并且必须始终显式提供。</p>
+</div>
+<div class="paragraph">
+<p>对话 ID 是限定对话范围的唯一依据。
+消息的存储和检索完全针对所提供的对话 ID 进行，因此如何分配这些 ID 决定了交互是被分组在一起还是保持分开。</p>
+</div>
+<div class="paragraph">
+<p>在多用户应用程序中，应使对话 ID 对每个用户（如果用户可以拥有多个对话，则对每个对话）唯一，以便每个用户的消息保持在各自的对话中。
+一种常见的方法是从当前用户或会话在服务器端派生 ID，而不是使用固定或共享的值：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Build the conversation ID from the current user/session so each
+// user's messages are kept in their own conversation.
+String conversationId = currentUser.getId() + ":" + httpSession.getId();
+
+chatClient.prompt()
+    .user(userInput)
+    .advisors(a -&gt; a.param(ChatMemory.CONVERSATION_ID, conversationId))
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>随着应用程序的增长，以下几种做法有助于保持对话的有序组织：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>为每个用户分配不同的对话 ID，当单个用户可以拥有多个对话时，为每个对话分配不同的 ID。</p>
+</li>
+<li>
+<p>在服务器端从用户或会话派生对话 ID，而不是在用户之间重复使用固定的值。</p>
+</li>
+<li>
+<p>在列出或删除对话时，对属于当前用户的对话 ID 进行操作，而不是跨所有对话 ID 操作。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_memory_types"><a class="anchor" href="#_memory_types"></a>内存类型</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ChatMemory</code> 抽象允许你实现各种类型的内存以适应不同的用例。内存类型的选择会显著影响应用程序的性能和行为。本节描述了 Spring AI 提供的内置内存类型及其特性。</p>
+</div>
+<div class="sect2">
+<h3 id="_message_window_chat_memory"><a class="anchor" href="#_message_window_chat_memory"></a>消息窗口 Chat Memory</h3>
+<div class="paragraph">
+<p><code>MessageWindowChatMemory</code> 维护一个最大大小指定的滑动消息窗口。当消息数量超过最大值时，较旧的消息会被淘汰，同时始终保留 <code>SystemMessage</code> 实例。默认窗口大小为 20 条消息。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MessageWindowChatMemory memory = MessageWindowChatMemory.builder()
+    .maxMessages(10)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这是 Spring AI 用于自动配置 <code>ChatMemory</code> bean 的默认消息类型。</p>
+</div>
+<div class="sect3">
+<h4 id="_turn_boundary_eviction"><a class="anchor" href="#_turn_boundary_eviction"></a>轮次边界淘汰</h4>
+<div class="paragraph">
+<p>当需要淘汰时，<code>MessageWindowChatMemory</code> 始终删除整个轮次，而不是在轮次中间截断。一个 <em>轮次</em> 从 <code>UserMessage</code> 开始，包括所有后续的助手回复、工具调用和工具响应，直到下一个 <code>UserMessage</code>。如果原始淘汰点落在非用户消息上（例如，工具调用交换中间的助手回复），截断会向前推进到下一个 <code>UserMessage</code>，以便保留的窗口始终从一个完整的轮次开始。</p>
+</div>
+<div class="paragraph">
+<p>这意味着 <code>maxMessages</code> 是存储消息数量的 <em>上限</em> —— 当需要对齐到下一个轮次边界时，实际数量可能略低。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+如果 <code>maxMessages</code> 小于单个完整轮次（例如，超过窗口大小的多步骤工具调用交换），所有非系统消息可能会被淘汰，直到添加新的 <code>UserMessage</code>。请将 <code>maxMessages</code> 设置得足够大，以容纳至少一个适用于你的用例的代表性轮次。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_memory_storage"><a class="anchor" href="#_memory_storage"></a>内存存储</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 提供了 <code>ChatMemoryRepository</code> 抽象用于存储 Chat Memory。本节描述了 Spring AI 提供的内置存储库及其使用方法，但如果需要，你也可以实现自己的存储库。</p>
+</div>
+<div class="sect2">
+<h3 id="_in_memory_repository"><a class="anchor" href="#_in_memory_repository"></a>内存存储库</h3>
+<div class="paragraph">
+<p><code>InMemoryChatMemoryRepository</code> 使用 <code>ConcurrentHashMap</code> 将消息存储在内存中。</p>
+</div>
+<div class="paragraph">
+<p>默认情况下，如果尚未配置其他存储库，Spring AI 会自动配置一个类型为 <code>InMemoryChatMemoryRepository</code> 的 <code>ChatMemoryRepository</code> bean，你可以直接在应用程序中使用。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+ChatMemoryRepository chatMemoryRepository;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果你更愿意手动创建 <code>InMemoryChatMemoryRepository</code>，可以按如下方式操作：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatMemoryRepository repository = new InMemoryChatMemoryRepository();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_jdbcchatmemoryrepository"><a class="anchor" href="#_jdbcchatmemoryrepository"></a>JdbcChatMemoryRepository</h3>
+<div class="paragraph">
+<p><code>JdbcChatMemoryRepository</code> 是一个内置实现，使用 JDBC 将消息存储在关系数据库中。它开箱即用地支持多种数据库，适合需要持久化存储 Chat Memory 的应用程序。</p>
+</div>
+<div class="paragraph">
+<p>消息按升序（从旧到新）检索，这是 LLM 对话历史的预期格式。排序由 <code>sequence_id</code> 列维护，该列记录每条消息在其对话中的位置。每条消息还存储一个创建 <code>timestamp</code>，在消息元数据中以 <code>JdbcChatMemoryRepository.CONVERSATION_TS</code> 键公开为 <code>java.time.Instant</code>，因此应用程序可以显示消息的创建时间。</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong><code>JdbcChatMemoryRepository</code> 不支持工具调用消息。</strong>
+包含工具调用的 <code>AssistantMessage</code> 实例和 <code>ToolResponseMessage</code> 实例在保存时会被静默过滤掉，不会出现在检索的对话历史中。
+如果你的应用程序使用工具调用，请考虑使用 <a href="https://spring-ai-community.github.io/spring-ai-session/latest/">Spring AI Session</a> 项目和 <a href="https://spring-ai-community.github.io/spring-ai-session/latest/session-jdbc/">JDBC session store</a>，它们能正确持久化所有消息类型。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>首先，将以下依赖项添加到你的项目中：</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-chat-memory-repository-jdbc&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-chat-memory-repository-jdbc'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 <code>JdbcChatMemoryRepository</code> 提供了自动配置，你可以直接在应用程序中使用。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+JdbcChatMemoryRepository chatMemoryRepository;
+
+ChatMemory chatMemory = MessageWindowChatMemory.builder()
+    .chatMemoryRepository(chatMemoryRepository)
+    .maxMessages(10)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果你更愿意手动创建 <code>JdbcChatMemoryRepository</code>，可以通过提供 <code>JdbcTemplate</code> 实例和 <code>JdbcChatMemoryRepositoryDialect</code> 来实现：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatMemoryRepository chatMemoryRepository = JdbcChatMemoryRepository.builder()
+    .jdbcTemplate(jdbcTemplate)
+    .dialect(new PostgresChatMemoryRepositoryDialect())
+    .build();
+
+ChatMemory chatMemory = MessageWindowChatMemory.builder()
+    .chatMemoryRepository(chatMemoryRepository)
+    .maxMessages(10)
+    .build();</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_reading_message_timestamps"><a class="anchor" href="#_reading_message_timestamps"></a>读取消息时间戳</h4>
+<div class="paragraph">
+<p>每条存储的消息都会记录其创建时间。时间戳在消息元数据中以 <code>JdbcChatMemoryRepository.CONVERSATION_TS</code> 键公开为 <code>java.time.Instant</code>，这对于在 UI 中显示消息时间很有用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Message&gt; messages = chatMemory.get(conversationId);
+for (Message message : messages) {
+    Instant createdAt = (Instant) message.getMetadata().get(JdbcChatMemoryRepository.CONVERSATION_TS);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>当对话再次保存时，时间戳会被保留，因此消息在其对话的生命周期内保持其原始创建时间。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_supported_databases_and_dialect_abstraction"><a class="anchor" href="#_supported_databases_and_dialect_abstraction"></a>支持的数据库和方言抽象</h4>
+<div class="paragraph">
+<p>Spring AI 通过方言抽象支持多种关系数据库。以下数据库开箱即用地支持：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>PostgreSQL</p>
+</li>
+<li>
+<p>MySQL / MariaDB</p>
+</li>
+<li>
+<p>SQL Server</p>
+</li>
+<li>
+<p>HSQLDB</p>
+</li>
+<li>
+<p>Oracle Database</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>使用 <code>JdbcChatMemoryRepositoryDialect.from(DataSource)</code> 时，可以从 JDBC URL 自动检测正确的方言。你可以通过实现 <code>JdbcChatMemoryRepositoryDialect</code> 接口来扩展对其他数据库的支持。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>配置属性</h4>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.jdbc.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制何时初始化模式。值：<code>embedded</code>（默认）、<code>always</code>、<code>never</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>embedded</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.jdbc.schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于初始化的模式脚本位置。支持 <code>classpath:</code> URL 和平台占位符。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>classpath:org/springframework/ai/chat/memory/repository/jdbc/schema-@@platform@@.sql</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.jdbc.platform</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">如果使用 @@platform@@ 占位符，则在初始化脚本中使用的平台。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>自动检测</em></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_schema_initialization"><a class="anchor" href="#_schema_initialization"></a>模式初始化</h4>
+<div class="paragraph">
+<p>自动配置将在启动时自动创建 <code>SPRING_AI_CHAT_MEMORY</code> 表，使用适用于你的数据库的特定供应商 SQL 脚本。默认情况下，模式初始化仅针对嵌入式数据库（H2、HSQL、Derby 等）运行。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+从 2.0.0 版本开始，模式添加了一个 <code>sequence_id</code> 列来决定消息排序，以及现有的 <code>timestamp</code> 列（现在通过消息元数据公开）。升级现有应用程序需要添加新列；请参阅 <a href="../upgrade-notes.html" class="xref page">升级说明</a> 了解迁移步骤。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>你可以使用 <code>spring.ai.chat.memory.repository.jdbc.initialize-schema</code> 属性来控制模式初始化：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.chat.memory.repository.jdbc.initialize-schema=embedded # Only for embedded DBs (default)
+spring.ai.chat.memory.repository.jdbc.initialize-schema=always   # Always initialize
+spring.ai.chat.memory.repository.jdbc.initialize-schema=never    # Never initialize (useful with Flyway/Liquibase)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>要覆盖模式脚本位置，请使用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.chat.memory.repository.jdbc.schema=classpath:/custom/path/schema-mysql.sql</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_extending_dialects"><a class="anchor" href="#_extending_dialects"></a>扩展方言</h4>
+<div class="paragraph">
+<p>要添加对新数据库的支持，请实现 <code>JdbcChatMemoryRepositoryDialect</code> 接口并提供用于选择、插入和删除消息的 SQL。然后你可以将自定义方言传递给存储库构建器。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatMemoryRepository chatMemoryRepository = JdbcChatMemoryRepository.builder()
+    .jdbcTemplate(jdbcTemplate)
+    .dialect(new MyCustomDbDialect())
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cassandrachatmemoryrepository"><a class="anchor" href="#_cassandrachatmemoryrepository"></a>CassandraChatMemoryRepository</h3>
+<div class="paragraph">
+<p><code>CassandraChatMemoryRepository</code> 使用 Apache Cassandra 存储消息。它适合需要持久化存储 Chat Memory 的应用程序，特别是在需要可用性、持久性、可扩展性以及利用时间存活（TTL）功能时。</p>
+</div>
+<div class="paragraph">
+<p><code>CassandraChatMemoryRepository</code> 具有时序模式，保留所有过去聊天窗口的记录，对治理和审计很有价值。建议将时间存活设置为某个值，例如三年。</p>
+</div>
+<div class="paragraph">
+<p>消息按时间戳升序（从旧到新）检索，这是 LLM 对话历史的预期格式。</p>
+</div>
+<div class="paragraph">
+<p>要使用 <code>CassandraChatMemoryRepository</code>，首先将依赖项添加到你的项目中：</p>
+</div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-chat-memory-repository-cassandra&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-chat-memory-repository-cassandra'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 <code>CassandraChatMemoryRepository</code> 提供了自动配置，你可以直接在应用程序中使用。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+CassandraChatMemoryRepository chatMemoryRepository;
+
+ChatMemory chatMemory = MessageWindowChatMemory.builder()
+    .chatMemoryRepository(chatMemoryRepository)
+    .maxMessages(10)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果你更愿意手动创建 <code>CassandraChatMemoryRepository</code>，可以通过提供 <code>CassandraChatMemoryRepositoryConfig</code> 实例来实现：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatMemoryRepository chatMemoryRepository = CassandraChatMemoryRepository
+    .create(CassandraChatMemoryRepositoryConfig.builder().withCqlSession(cqlSession));
+
+ChatMemory chatMemory = MessageWindowChatMemory.builder()
+    .chatMemoryRepository(chatMemoryRepository)
+    .maxMessages(10)
+    .build();</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuration_properties_2"><a class="anchor" href="#_configuration_properties_2"></a>配置属性</h4>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.cassandra.contactPoints</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于启动集群发现的主机</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>127.0.0.1</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.cassandra.port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要连接的 Cassandra 原生协议端口</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>9042</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.cassandra.localDatacenter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要连接的 Cassandra 数据中心</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>datacenter1</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.cassandra.time-to-live</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">写入 Cassandra 的消息的时间存活（TTL）</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.cassandra.keyspace</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cassandra 键空间</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>springframework</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.cassandra.messages-column</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cassandra 消息列名</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>springframework</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.cassandra.table</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cassandra 表</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ai_chat_memory</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.cassandra.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否在启动时初始化模式。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_schema_initialization_2"><a class="anchor" href="#_schema_initialization_2"></a>模式初始化</h4>
+<div class="paragraph">
+<p>自动配置将自动创建 <code>ai_chat_memory</code> 表。</p>
+</div>
+<div class="paragraph">
+<p>你可以通过将属性 <code>spring.ai.chat.memory.repository.cassandra.initialize-schema</code> 设置为 <code>false</code> 来禁用模式初始化。</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong><code>CassandraChatMemoryRepository</code> 不支持工具调用消息。</strong>
+包含工具调用的 <code>AssistantMessage</code> 实例和 <code>ToolResponseMessage</code> 实例在保存时会被静默过滤掉，不会出现在检索的对话历史中。
+如果你的应用程序使用工具调用，请考虑使用 <a href="https://spring-ai-community.github.io/spring-ai-session/latest/">Spring AI Session</a> 项目和 <a href="https://spring-ai-community.github.io/spring-ai-session/latest/session-jdbc/">JDBC session store</a>，它们能正确持久化所有消息类型。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_neo4j_chatmemoryrepository"><a class="anchor" href="#_neo4j_chatmemoryrepository"></a>Neo4j ChatMemoryRepository</h3>
+<div class="paragraph">
+<p><code>Neo4jChatMemoryRepository</code> 是一个内置实现，使用 Neo4j 将聊天消息存储为属性图数据库中的节点和关系。它适合希望利用 Neo4j 图功能进行 Chat Memory 持久化的应用程序。</p>
+</div>
+<div class="paragraph">
+<p>消息按消息索引升序（从旧到新）检索，这是 LLM 对话历史的预期格式。</p>
+</div>
+<div class="paragraph">
+<p>首先，将以下依赖项添加到你的项目中：</p>
+</div>
+<div id="_tabs_3" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_3_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_3_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_3_maven--panel" class="tabpanel" aria-labelledby="_tabs_3_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-chat-memory-repository-neo4j&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_3_gradle--panel" class="tabpanel" aria-labelledby="_tabs_3_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-chat-memory-repository-neo4j'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 <code>Neo4jChatMemoryRepository</code> 提供了自动配置，你可以直接在应用程序中使用。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+Neo4jChatMemoryRepository chatMemoryRepository;
+
+ChatMemory chatMemory = MessageWindowChatMemory.builder()
+    .chatMemoryRepository(chatMemoryRepository)
+    .maxMessages(10)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果你更愿意手动创建 <code>Neo4jChatMemoryRepository</code>，可以通过提供 Neo4j <code>Driver</code> 实例来实现：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatMemoryRepository chatMemoryRepository = Neo4jChatMemoryRepository.builder()
+    .driver(driver)
+    .build();
+
+ChatMemory chatMemory = MessageWindowChatMemory.builder()
+    .chatMemoryRepository(chatMemoryRepository)
+    .maxMessages(10)
+    .build();</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuration_properties_3"><a class="anchor" href="#_configuration_properties_3"></a>配置属性</h4>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.neo4j.session-label</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">存储对话会话的节点的标签</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Session</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.neo4j.message-label</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">存储消息的节点的标签</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Message</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.neo4j.tool-call-label</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">存储工具调用的节点的标签（例如在助手消息中）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ToolCall</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.neo4j.metadata-label</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">存储消息元数据的节点的标签</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Metadata</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.neo4j.tool-response-label</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">存储工具响应的节点的标签</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ToolResponse</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.neo4j.media-label</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">存储与消息关联的媒体的节点的标签</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Media</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+标签值必须是有效的 Neo4j 标识符：它们必须以字母或下划线开头，并且只包含字母、数字或下划线。
+提供不满足这些要求的值将在应用程序启动时引发 <code>IllegalArgumentException</code>。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_index_initialization"><a class="anchor" href="#_index_initialization"></a>索引初始化</h4>
+<div class="paragraph">
+<p>Neo4j 存储库将自动确保为对话 ID 和消息索引创建索引以优化性能。如果你使用自定义标签，也会为这些标签创建索引。不需要模式初始化，但你应该确保 Neo4j 实例可被应用程序访问。</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cosmosdbchatmemoryrepository"><a class="anchor" href="#_cosmosdbchatmemoryrepository"></a>CosmosDBChatMemoryRepository</h3>
+<div class="paragraph">
+<p><code>CosmosDBChatMemoryRepository</code> 聊天内存存储库支持可作为由 Azure Cosmos DB 团队维护的外部模块使用。有关更多信息，请参阅 <a href="https://azurecosmosdb.github.io/spring-ai/docs/chat-memory.html">相关文档</a>。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mongochatmemoryrepository"><a class="anchor" href="#_mongochatmemoryrepository"></a>MongoChatMemoryRepository</h3>
+<div class="paragraph">
+<p><code>MongoChatMemoryRepository</code> 是一个内置实现，使用 MongoDB 存储消息。它适合需要灵活的面向文档数据库进行 Chat Memory 持久化的应用程序。</p>
+</div>
+<div class="paragraph">
+<p>消息按时间戳升序（从旧到新）检索，这是 LLM 对话历史的预期格式。此排序在所有 Chat Memory 存储库实现中是一致的。</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong><code>MongoChatMemoryRepository</code> 不支持工具调用消息。</strong>
+包含工具调用的 <code>AssistantMessage</code> 实例和 <code>ToolResponseMessage</code> 实例在保存时会被静默过滤掉，不会出现在检索的对话历史中。
+如果你的应用程序使用工具调用，请考虑使用 <a href="https://spring-ai-community.github.io/spring-ai-session/latest/">Spring AI Session</a> 项目和 <a href="https://spring-ai-community.github.io/spring-ai-session/latest/session-jdbc/">JDBC session store</a>，它们能正确持久化所有消息类型。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>首先，将以下依赖项添加到你的项目中：</p>
+</div>
+<div id="_tabs_4" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_4_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_4_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_4_maven--panel" class="tabpanel" aria-labelledby="_tabs_4_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-chat-memory-repository-mongodb&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_4_gradle--panel" class="tabpanel" aria-labelledby="_tabs_4_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-chat-memory-repository-mongodb'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 <code>MongoChatMemoryRepository</code> 提供了自动配置，你可以直接在应用程序中使用。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+MongoChatMemoryRepository chatMemoryRepository;
+
+ChatMemory chatMemory = MessageWindowChatMemory.builder()
+    .chatMemoryRepository(chatMemoryRepository)
+    .maxMessages(10)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果你更愿意手动创建 <code>MongoChatMemoryRepository</code>，可以通过提供 <code>MongoTemplate</code> 实例来实现：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatMemoryRepository chatMemoryRepository = MongoChatMemoryRepository.builder()
+    .mongoTemplate(mongoTemplate)
+    .build();
+
+ChatMemory chatMemory = MessageWindowChatMemory.builder()
+    .chatMemoryRepository(chatMemoryRepository)
+    .maxMessages(10)
+    .build();</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuration_properties_4"><a class="anchor" href="#_configuration_properties_4"></a>配置属性</h4>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.mongo.create-indices</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否在启动时自动创建或重建索引。注意：更改 TTL 值将删除 TTL 索引并重建它</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.mongo.ttl</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">写入 MongoDB 的消息的时间存活（TTL），以秒为单位。如果未设置，消息将被无限期存储。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_collection_initialization"><a class="anchor" href="#_collection_initialization"></a>集合初始化</h4>
+<div class="paragraph">
+<p>如果 <code>ai_chat_memory</code> 集合尚不存在，自动配置将在启动时自动创建它。</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_redischatmemoryrepository"><a class="anchor" href="#_redischatmemoryrepository"></a>RedisChatMemoryRepository</h3>
+<div class="paragraph">
+<p><code>RedisChatMemoryRepository</code> 是一个内置实现，使用 Redis Stack（包含 Redis Query Engine 和 RedisJSON）存储聊天消息。
+它适合需要高性能、低延迟 Chat Memory 持久化并支持可选 TTL（时间存活）和高级查询功能的应用程序。</p>
+</div>
+<div class="paragraph">
+<p>该存储库将消息存储为 JSON 文档，并创建搜索索引以实现高效查询。
+它还通过 <code>AdvancedRedisChatMemoryRepository</code> 接口提供扩展查询功能，可按内容、类型、时间范围和元数据搜索消息。</p>
+</div>
+<div class="paragraph">
+<p>消息按时间戳升序（从旧到新）检索，这是 LLM 对话历史的预期格式。</p>
+</div>
+<div class="paragraph">
+<p>首先，将以下依赖项添加到你的项目中：</p>
+</div>
+<div id="_tabs_5" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_5_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_5_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_5_maven--panel" class="tabpanel" aria-labelledby="_tabs_5_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-chat-memory-repository-redis&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_5_gradle--panel" class="tabpanel" aria-labelledby="_tabs_5_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-chat-memory-repository-redis'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 <code>RedisChatMemoryRepository</code> 提供了自动配置，你可以直接在应用程序中使用。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+RedisChatMemoryRepository chatMemoryRepository;
+
+ChatMemory chatMemory = MessageWindowChatMemory.builder()
+    .chatMemoryRepository(chatMemoryRepository)
+    .maxMessages(10)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果你更愿意手动创建 <code>RedisChatMemoryRepository</code>，可以通过提供 <code>RedisClient</code> 客户端来实现：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">RedisClient jedisClient = RedisClient.builder().hostAndPort("localhost", 6379).build();
+
+ChatMemoryRepository chatMemoryRepository = RedisChatMemoryRepository.builder()
+    .jedisClient(jedisClient)
+    .indexName("my-chat-index")
+    .keyPrefix("my-chat:")
+    .timeToLive(Duration.ofHours(24))
+    .build();
+
+ChatMemory chatMemory = MessageWindowChatMemory.builder()
+    .chatMemoryRepository(chatMemoryRepository)
+    .maxMessages(10)
+    .build();</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuration_properties_5"><a class="anchor" href="#_configuration_properties_5"></a>配置属性</h4>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.redis.host</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Redis 服务器主机</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>localhost</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.redis.port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Redis 服务器端口</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>6379</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.redis.username</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Redis ACL 用户名</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>无</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.redis.password</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Redis 服务器密码</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>无</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.redis.index-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Redis 搜索索引的名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>chat-memory-idx</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.redis.key-prefix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Chat Memory 条目的键前缀</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>chat-memory:</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.redis.time-to-live</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Chat Memory 条目的时间存活（例如 <code>24h</code>、<code>30d</code>）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>无过期</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.redis.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否在启动时初始化 Redis 模式</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.redis.max-conversation-ids</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">返回的最大对话 ID 数量</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1000</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.memory.repository.redis.max-messages-per-conversation</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">每个对话返回的最大消息数量</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1000</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_advanced_querying"><a class="anchor" href="#_advanced_querying"></a>高级查询</h4>
+<div class="paragraph">
+<p><code>RedisChatMemoryRepository</code> 还实现了 <code>AdvancedRedisChatMemoryRepository</code>，提供扩展查询功能：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Cast to access advanced features
+AdvancedRedisChatMemoryRepository advancedRepo = (AdvancedRedisChatMemoryRepository) chatMemoryRepository;
+
+// Find messages by type across all conversations
+List&lt;MessageWithConversation&gt; userMessages = advancedRepo.findByType(MessageType.USER, 100);
+
+// Find messages containing specific content
+List&lt;MessageWithConversation&gt; results = advancedRepo.findByContent("Spring AI", 50);
+
+// Find messages within a time range
+List&lt;MessageWithConversation&gt; recentMessages = advancedRepo.findByTimeRange(
+    conversationId,
+    Instant.now().minus(Duration.ofHours(1)),
+    Instant.now(),
+    100
+);
+
+// Find messages by metadata
+List&lt;MessageWithConversation&gt; priorityMessages = advancedRepo.findByMetadata("priority", "high", 50);
+
+// Execute custom Redis queries
+List&lt;MessageWithConversation&gt; customResults = advancedRepo.executeQuery("@type:USER @content:Redis", 100);</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_metadata_field_indexing"><a class="anchor" href="#_metadata_field_indexing"></a>元数据字段索引</h4>
+<div class="paragraph">
+<p>要启用对自定义元数据字段的高效查询，你可以配置元数据字段定义：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.chat.memory.repository.redis.metadata-fields[0].name=priority
+spring.ai.chat.memory.repository.redis.metadata-fields[0].type=tag
+spring.ai.chat.memory.repository.redis.metadata-fields[1].name=score
+spring.ai.chat.memory.repository.redis.metadata-fields[1].type=numeric
+spring.ai.chat.memory.repository.redis.metadata-fields[2].name=category
+spring.ai.chat.memory.repository.redis.metadata-fields[2].type=tag</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>支持的字段类型有：<code>tag</code>（用于精确匹配过滤）、<code>text</code>（用于全文搜索）和 <code>numeric</code>（用于范围查询）。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_schema_initialization_3"><a class="anchor" href="#_schema_initialization_3"></a>模式初始化</h4>
+<div class="paragraph">
+<p>如果 Redis 搜索索引尚不存在，自动配置将在启动时自动创建。
+你可以通过设置 <code>spring.ai.chat.memory.repository.redis.initialize-schema=false</code> 来禁用此行为。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_requirements"><a class="anchor" href="#_requirements"></a>要求</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>Redis Stack 7.0 或更高版本（包含 Redis Query Engine 和 RedisJSON 模块）</p>
+</li>
+<li>
+<p>Jedis 客户端库（作为依赖项包含）</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_memory_in_chat_client"><a class="anchor" href="#_memory_in_chat_client"></a>Chat Client 中的内存</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>使用 ChatClient API 时，你可以提供 <code>ChatMemory</code> 实现来在多次交互中维护对话上下文。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 提供了一些内置 Advisor，你可以根据需要使用它们来配置 <code>ChatClient</code> 的内存行为。</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+目前，执行工具调用时与大语言模型交换的中间消息不会存储在内存中。这是当前实现的一个限制，将在未来的版本中解决。如果你需要存储这些消息，请参阅 <a href="tools.html#user-controlled-tool-execution" class="xref page">用户控制的工具执行</a> 的说明。
+</td>
+</tr>
+</table>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>MessageChatMemoryAdvisor</code>。此 Advisor 使用提供的 <code>ChatMemory</code> 实现管理对话内存。在每次交互中，它从内存中检索对话历史并将其作为消息集合包含在提示中。</p>
+</li>
+<li>
+<p><code>VectorStoreChatMemoryAdvisor</code>。此 Advisor 使用提供的 <code>VectorStore</code> 实现管理对话内存。在每次交互中，它从向量存储中检索对话历史并将其作为纯文本追加到系统消息中。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>例如，如果你想将 <code>MessageWindowChatMemory</code> 与 <code>MessageChatMemoryAdvisor</code> 一起使用，可以按如下方式配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatMemory chatMemory = MessageWindowChatMemory.builder().build();
+
+ChatClient chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>当对 <code>ChatClient</code> 执行调用时，内存将由 <code>MessageChatMemoryAdvisor</code> 自动管理。对话历史将根据指定的对话 ID 从内存中检索。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<code>ChatMemory.CONVERSATION_ID</code> 参数对于所有内存 Advisor 都是<strong>必需的</strong>。省略此参数的调用将在运行时抛出 <code>IllegalArgumentException</code>。没有默认对话 ID。
+</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String conversationId = "007";
+
+chatClient.prompt()
+    .user("Do I have license to code?")
+    .advisors(a -&gt; a.param(ChatMemory.CONVERSATION_ID, conversationId))
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_vectorstorechatmemoryadvisor"><a class="anchor" href="#_vectorstorechatmemoryadvisor"></a>VectorStoreChatMemoryAdvisor</h3>
+<div class="sect3">
+<h4 id="_custom_template"><a class="anchor" href="#_custom_template"></a>自定义模板</h4>
+<div class="paragraph">
+<p><code>VectorStoreChatMemoryAdvisor</code> 使用默认模板将检索到的对话内存增强到系统消息中。你可以通过 <code>.promptTemplate()</code> 构建方法提供自己的 <code>PromptTemplate</code> 对象来自定义此行为。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+此处提供的 <code>PromptTemplate</code> 自定义 Advisor 将检索到的内存与系统消息合并的方式。这与在 <code>ChatClient</code> 本身上配置 <code>TemplateRenderer</code>（使用 <code>.templateRenderer()</code>）不同，后者影响 Advisor 运行<strong>之前</strong>初始用户/系统提示内容的渲染。有关客户端级模板渲染的更多详细信息，请参阅 <a href="chatclient.html#_prompt_templates" class="xref page">ChatClient 提示模板</a>。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>自定义 <code>PromptTemplate</code> 可以使用任何 <code>TemplateRenderer</code> 实现（默认情况下，它使用基于 <a href="https://www.stringtemplate.org/">StringTemplate</a> 引擎的 <code>StPromptTemplate</code>）。重要的要求是模板必须包含以下两个占位符：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>一个 <code>instructions</code> 占位符，用于接收原始系统消息。</p>
+</li>
+<li>
+<p>一个 <code>long_term_memory</code> 占位符，用于接收检索到的对话内存。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_memory_in_chat_model"><a class="anchor" href="#_memory_in_chat_model"></a>Chat Model 中的内存</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>如果你直接使用 <code>ChatModel</code> 而不是 <code>ChatClient</code>，你可以显式管理内存：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Create a memory instance
+ChatMemory chatMemory = MessageWindowChatMemory.builder().build();
+String conversationId = "007";
+
+// First interaction
+UserMessage userMessage1 = new UserMessage("My name is James Bond");
+chatMemory.add(conversationId, userMessage1);
+ChatResponse response1 = chatModel.call(new Prompt(chatMemory.get(conversationId)));
+chatMemory.add(conversationId, response1.getResult().getOutput());
+
+// Second interaction
+UserMessage userMessage2 = new UserMessage("What is my name?");
+chatMemory.add(conversationId, userMessage2);
+ChatResponse response2 = chatModel.call(new Prompt(chatMemory.get(conversationId)));
+chatMemory.add(conversationId, response2.getResult().getOutput());
+
+// The response will contain "James Bond"</code></pre>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="moderation/mistral-ai-moderation.html">Mistral AI</a></span>
+  <span class="next"><a href="tools.html">Tool Calling</a></span>
+</nav>
+</article>

@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children expanded" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children expanded" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item is-current-page expanded" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">OpenAI 转录</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 支持 <a href="https://platform.openai.com/docs/api-reference/audio/createTranscription">OpenAI 的转录模型</a>。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>从版本 <code>2.0.0-M5</code> 开始，Spring AI 在底层使用官方 <code>openai-java</code> SDK 来处理所有 OpenAI 模型。此过渡预计是无缝的，对于现有 OpenAI API 属性和构建器的用户没有破坏性更改。如果您发现任何问题，请在 <a href="https://github.com/spring-projects/spring-ai/issues">Spring AI GitHub Issues</a> 上向我们报告。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前提条件</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您需要创建一个 OpenAI API 密钥才能访问 ChatGPT 模型。
+在 <a href="https://platform.openai.com/signup">OpenAI 注册页面</a> 创建账户，然后在 <a href="https://platform.openai.com/account/api-keys">API 密钥页面</a> 生成令牌。
+Spring AI 项目定义了一个名为 <code>spring.ai.openai.api-key</code> 的配置属性，您应将其设置为从 openai.com 获取的 <code>API Key</code> 值。
+导出环境变量是设置该配置属性的一种方式：</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 自动配置和 starter 模块的构件名称发生了重大变化。
+请参阅 <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a> 了解更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 OpenAI 转录客户端提供 Spring Boot 自动配置。
+要启用此功能，请将以下依赖项添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者添加到您的 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 章节，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_transcription_properties"><a class="anchor" href="#_transcription_properties"></a>转录属性</h3>
+<div class="sect3">
+<h4 id="_connection_properties"><a class="anchor" href="#_connection_properties"></a>连接属性</h4>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.openai</code> 用作连接 OpenAI 的属性前缀。</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">连接的 URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://api.openai.com" class="bare">api.openai.com</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">API 密钥</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.organization-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选地，您可以指定用于 API 请求的组织。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.project-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选地，您可以指定用于 API 请求的项目。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OpenAI 客户端的请求超时时间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">60 秒</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.max-retries</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OpenAI 客户端的最大重试次数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.proxy</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OpenAI 客户端的代理设置。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.custom-headers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">添加到 OpenAI 客户端请求的自定义 HTTP 头。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">空</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.connection-pool-metrics-enabled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否为底层 OkHttp 客户端启用连接池指标。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+对于属于多个组织的用户（或通过其旧版用户 API 密钥访问其项目的用户），可选地，您可以指定用于 API 请求的组织和项目。
+这些 API 请求的使用量将计入指定组织和项目的使用量。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>配置属性</h4>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>音频转录自动配置的启用和禁用现在通过带有前缀 <code>spring.ai.model.audio.transcription</code> 的顶级属性进行配置。</p>
+</div>
+<div class="paragraph">
+<p>要启用，spring.ai.model.audio.transcription=openai（默认已启用）</p>
+</div>
+<div class="paragraph">
+<p>要禁用，spring.ai.model.audio.transcription=none（或任何不匹配 openai 的值）</p>
+</div>
+<div class="paragraph">
+<p>此更改是为了允许多个模型的配置。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.openai.audio.transcription</code> 用作配置 OpenAI 转录模型重试机制的属性前缀。</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 50%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.audio.transcription</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 OpenAI 音频转录模型</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">openai</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">连接的 URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://api.openai.com" class="bare">api.openai.com</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">API 密钥</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.organization-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选地，您可以指定用于 API 请求的组织。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.project-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选地，您可以指定用于 API 请求的项目。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于转录的模型 ID。可用模型：<code>gpt-4o-transcribe</code>（由 GPT-4o 驱动的语音转文本）、<code>gpt-4o-mini-transcribe</code>（由 GPT-4o mini 驱动的语音转文本）、<code>gpt-4o-transcribe-diarize</code>（说话人分离）或 <code>whisper-1</code>（通用语音识别模型，默认）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">whisper-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.response-format</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">转录输出的格式：<code>json</code>、<code>text</code>、<code>srt</code>、<code>verbose_json</code>、<code>vtt</code> 或 <code>diarized_json</code>（说话人标记的片段，需要 <code>gpt-4o-transcribe-diarize</code>）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">text</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.prompt</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于引导模型风格或继续前一个音频片段的可选文本。提示应与音频语言匹配。</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.language</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">输入音频的语言。以 ISO-639-1 格式提供输入语言将提高准确性和延迟。</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">采样温度，介于 0 和 1 之间。较高的值（如 0.8）将使输出更加随机，而较低的值（如 0.2）将使其更加集中和确定。如果设置为 0，模型将使用对数概率自动增加温度，直到达到某些阈值。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.timestamp-granularities</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">为此转录填充的时间戳粒度。response_format 必须设置为 <code>verbose_json</code> 才能使用时间戳粒度。支持以下一个或两个选项：<code>word</code> 或 <code>segment</code>。注意：段落时间戳不会产生额外延迟，但生成单词时间戳会产生额外延迟。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">segment</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.known-speaker-names</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">说话人名称（最多 4 个），与 <code>known-speaker-references</code> 按位置匹配。仅与 <code>gpt-4o-transcribe-diarize</code> 一起使用。</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.known-speaker-references</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">已知说话人的音频样本（作为数据 URL，例如 <code>data:audio/wav;base64,...​</code>），与 <code>known-speaker-names</code> 按位置匹配。仅与 <code>gpt-4o-transcribe-diarize</code> 一起使用。</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.chunking-strategy</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制音频的分块方式。此属性仅支持 <code>auto</code>；使用 <code>OpenAiAudioTranscriptionOptions.Builder</code> 以编程方式进行语音活动检测调优。<code>whisper-1</code> 不支持此功能。</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.transcription.diarized-json-workaround-enabled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否解决已知的 OpenAI Java SDK 错误（<a href="https://github.com/openai/openai-java/issues/802">openai-java#802</a>），该错误会错误分类 <code>diarized_json</code> 响应。请参阅 <a href="#diarized-json-workaround"><code>diarized_json</code> SDK 解决方案</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+您可以覆盖通用的 <code>spring.ai.openai.base-url</code>、<code>spring.ai.openai.api-key</code>、<code>spring.ai.openai.organization-id</code> 和 <code>spring.ai.openai.project-id</code> 属性。
+如果设置了 <code>spring.ai.openai.audio.transcription.base-url</code>、<code>spring.ai.openai.audio.transcription.api-key</code>、<code>spring.ai.openai.audio.transcription.organization-id</code> 和 <code>spring.ai.openai.audio.transcription.project-id</code> 属性，它们将优先于通用属性。
+如果您想为不同的模型和不同的模型端点使用不同的 OpenAI 账户，这将非常有用。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+所有以 <code>spring.ai.openai.audio.transcription</code> 为前缀的属性都可以在运行时覆盖。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="transcription-options"><a class="anchor" href="#transcription-options"></a>运行时选项</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>OpenAiAudioTranscriptionOptions</code> 类提供转录时使用的选项。
+启动时，使用 <code>spring.ai.openai.audio.transcription</code> 指定的选项，但您可以在运行时覆盖这些选项。</p>
+</div>
+<div class="paragraph">
+<p>例如：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OpenAiAudioTranscriptionOptions transcriptionOptions = OpenAiAudioTranscriptionOptions.builder()
+    .language("en")
+    .prompt("Ask not this, but ask that")
+    .temperature(0f)
+    .responseFormat(AudioResponseFormat.VTT)
+    .build();
+AudioTranscriptionPrompt transcriptionRequest = new AudioTranscriptionPrompt(audioFile, transcriptionOptions);
+AudioTranscriptionResponse response = openAiTranscriptionModel.call(transcriptionRequest);</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_response_metadata"><a class="anchor" href="#_response_metadata"></a>响应元数据</h3>
+<div class="paragraph">
+<p>对于 <code>verbose_json</code> 和 <code>diarized_json</code>，<code>response.getMetadata()</code> 是一个 <code>OpenAiAudioTranscriptionResponseMetadata</code>，除了转录文本外，还提供 <code>getDuration()</code>、<code>getLanguage()</code>、<code>getUsage()</code>、<code>getSegments()</code> 和 <code>getWords()</code>。对于其他响应格式，这些值为 <code>null</code>/空。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="diarized-json-workaround"><a class="anchor" href="#diarized-json-workaround"></a><code>diarized_json</code> SDK 解决方案</h3>
+<div class="paragraph">
+<p>OpenAI Java SDK（截至 <code>4.42.0</code>）错误分类了 <code>diarized_json</code> 响应，否则会将原始 JSON 载荷作为转录文本显示（<a href="https://github.com/openai/openai-java/issues/802">openai-java#802</a>）。Spring AI 检测到此问题并自动恢复干净的文本、说话人片段和使用量。<code>duration</code> 对于此格式仍然不可用，因为 API 不会返回它。使用 <code>OpenAiAudioTranscriptionOptions.Builder#diarizedJsonWorkaroundEnabled(false)</code> 或 <code>spring.ai.openai.audio.transcription.diarized-json-workaround-enabled=false</code> 禁用此解决方案。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>将 <code>spring-ai-openai</code> 依赖项添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者添加到您的 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-openai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 章节，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>接下来，创建一个 <code>OpenAiAudioTranscriptionModel</code></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var transcriptionOptions = OpenAiAudioTranscriptionOptions.builder()
+    .apiKey(System.getenv("OPENAI_API_KEY"))
+    .responseFormat(AudioResponseFormat.TEXT)
+    .temperature(0f)
+    .build();
+
+var openAiAudioTranscriptionModel = OpenAiAudioTranscriptionModel.builder()
+    .options(transcriptionOptions)
+    .build();
+
+var audioFile = new FileSystemResource("/path/to/your/resource/speech/jfk.flac");
+
+AudioTranscriptionPrompt transcriptionRequest = new AudioTranscriptionPrompt(audioFile, transcriptionOptions);
+AudioTranscriptionResponse response = openAiAudioTranscriptionModel.call(transcriptionRequest);</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_customizing_the_http_client"><a class="anchor" href="#_customizing_the_http_client"></a>自定义 HTTP 客户端</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 在底层使用官方 <code>openai-java</code> SDK，并使用由 <code>SpringAiOpenAiHttpClient.Builder</code> 构建的自定义 OkHttp 客户端来配置其 HTTP 传输。
+您可以通过暴露一个或多个 <code>OpenAiHttpClientBuilderCustomizer</code> bean 来在底层 <code>OkHttpClient</code> 创建之前拦截该构建器。
+每个自定义器接收每个 OpenAI 模型（聊天、嵌入、图像、音频、审核）使用的相同构建器，因此自定义是统一应用的。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@FunctionalInterface
+public interface OpenAiHttpClientBuilderCustomizer {
+    void customize(SpringAiOpenAiHttpClient.Builder builder);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>典型用例包括：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>注册 OkHttp <code>Interceptor</code> 实例（身份验证、传播头、自定义日志记录）；</p>
+</li>
+<li>
+<p>替换调度器 <code>ExecutorService</code>（例如，将异步 I/O 路由到虚拟线程）；</p>
+</li>
+<li>
+<p>配置代理、SSL、主机名验证或构建器暴露的连接池大小。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>当存在多个自定义器时，它们按 <code>@Order</code> / <code>Ordered</code> 顺序应用，在 Spring AI 自身的默认值之后，因此用户代码优先。</p>
+</div>
+<div class="paragraph">
+<p>通过 <code>OpenAi*Model.Builder</code> 手动连接模型时，也可以使用相同的钩子：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatModel = OpenAiChatModel.builder()
+    .options(OpenAiChatOptions.builder().model("gpt-4o").build())
+    .httpClientBuilderCustomizer(myCustomizer)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_example_code"><a class="anchor" href="#_example_code"></a>示例代码</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/transcription/OpenAiAudioTranscriptionModelIT.java">OpenAiAudioTranscriptionModelIT.java</a> 测试提供了一些如何使用该库的通用示例。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+
+</article>
+
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="audio_transcriptions_azure-openai-transcriptions.html">‹ Azure OpenAI</a></span>
+  <span class="next"><a href="audio_speech.html">文本转语音 API ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc-menu"><ul>
+<li class="toc-item toc-h2"><a href="#_prerequisites">前提条件</a></li>
+<li class="toc-item toc-h2"><a href="#_auto_configuration">自动配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_transcription_properties">转录属性</a></li>
+<li class="toc-item toc-h2"><a href="#transcription-options">运行时选项</a></li>
+  <li class="toc-item toc-h3"><a href="#_response_metadata">响应元数据</a></li>
+  <li class="toc-item toc-h3"><a href="#diarized-json-workaround">diarized_json SDK 解决方案</a></li>
+<li class="toc-item toc-h2"><a href="#_manual_configuration">手动配置</a></li>
+<li class="toc-item toc-h2"><a href="#_customizing_the_http_client">自定义 HTTP 客户端</a></li>
+<li class="toc-item toc-h2"><a href="#_example_code">示例代码</a></li>
+</ul></nav>
+
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

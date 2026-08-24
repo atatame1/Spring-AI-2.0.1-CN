@@ -1,0 +1,1792 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>参考</li>
+      <li><a href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a></li>
+      <li><a href="etl-pipeline.html">ETL 管道</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">ETL 管道</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>提取、转换和加载（ETL）框架是检索增强生成（RAG）用例中数据处理的支柱。</p>
+</div>
+<div class="paragraph">
+<p>ETL 管道协调从原始数据源到结构化向量存储的数据流，确保数据处于最佳格式，以便 AI 模型进行检索。</p>
+</div>
+<div class="paragraph">
+<p>RAG 用例是通过从数据体中检索相关信息来增强生成模型能力的文本，以提高生成输出的质量和相关性。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_api_overview"><a class="anchor" href="#_api_overview"></a>API 概览</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>ETL 管道创建、转换和存储 <code>Document</code> 实例。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/spring-ai-document1-api.jpg" alt="Spring AI Message API" width="400">
+</div>
+</div>
+<div class="paragraph">
+<p><code>Document</code> 类包含文本、元数据以及可选的额外媒体类型，如图像、音频和视频。</p>
+</div>
+<div class="paragraph">
+<p>ETL 管道有三个主要组件，</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>DocumentReader</code> 实现了 <code>Supplier&lt;List&lt;Document&gt;&gt;</code></p>
+</li>
+<li>
+<p><code>DocumentTransformer</code> 实现了 <code>Function&lt;List&lt;Document&gt;, List&lt;Document&gt;&gt;</code></p>
+</li>
+<li>
+<p><code>DocumentWriter</code> 实现了 <code>Consumer&lt;List&lt;Document&gt;&gt;</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><code>Document</code> 类的内容通过 <code>DocumentReader</code> 从 PDF、文本文件和其他文档类型中创建。</p>
+</div>
+<div class="paragraph">
+<p>要构建一个简单的 ETL 管道，您可以将每种类型的实例链接在一起。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/etl-pipeline.jpg" alt="etl pipeline">
+</div>
+</div>
+<div class="paragraph">
+<p>假设我们有以下三种 ETL 类型的实例</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>PagePdfDocumentReader</code> 是 <code>DocumentReader</code> 的一个实现</p>
+</li>
+<li>
+<p><code>TokenTextSplitter</code> 是 <code>DocumentTransformer</code> 的一个实现</p>
+</li>
+<li>
+<p><code>VectorStore</code> 是 <code>DocumentWriter</code> 的一个实现</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>要将数据基本加载到向量数据库中以用于检索增强生成模式，请使用以下 Java 函数风格语法的代码。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.accept(tokenTextSplitter.apply(pdfReader.get()));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者，您可以使用对该领域更自然表达的方法名称</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.write(tokenTextSplitter.split(pdfReader.read()));</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_etl_interfaces"><a class="anchor" href="#_etl_interfaces"></a>ETL 接口</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>ETL 管道由以下接口和实现组成。
+详细的 ETL 类图在 <a href="#etl-class-diagram">ETL 类图</a> 部分展示。</p>
+</div>
+<div class="sect2">
+<h3 id="_documentreader"><a class="anchor" href="#_documentreader"></a>DocumentReader</h3>
+<div class="paragraph">
+<p>提供来自不同来源的文档源。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface DocumentReader extends Supplier&lt;List&lt;Document&gt;&gt; {
+
+    default List&lt;Document&gt; read() {
+		return get();
+	}
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_documenttransformer"><a class="anchor" href="#_documenttransformer"></a>DocumentTransformer</h3>
+<div class="paragraph">
+<p>作为处理工作流的一部分转换一批文档。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface DocumentTransformer extends Function&lt;List&lt;Document&gt;, List&lt;Document&gt;&gt; {
+
+    default List&lt;Document&gt; transform(List&lt;Document&gt; transform) {
+		return apply(transform);
+	}
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_documentwriter"><a class="anchor" href="#_documentwriter"></a>DocumentWriter</h3>
+<div class="paragraph">
+<p>管理 ETL 过程的最后阶段，为存储准备文档。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface DocumentWriter extends Consumer&lt;List&lt;Document&gt;&gt; {
+
+    default void write(List&lt;Document&gt; documents) {
+		accept(documents);
+	}
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="etl-class-diagram"><a class="anchor" href="#etl-class-diagram"></a>ETL 类图</h3>
+<div class="paragraph">
+<p>以下类图展示了 ETL 接口和实现。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/etl-class-diagram.jpg" alt="etl class diagram">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_documentreaders"><a class="anchor" href="#_documentreaders"></a>DocumentReader 实现</h2>
+<div class="sectionbody">
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>下面描述的大多数 <code>DocumentReader</code> 和 <code>DocumentWriter</code> 实现
+使用 <code>Resource</code> 或资源模式构建，内部使用
+<code>DefaultResourceLoader</code> 或其变体来访问存储。应注意不要使用用户直接提供的 URL 构造此类实例，因为这存在安全隐患。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_json"><a class="anchor" href="#_json"></a>JSON</h3>
+<div class="paragraph">
+<p><code>JsonReader</code> 处理 JSON 文档，将其转换为 <code>Document</code> 对象列表。</p>
+</div>
+<div class="sect3">
+<h4 id="_example"><a class="anchor" href="#_example"></a>示例</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyJsonReader {
+
+	private final Resource resource;
+
+    MyJsonReader(@Value("classpath:bikes.json") Resource resource) {
+        this.resource = resource;
+    }
+
+	List&lt;Document&gt; loadJsonAsDocuments() {
+        JsonReader jsonReader = new JsonReader(this.resource, "description", "content");
+        return jsonReader.get();
+	}
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_constructor_options"><a class="anchor" href="#_constructor_options"></a>构造器选项</h4>
+<div class="paragraph">
+<p><code>JsonReader</code> 提供了多种构造器选项：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>JsonReader(Resource resource)</code></p>
+</li>
+<li>
+<p><code>JsonReader(Resource resource, String&#8230;&#8203; jsonKeysToUse)</code></p>
+</li>
+<li>
+<p><code>JsonReader(Resource resource, JsonMetadataGenerator jsonMetadataGenerator, String&#8230;&#8203; jsonKeysToUse)</code></p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_parameters"><a class="anchor" href="#_parameters"></a>参数</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>resource</code>：指向 JSON 文件的 Spring <code>Resource</code> 对象。</p>
+</li>
+<li>
+<p><code>jsonKeysToUse</code>：JSON 中应作为生成的 <code>Document</code> 对象文本内容的键数组。</p>
+</li>
+<li>
+<p><code>jsonMetadataGenerator</code>：可选的 <code>JsonMetadataGenerator</code>，用于为每个 <code>Document</code> 创建元数据。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_behavior"><a class="anchor" href="#_behavior"></a>行为</h4>
+<div class="paragraph">
+<p><code>JsonReader</code> 按以下方式处理 JSON 内容：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>它可以处理 JSON 数组和单个 JSON 对象。</p>
+</li>
+<li>
+<p>对于每个 JSON 对象（无论是在数组中还是单个对象）：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>它根据指定的 <code>jsonKeysToUse</code> 提取内容。</p>
+</li>
+<li>
+<p>如果未指定键，则使用整个 JSON 对象作为内容。</p>
+</li>
+<li>
+<p>它使用提供的 <code>JsonMetadataGenerator</code> 生成元数据（如果未提供则使用空生成器）。</p>
+</li>
+<li>
+<p>它使用提取的内容和元数据创建 <code>Document</code> 对象。</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_using_json_pointers"><a class="anchor" href="#_using_json_pointers"></a>使用 JSON Pointer</h4>
+<div class="paragraph">
+<p><code>JsonReader</code> 现在支持使用 JSON Pointer 检索 JSON 文档的特定部分。此功能使您能够轻松地从复杂的 JSON 结构中提取嵌套数据。</p>
+</div>
+<div class="sect4">
+<h5 id="_the_getstring_pointer_method"><a class="anchor" href="#_the_getstring_pointer_method"></a><code>get(String pointer)</code> 方法</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public List&lt;Document&gt; get(String pointer)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此方法允许您使用 JSON Pointer 检索 JSON 文档的特定部分。</p>
+</div>
+<div class="sect5">
+<h6 id="_parameters_2"><a class="anchor" href="#_parameters_2"></a>参数</h6>
+<div class="ulist">
+<ul>
+<li>
+<p><code>pointer</code>：一个 JSON Pointer 字符串（如 RFC 6901 中所定义），用于定位 JSON 结构中的所需元素。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_return_value"><a class="anchor" href="#_return_value"></a>返回值</h6>
+<div class="ulist">
+<ul>
+<li>
+<p>返回一个 <code>List&lt;Document&gt;</code>，包含从指针定位的 JSON 元素解析出的文档。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_behavior_2"><a class="anchor" href="#_behavior_2"></a>行为</h6>
+<div class="ulist">
+<ul>
+<li>
+<p>该方法使用提供的 JSON Pointer 导航到 JSON 结构中的特定位置。</p>
+</li>
+<li>
+<p>如果指针有效且指向现有元素：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>对于 JSON 对象：返回包含单个 Document 的列表。</p>
+</li>
+<li>
+<p>对于 JSON 数组：返回 Document 列表，数组中的每个元素对应一个 Document。</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>如果指针无效或指向不存在的元素，将抛出 <code>IllegalArgumentException</code>。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_example_2"><a class="anchor" href="#_example_2"></a>示例</h6>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">JsonReader jsonReader = new JsonReader(resource, "description");
+List&lt;Document&gt; documents = this.jsonReader.get("/store/books/0");</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_json_structure"><a class="anchor" href="#_example_json_structure"></a>示例 JSON 结构</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">[
+  {
+    "id": 1,
+    "brand": "Trek",
+    "description": "A high-performance mountain bike for trail riding."
+  },
+  {
+    "id": 2,
+    "brand": "Cannondale",
+    "description": "An aerodynamic road bike for racing enthusiasts."
+  }
+]</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在此示例中，如果 <code>JsonReader</code> 配置了 <code>"description"</code> 作为 <code>jsonKeysToUse</code>，它将创建 <code>Document</code> 对象，其中内容是数组中每辆自行车的 "description" 字段值。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_notes"><a class="anchor" href="#_notes"></a>注意事项</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>JsonReader</code> 使用 Jackson 进行 JSON 解析。</p>
+</li>
+<li>
+<p>它可以通过对数组使用流式处理来高效处理大型 JSON 文件。</p>
+</li>
+<li>
+<p>如果在 <code>jsonKeysToUse</code> 中指定了多个键，内容将是这些键值的串联。</p>
+</li>
+<li>
+<p>该读取器很灵活，可以通过自定义 <code>jsonKeysToUse</code> 和 <code>JsonMetadataGenerator</code> 来适应各种 JSON 结构。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_text"><a class="anchor" href="#_text"></a>Text</h3>
+<div class="paragraph">
+<p><code>TextReader</code> 处理纯文本文档，将其转换为 <code>Document</code> 对象列表。</p>
+</div>
+<div class="sect3">
+<h4 id="_example_3"><a class="anchor" href="#_example_3"></a>示例</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyTextReader {
+
+    private final Resource resource;
+
+    MyTextReader(@Value("classpath:text-source.txt") Resource resource) {
+        this.resource = resource;
+    }
+
+	List&lt;Document&gt; loadText() {
+		TextReader textReader = new TextReader(this.resource);
+		textReader.getCustomMetadata().put("filename", "text-source.txt");
+
+		return textReader.read();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_constructor_options_2"><a class="anchor" href="#_constructor_options_2"></a>构造器选项</h4>
+<div class="paragraph">
+<p><code>TextReader</code> 提供了两种构造器选项：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>TextReader(String resourceUrl)</code></p>
+</li>
+<li>
+<p><code>TextReader(Resource resource)</code></p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_parameters_3"><a class="anchor" href="#_parameters_3"></a>参数</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>resourceUrl</code>：表示要读取的资源 URL 的字符串。</p>
+</li>
+<li>
+<p><code>resource</code>：指向文本文件的 Spring <code>Resource</code> 对象。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuration"><a class="anchor" href="#_configuration"></a>配置</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>setCharset(Charset charset)</code>：设置用于读取文本文件的字符集。默认为 UTF-8。</p>
+</li>
+<li>
+<p><code>getCustomMetadata()</code>：返回一个可变映射，您可以在其中为文档添加自定义元数据。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_behavior_3"><a class="anchor" href="#_behavior_3"></a>行为</h4>
+<div class="paragraph">
+<p><code>TextReader</code> 按以下方式处理文本内容：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>它将文本文件的整个内容读入单个 <code>Document</code> 对象。</p>
+</li>
+<li>
+<p>文件的内容成为 <code>Document</code> 的内容。</p>
+</li>
+<li>
+<p>元数据会自动添加到 <code>Document</code>：</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>charset</code>：用于读取文件的字符集（默认："UTF-8"）。</p>
+</li>
+<li>
+<p><code>source</code>：源文本文件的文件名。</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>通过 <code>getCustomMetadata()</code> 添加的任何自定义元数据都会包含在 <code>Document</code> 中。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_notes_2"><a class="anchor" href="#_notes_2"></a>注意事项</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>TextReader</code> 将整个文件内容读入内存，因此可能不适合非常大的文件。</p>
+</li>
+<li>
+<p>如果您需要将文本拆分为更小的块，可以在读取文档后使用文本拆分器，如 <code>TokenTextSplitter</code>：</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; documents = textReader.get();
+List&lt;Document&gt; splitDocuments = TokenTextSplitter.builder().build().apply(this.documents);</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>该读取器使用 Spring 的 <code>Resource</code> 抽象，允许从各种来源（classpath、文件系统、URL 等）读取。</p>
+</li>
+<li>
+<p>可以使用 <code>getCustomMetadata()</code> 方法向读取器创建的所有文档添加自定义元数据。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_html_jsoup"><a class="anchor" href="#_html_jsoup"></a>HTML (JSoup)</h3>
+<div class="paragraph">
+<p><code>JsoupDocumentReader</code> 使用 JSoup 库处理 HTML 文档，将其转换为 <code>Document</code> 对象列表。</p>
+</div>
+<div class="sect3">
+<h4 id="_dependencies"><a class="anchor" href="#_dependencies"></a>依赖</h4>
+<div class="paragraph">
+<p>使用 Maven 或 Gradle 将依赖添加到您的项目中。</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-jsoup-document-reader&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-jsoup-document-reader'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_4"><a class="anchor" href="#_example_4"></a>示例</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyHtmlReader {
+
+    private final Resource resource;
+
+    MyHtmlReader(@Value("classpath:/my-page.html") Resource resource) {
+        this.resource = resource;
+    }
+
+    List&lt;Document&gt; loadHtml() {
+        JsoupDocumentReaderConfig config = JsoupDocumentReaderConfig.builder()
+            .selector("article p") // Extract paragraphs within &lt;article&gt; tags
+            .charset("ISO-8859-1")  // Use ISO-8859-1 encoding
+            .includeLinkUrls(true) // Include link URLs in metadata
+            .metadataTags(List.of("author", "date")) // Extract author and date meta tags
+            .additionalMetadata("source", "my-page.html") // Add custom metadata
+            .build();
+
+        JsoupDocumentReader reader = new JsoupDocumentReader(this.resource, config);
+        return reader.get();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>JsoupDocumentReaderConfig</code> 允许您自定义 <code>JsoupDocumentReader</code> 的行为：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>charset</code>：指定 HTML 文档的字符编码（默认为 "UTF-8"）。</p>
+</li>
+<li>
+<p><code>selector</code>：JSoup CSS 选择器，用于指定从哪些元素中提取文本（默认为 "body"）。</p>
+</li>
+<li>
+<p><code>separator</code>：用于连接多个选中文本的字符串（默认为 "\n"）。</p>
+</li>
+<li>
+<p><code>allElements</code>：如果为 <code>true</code>，则从 <code>&lt;body&gt;</code> 元素中提取所有文本，忽略 <code>selector</code>（默认为 <code>false</code>）。</p>
+</li>
+<li>
+<p><code>groupByElement</code>：如果为 <code>true</code>，则为 <code>selector</code> 匹配的每个元素创建单独的 <code>Document</code>（默认为 <code>false</code>）。</p>
+</li>
+<li>
+<p><code>includeLinkUrls</code>：如果为 <code>true</code>，则提取绝对链接 URL 并将其添加到元数据中（默认为 <code>false</code>）。</p>
+</li>
+<li>
+<p><code>metadataTags</code>：要从中提取内容的 <code>&lt;meta&gt;</code> 标签名称列表（默认为 <code>["description", "keywords"]</code>）。</p>
+</li>
+<li>
+<p><code>additionalMetadata</code>：允许您向所有创建的 <code>Document</code> 对象添加自定义元数据。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_sample_document_my_page_html"><a class="anchor" href="#_sample_document_my_page_html"></a>示例文档：my-page.html</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-html hljs" data-lang="html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;My Web Page&lt;/title&gt;
+    &lt;meta name="description" content="A sample web page for Spring AI"&gt;
+    &lt;meta name="keywords" content="spring, ai, html, example"&gt;
+    &lt;meta name="author" content="John Doe"&gt;
+    &lt;meta name="date" content="2024-01-15"&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;header&gt;
+        &lt;h1&gt;Welcome to My Page&lt;/h1&gt;
+    &lt;/header&gt;
+    &lt;nav&gt;
+        &lt;ul&gt;
+            &lt;li&gt;&lt;a href="/"&gt;Home&lt;/a&gt;&lt;/li&gt;
+            &lt;li&gt;&lt;a href="/about"&gt;About&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+    &lt;/nav&gt;
+    &lt;article&gt;
+        &lt;h2&gt;Main Content&lt;/h2&gt;
+        &lt;p&gt;This is the main content of my web page.&lt;/p&gt;
+        &lt;p&gt;It contains multiple paragraphs.&lt;/p&gt;
+        &lt;a href="https://www.example.com"&gt;External Link&lt;/a&gt;
+    &lt;/article&gt;
+    &lt;footer&gt;
+        &lt;p&gt;&amp;copy; 2024 John Doe&lt;/p&gt;
+    &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>行为：</p>
+</div>
+<div class="paragraph">
+<p><code>JsoupDocumentReader</code> 处理 HTML 内容并根据配置创建 <code>Document</code> 对象：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>selector</code> 决定用于文本提取的元素。</p>
+</li>
+<li>
+<p>如果 <code>allElements</code> 为 <code>true</code>，则 <code>&lt;body&gt;</code> 中的所有文本将被提取到单个 <code>Document</code> 中。</p>
+</li>
+<li>
+<p>如果 <code>groupByElement</code> 为 <code>true</code>，则与 <code>selector</code> 匹配的每个元素将创建单独的 <code>Document</code>。</p>
+</li>
+<li>
+<p>如果 <code>allElements</code> 和 <code>groupByElement</code> 都不为 <code>true</code>，则与 <code>selector</code> 匹配的所有元素的文本将使用 <code>separator</code> 连接。</p>
+</li>
+<li>
+<p>文档标题、指定 <code>&lt;meta&gt;</code> 标签的内容以及（可选的）链接 URL 将添加到 <code>Document</code> 元数据中。</p>
+</li>
+<li>
+<p>用于解析相对链接的 base URI 将从 URL 资源中提取。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>该读取器保留所选元素的文本内容，但会移除其中的任何 HTML 标签。</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_markdown"><a class="anchor" href="#_markdown"></a>Markdown</h3>
+<div class="paragraph">
+<p><code>MarkdownDocumentReader</code> 处理 Markdown 文档，将其转换为 <code>Document</code> 对象列表。</p>
+</div>
+<div class="sect3">
+<h4 id="_dependencies_2"><a class="anchor" href="#_dependencies_2"></a>依赖</h4>
+<div class="paragraph">
+<p>使用 Maven 或 Gradle 将依赖添加到您的项目中。</p>
+</div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-markdown-document-reader&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-markdown-document-reader'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_5"><a class="anchor" href="#_example_5"></a>示例</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyMarkdownReader {
+
+    private final Resource resource;
+
+    MyMarkdownReader(@Value("classpath:code.md") Resource resource) {
+        this.resource = resource;
+    }
+
+    List&lt;Document&gt; loadMarkdown() {
+        MarkdownDocumentReaderConfig config = MarkdownDocumentReaderConfig.builder()
+            .withHorizontalRuleCreateDocument(true)
+            .withIncludeCodeBlock(false)
+            .withIncludeBlockquote(false)
+            .withAdditionalMetadata("filename", "code.md")
+            .build();
+
+        MarkdownDocumentReader reader = new MarkdownDocumentReader(this.resource, config);
+        return reader.get();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>MarkdownDocumentReaderConfig</code> 允许您自定义 MarkdownDocumentReader 的行为：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>horizontalRuleCreateDocument</code>：当设置为 <code>true</code> 时，Markdown 中的水平线将创建新的 <code>Document</code> 对象。</p>
+</li>
+<li>
+<p><code>includeCodeBlock</code>：当设置为 <code>true</code> 时，代码块将与周围文本包含在同一个 <code>Document</code> 中。当为 <code>false</code> 时，代码块将创建单独的 <code>Document</code> 对象。</p>
+</li>
+<li>
+<p><code>includeBlockquote</code>：当设置为 <code>true</code> 时，引用块将与周围文本包含在同一个 <code>Document</code> 中。当为 <code>false</code> 时，引用块将创建单独的 <code>Document</code> 对象。</p>
+</li>
+<li>
+<p><code>additionalMetadata</code>：允许您向所有创建的 <code>Document</code> 对象添加自定义元数据。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_sample_document_code_md"><a class="anchor" href="#_sample_document_code_md"></a>示例文档：code.md</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown">This is a Java sample application:
+
+```java
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class DemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(DemoApplication.class, args);
+    }
+}
+```
+
+Markdown also provides the possibility to `use inline code formatting throughout` the entire sentence.
+
+---
+
+Another possibility is to set block code without specific highlighting:
+
+```
+./mvnw spring-javaformat:apply
+```</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>行为：MarkdownDocumentReader 处理 Markdown 内容并根据配置创建 Document 对象：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>标题成为 Document 对象中的元数据。</p>
+</li>
+<li>
+<p>段落成为 Document 对象的内容。</p>
+</li>
+<li>
+<p>代码块可以分离到各自的 Document 对象中，或与周围文本包含在一起。</p>
+</li>
+<li>
+<p>引用块可以分离到各自的 Document 对象中，或与周围文本包含在一起。</p>
+</li>
+<li>
+<p>水平线可用于将内容拆分为单独的 Document 对象。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>该读取器保留 Document 对象内容中的格式，如内联代码、列表和文本样式。</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_pdf_page"><a class="anchor" href="#_pdf_page"></a>PDF 页面</h3>
+<div class="paragraph">
+<p><code>PagePdfDocumentReader</code> 使用 Apache PdfBox 库解析 PDF 文档。</p>
+</div>
+<div class="sect3">
+<h4 id="_dependencies_3"><a class="anchor" href="#_dependencies_3"></a>依赖</h4>
+<div class="paragraph">
+<p>使用 Maven 或 Gradle 将依赖添加到您的项目中。</p>
+</div>
+<div id="_tabs_3" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_3_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_3_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_3_maven--panel" class="tabpanel" aria-labelledby="_tabs_3_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-pdf-document-reader&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_3_gradle--panel" class="tabpanel" aria-labelledby="_tabs_3_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-pdf-document-reader'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_6"><a class="anchor" href="#_example_6"></a>示例</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class MyPagePdfDocumentReader {
+
+	List&lt;Document&gt; getDocsFromPdf() {
+
+		PagePdfDocumentReader pdfReader = new PagePdfDocumentReader("classpath:/sample1.pdf",
+				PdfDocumentReaderConfig.builder()
+					.withPageTopMargin(0)
+					.withPageExtractedTextFormatter(ExtractedTextFormatter.builder()
+						.withNumberOfTopTextLinesToDelete(0)
+						.build())
+					.withPagesPerDocument(1)
+					.build());
+
+		return pdfReader.read();
+    }
+
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_pdf_paragraph"><a class="anchor" href="#_pdf_paragraph"></a>PDF 段落</h3>
+<div class="paragraph">
+<p><code>ParagraphPdfDocumentReader</code> 使用 PDF 目录（例如 TOC）信息将输入 PDF 拆分为文本段落，并为每个段落输出单个 <code>Document</code>。
+注意：并非所有 PDF 文档都包含 PDF 目录。</p>
+</div>
+<div class="sect3">
+<h4 id="_dependencies_4"><a class="anchor" href="#_dependencies_4"></a>依赖</h4>
+<div class="paragraph">
+<p>使用 Maven 或 Gradle 将依赖添加到您的项目中。</p>
+</div>
+<div id="_tabs_4" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_4_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_4_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_4_maven--panel" class="tabpanel" aria-labelledby="_tabs_4_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-pdf-document-reader&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_4_gradle--panel" class="tabpanel" aria-labelledby="_tabs_4_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-pdf-document-reader'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_7"><a class="anchor" href="#_example_7"></a>示例</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class MyPagePdfDocumentReader {
+
+	List&lt;Document&gt; getDocsFromPdfWithCatalog() {
+
+        ParagraphPdfDocumentReader pdfReader = new ParagraphPdfDocumentReader("classpath:/sample1.pdf",
+                PdfDocumentReaderConfig.builder()
+                    .withPageTopMargin(0)
+                    .withPageExtractedTextFormatter(ExtractedTextFormatter.builder()
+                        .withNumberOfTopTextLinesToDelete(0)
+                        .build())
+                    .withPagesPerDocument(1)
+                    .build());
+
+	    return pdfReader.read();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tika_docx_pptx_html"><a class="anchor" href="#_tika_docx_pptx_html"></a>Tika (DOCX, PPTX, HTML&#8230;&#8203;)</h3>
+<div class="paragraph">
+<p><code>TikaDocumentReader</code> 使用 Apache Tika 从各种文档格式中提取文本，如 PDF、DOC/DOCX、PPT/PPTX 和 HTML。有关支持格式的完整列表，请参阅 <a href="https://tika.apache.org/3.1.0/formats.html">Tika 文档</a>。</p>
+</div>
+<div class="sect3">
+<h4 id="_dependencies_5"><a class="anchor" href="#_dependencies_5"></a>依赖</h4>
+<div class="paragraph">
+<p>使用 Maven 或 Gradle 将依赖添加到您的项目中。</p>
+</div>
+<div id="_tabs_5" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_5_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_5_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_5_maven--panel" class="tabpanel" aria-labelledby="_tabs_5_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-tika-document-reader&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_5_gradle--panel" class="tabpanel" aria-labelledby="_tabs_5_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-tika-document-reader'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_8"><a class="anchor" href="#_example_8"></a>示例</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyTikaDocumentReader {
+
+    private final Resource resource;
+
+    MyTikaDocumentReader(@Value("classpath:/word-sample.docx")
+                            Resource resource) {
+        this.resource = resource;
+    }
+
+    List&lt;Document&gt; loadText() {
+        TikaDocumentReader tikaDocumentReader = new TikaDocumentReader(this.resource);
+        return tikaDocumentReader.read();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_transformers"><a class="anchor" href="#_transformers"></a>转换器</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_textsplitter"><a class="anchor" href="#_textsplitter"></a>TextSplitter</h3>
+<div class="paragraph">
+<p><code>TextSplitter</code> 是一个抽象基类，用于帮助分割文档以适应 AI 模型的上下文窗口。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tokentextsplitter"><a class="anchor" href="#_tokentextsplitter"></a>TokenTextSplitter</h3>
+<div class="paragraph">
+<p><code>TokenTextSplitter</code> 是 <code>TextSplitter</code> 的一个实现，它根据 token 数量将文本拆分为块。它支持可配置的编码类型（例如 <code>CL100K_BASE</code>、<code>P50K_BASE</code>、<code>O200K_BASE</code>），默认为 <code>CL100K_BASE</code>。</p>
+</div>
+<div class="sect3">
+<h4 id="_usage"><a class="anchor" href="#_usage"></a>用法</h4>
+<div class="sect4">
+<h5 id="_basic_usage"><a class="anchor" href="#_basic_usage"></a>基本用法</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyTokenTextSplitter {
+
+    public List&lt;Document&gt; splitDocuments(List&lt;Document&gt; documents) {
+        TokenTextSplitter splitter = TokenTextSplitter.builder().build();
+        return splitter.apply(documents);
+    }
+
+    public List&lt;Document&gt; splitCustomized(List&lt;Document&gt; documents) {
+        TokenTextSplitter splitter = TokenTextSplitter.builder()
+            .withChunkSize(1000)
+            .withMinChunkSizeChars(400)
+            .withMinChunkLengthToEmbed(10)
+            .withMaxNumChunks(5000)
+            .withKeepSeparator(true)
+            .build();
+        return splitter.apply(documents);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_custom_encoding_type"><a class="anchor" href="#_custom_encoding_type"></a>自定义编码类型</h5>
+<div class="paragraph">
+<p>您可以配置用于分词的编码类型。当使用不同分词器的模型时，这很有用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">TokenTextSplitter splitter = TokenTextSplitter.builder()
+    .withEncodingType(EncodingType.O200K_BASE)
+    .withChunkSize(1000)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_custom_punctuation_marks"><a class="anchor" href="#_custom_punctuation_marks"></a>自定义标点符号</h5>
+<div class="paragraph">
+<p>您可以自定义用于将文本拆分为语义上有意义的块的标点符号。这对于国际化特别有用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyInternationalTextSplitter {
+
+    public List&lt;Document&gt; splitChineseText(List&lt;Document&gt; documents) {
+        // Use Chinese punctuation marks
+        TokenTextSplitter splitter = TokenTextSplitter.builder()
+            .withChunkSize(800)
+            .withMinChunkSizeChars(350)
+            .withPunctuationMarks(List.of('。', '？', '！', '；'))  // Chinese punctuation
+            .build();
+
+        return splitter.apply(documents);
+    }
+
+    public List&lt;Document&gt; splitWithCustomMarks(List&lt;Document&gt; documents) {
+        // Mix of English and other punctuation marks
+        TokenTextSplitter splitter = TokenTextSplitter.builder()
+            .withChunkSize(800)
+            .withPunctuationMarks(List.of('.', '?', '!', '\n', ';', ':', '。'))
+            .build();
+
+        return splitter.apply(documents);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuration_2"><a class="anchor" href="#_configuration_2"></a>配置</h4>
+<div class="paragraph">
+<p>使用 <code>TokenTextSplitter.builder()</code> 创建实例。所有构造器已弃用，推荐使用 builder。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_parameters_4"><a class="anchor" href="#_parameters_4"></a>参数</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>encodingType</code>：要使用的分词器编码类型（默认：<code>CL100K_BASE</code>）。支持的值包括 <code>CL100K_BASE</code>、<code>P50K_BASE</code> 和 <code>O200K_BASE</code>。</p>
+</li>
+<li>
+<p><code>chunkSize</code>：每个文本块的目标大小（以 token 为单位）（默认：800）。</p>
+</li>
+<li>
+<p><code>minChunkSizeChars</code>：每个文本块的最小大小（以字符为单位）（默认：350）。</p>
+</li>
+<li>
+<p><code>minChunkLengthToEmbed</code>：要包含的块的最小长度（默认：5）。</p>
+</li>
+<li>
+<p><code>maxNumChunks</code>：从文本生成的最大块数（默认：10000）。</p>
+</li>
+<li>
+<p><code>keepSeparator</code>：是否在块中保留分隔符（如换行符）（默认：true）。</p>
+</li>
+<li>
+<p><code>punctuationMarks</code>：用作句子边界的字符列表（默认：<code>.</code>、<code>?</code>、<code>!</code>、<code>\n</code>）。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_behavior_4"><a class="anchor" href="#_behavior_4"></a>行为</h4>
+<div class="paragraph">
+<p><code>TokenTextSplitter</code> 按以下方式处理文本内容：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>它使用 CL100K_BASE 编码将输入文本编码为 token。</p>
+</li>
+<li>
+<p>它根据 <code>chunkSize</code> 将编码后的文本拆分为块。</p>
+</li>
+<li>
+<p>对于每个块：</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>它将块解码回文本。</p>
+</li>
+<li>
+<p><strong>仅当总 token 数超过块大小时</strong>，它才会尝试在 <code>minChunkSizeChars</code> 之后找到合适的断点（使用配置的 <code>punctuationMarks</code>）。</p>
+</li>
+<li>
+<p>如果找到断点，它会在该点截断块。</p>
+</li>
+<li>
+<p>它修剪块，并根据 <code>keepSeparator</code> 设置可选地移除换行符。</p>
+</li>
+<li>
+<p>如果生成的块长于 <code>minChunkLengthToEmbed</code>，则将其添加到输出中。</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>此过程持续进行，直到所有 token 被处理或达到 <code>maxNumChunks</code>。</p>
+</li>
+<li>
+<p>任何剩余文本如果长于 <code>minChunkLengthToEmbed</code>，将作为最终块添加。</p>
+</li>
+</ol>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+基于标点符号的拆分仅在 token 数超过块大小时适用。精确匹配或小于块大小的文本将作为单个块返回，不进行基于标点符号的截断。这可以防止对小文本进行不必要的拆分。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_9"><a class="anchor" href="#_example_9"></a>示例</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Document doc1 = new Document("This is a long piece of text that needs to be split into smaller chunks for processing.",
+        Map.of("source", "example.txt"));
+Document doc2 = new Document("Another document with content that will be split based on token count.",
+        Map.of("source", "example2.txt"));
+
+TokenTextSplitter splitter = TokenTextSplitter.builder().build();
+List&lt;Document&gt; splitDocuments = splitter.apply(List.of(doc1, doc2));
+
+for (Document doc : splitDocuments) {
+    System.out.println("Chunk: " + doc.getContent());
+    System.out.println("Metadata: " + doc.getMetadata());
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_notes_3"><a class="anchor" href="#_notes_3"></a>注意事项</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>TokenTextSplitter</code> 使用来自 <code>jtokkit</code> 库的 CL100K_BASE 编码，与较新的 OpenAI 模型兼容。</p>
+</li>
+<li>
+<p>该拆分器尝试通过在可能的情况下在句子边界处断开来创建语义上有意义的块。</p>
+</li>
+<li>
+<p>原始文档的元数据会被保留并复制到从该文档派生的所有块中。</p>
+</li>
+<li>
+<p>如果 <code>copyContentFormatter</code> 设置为 <code>true</code>（默认行为），原始文档的内容格式化器（如果已设置）也会复制到派生块中。</p>
+</li>
+<li>
+<p>此拆分器对于为具有 token 限制的大语言模型准备文本特别有用，确保每个块都在模型的处理能力范围内。</p>
+</li>
+<li>
+<p><strong>自定义标点符号</strong>：默认标点符号（<code>.</code>、<code>?</code>、<code>!</code>、<code>\n</code>）适用于英语文本。对于其他语言或专业内容，请使用 builder 的 <code>withPunctuationMarks()</code> 方法自定义标点符号。</p>
+</li>
+<li>
+<p><strong>性能考虑</strong>：虽然拆分器可以处理任意数量的标点符号，但建议将列表保持在合理的小范围内（少于 20 个字符）以获得最佳性能，因为每个块都会检查每个标点符号。</p>
+</li>
+<li>
+<p><strong>可扩展性</strong>：<code>getLastPunctuationIndex(String)</code> 方法是 <code>protected</code> 的，允许子类为特殊用例覆盖标点符号检测逻辑。</p>
+</li>
+<li>
+<p><strong>小文本处理</strong>：从 2.0 版本开始，小文本（token 数等于或小于块大小）不再在标点符号处拆分，防止对已经适合大小限制的内容进行不必要的碎片化。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_contentformattransformer"><a class="anchor" href="#_contentformattransformer"></a>ContentFormatTransformer</h3>
+<div class="paragraph">
+<p>确保所有文档的内容格式统一。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_keywordmetadataenricher"><a class="anchor" href="#_keywordmetadataenricher"></a>KeywordMetadataEnricher</h3>
+<div class="paragraph">
+<p><code>KeywordMetadataEnricher</code> 是一个 <code>DocumentTransformer</code>，它使用生成式 AI 模型从文档内容中提取关键词并将其作为元数据添加。</p>
+</div>
+<div class="sect3">
+<h4 id="_usage_2"><a class="anchor" href="#_usage_2"></a>用法</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyKeywordEnricher {
+
+    private final ChatModel chatModel;
+
+    MyKeywordEnricher(ChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    List&lt;Document&gt; enrichDocuments(List&lt;Document&gt; documents) {
+        KeywordMetadataEnricher enricher = KeywordMetadataEnricher.builder(chatModel)
+                .keywordCount(5)
+                .build();
+
+        // Or use custom templates
+        KeywordMetadataEnricher enricher = KeywordMetadataEnricher.builder(chatModel)
+               .keywordsTemplate(YOUR_CUSTOM_TEMPLATE)
+               .build();
+
+        return enricher.apply(documents);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_constructor_options_3"><a class="anchor" href="#_constructor_options_3"></a>构造器选项</h4>
+<div class="paragraph">
+<p><code>KeywordMetadataEnricher</code> 提供了两种构造器选项：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>KeywordMetadataEnricher(ChatModel chatModel, int keywordCount)</code>：使用默认模板并提取指定数量的关键词。</p>
+</li>
+<li>
+<p><code>KeywordMetadataEnricher(ChatModel chatModel, PromptTemplate keywordsTemplate)</code>：使用自定义模板进行关键词提取。</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_behavior_5"><a class="anchor" href="#_behavior_5"></a>行为</h4>
+<div class="paragraph">
+<p><code>KeywordMetadataEnricher</code> 按以下方式处理文档：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>对于每个输入文档，它使用文档内容创建提示。</p>
+</li>
+<li>
+<p>它将此提示发送到提供的 <code>ChatModel</code> 以生成关键词。</p>
+</li>
+<li>
+<p>生成的关键词以 "excerpt_keywords" 键添加到文档的元数据中。</p>
+</li>
+<li>
+<p>返回增强后的文档。</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_customization"><a class="anchor" href="#_customization"></a>自定义</h4>
+<div class="paragraph">
+<p>您可以使用默认模板或通过 keywordsTemplate 参数自定义模板。
+默认模板是：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">\{context_str}. Give %s unique keywords for this document. Format as comma separated. Keywords:</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>其中 <code>{context_str}</code> 被替换为文档内容，<code>%s</code> 被替换为指定的关键词数量。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_10"><a class="anchor" href="#_example_10"></a>示例</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatModel chatModel = // initialize your chat model
+KeywordMetadataEnricher enricher = KeywordMetadataEnricher.builder(chatModel)
+                .keywordCount(5)
+                .build();
+
+// Or use custom templates
+KeywordMetadataEnricher enricher = KeywordMetadataEnricher.builder(chatModel)
+                .keywordsTemplate(new PromptTemplate("Extract 5 important keywords from the following text and separate them with commas:\n{context_str}"))
+                .build();
+
+Document doc = new Document("This is a document about artificial intelligence and its applications in modern technology.");
+
+List&lt;Document&gt; enrichedDocs = enricher.apply(List.of(this.doc));
+
+Document enrichedDoc = this.enrichedDocs.get(0);
+String keywords = (String) this.enrichedDoc.getMetadata().get("excerpt_keywords");
+System.out.println("Extracted keywords: " + keywords);</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_notes_4"><a class="anchor" href="#_notes_4"></a>注意事项</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>KeywordMetadataEnricher</code> 需要一个正常工作的 <code>ChatModel</code> 来生成关键词。</p>
+</li>
+<li>
+<p>关键词数量必须为 1 或更大。</p>
+</li>
+<li>
+<p>该增强器向每个处理过的文档添加 "excerpt_keywords" 元数据字段。</p>
+</li>
+<li>
+<p>生成的关键词以逗号分隔的字符串形式返回。</p>
+</li>
+<li>
+<p>此增强器对于提高文档可搜索性以及为文档生成标签或类别特别有用。</p>
+</li>
+<li>
+<p>在 Builder 模式中，如果设置了 <code>keywordsTemplate</code> 参数，<code>keywordCount</code> 参数将被忽略。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_summarymetadataenricher"><a class="anchor" href="#_summarymetadataenricher"></a>SummaryMetadataEnricher</h3>
+<div class="paragraph">
+<p><code>SummaryMetadataEnricher</code> 是一个 <code>DocumentTransformer</code>，它使用生成式 AI 模型为文档创建摘要并将其作为元数据添加。它可以为当前文档以及相邻文档（前一个和后一个）生成摘要。</p>
+</div>
+<div class="sect3">
+<h4 id="_usage_3"><a class="anchor" href="#_usage_3"></a>用法</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+class EnricherConfig {
+
+    @Bean
+    public SummaryMetadataEnricher summaryMetadata(OpenAiChatModel aiClient) {
+        return new SummaryMetadataEnricher(aiClient,
+            List.of(SummaryType.PREVIOUS, SummaryType.CURRENT, SummaryType.NEXT));
+    }
+}
+
+@Component
+class MySummaryEnricher {
+
+    private final SummaryMetadataEnricher enricher;
+
+    MySummaryEnricher(SummaryMetadataEnricher enricher) {
+        this.enricher = enricher;
+    }
+
+    List&lt;Document&gt; enrichDocuments(List&lt;Document&gt; documents) {
+        return this.enricher.apply(documents);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_constructor"><a class="anchor" href="#_constructor"></a>构造器</h4>
+<div class="paragraph">
+<p><code>SummaryMetadataEnricher</code> 提供了两种构造器：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>SummaryMetadataEnricher(ChatModel chatModel, List&lt;SummaryType&gt; summaryTypes)</code></p>
+</li>
+<li>
+<p><code>SummaryMetadataEnricher(ChatModel chatModel, List&lt;SummaryType&gt; summaryTypes, String summaryTemplate, MetadataMode metadataMode)</code></p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_parameters_5"><a class="anchor" href="#_parameters_5"></a>参数</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>chatModel</code>：用于生成摘要的 AI 模型。</p>
+</li>
+<li>
+<p><code>summaryTypes</code>：指示要生成哪些摘要的 <code>SummaryType</code> 枚举值列表（PREVIOUS、CURRENT、NEXT）。</p>
+</li>
+<li>
+<p><code>summaryTemplate</code>：用于摘要生成的自定义模板（可选）。</p>
+</li>
+<li>
+<p><code>metadataMode</code>：指定在生成摘要时如何处理文档元数据（可选）。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_behavior_6"><a class="anchor" href="#_behavior_6"></a>行为</h4>
+<div class="paragraph">
+<p><code>SummaryMetadataEnricher</code> 按以下方式处理文档：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>对于每个输入文档，它使用文档内容和指定的摘要模板创建提示。</p>
+</li>
+<li>
+<p>它将此提示发送到提供的 <code>ChatModel</code> 以生成摘要。</p>
+</li>
+<li>
+<p>根据指定的 <code>summaryTypes</code>，它向每个文档添加以下元数据：</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>section_summary</code>：当前文档的摘要。</p>
+</li>
+<li>
+<p><code>prev_section_summary</code>：前一个文档的摘要（如果可用且已请求）。</p>
+</li>
+<li>
+<p><code>next_section_summary</code>：后一个文档的摘要（如果可用且已请求）。</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>返回增强后的文档。</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_customization_2"><a class="anchor" href="#_customization_2"></a>自定义</h4>
+<div class="paragraph">
+<p>可以通过提供自定义 <code>summaryTemplate</code> 来自定义摘要生成提示。默认模板是：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">"""
+Here is the content of the section:
+{context_str}
+
+Summarize the key topics and entities of the section.
+
+Summary:
+"""</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_11"><a class="anchor" href="#_example_11"></a>示例</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatModel chatModel = // initialize your chat model
+SummaryMetadataEnricher enricher = new SummaryMetadataEnricher(chatModel,
+    List.of(SummaryType.PREVIOUS, SummaryType.CURRENT, SummaryType.NEXT));
+
+Document doc1 = new Document("Content of document 1");
+Document doc2 = new Document("Content of document 2");
+
+List&lt;Document&gt; enrichedDocs = enricher.apply(List.of(this.doc1, this.doc2));
+
+// Check the metadata of the enriched documents
+for (Document doc : enrichedDocs) {
+    System.out.println("Current summary: " + doc.getMetadata().get("section_summary"));
+    System.out.println("Previous summary: " + doc.getMetadata().get("prev_section_summary"));
+    System.out.println("Next summary: " + doc.getMetadata().get("next_section_summary"));
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>提供的示例展示了预期的行为：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>对于包含两个文档的列表，两个文档都会收到 <code>section_summary</code>。</p>
+</li>
+<li>
+<p>第一个文档收到 <code>next_section_summary</code>，但没有 <code>prev_section_summary</code>。</p>
+</li>
+<li>
+<p>第二个文档收到 <code>prev_section_summary</code>，但没有 <code>next_section_summary</code>。</p>
+</li>
+<li>
+<p>第一个文档的 <code>section_summary</code> 与第二个文档的 <code>prev_section_summary</code> 相匹配。</p>
+</li>
+<li>
+<p>第一个文档的 <code>next_section_summary</code> 与第二个文档的 <code>section_summary</code> 相匹配。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_notes_5"><a class="anchor" href="#_notes_5"></a>注意事项</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>SummaryMetadataEnricher</code> 需要一个正常工作的 <code>ChatModel</code> 来生成摘要。</p>
+</li>
+<li>
+<p>该增强器可以处理任意大小的文档列表，正确处理第一个和最后一个文档的边界情况。</p>
+</li>
+<li>
+<p>此增强器对于创建上下文感知的摘要特别有用，有助于更好地理解序列中文档之间的关系。</p>
+</li>
+<li>
+<p><code>MetadataMode</code> 参数允许控制现有元数据如何纳入摘要生成过程。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_writers"><a class="anchor" href="#_writers"></a>写入器</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_file"><a class="anchor" href="#_file"></a>File</h3>
+<div class="paragraph">
+<p><code>FileDocumentWriter</code> 是一个 <code>DocumentWriter</code> 实现，它将 <code>Document</code> 对象列表的内容写入文件。</p>
+</div>
+<div class="sect3">
+<h4 id="_usage_4"><a class="anchor" href="#_usage_4"></a>用法</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+class MyDocumentWriter {
+
+    public void writeDocuments(List&lt;Document&gt; documents) {
+        FileDocumentWriter writer = new FileDocumentWriter("output.txt", true, MetadataMode.ALL, false);
+        writer.accept(documents);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_constructors"><a class="anchor" href="#_constructors"></a>构造器</h4>
+<div class="paragraph">
+<p><code>FileDocumentWriter</code> 提供了三种构造器：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>FileDocumentWriter(String fileName)</code></p>
+</li>
+<li>
+<p><code>FileDocumentWriter(String fileName, boolean withDocumentMarkers)</code></p>
+</li>
+<li>
+<p><code>FileDocumentWriter(String fileName, boolean withDocumentMarkers, MetadataMode metadataMode, boolean append)</code></p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_parameters_6"><a class="anchor" href="#_parameters_6"></a>参数</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>fileName</code>：要写入文档的文件名。</p>
+</li>
+<li>
+<p><code>withDocumentMarkers</code>：是否在输出中包含文档标记（默认：false）。</p>
+</li>
+<li>
+<p><code>metadataMode</code>：指定要写入文件的文档内容（默认：MetadataMode.NONE）。</p>
+</li>
+<li>
+<p><code>append</code>：如果为 true，数据将写入文件末尾而不是开头（默认：false）。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_behavior_7"><a class="anchor" href="#_behavior_7"></a>行为</h4>
+<div class="paragraph">
+<p><code>FileDocumentWriter</code> 按以下方式处理文档：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>它为指定的文件名打开一个 FileWriter。</p>
+</li>
+<li>
+<p>对于输入列表中的每个文档：</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>如果 <code>withDocumentMarkers</code> 为 true，它会写入一个包含文档索引和页码的文档标记。</p>
+</li>
+<li>
+<p>它根据指定的 <code>metadataMode</code> 写入文档的格式化内容。</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>所有文档写入完成后关闭文件。</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_document_markers"><a class="anchor" href="#_document_markers"></a>文档标记</h4>
+<div class="paragraph">
+<p>当 <code>withDocumentMarkers</code> 设置为 true 时，写入器以以下格式为每个文档包含标记：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">### Doc: [index], pages:[start_page_number,end_page_number]</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_metadata_handling"><a class="anchor" href="#_metadata_handling"></a>元数据处理</h4>
+<div class="paragraph">
+<p>写入器使用两个特定的元数据键：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>page_number</code>：表示文档的起始页码。</p>
+</li>
+<li>
+<p><code>end_page_number</code>：表示文档的结束页码。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>这些在写入文档标记时使用。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_12"><a class="anchor" href="#_example_12"></a>示例</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; documents = // initialize your documents
+FileDocumentWriter writer = new FileDocumentWriter("output.txt", true, MetadataMode.ALL, true);
+writer.accept(documents);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这将把所有文档写入 "output.txt"，包括文档标记，使用所有可用的元数据，并在文件已存在时追加到文件。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_notes_6"><a class="anchor" href="#_notes_6"></a>注意事项</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>写入器使用 <code>FileWriter</code>，因此它使用操作系统的默认字符编码写入文本文件。</p>
+</li>
+<li>
+<p>如果在写入过程中发生错误，将抛出 <code>RuntimeException</code>，原始异常作为其原因。</p>
+</li>
+<li>
+<p><code>metadataMode</code> 参数允许控制现有元数据如何纳入写入内容。</p>
+</li>
+<li>
+<p>此写入器对于调试或创建文档集合的人类可读输出特别有用。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_vectorstore"><a class="anchor" href="#_vectorstore"></a>VectorStore</h3>
+<div class="paragraph">
+<p>提供与各种向量存储的集成。
+请参阅 <a href="vectordbs.html" class="xref page">向量数据库文档</a> 获取完整列表。</p>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a></span>
+  <span class="next"><a href="testing.html">模型评估</a></span>
+</nav>
+</article>

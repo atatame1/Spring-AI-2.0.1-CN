@@ -1,0 +1,303 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="structured-output.html">Structured Output</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Structured Output</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>大型语言模型是文本输入、文本输出的系统。
+当下游代码需要根据某个字段进行路由、持久化某个值或根据某个结果进行分支时，那段文本就必须变成一个类型化的记录。
+<strong>Structured Output</strong> 弥合了这一差距：模型被引导生成符合某个模式的文本，应用程序将其解析回一个类型化的对象，代码库的其余部分可以像对待任何其他领域类型一样使用它。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 通过 <code>.entity(&#8230;&#8203;)</code> 在 <a href="chatclient.html" class="xref page"><code>ChatClient</code></a> 流式 API 上直接暴露 Structured Output。
+你定义一个你想要返回的 Java 类型，Spring AI 会处理其余的事情：从你的类型生成 JSON schema，指示模型遵守它，然后将响应反序列化为你的类型。</p>
+</div>
+<div class="paragraph">
+<p>本页涵盖高层的 <code>ChatClient</code> 路径。
+有关可靠性开关和更底层的 API，请参阅：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="structured-output/validation.html" class="xref page">Schema Validation &amp; Self-Correction</a>&#8201;&#8212;&#8201;检测格式错误的输出并使用 <code>validateSchema()</code> 自动重试。</p>
+</li>
+<li>
+<p><a href="structured-output/native.html" class="xref page">Provider-Native Structured Output</a>&#8201;&#8212;&#8201;使用 <code>useProviderStructuredOutput()</code> 在 provider API 层面强制执行 schema。</p>
+</li>
+<li>
+<p><a href="structured-output/converters.html" class="xref page">Output Converters</a>&#8201;&#8212;&#8201;更底层的 <code>StructuredOutputConverter</code> API、内置转换器以及自定义/非 JSON 转换器。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_typed_response"><a class="anchor" href="#_typed_response"></a>类型化响应</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>为你想要返回的形状定义一个 Java record：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">record ActorsFilms(String actor, List&lt;String&gt; movies) {}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>让 <code>ChatClient</code> 来填充它。
+不要以 <code>.content()</code> 结束调用——那会返回原始文本回复——而是以 <code>.entity(&#8230;&#8203;)</code> 结束，并传入你的目标类型：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms films = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorsFilms.class);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>结果是一个类型化的 <code>ActorsFilms</code>，你可以将其传递给代码的其余部分：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">films.actor();     // "Tom Hanks"
+films.movies();    // ["Forrest Gump", "Cast Away", ...]</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在幕后，Spring AI 做了三件事：schema 生成器将你的 <code>ActorsFilms</code> record 转换为 JSON schema，该 schema 被附加到 prompt 的系统上下文中，模型的 JSON 回答被交给类型转换器，解析回你的 record。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/structured-output-basic.png" alt="Structured Output Basic Flow" width="800">
+</div>
+</div>
+<div class="paragraph">
+<p>这在 Spring AI 支持的每个模型上都能工作——没有任何 provider 特定的内容。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><code>.entity(&#8230;&#8203;)</code> 仅适用于 <code>.call()</code>。
+类型化解析需要完整的响应，因此在流式路径上不可用（<code>.stream()</code> 返回文本块，而不是类型化对象）。
+这适用于本页上的每个变体——<code>Class</code>、<code>ParameterizedTypeReference</code>、自定义转换器，无论是否使用可靠性开关。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>默认的 <code>.entity(&#8230;&#8203;)</code> 调用没有保证。
+模型被<em>要求</em>生成符合 schema 的 JSON，而不是被<em>强制</em>执行。
+大多数时候它会遵守；有时它会返回多余的字段、省略必需的字段，或者将 JSON 包裹在散文中，解析器就会抛出异常。
+下面的两个开关解决了这个问题。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_generic_types_lists_maps_and_beyond"><a class="anchor" href="#_generic_types_lists_maps_and_beyond"></a>泛型类型：List、Map 及更多</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>.entity(Class)</code> 用于具体类。
+对于泛型类型——<code>List&lt;ActorsFilms&gt;</code>、<code>Map&lt;String, ActorsFilms&gt;</code>——请使用 <code>ParameterizedTypeReference</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;ActorsFilms&gt; films = chatClient.prompt()
+    .user("Generate filmographies for three random actors.")
+    .call()
+    .entity(new ParameterizedTypeReference&lt;List&lt;ActorsFilms&gt;&gt;() {});</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_reliability_switches_entityparamspec"><a class="anchor" href="#_reliability_switches_entityparamspec"></a>可靠性开关：<code>EntityParamSpec</code></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>所有 <code>.entity(&#8230;&#8203;)</code>（和 <code>.responseEntity(&#8230;&#8203;)</code>）重载都接受一个可选的 <code>Consumer&lt;EntityParamSpec&gt;</code>，它启用两个独立的、可组合的行为。</p>
+</div>
+<div class="sect2">
+<h3 id="_dont_fail_on_malformed_output_validateschema"><a class="anchor" href="#_dont_fail_on_malformed_output_validateschema"></a>不要在格式错误的输出上失败：<code>validateSchema()</code></h3>
+<div class="paragraph">
+<p><code>validateSchema()</code> 开启一个自我纠正的重试循环：Spring AI 根据 entity 的 schema 验证响应，如果验证失败，特定错误会被附加到 prompt 中，调用会被重新发起——默认最多 3 次尝试。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms films = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorsFilms.class, spec -&gt; spec.validateSchema());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>有关重试循环的工作原理以及如何自定义它，请参阅 <a href="structured-output/validation.html" class="xref page">Schema Validation &amp; Self-Correction</a>。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_stronger_upstream_guarantees_useproviderstructuredoutput"><a class="anchor" href="#_stronger_upstream_guarantees_useproviderstructuredoutput"></a>更强的上游保证：<code>useProviderStructuredOutput()</code></h3>
+<div class="paragraph">
+<p><code>useProviderStructuredOutput()</code> 将 schema 作为 API 级别的约束发送给 provider，因此 provider 的运行时会强制执行一致性，而不是依赖 prompt 指令。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms films = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorsFilms.class, spec -&gt; spec.useProviderStructuredOutput());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这需要底层模型支持原生 Structured Output。
+有关支持的 provider 和限制，请参阅 <a href="structured-output/native.html" class="xref page">Provider-Native Structured Output</a>。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_combining_both"><a class="anchor" href="#_combining_both"></a>组合使用</h3>
+<div class="paragraph">
+<p>这两个开关解决不同的问题，并且可以自然组合：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms films = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorsFilms.class, spec -&gt; spec
+        .useProviderStructuredOutput()
+        .validateSchema());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>useProviderStructuredOutput()</code> 通过在 API 层面约束模型来最小化格式错误输出的可能性。
+<code>validateSchema()</code> 捕捉剩余的情况——provider 边缘情况、推理模型的怪异行为——并自动纠正它们。
+当下游代码不能容忍结构偏差时，两者都要使用。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_getting_the_full_response"><a class="anchor" href="#_getting_the_full_response"></a>获取完整响应</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>.entity(&#8230;&#8203;)</code> 仅返回解析后的对象。
+如果你还需要底层的 <code>ChatResponse</code>——用于 token 使用量、可观测性元数据或 entity 之外的任何内容——请使用 <code>.responseEntity(&#8230;&#8203;)</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ResponseEntity&lt;ChatResponse, ActorsFilms&gt; result = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .responseEntity(ActorsFilms.class);
+
+ActorsFilms films = result.entity();
+ChatResponse raw = result.response();
+long totalTokens = raw.getMetadata().getUsage().getTotalTokens();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>它与 <code>.entity(&#8230;&#8203;)</code> 具有相同的重载集——<code>Class</code>、<code>ParameterizedTypeReference</code>、自定义 <code>StructuredOutputConverter</code> 和 <code>EntityParamSpec</code> consumer 都适用。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_custom_and_non_json_output"><a class="anchor" href="#_custom_and_non_json_output"></a>自定义和非 JSON 输出</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>当内置的 JSON 解析不够用时——模型将 JSON 包裹在 markdown 代码围栏中，或者你需要非 JSON 格式（如 YAML 或 CSV）——请将你自己的 <code>StructuredOutputConverter&lt;T&gt;</code> 传递给 <code>.entity(&#8230;&#8203;)</code>。
+请参阅 <a href="structured-output/converters.html" class="xref page">Output Converters</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_cheat_sheet"><a class="anchor" href="#_cheat_sheet"></a>速查表</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">你需要</th>
+<th class="tableblock halign-left valign-top">使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认——适用于每个 provider</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.entity(Type.class)</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">泛型类型如 <code>List&lt;T&gt;</code>、<code>Map&lt;K,V&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.entity(new ParameterizedTypeReference&lt;&#8230;&#8203;&gt;() {})</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">不要在格式错误的输出上失败</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.entity(Type.class, spec &#8594; spec.validateSchema())</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">来自 provider 的更强上游保证</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.entity(Type.class, spec &#8594; spec.useProviderStructuredOutput())</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">两者兼用——请求约束 + 响应重试</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.entity(Type.class, spec &#8594; spec.useProviderStructuredOutput().validateSchema())</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">与 entity 一起获取 token 使用量 / 元数据</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.responseEntity(&#8230;&#8203;)</code>（相同的重载）</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型将 JSON 包裹在 markdown 代码围栏中，或非 JSON 格式</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">实现 <a href="structured-output/converters.html" class="xref page"><code>StructuredOutputConverter&lt;T&gt;</code></a> 并将其传递给 <code>.entity(&#8230;&#8203;)</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">流式响应</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">不支持——<code>.entity(&#8230;&#8203;)</code> 仅适用于 <code>.call()</code>；<code>.stream()</code> 返回文本块，而不是类型化对象</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Structured Output 尽最大努力将模型输出转换为结构化类型。
+不保证模型会返回请求的结构。
+当正确性很重要时，请使用 <code>validateSchema()</code> 和/或 <code>useProviderStructuredOutput()</code>。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<code>StructuredOutputConverter</code> 不用于 LLM <a href="tools.html" class="xref page">Tool Calling</a>，因为该功能本质上默认提供结构化输出。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="prompt.html">Prompts</a></span>
+  <span class="next"><a href="structured-output/validation.html">Schema Validation &amp; Self-Correction</a></span>
+</nav>
+</article>

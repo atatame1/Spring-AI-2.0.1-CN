@@ -1,0 +1,562 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="mcp-overview.html">Model Context Protocol (MCP)</a></li>
+      <li><a href="mcp-annotations-overview.html">MCP Annotations</a></li>
+      <li><a href="mcp-annotations-client.html">Client Annotations</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">MCP Client Annotations</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The MCP Client Annotations provide a declarative way to implement MCP client handlers using Java annotations.
+These annotations simplify the handling of server notifications and client-side operations.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<strong>All MCP client annotations MUST include a <code>clients</code> parameter</strong> to associate the handler with a specific MCP client connection. The <code>clients</code> must match the connection name configured in your application properties.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_client_annotations"><a class="anchor" href="#_client_annotations"></a>Client Annotations</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_mcplogging"><a class="anchor" href="#_mcplogging"></a>@McpLogging</h3>
+<div class="paragraph">
+<p>The <code>@McpLogging</code> annotation handles logging message notifications from MCP servers.</p>
+</div>
+<div class="sect3">
+<h4 id="_basic_usage"><a class="anchor" href="#_basic_usage"></a>Basic Usage</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class LoggingHandler {
+
+    @McpLogging(clients = "my-mcp-server")
+    public void handleLoggingMessage(LoggingMessageNotification notification) {
+        System.out.println("Received log: " + notification.level() +
+                          " - " + notification.data());
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_individual_parameters"><a class="anchor" href="#_with_individual_parameters"></a>With Individual Parameters</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpLogging(clients = "my-mcp-server")
+public void handleLoggingWithParams(LoggingLevel level, String logger, String data) {
+    System.out.println(String.format("[%s] %s: %s", level, logger, data));
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcpsampling"><a class="anchor" href="#_mcpsampling"></a>@McpSampling</h3>
+<div class="paragraph">
+<p>The <code>@McpSampling</code> annotation handles sampling requests from MCP servers for LLM completions.</p>
+</div>
+<div class="sect3">
+<h4 id="_synchronous_implementation"><a class="anchor" href="#_synchronous_implementation"></a>Synchronous Implementation</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class SamplingHandler {
+
+    @McpSampling(clients = "llm-server")
+    public CreateMessageResult handleSamplingRequest(CreateMessageRequest request) {
+        // Process the request and generate a response
+        String response = generateLLMResponse(request);
+
+        return CreateMessageResult.builder(Role.ASSISTANT, response, "gpt-4")
+            .build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_asynchronous_implementation"><a class="anchor" href="#_asynchronous_implementation"></a>Asynchronous Implementation</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class AsyncSamplingHandler {
+
+    @McpSampling(clients = "llm-server")
+    public Mono&lt;CreateMessageResult&gt; handleAsyncSampling(CreateMessageRequest request) {
+        return Mono.fromCallable(() -&gt; {
+            String response = generateLLMResponse(request);
+
+            return CreateMessageResult.builder(Role.ASSISTANT, response, "gpt-4")
+                .build();
+        }).subscribeOn(Schedulers.boundedElastic());
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcpelicitation"><a class="anchor" href="#_mcpelicitation"></a>@McpElicitation</h3>
+<div class="paragraph">
+<p>The <code>@McpElicitation</code> annotation handles elicitation requests to gather additional information from users.</p>
+</div>
+<div class="sect3">
+<h4 id="_basic_usage_2"><a class="anchor" href="#_basic_usage_2"></a>Basic Usage</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class ElicitationHandler {
+
+    @McpElicitation(clients = "interactive-server")
+    public ElicitResult handleElicitationRequest(ElicitRequest request) {
+        // Present the request to the user and gather input
+        Map&lt;String, Object&gt; userData = presentFormToUser(request.requestedSchema());
+
+        if (userData != null) {
+            return new ElicitResult(ElicitResult.Action.ACCEPT, userData);
+        } else {
+            return new ElicitResult(ElicitResult.Action.DECLINE, null);
+        }
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_user_interaction"><a class="anchor" href="#_with_user_interaction"></a>With User Interaction</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpElicitation(clients = "interactive-server")
+public ElicitResult handleInteractiveElicitation(ElicitRequest request) {
+    Map&lt;String, Object&gt; schema = request.requestedSchema();
+    Map&lt;String, Object&gt; userData = new HashMap&lt;&gt;();
+
+    // Check what information is being requested
+    if (schema != null &amp;&amp; schema.containsKey("properties")) {
+        Map&lt;String, Object&gt; properties = (Map&lt;String, Object&gt;) schema.get("properties");
+
+        // Gather user input based on schema
+        if (properties.containsKey("name")) {
+            userData.put("name", promptUser("Enter your name:"));
+        }
+        if (properties.containsKey("email")) {
+            userData.put("email", promptUser("Enter your email:"));
+        }
+        if (properties.containsKey("preferences")) {
+            userData.put("preferences", gatherPreferences());
+        }
+    }
+
+    return new ElicitResult(ElicitResult.Action.ACCEPT, userData);
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_async_elicitation"><a class="anchor" href="#_async_elicitation"></a>Async Elicitation</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpElicitation(clients = "interactive-server")
+public Mono&lt;ElicitResult&gt; handleAsyncElicitation(ElicitRequest request) {
+    return Mono.fromCallable(() -&gt; {
+        // Async user interaction
+        Map&lt;String, Object&gt; userData = asyncGatherUserInput(request);
+        return new ElicitResult(ElicitResult.Action.ACCEPT, userData);
+    }).timeout(Duration.ofSeconds(30))
+      .onErrorReturn(new ElicitResult(ElicitResult.Action.CANCEL, null));
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcpprogress"><a class="anchor" href="#_mcpprogress"></a>@McpProgress</h3>
+<div class="paragraph">
+<p>The <code>@McpProgress</code> annotation handles progress notifications for long-running operations.</p>
+</div>
+<div class="sect3">
+<h4 id="_basic_usage_3"><a class="anchor" href="#_basic_usage_3"></a>Basic Usage</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class ProgressHandler {
+
+    @McpProgress(clients = "my-mcp-server")
+    public void handleProgressNotification(ProgressNotification notification) {
+        double percentage = notification.progress() * 100;
+        System.out.println(String.format("Progress: %.2f%% - %s",
+            percentage, notification.message()));
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_individual_parameters_2"><a class="anchor" href="#_with_individual_parameters_2"></a>With Individual Parameters</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpProgress(clients = "my-mcp-server")
+public void handleProgressWithDetails(
+        String progressToken,
+        double progress,
+        Double total,
+        String message) {
+
+    if (total != null) {
+        System.out.println(String.format("[%s] %.0f/%.0f - %s",
+            progressToken, progress, total, message));
+    } else {
+        System.out.println(String.format("[%s] %.2f%% - %s",
+            progressToken, progress * 100, message));
+    }
+
+    // Update UI progress bar
+    updateProgressBar(progressToken, progress);
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_client_specific_progress"><a class="anchor" href="#_client_specific_progress"></a>Client-Specific Progress</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpProgress(clients = "long-running-server")
+public void handleLongRunningProgress(ProgressNotification notification) {
+    // Track progress for specific server
+    progressTracker.update("long-running-server", notification);
+
+    // Send notifications if needed
+    if (notification.progress() &gt;= 1.0) {
+        notifyCompletion(notification.progressToken());
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcptoollistchanged"><a class="anchor" href="#_mcptoollistchanged"></a>@McpToolListChanged</h3>
+<div class="paragraph">
+<p>The <code>@McpToolListChanged</code> annotation handles notifications when the server&#8217;s tool list changes.</p>
+</div>
+<div class="sect3">
+<h4 id="_basic_usage_4"><a class="anchor" href="#_basic_usage_4"></a>Basic Usage</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class ToolListChangedHandler {
+
+    @McpToolListChanged(clients = "tool-server")
+    public void handleToolListChanged(List&lt;McpSchema.Tool&gt; updatedTools) {
+        System.out.println("Tool list updated: " + updatedTools.size() + " tools available");
+
+        // Update local tool registry
+        toolRegistry.updateTools(updatedTools);
+
+        // Log new tools
+        for (McpSchema.Tool tool : updatedTools) {
+            System.out.println("  - " + tool.name() + ": " + tool.description());
+        }
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_async_handling"><a class="anchor" href="#_async_handling"></a>Async Handling</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpToolListChanged(clients = "tool-server")
+public Mono&lt;Void&gt; handleAsyncToolListChanged(List&lt;McpSchema.Tool&gt; updatedTools) {
+    return Mono.fromRunnable(() -&gt; {
+        // Process tool list update asynchronously
+        processToolListUpdate(updatedTools);
+
+        // Notify interested components
+        eventBus.publish(new ToolListUpdatedEvent(updatedTools));
+    }).then();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_client_specific_tool_updates"><a class="anchor" href="#_client_specific_tool_updates"></a>Client-Specific Tool Updates</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpToolListChanged(clients = "dynamic-server")
+public void handleDynamicServerToolUpdate(List&lt;McpSchema.Tool&gt; updatedTools) {
+    // Handle tools from a specific server that frequently changes its tools
+    dynamicToolManager.updateServerTools("dynamic-server", updatedTools);
+
+    // Re-evaluate tool availability
+    reevaluateToolCapabilities();
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcpresourcelistchanged"><a class="anchor" href="#_mcpresourcelistchanged"></a>@McpResourceListChanged</h3>
+<div class="paragraph">
+<p>The <code>@McpResourceListChanged</code> annotation handles notifications when the server&#8217;s resource list changes.</p>
+</div>
+<div class="sect3">
+<h4 id="_basic_usage_5"><a class="anchor" href="#_basic_usage_5"></a>Basic Usage</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class ResourceListChangedHandler {
+
+    @McpResourceListChanged(clients = "resource-server")
+    public void handleResourceListChanged(List&lt;McpSchema.Resource&gt; updatedResources) {
+        System.out.println("Resources updated: " + updatedResources.size());
+
+        // Update resource cache
+        resourceCache.clear();
+        for (McpSchema.Resource resource : updatedResources) {
+            resourceCache.register(resource);
+        }
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_with_resource_analysis"><a class="anchor" href="#_with_resource_analysis"></a>With Resource Analysis</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpResourceListChanged(clients = "resource-server")
+public void analyzeResourceChanges(List&lt;McpSchema.Resource&gt; updatedResources) {
+    // Analyze what changed
+    Set&lt;String&gt; newUris = updatedResources.stream()
+        .map(McpSchema.Resource::uri)
+        .collect(Collectors.toSet());
+
+    Set&lt;String&gt; removedUris = previousUris.stream()
+        .filter(uri -&gt; !newUris.contains(uri))
+        .collect(Collectors.toSet());
+
+    if (!removedUris.isEmpty()) {
+        handleRemovedResources(removedUris);
+    }
+
+    // Update tracking
+    previousUris = newUris;
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_mcppromptlistchanged"><a class="anchor" href="#_mcppromptlistchanged"></a>@McpPromptListChanged</h3>
+<div class="paragraph">
+<p>The <code>@McpPromptListChanged</code> annotation handles notifications when the server&#8217;s prompt list changes.</p>
+</div>
+<div class="sect3">
+<h4 id="_basic_usage_6"><a class="anchor" href="#_basic_usage_6"></a>Basic Usage</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class PromptListChangedHandler {
+
+    @McpPromptListChanged(clients = "prompt-server")
+    public void handlePromptListChanged(List&lt;McpSchema.Prompt&gt; updatedPrompts) {
+        System.out.println("Prompts updated: " + updatedPrompts.size());
+
+        // Update prompt catalog
+        promptCatalog.updatePrompts(updatedPrompts);
+
+        // Refresh UI if needed
+        if (uiController != null) {
+            uiController.refreshPromptList(updatedPrompts);
+        }
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_async_processing"><a class="anchor" href="#_async_processing"></a>Async Processing</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpPromptListChanged(clients = "prompt-server")
+public Mono&lt;Void&gt; handleAsyncPromptUpdate(List&lt;McpSchema.Prompt&gt; updatedPrompts) {
+    return Flux.fromIterable(updatedPrompts)
+        .flatMap(prompt -&gt; validatePrompt(prompt))
+        .collectList()
+        .doOnNext(validPrompts -&gt; {
+            promptRepository.saveAll(validPrompts);
+        })
+        .then();
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_spring_boot_integration"><a class="anchor" href="#_spring_boot_integration"></a>Spring Boot Integration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With Spring Boot auto-configuration, client handlers are automatically detected and registered:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@SpringBootApplication
+public class McpClientApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(McpClientApplication.class, args);
+    }
+}
+
+@Component
+public class MyClientHandlers {
+
+    @McpLogging(clients = "my-server")
+    public void handleLogs(LoggingMessageNotification notification) {
+        // Handle logs
+    }
+
+    @McpSampling(clients = "my-server")
+    public CreateMessageResult handleSampling(CreateMessageRequest request) {
+        // Handle sampling
+    }
+
+    @McpProgress(clients = "my-server")
+    public void handleProgress(ProgressNotification notification) {
+        // Handle progress
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The auto-configuration will:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Scan for beans with MCP client annotations</p>
+</li>
+<li>
+<p>Create appropriate specifications</p>
+</li>
+<li>
+<p>Register them with the MCP client</p>
+</li>
+<li>
+<p>Support both sync and async implementations</p>
+</li>
+<li>
+<p>Handle multiple clients with client-specific handlers</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Configure the client annotation scanner and client connections:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        type: SYNC  # or ASYNC
+        annotation-scanner:
+          enabled: true
+        # Configure client connections - the connection names become clients values
+        sse:
+          connections:
+            my-server:  # This becomes the clients
+              url: http://localhost:8080
+            tool-server:  # Another clients
+              url: http://localhost:8081
+        stdio:
+          connections:
+            local-server:  # This becomes the clients
+              command: /path/to/mcp-server
+              args:
+                - --mode=production</code></pre>
+</div>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+The <code>clients</code> parameter in annotations must match the connection names defined in your configuration. In the example above, valid <code>clients</code> values would be: <code>"my-server"</code>, <code>"tool-server"</code>, and <code>"local-server"</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_usage_with_mcp_client"><a class="anchor" href="#_usage_with_mcp_client"></a>Usage with MCP Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The annotated handlers are automatically integrated with the MCP client:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired
+private List&lt;McpSyncClient&gt; mcpClients;
+
+// The clients will automatically use your annotated handlers based on clients
+// No manual registration needed - handlers are matched to clients by name</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For each MCP client connection, handlers with matching <code>clients</code> will be automatically registered and invoked when the corresponding events occur.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>Additional Resources</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp-annotations-overview.html" class="xref page">MCP Annotations Overview</a></p>
+</li>
+<li>
+<p><a href="mcp-annotations-server.html" class="xref page">Server Annotations</a></p>
+</li>
+<li>
+<p><a href="mcp-annotations-special-params.html" class="xref page">Special Parameters</a></p>
+</li>
+<li>
+<p><a href="mcp-client-boot-starter-docs.html" class="xref page">MCP Client Boot Starter</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp-annotations-overview.html">MCP Annotations</a></span>
+  <span class="next"><a href="mcp-annotations-server.html">Server Annotations</a></span>
+</nav>
+</article>

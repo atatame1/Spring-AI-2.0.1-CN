@@ -1,0 +1,1537 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="tools.html">Tool Calling</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Tool Calling</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><em>Tool calling</em> — AI 模型调用应用程序定义的函数并根据其结果执行操作的能力 — 是 agentic AI 系统的基本构建块。只能生成文本的模型是聊天机器人；能够发现信息、采取行动并循环执行直到目标达成的模型才是智能体。</p>
+</div>
+<div class="imageblock right text-center">
+<div class="content">
+<img src="../_images/tools/spring-ai-agent-loop.png" alt="The agent loop" width="300">
+</div>
+</div>
+<div class="paragraph">
+<p>工具用于两个主要目的：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>信息检索</strong> — 用来自数据库、Web 服务、文件系统或搜索引擎的数据增强模型的知识。示例：获取当前天气、查询客户记录、查找最新新闻。</p>
+</li>
+<li>
+<p><strong>执行操作</strong> — 在您的系统中执行操作。示例：发送电子邮件、预订航班、更新记录、触发工作流。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>虽然我们说"tool calling"是模型的一种能力，但实际上工具调用逻辑是由应用程序拥有的。模型可以请求工具调用并提供输入参数；应用程序负责执行工具并返回结果。模型永远不会直接访问工具背后的 API — 这是一个关键的安全考虑。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_architecture_overview"><a class="anchor" href="#_architecture_overview"></a>架构概述</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 2.0 使工具调用循环成为 `ChatClient 的 Advisor 链的一等、可组合的组件。流程概览：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>您定义工具（<a href="#defining-tools">定义工具</a>）并将其传递给 <code>ChatClient</code>。</p>
+</li>
+<li>
+<p><code>ChatClient</code> 自动注册一个 <code>ToolCallingAdvisor</code>（<a href="#the-tool-calling-loop">工具调用循环</a>）来驱动循环。</p>
+</li>
+<li>
+<p>模型决定调用哪些工具；<code>ToolCallingManager</code> 执行它们；循环继续，直到模型生成不包含工具调用的响应。</p>
+</li>
+<li>
+<p>链中的其他 Advisor — 内存、可观测性、重试、自定义逻辑 — 通过一个单一的旋钮与循环组合：<strong>Advisor 排序</strong>（<a href="#memory-and-the-tool-loop">内存与工具循环</a>）。</p>
+</li>
+</ol>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+此架构取代了 Spring AI 1.x 中每个 <code>ChatModel</code> 的工具执行循环。对于低级用例，仍然支持直接调用 <code>ChatModel</code> — 参见 <a href="tools/chatmodel-tool-calling.html" class="xref page">ChatModel Tool Calling</a>。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+查看 <a href="chat/comparison.html" class="xref page">Chat Model Comparisons</a> 以了解哪些模型支持 Tool Calling。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="quick-start"><a class="anchor" href="#quick-start"></a>快速开始</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>通过使用 <code>@Tool</code> 注解方法来定义工具：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.context.i18n.LocaleContextHolder;
+
+</span><span class="fold-block">class DateTimeTools {
+
+    @Tool(description = "Get the current date and time in the user's timezone")
+    String getCurrentDateTime() {
+        return LocalDateTime.now().atZone(LocaleContextHolder.getTimeZone().toZoneId()).toString();
+    }
+
+    @Tool(description = "Set a user alarm for the given time, provided in ISO-8601 format")
+    void setAlarm(String time) {
+        LocalDateTime alarmTime = LocalDateTime.parse(time, DateTimeFormatter.ISO_DATE_TIME);
+        System.out.println("Alarm set for " + alarmTime);
+    }
+}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>通过 <code>.tools()</code> 将工具传递给 <code>ChatClient</code>，并提出一个需要使用这些工具的问题：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatModel chatModel = ...
+
+String response = ChatClient.create(chatModel)
+        .prompt("Can you set an alarm 10 minutes from now?")
+        .tools(new DateTimeTools())
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>模型决定调用 <code>getCurrentDateTime()</code>，然后调用 <code>setAlarm(&#8230;&#8203;)</code> 并传入计算出的时间。Spring AI 自动处理整个往返过程。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="defining-tools"><a class="anchor" href="#defining-tools"></a>定义工具</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 提供三种定义工具的方式，从最高级到最显式：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 60%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">风格</th>
+<th class="tableblock halign-left valign-top">适用场景</th>
+<th class="tableblock halign-left valign-top">章节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">声明式 <code>@Tool</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">您拥有该方法并希望最少的仪式</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#declarative-tool">声明式</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MethodToolCallback</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">您需要对基于方法的工具进行编程控制</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#method-tool-callback">编程式：Method</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FunctionToolCallback</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">您想要暴露一个 <code>Function</code> / <code>Supplier</code> / <code>Consumer</code> Lambda 或方法引用</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#function-tool-callback">编程式：Function</a></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>这三种方式都产生 <code>ToolCallback</code> 实例，它们流经同一个循环。您可以自由混合使用不同的风格。</p>
+</div>
+<div class="sect2">
+<h3 id="declarative-tool"><a class="anchor" href="#declarative-tool"></a>声明式：<code>@Tool</code></h3>
+<div class="paragraph">
+<p>使用 <code>@Tool</code> 注解任何方法 — 公有的、包私有的、私有的；静态的或实例的：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">class WeatherTools {
+
+    @Tool(description = "Get the current weather for a given city")
+    public String getWeather(String city) {
+        return weatherService.fetch(city);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>@Tool</code> 注解支持：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>name</code> — 工具名称。默认为方法名。在提供给模型的工具集中必须唯一。</p>
+</li>
+<li>
+<p><code>description</code> — 工具的功能以及何时使用它。强烈建议提供；没有它，模型将无法获得何时调用该工具的指导。</p>
+</li>
+<li>
+<p><code>returnDirect</code> — 将结果直接返回给调用者，而不是将其反馈给模型。参见 <a href="#return-direct">直接返回</a>。</p>
+</li>
+<li>
+<p><code>resultConverter</code> — 要使用的 <code>ToolCallResultConverter</code>。参见 <a href="#result-conversion">结果转换</a>。</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+对于 AOT 编译（GraalVM native image），包含 <code>@Tool</code> 方法的类必须是 Spring Bean（例如 <code>@Component</code>）。否则，请使用 <code>@RegisterReflection(memberCategories = MemberCategory.INVOKE_DECLARED_METHODS)</code> 注解它。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>使用 <code>@ToolParam</code> 描述各个参数：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">class WeatherTools {
+
+    @Tool(description = "Get the weather for a city at a specific time")
+    public String getWeather(
+            @ToolParam(description = "City name") String city,
+            @ToolParam(description = "Time in ISO-8601 format", required = false) String at) {
+        return weatherService.fetch(city, at);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>默认情况下，所有参数都是必需的。<code>@ToolParam(required = false)</code> 或 <code>@Nullable</code> 使参数变为可选。参见 <a href="#json-schema">JSON Schema</a> 了解完整的 schema 自定义选项。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="method-tool-callback"><a class="anchor" href="#method-tool-callback"></a>编程式：<code>MethodToolCallback</code></h3>
+<div class="paragraph">
+<p>对于动态工具注册 — 当您不控制源类，或者想要在运行时构建工具定义时 — 使用 <code>MethodToolCallback</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Method method = ReflectionUtils.findMethod(WeatherTools.class, "getWeather", String.class);
+
+MethodToolCallback callback = MethodToolCallback.builder()
+    .toolDefinition(ToolDefinitions.builder(method)
+        .description("Get the current weather for a given city")
+        .build())
+    .toolMethod(method)
+    .toolObject(new WeatherTools())
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>toolObject</code> 对于实例方法是必需的，对于静态方法是可选的。参见 <a href="#tool-specification-reference">工具规范参考</a> 了解完整的 Builder API。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="function-tool-callback"><a class="anchor" href="#function-tool-callback"></a>编程式：<code>FunctionToolCallback</code></h3>
+<div class="paragraph">
+<p>对于由 <code>Function</code>、<code>Supplier</code>、<code>Consumer</code> 或 <code>BiFunction</code> 支持的工具 — 包括 Lambda 和方法引用 — 使用 <code>FunctionToolCallback</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FunctionToolCallback callback = FunctionToolCallback.builder("currentWeather", weatherService::getWeather)
+    .description("Get the weather in location")
+    .inputType(WeatherRequest.class)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>工厂方法接受一个名称和函数引用。Builder 设置描述和输入类型（用于 JSON Schema 生成）。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="tool-callback-beans"><a class="anchor" href="#tool-callback-beans"></a><code>ToolCallback</code> Bean</h3>
+<div class="paragraph">
+<p>Spring AI 自动发现应用程序上下文中的 <code>ToolCallback</code> Bean，并通过 <code>ToolCallbackResolver</code> 暴露它们以进行基于名称的查找。将工具定义为 <code>@Bean</code> 一次，然后在需要的地方注入它：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration(proxyBeanMethods = false)
+class WeatherToolsConfig {
+
+    @Bean
+    ToolCallback currentWeather(WeatherService weatherService) {
+        return FunctionToolCallback.builder("currentWeather", weatherService::getWeather)
+            .description("Get the weather in location")
+            .inputType(WeatherRequest.class)
+            .build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>注入并将 Bean 传递给 <code>ChatClient</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired ToolCallback currentWeather;
+
+ChatClient.create(chatModel)
+    .prompt("What's the weather in Copenhagen?")
+    .tools(currentWeather)
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Spring AI 2.0 移除了 <code>SpringBeanToolCallbackResolver</code> 模式，即通过 <code>toolNames(&#8230;&#8203;)</code> 按名称解析裸 <code>Function</code> Bean 的模式。工具现在必须注册为显式的 <code>ToolCallback</code> Bean。参见 <a href="../upgrade-notes.html#tool-calling-1x-to-2x" class="xref page">Upgrading Tool Calling from 1.x to 2.0</a>。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="passing-tools"><a class="anchor" href="#passing-tools"></a>将工具传递给 ChatClient</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ChatClient</code> 提供了两种方法来提供工具：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Per call — tools available only for this single request
+chatClient.prompt(...)
+    .tools(new WeatherTools(), currentWeather)
+    .call();
+
+// As defaults — tools available on every request built from this client
+ChatClient client = ChatClient.builder(chatModel)
+    .defaultTools(new WeatherTools(), currentWeather)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这两种方法都是<strong>异构的</strong>：它们接受 <code>@Tool</code> 注解的 POJO 实例、<code>ToolCallback</code> 实例、<code>ToolCallbackProvider</code> 实例，以及这些类型的数组或集合。您可以在单次调用中自由混合使用不同的风格。</p>
+</div>
+<div class="paragraph">
+<p>每次调用的 <code>.tools(&#8230;&#8203;)</code> 会<strong>追加</strong>到客户端的默认值 — 它不会替换它们。发送给模型的最终工具列表是 <code>.defaultTools(&#8230;&#8203;)</code> 和在调用点添加的任何 <code>.tools(&#8230;&#8203;)</code> 的并集。</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+默认工具在从同一个 <code>ChatClient.Builder</code> 构建的每个请求之间共享。它们对于应该始终可用的工具很有用，但如果使用不当也可能很危险 — 风险等级高的和破坏性工具通常应该在每次调用时添加，而不是作为默认值。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+通过底层 <code>ChatModel</code> 上的 <code>ToolCallingChatOptions.toolCallbacks(&#8230;&#8203;)</code> 注册的工具<strong>会被</strong>请求级别的工具列表覆盖。参见 <a href="tools/chatmodel-tool-calling.html" class="xref page">ChatModel Tool Calling</a> 了解优先级规则。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-tool-calling-loop"><a class="anchor" href="#the-tool-calling-loop"></a>工具调用循环</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>当您在 <code>ChatClient</code> 请求上调用 <code>.call()</code> 或 <code>.stream()</code> 时，请求会流经 Advisor 链。<code>ToolCallingAdvisor</code> — 由 <code>DefaultChatClient</code> 自动注册 — 拥有工具执行的生命周期：</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/tools/spring-ai-tool-calling-advisor-flow.png" alt="Tool Calling Advisor Flow" width="800">
+</div>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Advisor 将请求发送给模型，其中包含所有已注册的工具定义。</p>
+</li>
+<li>
+<p>模型决定是否调用任何工具并返回响应。</p>
+</li>
+<li>
+<p>如果响应包含工具调用，Advisor 会：</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>将它们交给 <code>ToolCallingManager</code>，后者找到匹配的 <code>ToolCallback</code> 并执行它。</p>
+</li>
+<li>
+<p>将工具结果追加到对话历史中。</p>
+</li>
+<li>
+<p>将更新后的历史发送回模型。</p>
+</li>
+</ol>
+</div>
+</li>
+<li>
+<p>步骤 2-3 重复，直到模型生成不包含工具调用的响应；该响应将返回给调用者。</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>阻塞模式（<code>.call()</code>）和流式模式（<code>.stream()</code>）都完全支持。</p>
+</div>
+<div class="paragraph">
+<p><code>ToolCallingAdvisor</code> 是一个<strong>递归 Advisor</strong> — 它在循环的每次迭代中重新进入下游 Advisor 链。相同的机制驱动结构化输出验证重试和任何其他循环 Advisor 模式。参见 <a href="advisors-recursive.html" class="xref page">Recursive Advisors</a> 了解底层模式。</p>
+</div>
+<div class="paragraph">
+<p><code>DefaultChatClient</code> 强制要求链中<strong>恰好有一个 <code>ToolAdvisor</code></strong>。尝试注册第二个会导致明确的错误。</p>
+</div>
+<div class="paragraph">
+<p>有关完整的 <code>ToolCallingAdvisor</code> Builder API、Hook 方法和配置选项，请参见 <a href="tools/tool-calling-advisor.html" class="xref page">ToolCallingAdvisor</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="memory-and-the-tool-loop"><a class="anchor" href="#memory-and-the-tool-loop"></a>内存与工具循环</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您将 <code>MessageChatMemoryAdvisor</code> 放置在 <code>ToolCallingAdvisor</code>（默认顺序 <code>HIGHEST_PRECEDENCE + 300</code>）的相对位置决定了内存存储捕获多少对话上下文。</p>
+</div>
+<div class="sect2">
+<h3 id="outside-the-loop"><a class="anchor" href="#outside-the-loop"></a>循环外部（默认）</h3>
+<div class="paragraph">
+<p><code>MessageChatMemoryAdvisor</code> 的默认顺序是 <code>HIGHEST_PRECEDENCE + 200</code> — 低于 <code>ToolCallingAdvisor</code>，这将其放置在循环<strong>外部</strong>。内存 Advisor：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>在循环开始前加载一次历史。</p>
+</li>
+<li>
+<p>在循环完成后仅持久化最终的用户消息和最终的助手消息。</p>
+</li>
+<li>
+<p>永远不会看到工具调用请求或工具响应消息。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>这是安全的默认值，适用于每个 <code>ChatMemoryRepository</code> 实现。它也与 Spring AI 1.x 的行为相匹配，在 1.x 中工具循环是每个 <code>ChatModel</code> 的内部实现，内存无法观察到工具消息。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())  // outside the loop by default
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="inside-the-loop"><a class="anchor" href="#inside-the-loop"></a>循环内部</h3>
+<div class="paragraph">
+<p>要在后续轮次中为模型提供完整的工具记录 — 以便它可以推理已经尝试了什么、调用了哪些工具以及它们返回了什么 — 通过给予内存 Advisor 一个大于 <code>ToolCallingAdvisor.DEFAULT_ORDER</code> 的顺序来将其放置在循环<strong>内部</strong>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatMemoryAdvisor = MessageChatMemoryAdvisor.builder(chatMemory)
+    .order(BaseAdvisor.HIGHEST_PRECEDENCE + 400)  // inside (after) ToolCallingAdvisor
+    .build();
+
+var chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(chatMemoryAdvisor)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>为避免重复写入，当内存 Advisor 位于循环内部时，<code>ToolCallingAdvisor</code> 的内部对话历史必须被禁用。<strong>对于自动注册的 `ToolCallingAdvisor</strong>，这是自动完成的</strong> — <code>DefaultChatClient</code> 检测循环内部的任何 <code>MemoryAdvisor</code> 并在无需额外配置的情况下禁用内部历史。如果您手动构造 <code>ToolCallingAdvisor</code>，请在 Builder 上自行调用 <code>.disableInternalConversationHistory()</code>。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+禁用内部历史只会更改每轮转发给链其余部分的内容 — <a href="#tool-call-limits">工具调用限制</a> 无论如何仍然会看到当前轮次的完整历史，因此限制在内存 Advisor 嵌套在循环内部时仍能正常工作。
+</td>
+</tr>
+</table>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/tools/spring-ai-tool-calling-with-inside-memory.png" alt="ChatMemoryAdvisor inside the ToolCallingAdvisor loop" width="800">
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="backend-compatibility"><a class="anchor" href="#backend-compatibility"></a>后端兼容性</h3>
+<div class="paragraph">
+<p>并非每个 <code>ChatMemoryRepository</code> 都能持久化工具消息。存储库必须知道如何序列化 <code>ToolResponseMessage</code> 和工具调用请求消息，以及普通的用户和助手轮次 — 而当前大多数实现只对后者建模。</p>
+</div>
+<div class="paragraph">
+<p>截至 2.0，支持完整消息集的内置存储库有：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="chat-memory.html#_in_memory_repository" class="xref page">InMemoryChatMemoryRepository</a></p>
+</li>
+<li>
+<p><a href="chat-memory.html#_redischatmemoryrepository" class="xref page">RedisChatMemoryRepository</a></p>
+</li>
+<li>
+<p><a href="chat-memory.html#_neo4j_chatmemoryrepository" class="xref page">Neo4jChatMemoryRepository</a></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>其中任何一个在循环内部都是安全的。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+对于支持完整工具消息的基于 JDBC 的持久化 — 加上事件溯源历史、轮次感知压缩和多智能体分支隔离 — 请参见 <a href="https://spring-ai-community.github.io/spring-ai-session/latest/">spring-ai-session</a> 社区项目。它专为此场景设计，并计划纳入 Spring AI 2.1。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="scaling-to-hundreds-of-tools"><a class="anchor" href="#scaling-to-hundreds-of-tools"></a>扩展到数百个工具</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>默认的 <code>ToolCallingAdvisor</code> 在每次请求时将所有已注册的工具定义发送给模型。对于小型工具库来说这没问题。当有 30 个以上的工具时 — 或者在多服务器 MCP 设置中，一个会话可能聚合数百个工具定义时 — 这会导致上下文膨胀、准确性下降和不必要的 token 成本。</p>
+</div>
+<div class="paragraph">
+<p><code>ToolSearchToolCallingAdvisor</code> 是一个直接替换的方案，它实现了<strong>渐进式工具披露</strong>模式：它在每个会话中索引一次完整的工具集，并仅注入一个内置的 <code>toolSearchTool</code>，模型使用它通过自然语言查询来检索相关工具。只有被发现的工具才会包含在后续请求中。</p>
+</div>
+<div class="paragraph">
+<p>通过一个属性启用它：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.chat.client.tool-search-advisor.enabled=true</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>参见 <a href="tools/tool-search-tool.html" class="xref page">Tool Search Tool</a> 了解完整的配置、索引策略、会话 ID 语义和调优选项。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="mcp-tools"><a class="anchor" href="#mcp-tools"></a>MCP 工具</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://modelcontextprotocol.io">Model Context Protocol</a>（MCP）是 AI 应用程序从远程服务器消费工具、资源和提示的一种标准化方式。Spring AI 从两个方向集成 MCP：您的应用程序可以从 MCP 服务器消费工具，也可以将自己的工具暴露给 MCP 客户端。</p>
+</div>
+<div class="sect2">
+<h3 id="consuming-mcp-server-tools"><a class="anchor" href="#consuming-mcp-server-tools"></a>消费 MCP 服务器工具</h3>
+<div class="paragraph">
+<p>添加 MCP 客户端 Starter 并配置到一个或多个 MCP 服务器的连接：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-mcp-client&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.mcp.client.stdio.connections.my-server.command=npx
+spring.ai.mcp.client.stdio.connections.my-server.args=-y,@modelcontextprotocol/server-everything</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>自动配置连接到所有已配置的服务器，发现它们的工具，并将它们暴露为 <code>SyncMcpToolCallbackProvider</code> Bean（或对于异步客户端类型为 <code>AsyncMcpToolCallbackProvider</code>）。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+MCP 提供者故意<strong>不</strong>自动注册到 <code>ChatClient</code> — 它们实现了 <code>ToolCallbackProvider</code>，但急于列出工具会在启动时强制对每个已连接的 MCP 服务器进行网络往返。请注入提供者并显式连接它：
+</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired SyncMcpToolCallbackProvider mcpTools;
+
+// Once, as default tools for every request
+ChatClient chatClient = ChatClient.builder(chatModel)
+    .defaultTools(mcpTools)
+    .build();
+
+// Or per call
+chatClient.prompt()
+    .user("Search the web for the latest Spring AI release notes")
+    .tools(mcpTools)
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>工具回调自动配置默认启用，可以通过 <code>spring.ai.mcp.client.toolcallback.enabled=false</code> 关闭。参见 <a href="mcp/mcp-client-boot-starter-docs.html" class="xref page">MCP Client Boot Starter</a> 了解完整的配置表面 — 传输、安全、过滤、名称前缀生成。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="exposing-mcp-server-tools"><a class="anchor" href="#exposing-mcp-server-tools"></a>将 Spring 工具暴露为 MCP 服务器</h3>
+<div class="paragraph">
+<p>反向操作 — 将您的 Spring Bean 暴露为 MCP 工具 — 只需使用 <code>@McpTool</code>（而不是 <code>@Tool</code>）并添加 MCP 服务器 Starter：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-mcp-server-webmvc&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class WeatherTools {
+
+    @McpTool(description = "Get the current weather for a given city")
+    public String getWeather(
+            @McpToolParam(description = "City name") String city) {
+        return weatherService.fetch(city);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>自动配置扫描 <code>@McpTool</code> 注解的 Bean，为其参数生成 JSON Schema，并将它们注册到 MCP 服务器。参见 <a href="mcp/mcp-server-boot-starter-docs.html" class="xref page">MCP Server Boot Starter</a> 了解传输、安全和可观测性选项。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="combining-local-and-mcp-tools"><a class="anchor" href="#combining-local-and-mcp-tools"></a>组合本地和 MCP 工具</h3>
+<div class="paragraph">
+<p>本地 <code>@Tool</code> 方法和远程 MCP 工具共享相同的 <code>ToolCallback</code> 接口 — 模型和 <code>ToolCallingAdvisor</code> 不区分它们。<code>.tools(&#8230;&#8203;)</code> 和 <code>.defaultTools(&#8230;&#8203;)</code> 在单次调用中接受两种类型，因此您可以自由混合：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">chatClient.prompt()
+    .tools(new LocalTools(), mcpTools)
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在混合设置中需要注意以下几点：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>名称冲突仅在 MCP 端处理。</strong><code>DefaultMcpToolNamePrefixGenerator</code> 为跨 MCP 服务器的重复项添加前缀，但它不知道本地的 <code>@Tool</code> 方法。如果本地工具和远程 MCP 工具共享相同的名称，您需要自己重命名其中一个，或者使用 <code>McpToolFilter</code> 来丢弃远程的那个。</p>
+</li>
+<li>
+<p><strong>限制暴露的内容。</strong>MCP 工具来自您无法完全控制其表面的外部来源。<code>McpToolFilter</code> Bean 允许您根据服务器身份、工具名称或描述选择哪些工具进入命名空间 — 这对于限制健谈或不受信任的 MCP 服务器的影响范围很有用。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="tool-argument-augmentation"><a class="anchor" href="#tool-argument-augmentation"></a>工具参数增强</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 提供了一个实用工具，用于动态增强工具输入 Schema 以添加额外参数。这让您可以从模型捕获额外信息 — 如推理、置信度或元数据 — 而无需修改底层工具实现。模型看到增强后的 Schema 并填写额外字段；您的代码通过 Consumer 接收它们；原始工具只接收其预期的参数，保持不变。</p>
+</div>
+<div class="paragraph">
+<p>常见用例：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>内部思考 / 推理</strong> — 在执行工具之前捕获模型的逐步推理。</p>
+</li>
+<li>
+<p><strong>内存增强</strong> — 提取洞察以存储在长期记忆中。</p>
+</li>
+<li>
+<p><strong>分析与跟踪</strong> — 收集元数据、用户意图或使用模式。</p>
+</li>
+<li>
+<p><strong>多智能体协调</strong> — 传递智能体标识符或协调信号。</p>
+</li>
+</ul>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/tools/spring-ai-tool-arg-augmenter.png" alt="Tool Argument Augmentation" width="700">
+</div>
+</div>
+<div class="sect2">
+<h3 id="augmentation-quick-start"><a class="anchor" href="#augmentation-quick-start"></a>快速开始</h3>
+<div class="paragraph">
+<p>将增强参数定义为 Java Record：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public record AgentThinking(
+    @ToolParam(description = "Your reasoning for calling this tool", required = true)
+    String innerThought,
+
+    @ToolParam(description = "Confidence level (low, medium, high)", required = false)
+    String confidence
+) {}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>使用 <code>AugmentedToolCallbackProvider</code> 包装您的工具：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AugmentedToolCallbackProvider&lt;AgentThinking&gt; provider = AugmentedToolCallbackProvider
+    .&lt;AgentThinking&gt;builder()
+    .toolObject(new WeatherTools())     // wrap the original tools
+    .argumentType(AgentThinking.class)  // augmentation schema type
+    .argumentConsumer(event -&gt; {        // optional consumer of augmented content
+        AgentThinking thinking = event.arguments();
+        log.info("Tool: {} | Reasoning: {}", event.toolDefinition().name(), thinking.innerThought());
+    })
+    .removeExtraArgumentsAfterProcessing(true)
+    .build();
+
+ChatClient chatClient = ChatClient.builder(chatModel)
+    .defaultTools(provider)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>LLM 看到带有您额外字段的增强 Schema。您的 Consumer 接收 <code>AgentThinking</code> Record；原始工具只接收其预期的参数。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="augmentation-components"><a class="anchor" href="#augmentation-components"></a>核心组件</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><code>AugmentedToolCallbackProvider&lt;T&gt;</code> — 包装工具对象或提供者，使用指定的 Record 类型增强所有工具。</p>
+</li>
+<li>
+<p><code>AugmentedToolCallback&lt;T&gt;</code> — 包装单个 <code>ToolCallback</code> 实例。</p>
+</li>
+<li>
+<p><code>AugmentedArgumentEvent&lt;T&gt;</code> — 包含 <code>toolDefinition()</code>、<code>rawInput()</code> 和 <code>arguments()</code> 供 Consumer 使用。</p>
+</li>
+<li>
+<p><code>ToolInputSchemaAugmenter</code> — 用于 Schema 操作的低级实用工具。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><code>removeExtraArgumentsAfterProcessing</code> 选项（默认 <code>true</code>）控制增强参数是否传递给原始工具。如果工具可以忽略额外字段并且您希望在输入中保留它们，请将其设置为 <code>false</code>。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="user-controlled-tool-execution"><a class="anchor" href="#user-controlled-tool-execution"></a>用户控制的工具执行</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>自动注册的循环涵盖了大多数情况，但某些场景确实需要您拥有每次迭代：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>在执行破坏性工具之前进行外部审批步骤。</p>
+</li>
+<li>
+<p>将中间进度转发到 SSE 或 WebSocket 端点。</p>
+</li>
+<li>
+<p>在轮次之间应用条件逻辑。</p>
+</li>
+<li>
+<p>根据侧信道信号停止循环。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>通过在请求上设置 <code>AdvisorParams.toolCallingAdvisorAutoRegister(false)</code> 来在每次调用时选择退出。您需要负责检测 <code>ChatResponse</code> 中的工具调用并通过 <code>ToolCallingManager</code> 执行它们：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatClient chatClient = ...
+ToolCallingManager toolCallingManager = ToolCallingManager.builder().build();
+
+ToolCallback[] tools = ToolCallbacks.from(new WeatherTools());
+ChatOptions chatOptions = ToolCallingChatOptions.builder().toolCallbacks(tools).build();
+
+String question = "What is the weather in Amsterdam and Paris?";
+
+// ToolCallingAdvisor disabled — no tool loop runs automatically
+ChatClientResponse response = chatClient.prompt()
+    .user(question)
+    .options(chatOptions)
+    .advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false))
+    .call()
+    .chatClientResponse();
+
+Prompt prompt = new Prompt(List.of(new UserMessage(question)), chatOptions);
+
+// Drive the loop yourself — each iteration is observable and interruptible
+while (response.chatResponse() != null &amp;&amp; response.chatResponse().hasToolCalls()) {
+    ToolExecutionResult result = toolCallingManager.executeToolCalls(prompt, response.chatResponse());
+    prompt = new Prompt(result.conversationHistory(), chatOptions);
+    response = chatClient.prompt()
+        .messages(result.conversationHistory())
+        .options(chatOptions)
+        .advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false))
+        .call()
+        .chatClientResponse();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>相同的模式适用于流式 API，其中每次迭代的 chunk <code>Flux</code> 可以在使用 <code>ChatClientMessageAggregator</code> 聚合的同时转发给订阅者。参见 <a href="tools/tool-calling-advisor.html#user-controlled-streaming" class="xref page">User-Controlled Streaming</a> 了解完整的流式变体。</p>
+</div>
+<div class="paragraph">
+<p>要全局禁用自动配置的 <code>ChatClient</code> 的每次调用的自动注册，请设置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.chat.client.tool-calling.enabled=false</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+在框架外部自行驱动循环也会绕过可观测性、Advisor 组合和单个 <code>ToolAdvisor</code> 不变量。对于大多数需求 — 包括将中间进度流式传输到 UI — 将自定义 Advisor 放置在循环<strong>内部</strong>（参见 <a href="#extending-the-loop">扩展循环</a>）比完全选择退出更简单且更具可组合性。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="extending-the-loop"><a class="anchor" href="#extending-the-loop"></a>扩展循环：自定义 <code>ToolAdvisor</code></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>工具循环不是一个黑盒。<code>ToolCallingAdvisor</code> 在定义良好的点暴露 Hook 方法，<code>DefaultChatClient</code> 的自动配置透明地接受自定义实现。这与 `ToolSearchToolCallingAdvisor</code> 用于实现渐进式工具披露的扩展点相同。</p>
+</div>
+<div class="paragraph">
+<p><code>ToolAdvisor</code> 是一个标记接口：任何自定义工具调用 Advisor 都必须实现它，以便 <code>DefaultChatClient</code> 能够识别它、强制执行单 Advisor 约束，并在默认值的位置注册它。</p>
+</div>
+<div class="sect2">
+<h3 id="hook-methods"><a class="anchor" href="#hook-methods"></a>Hook 方法</h3>
+<div class="paragraph">
+<p>基础 <code>ToolCallingAdvisor</code> 暴露四对受保护的 Hook 方法（每个对应调用和流式路径各一个）：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Hook</th>
+<th class="tableblock halign-left valign-top">触发时机</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>doInitializeLoop</code> / <code>doInitializeLoopStream</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在第一次迭代之前执行一次</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>doBeforeCall</code> / <code>doBeforeStream</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在每次迭代之前</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>doAfterCall</code> / <code>doAfterStream</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在每次迭代之后</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>doFinalizeLoop</code> / <code>doFinalizeLoopStream</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在循环结束后执行一次</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><code>ToolSearchToolCallingAdvisor</code> 使用 <code>doInitializeLoop</code> 来索引工具集并增强系统消息，使用 <code>doBeforeCall</code> 来仅注入到目前为止发现的工具。任何自定义子类都遵循相同的模式。</p>
+</div>
+<div class="paragraph">
+<p>自定义循环的常见用例：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>审批门</strong> — 在执行破坏性工具之前暂停并等待人工确认。</p>
+</li>
+<li>
+<p><strong>可观测性</strong> — 将每次工具调用的结构化事件发送到侧信道。</p>
+</li>
+<li>
+<p><strong>预算执行</strong> — 计算每个会话的 Token 或 LLM 调用次数，如果超出限制则中止。</p>
+</li>
+<li>
+<p><strong>自定义工具解析</strong> — 从启动时不可用的动态来源解析工具。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="custom-tool-advisor-autoconfig"><a class="anchor" href="#custom-tool-advisor-autoconfig"></a>自动配置集成</h3>
+<div class="paragraph">
+<p>自定义 <code>ToolAdvisor</code> 实现插入自动配置系统，无需任何手动 <code>ChatClient</code> 连接。扩展点是 <code>ToolCallingAdvisor.Builder&lt;?&gt;</code> Bean。</p>
+</div>
+<div class="paragraph">
+<p><code>ChatClientAutoConfiguration</code> 声明一个默认的 <code>ToolCallingAdvisor.Builder&lt;?&gt;</code> Bean，由 <code>@ConditionalOnMissingBean</code> 保护。要替换它，请在 <code>ChatClientAutoConfiguration</code> <strong>之前</strong>运行的自动配置中注册您自己的 <code>ToolCallingAdvisor.Builder&lt;?&gt;</code> Bean — 类型为基础 <code>ToolCallingAdvisor.Builder&lt;?&gt;</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@AutoConfiguration(beforeName = "org.springframework.ai.model.chat.client.autoconfigure.ChatClientAutoConfiguration")
+@ConditionalOnProperty(prefix = "my.advisor", name = "enabled", havingValue = "true")
+public class MyToolAdvisorAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean
+    ToolCallingAdvisor.Builder&lt;?&gt; toolCallingAdvisorBuilder(ToolCallingManager toolCallingManager) {
+        return MyCustomToolCallingAdvisor.builder()
+            .toolCallingManager(toolCallingManager);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>ChatClient.Builder</code> 然后使用您的自定义 Builder 透明地自动注册您的 Advisor。`ToolSearchToolCallingAdvisor` 的自动配置正是使用此机制。</p>
+</div>
+<div class="paragraph">
+<p>有关完整的 <code>ToolCallingAdvisor</code> Builder API 和 Hook 签名，请参见 <a href="tools/tool-calling-advisor.html" class="xref page">ToolCallingAdvisor</a>。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="tool-specification-reference"><a class="anchor" href="#tool-specification-reference"></a>工具规范参考</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>上面的章节涵盖了定义和使用工具的常见路径。本参考涵盖了底层接口和自定义点。</p>
+</div>
+<div class="sect2">
+<h3 id="tool-callback"><a class="anchor" href="#tool-callback"></a><code>ToolCallback</code></h3>
+<div class="paragraph">
+<p><code>ToolCallback</code> 接口建模一个工具：它携带模型看到的定义以及模型调用它时执行的逻辑。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface ToolCallback {
+
+    /** Definition used by the AI model to decide when and how to call the tool. */
+    ToolDefinition getToolDefinition();
+
+    /** Metadata controlling how the tool is handled (e.g. return-direct). */
+    ToolMetadata getToolMetadata();
+
+    /** Execute with the given JSON input and return the result. */
+    String call(String toolInput);
+
+    /** Execute with the given input and tool context. */
+    String call(String toolInput, ToolContext toolContext);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Spring AI 提供 <code>MethodToolCallback</code> 和 <code>FunctionToolCallback</code> 作为内置实现。当您需要完全控制时，请直接实现 <code>ToolCallback</code> — 例如，代理远程工具源（如 MCP 集成所做的那样）。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="tool-definition"><a class="anchor" href="#tool-definition"></a><code>ToolDefinition</code></h3>
+<div class="paragraph">
+<p><code>ToolDefinition</code> 是模型看到的契约：名称、描述和输入 Schema。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface ToolDefinition {
+
+    /** Unique tool name within the tool set provided to the model. */
+    String name();
+
+    /** Description used by the model to decide when to call the tool. */
+    String description();
+
+    /** JSON schema of the tool's input parameters. */
+    String inputSchema();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>使用 <code>ToolDefinition.builder()</code> 构建一个：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ToolDefinition toolDefinition = ToolDefinition.builder()
+    .name("currentWeather")
+    .description("Get the weather in location")
+    .inputSchema("""
+        {
+            "type": "object",
+            "properties": {
+                "location": { "type": "string" },
+                "unit": { "type": "string", "enum": ["C", "F"] }
+            },
+            "required": ["location", "unit"]
+        }
+    """)
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>对于基于方法的工具，<code>ToolDefinitions.from(method)</code> 自动生成定义。类使用 <code>@Tool</code> 注解？注解的名称和描述会覆盖方法名的默认值。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="json-schema"><a class="anchor" href="#json-schema"></a>JSON Schema</h3>
+<div class="paragraph">
+<p>输入 Schema 告诉模型如何调用工具。Spring AI 的 <code>JsonSchemaGenerator</code> 从方法或函数的参数列表生成 Schema，并支持多个自定义注解。</p>
+</div>
+<div class="paragraph">
+<p><strong>参数描述</strong></p>
+</div>
+<div class="paragraph">
+<p>使用以下任何一种（Spring AI 的注解优先级最高）：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>@ToolParam(description = "&#8230;&#8203;")</code> — Spring AI</p>
+</li>
+<li>
+<p><code>@JsonClassDescription(description = "&#8230;&#8203;")</code> — Jackson</p>
+</li>
+<li>
+<p><code>@JsonPropertyDescription(description = "&#8230;&#8203;")</code> — Jackson</p>
+</li>
+<li>
+<p><code>@Schema(description = "&#8230;&#8203;")</code> — Swagger</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">class CustomerTools {
+
+    @Tool(description = "Update customer information")
+    void updateCustomerInfo(
+            Long id,
+            String name,
+            @ToolParam(description = "Email address, RFC 5322 format", required = false) String email) {
+        // ...
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>必需 vs 可选</strong></p>
+</div>
+<div class="paragraph">
+<p>默认情况下，每个参数都是必需的。通过以下方式使参数变为可选（按优先级排序）：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>@ToolParam(required = false)</code> — Spring AI</p>
+</li>
+<li>
+<p><code>@JsonProperty(required = false)</code> — Jackson</p>
+</li>
+<li>
+<p><code>@Schema(required = false)</code> — Swagger</p>
+</li>
+<li>
+<p><code>@Nullable</code> — Spring Framework / JSpecify</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+定义正确的必需状态对于减少幻觉至关重要。标记为必需的参数会强制模型提供值；可选参数允许模型省略。如果您将参数标记为必需但模型无法确定其值，它会编造一个。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="tool-context"><a class="anchor" href="#tool-context"></a>工具上下文</h3>
+<div class="paragraph">
+<p><code>ToolContext</code> 让您可以将非模型数据（租户 ID、用户 ID、请求范围）传递给工具方法。数据<strong>不会</strong>发送给模型 — 它纯粹用于工具的内部使用。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/tools/tool-context.jpg" alt="Tool Context" width="700">
+</div>
+</div>
+<div class="paragraph">
+<p>聊天请求携带工具定义和工具上下文，Spring AI 仅将工具定义发送给模型（1）。
+模型决定调用一个工具并将工具调用请求返回给 Spring AI（2），Spring AI 将其分派给匹配的工具（3）。
+工具上下文在调用时直接交给工具（3"），因此它到达工具时从未通过模型。
+工具将其结果返回给 Spring AI（4），Spring AI 将该结果发送回模型（5），模型的最终答案作为聊天响应返回（6）。</p>
+</div>
+<div class="paragraph">
+<p>在下面的示例中，传递给 <code>.toolContext()</code> 的 <code>Map.of("tenantId", "acme")</code> 是步骤（1）中的工具上下文，<code>getCustomerInfo</code> 在步骤（3"）通过其 <code>ToolContext</code> 参数读取它 — <code>tenantId</code> 到达工具时从未暴露给模型。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">class CustomerTools {
+
+    @Tool(description = "Retrieve customer information")
+    Customer getCustomerInfo(Long id, ToolContext toolContext) {
+        return customerRepository.findById(id, toolContext.getContext().get("tenantId"));
+    }
+}
+
+String response = ChatClient.create(chatModel)
+        .prompt("Tell me more about the customer with ID 42")
+        .tools(new CustomerTools())
+        .toolContext(Map.of("tenantId", "acme"))
+        .call()
+        .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果 <code>toolContext</code> 同时在默认值和调用点设置，两个 Map 会合并；运行时值优先于默认值。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="return-direct"><a class="anchor" href="#return-direct"></a>直接返回</h3>
+<div class="paragraph">
+<p>默认情况下，工具调用的结果会发送回模型以便继续对话。使用 <code>returnDirect = true</code>，结果会绕过模型直接返回给调用者 — 当工具的输出是最终答案（例如 RAG 检索）且额外的往返会增加延迟而没有价值时很有用。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/tools/return-direct.jpg" alt="Returning tool call results directly to the caller" width="700">
+</div>
+</div>
+<div class="paragraph">
+<p>对于声明式工具：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Tool(description = "Retrieve customer information", returnDirect = true)
+Customer getCustomerInfo(Long id) { ... }</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>对于编程式工具，通过 <code>ToolMetadata</code> 设置 <code>returnDirect</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ToolMetadata toolMetadata = ToolMetadata.builder()
+    .returnDirect(true)
+    .build();</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+如果模型在单轮中请求多个工具调用，<code>returnDirect</code> 仅在<strong>所有</strong>被调用的工具都设置了 <code>returnDirect = true</code> 时才会被遵守。否则结果会发送回模型。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="result-conversion"><a class="anchor" href="#result-conversion"></a>结果转换</h3>
+<div class="paragraph">
+<p>工具结果通过 <code>ToolCallResultConverter</code> 转换为 <code>String</code>（模型期望的格式）：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@FunctionalInterface
+public interface ToolCallResultConverter {
+    String convert(Object result, Type returnType);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>默认的 <code>DefaultToolCallResultConverter</code> 使用 Jackson 序列化结果。在 <code>@Tool</code> 注解（<code>resultConverter</code>）上或通过 <code>ToolMetadata</code> 配置自定义转换器。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="method-tool-limitations"><a class="anchor" href="#method-tool-limitations"></a>方法工具限制</h3>
+<div class="paragraph">
+<p>使用 <code>MethodToolCallback</code> 时，某些类型不支持作为方法参数或返回值：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>Optional</code> — 请改用 <code>@Nullable</code> 或 <code>@ToolParam(required = false)</code>。</p>
+</li>
+<li>
+<p>异步类型（<code>CompletableFuture</code>、<code>Future</code>）。</p>
+</li>
+<li>
+<p>响应式类型（<code>Flow</code>、<code>Mono</code>、<code>Flux</code>）。</p>
+</li>
+<li>
+<p>函数类型（<code>Function</code>、<code>Supplier</code>、<code>Consumer</code>）。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>这些类型无法序列化给模型，也没有模型可以解释的 Schema 表示。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="exception-handling"><a class="anchor" href="#exception-handling"></a>异常处理</h3>
+<div class="paragraph">
+<p>当工具抛出异常时，异常被包装在 <code>ToolExecutionException</code> 中并交给 <code>ToolExecutionExceptionProcessor</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@FunctionalInterface
+public interface ToolExecutionExceptionProcessor {
+    String process(ToolExecutionException exception);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>处理器有两个选择：生成一个错误消息，框架将其反馈给模型（以便模型可以恢复或道歉）；或者重新抛出异常，让调用者处理它。</p>
+</div>
+<div class="paragraph">
+<p>默认的 <code>DefaultToolExecutionExceptionProcessor</code>：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>将任何 <code>RuntimeException</code> 的消息发送回模型。</p>
+</li>
+<li>
+<p>始终重新抛出受检异常和 `Error`。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>通过属性配置：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 60%;">
+<col style="width: 30%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.tools.throw-exception-on-error</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">如果为 <code>true</code>，所有工具错误都会抛出供调用者处理。如果为 <code>false</code>，错误会作为消息发送回模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>或者通过替换 Bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+ToolExecutionExceptionProcessor toolExecutionExceptionProcessor() {
+    return new DefaultToolExecutionExceptionProcessor(true);
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+如果您实现了自己的 <code>ToolCallback</code>，请在执行失败时从 <code>call()</code> 抛出 <code>ToolExecutionException</code> — 这是处理器所期望的。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="tool-call-limits"><a class="anchor" href="#tool-call-limits"></a>工具调用限制</h3>
+<div class="paragraph">
+<p><code>DefaultToolCallingManager</code> 限制工具在一轮中可以被调用的次数，以防止失控循环：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ToolCallingManager toolCallingManager = ToolCallingManager.builder()
+    .maxCallsPerTool(40)                           // per-tool default
+    .maxCallsPerTool("search", 10)                  // override for one tool
+    .excludeToolFromLimit("getCurrentWeather")      // no limit for this tool
+    .maxTotalToolCalls(150)                         // cap across all tools combined
+    .onLimitExceeded(ToolCallLimitBehavior.THROW)   // or RETURN_ERROR_RESPONSE
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这些默认值（<code>DefaultToolCallingManager.DEFAULT_MAX_CALLS_PER_TOOL</code> / <code>DEFAULT_MAX_TOTAL_TOOL_CALLS</code>）即使不调用这些方法也会生效。使用 <code>unlimitedCallsPerTool()</code> / <code>unlimitedTotalToolCalls()</code> 来完全禁用限制。</p>
+</div>
+<div class="sect3">
+<h4 id="_counting"><a class="anchor" href="#_counting"></a>计数</h4>
+<div class="paragraph">
+<p>计数仅限于当前轮次：只有从最后一个 <code>UserMessage</code> 开始的 <code>ToolResponseMessage</code> 条目才会被统计，因此由循环外部的 <code>ChatMemory</code> Advisor 重放的历史记录永远不会为新轮次膨胀计数。管理器本身不缓存任何内容 — 计数在每次调用时从 <code>prompt.getInstructions()</code> 重新计算，因此单个 <code>ToolCallingManager</code> 实例在并发请求之间共享是安全的。这也意味着禁用 `ToolCallingAdvisor</code> 的内部对话历史（参见 <a href="#inside-the-loop">循环内部</a>）不会影响限制计数 — 它无论如何都会看到完整的轮次历史，无论为链的其余部分修剪了什么。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_behavior_when_a_limit_is_exceeded"><a class="anchor" href="#_behavior_when_a_limit_is_exceeded"></a>超出限制时的行为</h4>
+<div class="paragraph">
+<p><code>DefaultToolCallingManager</code> 抛出 <code>ToolCallLimitExceededException</code>，携带工具名称（对于总限制违例为 <code>null</code>）、被触发的限制，以及当前批次中已执行的部分 <code>ToolExecutionResult</code>，因此不会丢弃已完成的工作。<code>ToolCallingAdvisor</code> 捕获它并将违例作为最终响应返回 - 一个单一的 <code>Generation</code>（通过 <code>ex.buildGeneration()</code>），而不是每个工具调用一个 Generation，因此并行批次中先前成功的调用不能对仅读取第一个结果的调用者隐藏违例。其完成原因是 <code>ToolCallLimitExceededException.FINISH_REASON</code>，批次中先前成功的工具调用在 <code>METADATA_PARTIAL_TOOL_RESPONSES</code> 元数据键下保留而不是被丢弃。</p>
+</div>
+<div class="paragraph">
+<p>使用 <code>onLimitExceeded(ToolCallLimitBehavior.RETURN_ERROR_RESPONSE)</code>，管理器改为跳过调用并合成一个错误 <code>ToolResponse</code> — 与 <code>ToolExecutionException</code> 使用的机制相同 — 因此模型被告知已达到限制，对话继续而不是终止。如果您直接调用 <code>ToolCallingManager.executeToolCalls(&#8230;&#8203;)</code> 而不是通过 <code>ToolCallingAdvisor</code>，这也是应该选择的选项。</p>
+</div>
+<div class="paragraph">
+<p>通过属性配置：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 60%;">
+<col style="width: 30%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.tools.limits.max-calls-per-tool-default</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">每轮对单个工具的最大调用次数。<code>-1</code> 禁用。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>40</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.tools.limits.max-calls-per-tool.&lt;name&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">每个工具的覆盖；<code>-1</code> 豁免该工具。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.tools.limits.excluded-tools</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">豁免每工具限制的工具名称。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.tools.limits.max-total-tool-calls</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">每轮所有工具的最大工具调用次数。<code>-1</code> 禁用。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>150</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.tools.limits.on-limit-exceeded</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>THROW</code> 或 <code>RETURN_ERROR_RESPONSE</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>THROW</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="tool-resolution"><a class="anchor" href="#tool-resolution"></a>工具解析</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>大多数情况下，工具通过 <code>.tools(&#8230;&#8203;)</code> 和 <code>.defaultTools(&#8230;&#8203;)</code> 显式传递。对于更动态的场景 — 运行时基于名称的解析 — Spring AI 使用 <code>ToolCallbackResolver</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface ToolCallbackResolver {
+
+    @Nullable
+    ToolCallback resolve(String toolName);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>默认情况下，<code>StaticToolCallbackResolver</code> 使用应用程序上下文中的所有 <code>ToolCallback</code> Bean 进行自动配置，加上 <code>ToolCallbackProvider</code> Bean 产生的工具（MCP 提供者除外，它们被排除以避免急于列出 — 参见 <a href="#consuming-mcp-server-tools">消费 MCP 服务器工具</a>）。</p>
+</div>
+<div class="paragraph">
+<p>如果您需要不同的策略（基于数据库、类路径扫描、远程），请用自定义 Bean 替换解析器：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+ToolCallbackResolver toolCallbackResolver(List&lt;ToolCallback&gt; toolCallbacks) {
+    return new StaticToolCallbackResolver(toolCallbacks);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>解析器在内部由 <code>ToolCallingManager</code> 使用，以支持 <a href="#the-tool-calling-loop">Advisor 控制的执行</a> 和 <a href="#user-controlled-tool-execution">用户控制的执行</a>。</p>
+</div>
+<div class="paragraph">
+<p>要启用此行为 — 即解析器已知但未附加到请求的工具可以通过名称解析并执行 — 启用解析回退：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.tools.resolution.fallback.enabled=true</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 60%;">
+<col style="width: 30%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.tools.resolution.fallback.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">如果为 <code>true</code>，请求的工具如果不在请求的工具回调中，可以通过 <code>ToolCallbackResolver</code> 按名称解析并执行。如果为 <code>false</code>，只有附加到请求的工具才能被执行。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>直接构造 <code>ToolCallingManager</code> 时，Builder 上也可以通过 <code>.resolutionFallbackEnabled(true)</code>（默认 <code>false</code>）使用相同的开关。</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+启用解析回退会使解析器暴露的每个工具在模型命名时都可执行，无论请求附加了什么 — 包括风险等级高的和破坏性工具。仅在您完全控制解析器暴露哪些工具时才启用它。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="observability"><a class="anchor" href="#observability"></a>可观测性</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 在 <code>spring.ai.tool</code> 名称下为工具调用发出 Micrometer 观测。每次观测捕获：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>工具名称和定义元数据。</p>
+</li>
+<li>
+<p>执行持续时间。</p>
+</li>
+<li>
+<p>跟踪上下文（当 <code>Tracer</code> 可用时）。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>参见 <a href="../observability/index.html#_tool_calling" class="xref page">Tool Calling Observability</a> 了解完整的属性参考。</p>
+</div>
+<div class="paragraph">
+<p>工具调用参数和结果可以选择性地导出为 Span 属性；出于敏感性原因，默认禁用此功能。参见 <a href="../observability/index.html#_tool_call_arguments_and_result_data" class="xref page">Tool Call Arguments and Result Data</a> 了解如何启用。</p>
+</div>
+<div class="sect2">
+<h3 id="logging"><a class="anchor" href="#logging"></a>日志记录</h3>
+<div class="paragraph">
+<p>所有主要操作以 <code>DEBUG</code> 级别记录日志。通过以下方式启用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">logging.level.org.springframework.ai=DEBUG</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="chatmodel-tool-calling"><a class="anchor" href="#chatmodel-tool-calling"></a>ChatModel Tool Calling</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>对于想要直接驱动 <code>ChatModel</code> — 不使用 <code>ChatClient</code> 和 <code>ToolCallingAdvisor</code> — 的用户，Spring AI 支持低级工具调用路径。当您需要对请求/响应周期进行完全控制且不需要 Advisor 链的组合功能时，这是正确的选择。</p>
+</div>
+<div class="paragraph">
+<p>参见 <a href="tools/chatmodel-tool-calling.html" class="xref page">ChatModel Tool Calling</a> 了解 API、默认和运行时工具之间的优先级规则以及实际示例。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Spring AI 1.x 的每个 <code>ChatModel</code> 内部工具执行循环已被移除。使用工具调用 <code>ChatModel</code> 会将工具定义发送给模型并返回模型的响应 — 该响应中的工具调用<strong>不会</strong>自动执行。您需要自行驱动循环，或者使用 <code>ChatClient</code>（它会为您自动注册 <code>ToolCallingAdvisor</code>）。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="chat-memory.html">Chat Memory</a></span>
+  <span class="next"><a href="tools/tool-calling-advisor.html">ToolCallingAdvisor</a></span>
+</nav>
+</article>

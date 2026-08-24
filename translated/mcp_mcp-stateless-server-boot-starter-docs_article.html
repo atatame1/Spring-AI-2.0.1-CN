@@ -1,0 +1,558 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="mcp-overview.html">Model Context Protocol (MCP)</a></li>
+      <li><a href="mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a></li>
+      <li><a href="mcp-stateless-server-boot-starter-docs.html">Stateless Streamable-HTTP MCP Servers</a></li>
+    </ul>
+  </nav>
+</div><div class="sect1">
+<h2 id="_stateless_streamable_http_mcp_servers"><a class="anchor" href="#_stateless_streamable_http_mcp_servers"></a>Stateless Streamable-HTTP MCP 服务器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Stateless Streamable-HTTP MCP 服务器专为简化部署而设计，在请求之间不维护会话状态。
+这些服务器非常适合微服务架构和云原生部署。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+设置 <code>spring.ai.mcp.server.protocol=STATELESS</code> 属性
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+使用 <a href="mcp-client-boot-starter-docs.html#_streamable_http_transport_properties" class="xref page">Streamable-HTTP 客户端</a> 连接到无状态服务器。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+无状态服务器不支持向 MCP 客户端发送消息请求（例如 elicitation、sampling、ping）。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_stateless_webmvc_server"><a class="anchor" href="#_stateless_webmvc_server"></a>无状态 WebMVC 服务器</h3>
+<div class="paragraph">
+<p>使用 <code>spring-ai-starter-mcp-server-webmvc</code> 依赖：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-mcp-server-webmvc&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>并将 <code>spring.ai.mcp.server.protocol</code> 属性设置为 <code>STATELESS</code>。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>spring.ai.mcp.server.protocol=STATELESS</pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>基于 Spring MVC 传输的无状态操作</p>
+</li>
+<li>
+<p>无会话状态管理</p>
+</li>
+<li>
+<p>简化的部署模型</p>
+</li>
+<li>
+<p>针对云原生环境优化</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_stateless_webflux_server"><a class="anchor" href="#_stateless_webflux_server"></a>无状态 WebFlux 服务器</h3>
+<div class="paragraph">
+<p>使用 <code>spring-ai-starter-mcp-server-webflux</code> 依赖：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-mcp-server-webflux&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>并将 <code>spring.ai.mcp.server.protocol</code> 属性设置为 <code>STATELESS</code>。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>基于 WebFlux 传输的响应式无状态操作</p>
+</li>
+<li>
+<p>无会话状态管理</p>
+</li>
+<li>
+<p>非阻塞请求处理</p>
+</li>
+<li>
+<p>针对高吞吐量场景优化</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>配置属性</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_common_properties"><a class="anchor" href="#_common_properties"></a>通用属性</h3>
+<div class="paragraph">
+<p>所有通用属性的前缀为 <code>spring.ai.mcp.server</code>：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用/禁用无状态 MCP 服务器</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>protocol</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MCP 服务器协议</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">必须设置为 <code>STATELESS</code> 以启用无状态服务器</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>tool-callback-converter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用/禁用将 Spring AI ToolCallbacks 转换为 MCP Tool 规范</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于标识的服务器名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mcp-server</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>version</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">服务器版本</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1.0.0</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>instructions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选的客户端交互说明</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>null</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">服务器类型（SYNC/ASYNC）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SYNC</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>capabilities.resource</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用/禁用资源能力</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>capabilities.tool</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用/禁用工具能力</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>capabilities.prompt</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用/禁用提示能力</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>capabilities.completion</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用/禁用补全能力</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>expose-mcp-client-tools</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否将下游 MCP 工具（由 MCP 客户端提供）作为此 MCP 服务器中的工具重新暴露</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>tool-response-mime-type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">每个工具名称的响应 MIME 类型</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>-</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>request-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">请求超时时间</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>20 seconds</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_mcp_annotations_properties"><a class="anchor" href="#_mcp_annotations_properties"></a>MCP 注解属性</h3>
+<div class="paragraph">
+<p>MCP Server Annotations 提供了一种声明式的方式来使用 Java 注解实现 MCP 服务器处理器。</p>
+</div>
+<div class="paragraph">
+<p>服务器 mcp-annotations 属性的前缀为 <code>spring.ai.mcp.server.annotation-scanner</code>：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 40%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用/禁用 MCP 服务器注解自动扫描</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_stateless_connection_properties"><a class="anchor" href="#_stateless_connection_properties"></a>无状态连接属性</h3>
+<div class="paragraph">
+<p>所有连接属性的前缀为 <code>spring.ai.mcp.server.stateless</code>：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mcp-endpoint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">自定义 MCP 端点路径</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/mcp</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>disallow-delete</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">禁止删除操作</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_features_and_capabilities"><a class="anchor" href="#_features_and_capabilities"></a>特性和功能</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP Server Boot Starter 允许服务器向客户端暴露工具、资源和提示。
+它会根据服务器类型自动将注册为 Spring Bean 的自定义能力处理器转换为同步/异步规范：</p>
+</div>
+<div class="sect2">
+<h3 id="_tools"><a class="anchor" href="#_tools"></a><a href="https://modelcontextprotocol.io/specification/2025-03-26/server/tools">工具</a></h3>
+<div class="paragraph">
+<p>允许服务器暴露可由语言模型调用的工具。MCP Server Boot Starter 提供：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>变更通知支持</p>
+</li>
+<li>
+<p><a href="../tools.html" class="xref page">Spring AI Tools</a> 会根据服务器类型自动转换为同步/异步规范</p>
+</li>
+<li>
+<p>通过 Spring Bean 自动配置工具规范：</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public ToolCallbackProvider myTools(...) {
+    List&lt;ToolCallback&gt; tools = ...
+    return ToolCallbackProvider.from(tools);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或使用底层 API：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public List&lt;McpStatelessServerFeatures.SyncToolSpecification&gt; myTools(...) {
+    List&lt;McpStatelessServerFeatures.SyncToolSpecification&gt; tools = ...
+    return tools;
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>自动配置将自动检测并注册来自以下来源的所有工具回调：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>单独的 <code>ToolCallback</code> Bean</p>
+</li>
+<li>
+<p><code>ToolCallback</code> Bean 的列表</p>
+</li>
+<li>
+<p><code>ToolCallbackProvider</code> Bean</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>工具按名称去重，每个工具名称使用第一个出现的。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+你可以通过将 <code>tool-callback-converter</code> 设置为 <code>false</code> 来禁用所有工具回调的自动检测和注册。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Tool Context Support 不适用于无状态服务器。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_resources"><a class="anchor" href="#_resources"></a><a href="https://modelcontextprotocol.io/specification/2025-03-26/server/resources/">资源</a></h3>
+<div class="paragraph">
+<p>为服务器向客户端暴露资源提供标准化方式。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>静态和动态资源规范</p>
+</li>
+<li>
+<p>可选的变更通知</p>
+</li>
+<li>
+<p>支持资源模板</p>
+</li>
+<li>
+<p>同步/异步资源规范之间的自动转换</p>
+</li>
+<li>
+<p>通过 Spring Bean 自动配置资源规范：</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public List&lt;McpStatelessServerFeatures.SyncResourceSpecification&gt; myResources(...) {
+    var systemInfoResource = McpSchema.Resource.builder(...);
+    var resourceSpecification = new McpStatelessServerFeatures.SyncResourceSpecification(systemInfoResource, (context, request) -&gt; {
+        try {
+            var systemInfo = Map.of(...);
+            String jsonContent = new JsonMapper().writeValueAsString(systemInfo);
+            return McpSchema.ReadResourceResult.builder(
+                    List.of(McpSchema.TextResourceContents.builder(request.uri(), jsonContent).mimeType("application/json").build())).build();
+        }
+        catch (Exception e) {
+            throw new RuntimeException("Failed to generate system info", e);
+        }
+    });
+
+    return List.of(resourceSpecification);
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_prompts"><a class="anchor" href="#_prompts"></a><a href="https://modelcontextprotocol.io/specification/2025-03-26/server/prompts/">提示</a></h3>
+<div class="paragraph">
+<p>为服务器向客户端暴露提示模板提供标准化方式。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>变更通知支持</p>
+</li>
+<li>
+<p>模板版本管理</p>
+</li>
+<li>
+<p>同步/异步提示规范之间的自动转换</p>
+</li>
+<li>
+<p>通过 Spring Bean 自动配置提示规范：</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public List&lt;McpStatelessServerFeatures.SyncPromptSpecification&gt; myPrompts() {
+    var prompt = McpSchema.Prompt.builder("greeting").description("A friendly greeting prompt")
+        .arguments(List.of(McpSchema.PromptArgument.builder("name").description("The name to greet").required(true).build())).build();
+
+    var promptSpecification = new McpStatelessServerFeatures.SyncPromptSpecification(prompt, (context, getPromptRequest) -&gt; {
+        String nameArgument = (String) getPromptRequest.arguments().get("name");
+        if (nameArgument == null) { nameArgument = "friend"; }
+        var userMessage = PromptMessage.builder(Role.USER, TextContent.builder("Hello " + nameArgument + "! How can I assist you today?").build()).build();
+        return GetPromptResult.builder(List.of(userMessage)).description("A personalized greeting message").build();
+    });
+
+    return List.of(promptSpecification);
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_completion"><a class="anchor" href="#_completion"></a><a href="https://modelcontextprotocol.io/specification/2025-03-26/server/utilities/completion/">补全</a></h3>
+<div class="paragraph">
+<p>为服务器向客户端暴露补全能力提供标准化方式。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>支持同步和异步补全规范</p>
+</li>
+<li>
+<p>通过 Spring Bean 自动注册：</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public List&lt;McpStatelessServerFeatures.SyncCompletionSpecification&gt; myCompletions() {
+    var completion = new McpStatelessServerFeatures.SyncCompletionSpecification(
+        McpSchema.PromptReference.builder("code-completion").title("Provides code completion suggestions").build(),
+        (exchange, request) -&gt; {
+            // Implementation that returns completion suggestions
+            return new McpSchema.CompleteResult(List.of("python", "pytorch", "pyside"), 10, true);
+        }
+    );
+
+    return List.of(completion);
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_usage_examples"><a class="anchor" href="#_usage_examples"></a>使用示例</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_stateless_server_configuration"><a class="anchor" href="#_stateless_server_configuration"></a>无状态服务器配置</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      server:
+        protocol: STATELESS
+        name: stateless-mcp-server
+        version: 1.0.0
+        type: ASYNC
+        instructions: "This stateless server is optimized for cloud deployments"
+        streamable-http:
+          mcp-endpoint: /api/mcp</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_creating_a_spring_boot_application_with_mcp_server"><a class="anchor" href="#_creating_a_spring_boot_application_with_mcp_server"></a>创建包含 MCP 服务器的 Spring Boot 应用</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Service
+public class WeatherService {
+
+    @Tool(description = "Get weather information by city name")
+    public String getWeather(String cityName) {
+        // Implementation
+    }
+}
+
+@SpringBootApplication
+public class McpServerApplication {
+
+    private static final Logger logger = LoggerFactory.getLogger(McpServerApplication.class);
+
+    public static void main(String[] args) {
+        SpringApplication.run(McpServerApplication.class, args);
+    }
+
+	@Bean
+	public ToolCallbackProvider weatherTools(WeatherService weatherService) {
+		return MethodToolCallbackProvider.builder().toolObjects(weatherService).build();
+	}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>自动配置将自动将工具回调注册为 MCP 工具。
+你可以有多个产生 ToolCallbacks 的 Bean，自动配置会将它们合并。</p>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP MCP Servers</a></span>
+  <span class="next"><a href="mcp-security.html">MCP Security (WIP)</a></span>
+</nav>
+</article>

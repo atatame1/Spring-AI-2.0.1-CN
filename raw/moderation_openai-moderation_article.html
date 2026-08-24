@@ -1,0 +1,467 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../index.html">Models</a></li>
+      <li><a href="../moderation.html">Moderation Models</a></li>
+      <li><a href="openai-moderation.html">OpenAI</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Moderation</h1>
+<div class="sect1">
+<h2 id="_introduction"><a class="anchor" href="#_introduction"></a>Introduction</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI supports OpenAI&#8217;s Moderation model, which allows you to detect potentially harmful or sensitive content in text.
+Follow this <a href="https://platform.openai.com/docs/guides/moderation">guide</a> to for more information on OpenAI&#8217;s moderation model.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Starting from version <code>2.0.0-M5</code>, Spring AI uses the official <code>openai-java</code> SDK under the hood for all OpenAI models. The transition is expected to be seamless and there are no breaking changes for existing users of the OpenAI API properties and builders. If you find any issues, please report them to us at <a href="https://github.com/spring-projects/spring-ai/issues">Spring AI GitHub Issues</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Create an OpenAI account and obtain an API key. You can sign up at the <a href="https://platform.openai.com/signup">OpenAI signup page</a> and generate an API key on the <a href="https://platform.openai.com/account/api-keys">API Keys page</a>.</p>
+</li>
+<li>
+<p>Add the <code>spring-ai-openai</code> dependency to your project&#8217;s build file. For more information, refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the OpenAI Moderation Model.
+To enable it add the following dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_moderation_properties"><a class="anchor" href="#_moderation_properties"></a>Moderation Properties</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_connection_properties"><a class="anchor" href="#_connection_properties"></a>Connection Properties</h3>
+<div class="paragraph">
+<p>The prefix spring.ai.openai is used as the property prefix that lets you connect to OpenAI.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL to connect to</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://api.openai.com" class="bare">api.openai.com</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API Key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.organization-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optionally you can specify which organization is used for an API request.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.project-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optionally, you can specify which project is used for an API request.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Request timeout for the OpenAI client.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">60 sec.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.max-retries</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of retries for the OpenAI client.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.proxy</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Proxy settings for the OpenAI client.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.custom-headers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Custom HTTP headers to add to OpenAI client requests.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.connection-pool-metrics-enabled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to enable connection pool metrics for the underlying OkHttp client.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+For users that belong to multiple organizations (or are accessing their projects through their legacy user API key), optionally, you can specify which organization and project is used for an API request.
+Usage from these API requests will count as usage for the specified organization and project.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Enabling and disabling of the embedding auto-configurations are now configured via top level properties with the prefix <code>spring.ai.model.moderation</code>.</p>
+</div>
+<div class="paragraph">
+<p>To enable, spring.ai.model.moderation=openai (It is enabled by default)</p>
+</div>
+<div class="paragraph">
+<p>To disable, spring.ai.model.moderation=none (or any value which doesn&#8217;t match openai)</p>
+</div>
+<div class="paragraph">
+<p>This change is done to allow configuration of multiple models.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The prefix spring.ai.openai.moderation is used as the property prefix for configuring the OpenAI moderation model.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 50%;">
+<col style="width: 20%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.moderation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable Moderation model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">openai</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.moderation.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL to connect to</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://api.openai.com" class="bare">api.openai.com</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.moderation.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API Key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.moderation.organization-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optionally you can specify which organization is used for an API request.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.moderation.project-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optionally, you can specify which project is used for an API request.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.moderation.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ID of the model to use for moderation.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">omni-moderation-latest</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+You can override the common <code>spring.ai.openai.base-url</code>, <code>spring.ai.openai.api-key</code>, <code>spring.ai.openai.organization-id</code> and <code>spring.ai.openai.project-id</code> properties.
+The <code>spring.ai.openai.moderation.base-url</code>, <code>spring.ai.openai.moderation.api-key</code>, <code>spring.ai.openai.moderation.organization-id</code> and <code>spring.ai.openai.moderation.project-id</code> properties, if set, take precedence over the common properties.
+This is useful if you want to use different OpenAI accounts for different models and different model endpoints.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+All properties prefixed with <code>spring.ai.openai.moderation</code> can be overridden at runtime.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_runtime_options"><a class="anchor" href="#_runtime_options"></a>Runtime Options</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The OpenAiModerationOptions class provides the options to use when making a moderation request.
+On start-up, the options specified by spring.ai.openai.moderation are used, but you can override these at runtime.</p>
+</div>
+<div class="paragraph">
+<p>For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OpenAiModerationOptions moderationOptions = OpenAiModerationOptions.builder()
+    .model("omni-moderation-latest")
+    .build();
+
+ModerationPrompt moderationPrompt = new ModerationPrompt("Text to be moderated", this.moderationOptions);
+ModerationResponse response = openAiModerationModel.call(this.moderationPrompt);
+
+// Access the moderation results
+Moderation moderation = moderationResponse.getResult().getOutput();
+
+// Print general information
+System.out.println("Moderation ID: " + moderation.getId());
+System.out.println("Model used: " + moderation.getModel());
+
+// Access the moderation results (there's usually only one, but it's a list)
+for (ModerationResult result : moderation.getResults()) {
+    System.out.println("\nModeration Result:");
+    System.out.println("Flagged: " + result.isFlagged());
+
+    // Access categories
+    Categories categories = this.result.getCategories();
+    System.out.println("\nCategories:");
+    System.out.println("Sexual: " + categories.isSexual());
+    System.out.println("Hate: " + categories.isHate());
+    System.out.println("Harassment: " + categories.isHarassment());
+    System.out.println("Self-Harm: " + categories.isSelfHarm());
+    System.out.println("Sexual/Minors: " + categories.isSexualMinors());
+    System.out.println("Hate/Threatening: " + categories.isHateThreatening());
+    System.out.println("Violence/Graphic: " + categories.isViolenceGraphic());
+    System.out.println("Self-Harm/Intent: " + categories.isSelfHarmIntent());
+    System.out.println("Self-Harm/Instructions: " + categories.isSelfHarmInstructions());
+    System.out.println("Harassment/Threatening: " + categories.isHarassmentThreatening());
+    System.out.println("Violence: " + categories.isViolence());
+
+    // Access category scores
+    CategoryScores scores = this.result.getCategoryScores();
+    System.out.println("\nCategory Scores:");
+    System.out.println("Sexual: " + scores.getSexual());
+    System.out.println("Hate: " + scores.getHate());
+    System.out.println("Harassment: " + scores.getHarassment());
+    System.out.println("Self-Harm: " + scores.getSelfHarm());
+    System.out.println("Sexual/Minors: " + scores.getSexualMinors());
+    System.out.println("Hate/Threatening: " + scores.getHateThreatening());
+    System.out.println("Violence/Graphic: " + scores.getViolenceGraphic());
+    System.out.println("Self-Harm/Intent: " + scores.getSelfHarmIntent());
+    System.out.println("Self-Harm/Instructions: " + scores.getSelfHarmInstructions());
+    System.out.println("Harassment/Threatening: " + scores.getHarassmentThreatening());
+    System.out.println("Violence: " + scores.getViolence());
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Add the <code>spring-ai-openai</code> dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-openai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Next, create an OpenAiModerationModel:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OpenAiModerationApi openAiModerationApi = new OpenAiModerationApi(System.getenv("OPENAI_API_KEY"));
+
+OpenAiModerationModel openAiModerationModel = new OpenAiModerationModel(this.openAiModerationApi);
+
+OpenAiModerationOptions moderationOptions = OpenAiModerationOptions.builder()
+    .model("omni-moderation-latest")
+    .build();
+
+ModerationPrompt moderationPrompt = new ModerationPrompt("Text to be moderated", this.moderationOptions);
+ModerationResponse response = this.openAiModerationModel.call(this.moderationPrompt);</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_customizing_the_http_client"><a class="anchor" href="#_customizing_the_http_client"></a>Customizing the HTTP Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI uses the official <code>openai-java</code> SDK under the hood and configures its HTTP transport with a custom OkHttp client built by <code>SpringAiOpenAiHttpClient.Builder</code>.
+You can intercept that builder before the underlying <code>OkHttpClient</code> is created by exposing one or more <code>OpenAiHttpClientBuilderCustomizer</code> beans.
+Each customizer receives the same builder used by every OpenAI model (chat, embedding, image, audio, moderation), so the customization applies uniformly.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@FunctionalInterface
+public interface OpenAiHttpClientBuilderCustomizer {
+    void customize(SpringAiOpenAiHttpClient.Builder builder);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Typical use cases include:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>registering OkHttp <code>Interceptor</code> instances (authentication, propagation headers, custom logging);</p>
+</li>
+<li>
+<p>swapping the dispatcher <code>ExecutorService</code> (for example, to route async I/O through virtual threads);</p>
+</li>
+<li>
+<p>configuring proxy, SSL, hostname verification, or the connection-pool sizing exposed by the builder.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When several customizers are present, they are applied in <code>@Order</code> / <code>Ordered</code> order, after Spring AI&#8217;s own defaults, so user code wins.</p>
+</div>
+<div class="paragraph">
+<p>The same hook is available when wiring a model manually via the <code>OpenAi*Model.Builder</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatModel = OpenAiChatModel.builder()
+    .options(OpenAiChatOptions.builder().model("gpt-4o").build())
+    .httpClientBuilderCustomizer(myCustomizer)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_example_code"><a class="anchor" href="#_example_code"></a>Example Code</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>OpenAiModerationModelIT</code> test provides some general examples of how to use the library. You can refer to this test for more detailed usage examples.</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../moderation.html">Moderation Models</a></span>
+  <span class="next"><a href="mistral-ai-moderation.html">Mistral AI</a></span>
+</nav>
+</article>

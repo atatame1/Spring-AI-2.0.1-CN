@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>聊天模型 :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item is-current-page has-children expanded" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">Chat Model API</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Chat Model API 为开发者提供了将 AI 驱动的聊天补全功能集成到其应用程序中的能力。它利用预训练的语言模型（如 GPT（Generative Pre-trained Transformer）），根据用户的自然语言输入生成类似人类的回复。</p>
+</div>
+<div class="paragraph">
+<p>该 API 的工作原理通常是将一个提示词或部分对话发送给 AI 模型，然后模型根据其训练数据和对自然语言模式的理解来生成对话的补全或延续。完成后的响应随后返回给应用程序，应用程序可以将其呈现给用户或用于进一步处理。</p>
+</div>
+<div class="paragraph">
+<p><code>Spring AI Chat Model API</code> 被设计为一个简洁且可移植的接口，用于与各种 <a href="concepts.html#_models" class="xref page">AI 模型</a> 进行交互，允许开发者以最少的代码更改在不同模型之间切换。
+这一设计理念与 Spring 的模块化和可互换性哲学相一致。</p>
+</div>
+<div class="paragraph">
+<p>此外，借助 <code>Prompt</code> 用于输入封装和 <code>ChatResponse</code> 用于输出处理等辅助类，Chat Model API 统一了与 AI 模型的通信方式。
+它管理着请求准备和响应解析的复杂性，提供了一种直接且简化的 API 交互方式。</p>
+</div>
+<div class="paragraph">
+<p>您可以在 <a href="#_available_implementations">可用实现</a> 部分了解更多可用的实现，也可以在 <a href="chat_comparison.html" class="xref page">Chat 模型对比</a> 部分查看详细的对比。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_api_overview"><a class="anchor" href="#_api_overview"></a>API 概览</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>本节提供 Spring AI Chat Model API 接口及相关类的使用指南。</p>
+</div>
+<div class="sect2">
+<h3 id="_chatmodel"><a class="anchor" href="#_chatmodel"></a>ChatModel</h3>
+<div class="paragraph">
+<p>以下是 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/ChatModel.java">ChatModel</a> 接口的定义：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface ChatModel extends Model&lt;Prompt, ChatResponse&gt;, StreamingChatModel {
+
+	default String call(String message) {...}
+
+    @Override
+	ChatResponse call(Prompt prompt);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>带有 <code>String</code> 参数的 <code>call()</code> 方法简化了初始使用，避免了更复杂的 <code>Prompt</code> 和 <code>ChatResponse</code> 类的复杂性。
+在实际应用中，更常见的是使用接受 <code>Prompt</code> 实例并返回 <code>ChatResponse</code> 的 <code>call()</code> 方法。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_streamingchatmodel"><a class="anchor" href="#_streamingchatmodel"></a>StreamingChatModel</h3>
+<div class="paragraph">
+<p>以下是 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/StreamingChatModel.java">StreamingChatModel</a> 接口的定义：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface StreamingChatModel extends StreamingModel&lt;Prompt, ChatResponse&gt; {
+
+    default Flux&lt;String&gt; stream(String message) {...}
+
+    @Override
+	Flux&lt;ChatResponse&gt; stream(Prompt prompt);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>stream()</code> 方法接受与 <code>ChatModel</code> 类似的 <code>String</code> 或 <code>Prompt</code> 参数，但它使用响应式 Flux API 来流式传输响应。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_prompt"><a class="anchor" href="#_prompt"></a>Prompt</h3>
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/prompt/Prompt.java">Prompt</a> 是一个 <code>ModelRequest</code>，封装了一个 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/Message.java">Message</a> 对象列表和可选的模型请求选项。
+以下代码展示了 <code>Prompt</code> 类的截取版本，省略了构造函数和其他工具方法：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class Prompt implements ModelRequest&lt;List&lt;Message&gt;&gt; {
+
+    private final List&lt;Message&gt; messages;
+
+    private ChatOptions modelOptions;
+
+	@Override
+	public ChatOptions getOptions() {...}
+
+	@Override
+	public List&lt;Message&gt; getInstructions() {...}
+
+    // constructors and utility methods omitted
+}</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_message"><a class="anchor" href="#_message"></a>Message</h4>
+<div class="paragraph">
+<p><code>Message</code> 接口封装了 <code>Prompt</code> 的文本内容、一组元数据属性，以及一种称为 <code>MessageType</code> 的分类。</p>
+</div>
+<div class="paragraph">
+<p>该接口定义如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface Content {
+
+	String getText();
+
+	Map&lt;String, Object&gt; getMetadata();
+}
+
+public interface Message extends Content {
+
+	MessageType getMessageType();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>多模态消息类型还实现了 <code>MediaContent</code> 接口，提供 <code>Media</code> 内容对象的列表。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface MediaContent extends Content {
+
+	Collection&lt;Media&gt; getMedia();
+
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>Message</code> 接口有多种实现，对应于 AI 模型可以处理的消息类别：</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/spring-ai-message-api.jpg" alt="Spring AI Message API" width="800">
+</div>
+</div>
+<div class="paragraph">
+<p>聊天补全端点根据对话角色来区分消息类别，这些角色通过 <code>MessageType</code> 进行有效映射。</p>
+</div>
+<div class="paragraph">
+<p>例如，OpenAI 识别的消息类别对应于不同的对话角色，如 <code>system</code>、<code>user</code>、<code>function</code> 或 <code>assistant</code>。</p>
+</div>
+<div class="paragraph">
+<p>虽然术语 <code>MessageType</code> 可能暗示了一种特定的消息格式，但在本文档中，它实际上指定了消息在对话中所扮演的角色。</p>
+</div>
+<div class="paragraph">
+<p>对于不使用特定角色的 AI 模型，<code>UserMessage</code> 实现充当标准类别，通常代表用户生成的查询或指令。
+要了解 <code>Prompt</code> 和 <code>Message</code> 之间的实际应用及关系，特别是在这些角色或消息类别的上下文中，请参阅 <a href="prompt.html" class="xref page">Prompts</a> 部分的详细说明。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_chat_options"><a class="anchor" href="#_chat_options"></a>Chat 选项</h4>
+<div class="paragraph">
+<p>表示可以传递给 AI 模型的选项。<code>ChatOptions</code> 类是 <code>ModelOptions</code> 的子类，用于定义可以传递给 AI 模型的少量可移植选项。
+<code>ChatOptions</code> 类定义如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface ChatOptions extends ModelOptions {
+
+	String getModel();
+	Double getFrequencyPenalty();
+	Integer getMaxTokens();
+	Double getPresencePenalty();
+	List&lt;String&gt; getStopSequences();
+	Double getTemperature();
+	Integer getTopK();
+	Double getTopP();
+	ChatOptions.Builder&lt;?&gt; mutate();
+
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此外，每个模型特定的 ChatModel/StreamingChatModel 实现都可以拥有自己的选项，这些选项可以传递给 AI 模型。例如，OpenAI Chat Completion 模型拥有自己的选项，如 <code>logitBias</code>、<code>seed</code> 和 <code>user</code>。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 提供了一个复杂的系统来配置和使用 Chat 模型。
+它允许在启动时设置默认配置，同时也提供了在每个请求的基础上覆盖这些设置的灵活性。
+这种方法使开发者能够轻松地使用不同的 AI 模型并根据需要调整参数，所有这些都在 Spring AI 框架提供的一致接口内完成。</p>
+</div>
+<div class="paragraph">
+<p>当使用 <code>ChatModel.call() / ChatModel/stream()</code> 时，传入的 prompt 需要包含完整的选项集，这些选项将完全覆盖在模型中设置的选项（或者在 <code>Prompt</code> 中使用 <code>null</code> 选项来使用模型的默认值）。</p>
+</div>
+<div class="paragraph">
+<p><a href="chatclient.html" class="xref page">ChatClient</a> 抽象允许一种增量方式，用户可以提供一个"增量"自定义器，在每个请求的基础上覆盖默认选项。</p>
+</div>
+<div class="paragraph">
+<p>以下流程图说明了 Spring AI 如何处理 Chat 模型的配置和执行：</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/chat-model-conversions.png" alt="chat model conversions" width="800px">
+</div>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>启动配置 - ChatModel/StreamingChatModel 使用"启动"Chat 选项进行初始化。
+这些选项在 ChatModel 初始化期间设置，旨在提供默认配置。</p>
+</li>
+<li>
+<p>运行时配置 - 对于每个请求，Prompt 可以包含运行时 Chat 选项：这些选项将完全覆盖启动选项。</p>
+</li>
+<li>
+<p>输入处理 - "转换输入"步骤将输入指令转换为模型特定的原生格式。</p>
+</li>
+<li>
+<p>输出处理 - "转换输出"步骤将模型的响应转换为标准化的 <code>ChatResponse</code> 格式。</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="ChatResponse"><a class="anchor" href="#ChatResponse"></a>ChatResponse</h3>
+<div class="paragraph">
+<p><code>ChatResponse</code> 类的结构如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class ChatResponse implements ModelResponse&lt;Generation&gt; {
+
+    private final ChatResponseMetadata chatResponseMetadata;
+	private final List&lt;Generation&gt; generations;
+
+	@Override
+	public ChatResponseMetadata getMetadata() {...}
+
+    @Override
+	public List&lt;Generation&gt; getResults() {...}
+
+    // other methods omitted
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/ChatResponse.java">ChatResponse</a> 类持有 AI 模型的输出，其中每个 <code>Generation</code> 实例包含单个提示词可能产生的多个输出中的一个。</p>
+</div>
+<div class="paragraph">
+<p><code>ChatResponse</code> 类还携带有关 AI 模型响应的 <code>ChatResponseMetadata</code> 元数据。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="Generation"><a class="anchor" href="#Generation"></a>Generation</h3>
+<div class="paragraph">
+<p>最后，<a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/Generation.java">Generation</a> 类继承自 <code>ModelResult</code>，用于表示模型输出（assistant 消息）和相关元数据：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class Generation implements ModelResult&lt;AssistantMessage&gt; {
+
+	private final AssistantMessage assistantMessage;
+	private ChatGenerationMetadata chatGenerationMetadata;
+
+	@Override
+	public AssistantMessage getOutput() {...}
+
+	@Override
+	public ChatGenerationMetadata getMetadata() {...}
+
+    // other methods omitted
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_available_implementations"><a class="anchor" href="#_available_implementations"></a>可用实现</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>此图展示了统一的接口 <code>ChatModel</code> 和 <code>StreamingChatModel</code>，它们用于与来自不同提供商的各种 AI 聊天模型进行交互，允许轻松集成和切换不同的 AI 服务，同时为客户端应用程序维护一致的 API。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/spring-ai-chat-completions-clients.jpg" alt="spring ai chat completions clients" width="1000px">
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="chat_openai-chat.html" class="xref page">OpenAI Chat Completion</a>（支持流式传输、多模态和函数调用）</p>
+</li>
+<li>
+<p><a href="chat_ollama-chat.html" class="xref page">Ollama Chat Completion</a>（支持流式传输、多模态和函数调用）</p>
+</li>
+<li>
+<p><a href="bedrock.html" class="xref page">Amazon Bedrock</a></p>
+</li>
+<li>
+<p><a href="chat_mistralai-chat.html" class="xref page">Mistral AI Chat Completion</a>（支持流式传输和函数调用）</p>
+</li>
+<li>
+<p><a href="chat_anthropic-chat.html" class="xref page">Anthropic Chat Completion</a>（支持流式传输和函数调用）</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+在 <a href="chat_comparison.html" class="xref page">Chat 模型对比</a> 部分可以找到可用 Chat 模型的详细对比。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_chat_model_api"><a class="anchor" href="#_chat_model_api"></a>Chat Model API</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI Chat Model API 构建在 Spring AI <code>Generic Model API</code> 之上，提供了 Chat 特定的抽象和实现。
+这使得集成和切换不同的 AI 服务变得容易，同时为客户端应用程序维护一致的 API。
+以下类图展示了 Spring AI Chat Model API 的主要类和接口。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/spring-ai-chat-api.jpg" alt="spring ai chat api" width="1000px">
+</div>
+</div>
+</div>
+</div>
+
+</article>
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="multimodality.html">‹ 多模态</a></span>
+  <span class="next"><a href="chat_comparison.html">模型对比 ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc-menu"><ul>
+<li class="toc-h2"><a href="#_api_overview">API 概览</a></li>
+<li class="toc-h3"><a href="#_chatmodel">ChatModel</a></li>
+<li class="toc-h3"><a href="#_streamingchatmodel">StreamingChatModel</a></li>
+<li class="toc-h3"><a href="#_prompt">Prompt</a></li>
+<li class="toc-h4"><a href="#_message">Message</a></li>
+<li class="toc-h4"><a href="#_chat_options">Chat 选项</a></li>
+<li class="toc-h3"><a href="#ChatResponse">ChatResponse</a></li>
+<li class="toc-h3"><a href="#Generation">Generation</a></li>
+<li class="toc-h2"><a href="#_available_implementations">可用实现</a></li>
+<li class="toc-h2"><a href="#_chat_model_api">Chat Model API</a></li>
+</ul></nav>
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

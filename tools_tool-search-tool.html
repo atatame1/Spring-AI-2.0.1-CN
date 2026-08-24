@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool Search Tool :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item is-current-page expanded" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">工具搜索工具</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>随着 AI 代理连接到更多服务——Slack、GitHub、Jira、MCP 服务器——工具库快速增长。典型的多服务器设置可以轻松聚合 50 多个工具，在任何对话开始之前就消耗 <strong>55,000 多个 token</strong>。当模型面对 30 多个名称相似的工具时，工具选择的准确性也会下降。</p>
+</div>
+<div class="paragraph">
+<p><code>ToolSearchToolCallingAdvisor</code> 通过用<strong>渐进式工具披露</strong>模式的实现替换默认的 <code>ToolCallingAdvisor</code> 来解决这个问题：工具定义按需逐步暴露给模型，而不是预先发送。在 OpenAI、Anthropic 和 Gemini 上的基准测试显示，在保持对大型工具目录访问的同时，<strong>token 减少 34-64%</strong>——请参阅 <a href="https://spring.io/blog/2025/12/11/spring-ai-tool-search-tools-tzolov">智能工具选择博客文章</a>了解测量方法和方法论。</p>
+</div>
+<div class="paragraph">
+<p>本页面是关于此 advisor、其 <code>ToolIndex</code> 策略、配置和 Spring Boot 自动配置的参考文档。有关此 advisor 在更广泛的工具调用架构中的概念定位，请参阅 <a href="tools.html#scaling-to-hundreds-of-tools" class="xref page">扩展到数百个工具</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="how-it-works"><a class="anchor" href="#how-it-works"></a>工作原理</h2>
+<div class="sectionbody">
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/tools/spring-ai-tool-search-tool-calling-flow.png" alt="Tool Search Tool Calling Flow" width="600">
+</div>
+</div>
+<div class="paragraph">
+<p><code>ToolSearchToolCallingAdvisor</code> 扩展了 <code>ToolCallingAdvisor</code>，并覆盖了循环的初始化和每次迭代的钩子。运行时流程：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>索引</strong>——在会话开始时，所有注册的工具都在配置的 <code>ToolIndex</code> 中进行索引。<strong>不会向模型发送任何工具定义。</strong></p>
+</li>
+<li>
+<p><strong>初始请求</strong>——对 LLM 的第一个请求仅包含内置的 <code>toolSearchTool</code> 定义。</p>
+</li>
+<li>
+<p><strong>发现调用</strong>——当模型需要某种能力时，它会使用自然语言查询调用 <code>toolSearchTool</code>。</p>
+</li>
+<li>
+<p><strong>搜索与扩展</strong>——<code>ToolIndex</code> 查找匹配的工具；它们的定义会被附加到下一次迭代的对话中。</p>
+</li>
+<li>
+<p><strong>工具调用</strong>——模型在获得相关定义后，发出正常的工具调用。</p>
+</li>
+<li>
+<p><strong>工具执行</strong>——<code>ToolCallingManager</code> 执行发现的工具并返回其结果。</p>
+</li>
+<li>
+<p><strong>响应</strong>——模型使用工具结果生成最终答案。</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>索引的工具集按会话限定作用域（参见 <a href="#session-scoping">会话作用域</a>）；并发对话拥有隔离的索引。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="when-to-use"><a class="anchor" href="#when-to-use"></a>何时使用</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><strong>适合使用：</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>在 <code>ChatClient</code> 中注册了 10 个以上的工具。</p>
+</li>
+<li>
+<p>每次请求中工具定义消耗超过 10K token。</p>
+</li>
+<li>
+<p>聚合工具目录较大的多服务器 MCP 设置。</p>
+</li>
+<li>
+<p>大型工具集出现工具选择准确性问题的症状。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>在以下情况下使用默认的 <code>ToolCallingAdvisor</code>：</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>您的工具库很小（少于 10 个工具）。</p>
+</li>
+<li>
+<p>所有工具在每个会话中都被频繁使用。</p>
+</li>
+<li>
+<p>工具定义非常紧凑（搜索往返开销会超过 token 节省量）。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="installation"><a class="anchor" href="#installation"></a>安装</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>使用 Spring Boot starter 实现最简设置（包含 Lucene 和自动配置）：</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-tool-search-advisor&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-gradle hljs" data-lang="gradle">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-tool-search-advisor'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>或直接使用库进行手动配置：</p>
+</div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-tool-search-advisor&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-gradle hljs" data-lang="gradle">dependencies {
+    implementation 'org.springframework.ai:spring-ai-tool-search-advisor'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="quick-start"><a class="anchor" href="#quick-start"></a>快速开始</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>最快的方式是使用自动配置——参见下方的 <a href="#spring-boot-auto-configuration">Spring Boot 自动配置</a>。对于手动配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// 1. Configure a ToolIndex (semantic, keyword, or regex)
+@Bean
+ToolIndex toolIndex(VectorStore vectorStore) {
+    return new VectorToolIndex(vectorStore);
+}
+
+// 2. Build the advisor
+var toolSearchAdvisor = ToolSearchToolCallingAdvisor.builder()
+    .toolIndex(toolIndex)
+    .maxResults(5)
+    .build();
+
+// 3. Register with ChatClient — tools are indexed but NOT sent to the LLM up front
+ChatClient chatClient = ChatClient.builder(chatModel)
+    .defaultTools(new MyTools())
+    .defaultAdvisors(toolSearchAdvisor)
+    .build();
+
+// 4. Make a request — supply a session ID via the advisor context
+String answer = chatClient.prompt("Help me plan what to wear today in Amsterdam")
+    .advisors(a -&gt; a.param(ChatMemory.CONVERSATION_ID, "user-42-session"))
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="session-scoping"><a class="anchor" href="#session-scoping"></a>会话作用域</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ToolSearchToolCallingAdvisor</code> <strong>按会话</strong>索引工具。会话 ID 决定请求可以看到哪个工具索引——这实现了多租户和多对话隔离。</p>
+</div>
+<div class="paragraph">
+<p>调用者必须在每个请求中提供会话 ID。默认情况下，advisor 从 advisor 上下文中的 <code>ChatMemory.CONVERSATION_ID</code> 键读取会话 ID：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">chatClient.prompt()
+    .advisors(a -&gt; a.param(ChatMemory.CONVERSATION_ID, "user-42-session"))
+    .user("...")
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果您的应用已经在不同的键下传递会话标识符——例如 <code>tenantId</code> 或 <code>userId</code>——可以通过 <code>sessionIdKeyName(&#8230;&#8203;)</code>（或相应的属性）更改查找键：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var advisor = ToolSearchToolCallingAdvisor.builder()
+    .toolIndex(toolIndex)
+    .sessionIdKeyName("tenantId")
+    .build();</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+如果 memory advisor 已配置了对话 ID（<code>MessageChatMemoryAdvisor</code> 的标准模式），则相同的键已经在上下文中——通过 memory 设置，您可以"免费"获得会话作用域。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="search-strategies"><a class="anchor" href="#search-strategies"></a>搜索策略</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ToolIndex</code> 接口抽象了搜索实现。开箱即用提供三种策略：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">策略</th>
+<th class="tableblock halign-left valign-top">实现</th>
+<th class="tableblock halign-left valign-top">最适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>语义</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>VectorToolIndex</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">自然语言查询、模糊匹配、新颖的措辞——当调用者描述他们需要什么而不是命名工具时</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>关键词</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>LuceneToolIndex</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">精确术语匹配、快速检索、已知词汇</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>正则表达式</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>RegexToolIndex</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">工具名称模式（例如 <code>get_*_data</code>）；无依赖的轻量级默认方案</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect2">
+<h3 id="vector-tool-index"><a class="anchor" href="#vector-tool-index"></a><code>VectorToolIndex</code>（语义）</h3>
+<div class="paragraph">
+<p>使用基于嵌入的相似性搜索。当调用者用自然语言描述他们的需求时效果最佳。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+ToolIndex vectorToolIndex(VectorStore vectorStore) {
+    return new VectorToolIndex(vectorStore);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>需要一个 <code>VectorStore</code> Bean（例如通过 <code>spring-ai-starter-vector-store-pgvector</code>）。工具名称和描述在索引时被嵌入；来自 <code>toolSearchTool</code> 的查询被嵌入后返回前 K 个匹配项。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="lucene-tool-index"><a class="anchor" href="#lucene-tool-index"></a><code>LuceneToolIndex</code>（关键词）</h3>
+<div class="paragraph">
+<p>使用 Apache Lucene 进行基于关键词的搜索。快速，无需嵌入模型。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+ToolIndex luceneToolIndex() {
+    return new LuceneToolIndex();          // default minimum score 0.25
+    // return new LuceneToolIndex(0.4f);   // custom minimum score threshold
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>低于最低分数阈值的结果会被静默丢弃。提高阈值以更严格筛选；降低阈值以更宽松。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="regex-tool-index"><a class="anchor" href="#regex-tool-index"></a><code>RegexToolIndex</code>（模式）</h3>
+<div class="paragraph">
+<p>使用正则表达式模式匹配工具名称。当工具名称遵循严格的命名约定时很有用（例如 <code>get_*</code>、<code><strong><em>database</em></strong></code>）。无额外依赖。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+ToolIndex regexToolIndex() {
+    return new RegexToolIndex();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>未明确配置 <code>tool-index-type</code> 时的默认索引。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="configuration"><a class="anchor" href="#configuration"></a>配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ToolSearchToolCallingAdvisor.Builder</code> 扩展了 <code>ToolCallingAdvisor.Builder</code>，并添加了搜索特定的选项。继承的设置请参阅 <a href="tools_tool-calling-advisor.html#builder-options" class="xref page">ToolCallingAdvisor 构建器选项</a>。</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 57.1428%;">
+<col style="width: 14.2858%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">选项</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>toolIndex(ToolIndex)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的搜索实现。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>必填</strong></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>maxResults(Integer)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">每次 <code>toolSearchTool</code> 调用返回的最大工具引用数。当为 <code>null</code> 时，由 LLM 决定（内置工具描述建议为 5）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>null</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>systemMessageSuffix(String)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">附加到系统消息的自定义提示后缀，用于指导模型如何使用 <code>toolSearchTool</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">内置模板（参见 <code>DEFAULT_SYSTEM_PROMPT_SUFFIX.md</code>）</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>referenceToolNameAccumulation(boolean)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">当为 <code>true</code> 时，跨所有先前 <code>toolSearchTool</code> 调用发现的工具名称会被累积并注入。当为 <code>false</code> 时，仅使用最近一轮的结果（包括该轮内的所有并行 <code>toolSearchTool</code> 调用）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sessionIdKeyName(String)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于查找对话/会话 ID 的 advisor 上下文键。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ChatMemory.CONVERSATION_ID</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>evictionStrategy(ToolIndexEvictionStrategy)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">决定会话工具索引何时被释放。参见 <a href="#index-eviction">索引回收</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>LruEvictionStrategy(1000)</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="tool-index-api"><a class="anchor" href="#tool-index-api"></a><code>ToolIndex</code> API</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ToolIndex</code> 接口及其伴随类型（<code>ToolSearchRequest</code>、<code>ToolSearchResponse</code>、<code>ToolReference</code>）位于 <code>spring-ai-tool-search-tool</code> 模块的 <code>org.springframework.ai.tool.toolsearch</code> 包下。内置实现（<code>LuceneToolIndex</code>、<code>VectorToolIndex</code>、<code>RegexToolIndex</code>）也在该模块中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-tool-search-tool&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface ToolIndex {
+
+    void indexTool(String sessionId, ToolReference toolReference);
+
+    /** Default implementation loops over indexTool. */
+    void indexTools(String sessionId, List&lt;ToolReference&gt; toolReferences);
+
+    ToolSearchResponse search(ToolSearchRequest request);
+
+    void clearIndex(String sessionId);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>每个操作都按 <code>sessionId</code> 限定作用域。当您需要自定义搜索策略时——例如基于数据库的目录带角色过滤，或缓存的远程工具注册表——请直接实现 <code>ToolIndex</code>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="index-eviction"><a class="anchor" href="#index-eviction"></a>索引回收</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>按会话的工具索引消耗内存。<code>ToolIndexEvictionStrategy</code> 决定何时释放它们。</p>
+</div>
+<div class="paragraph">
+<p>默认情况下（<code>LruEvictionStrategy(1000)</code>），最多保留 1,000 个活跃会话，一旦超过上限，最近最少使用的会话将被回收。调用 <code>advisor.evictSession(sessionId)</code> 可以主动释放会话（例如在登出时）。</p>
+</div>
+<div class="paragraph">
+<p>回收是按请求惰性评估的——不需要后台线程。</p>
+</div>
+<div class="paragraph">
+<p>提供五种内置策略：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">策略</th>
+<th class="tableblock halign-left valign-top">行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>LruEvictionStrategy(maxSessions)</code>（<strong>默认</strong>）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">当活跃会话数超过 <code>maxSessions</code> 时，回收最近最少使用的会话。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NeverEvictStrategy.INSTANCE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">永不自动回收；索引持续存在直到显式调用 <code>evictSession()</code>。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AlwaysEvictStrategy.INSTANCE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在每次请求前清除会话的索引，强制每轮完全重新索引。适用于测试或工具集每次请求都变化的情况。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TtlEvictionStrategy(duration)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">回收最后访问时间超过给定 TTL 的会话。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>CompositeEvictionStrategy(strategies&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">委托给多个策略；如果<strong>任何</strong>委托请求回收，则回收该会话。</p></td>
+</tr>
+</tbody>
+</table>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Default: LRU cap of 1000 sessions — no configuration needed
+var advisor = ToolSearchToolCallingAdvisor.builder()
+    .toolIndex(toolIndex)
+    .build();
+
+// Never evict — manage session lifetime yourself
+var advisor = ToolSearchToolCallingAdvisor.builder()
+    .toolIndex(toolIndex)
+    .evictionStrategy(NeverEvictStrategy.INSTANCE)
+    .build();
+
+// Always evict — re-index every request (useful for testing)
+var advisor = ToolSearchToolCallingAdvisor.builder()
+    .toolIndex(toolIndex)
+    .evictionStrategy(AlwaysEvictStrategy.INSTANCE)
+    .build();
+
+// LRU with custom cap
+var advisor = ToolSearchToolCallingAdvisor.builder()
+    .toolIndex(toolIndex)
+    .evictionStrategy(new LruEvictionStrategy(200))
+    .build();
+
+// Evict sessions idle for more than 30 minutes
+var advisor = ToolSearchToolCallingAdvisor.builder()
+    .toolIndex(toolIndex)
+    .evictionStrategy(new TtlEvictionStrategy(Duration.ofMinutes(30)))
+    .build();
+
+// Combine: TTL + LRU cap
+var advisor = ToolSearchToolCallingAdvisor.builder()
+    .toolIndex(toolIndex)
+    .evictionStrategy(new CompositeEvictionStrategy(
+        new TtlEvictionStrategy(Duration.ofMinutes(30)),
+        new LruEvictionStrategy(200)))
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="spring-boot-auto-configuration"><a class="anchor" href="#spring-boot-auto-configuration"></a>Spring Boot 自动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>spring-ai-starter-tool-search-advisor</code> starter 提供零样板设置。通过一个属性即可启用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.chat.client.tool-search-advisor.enabled=true</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>启用后，自动配置将：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>注册一个类型为 <code>ToolCallingAdvisor.Builder&lt;?&gt;</code> 的 <code>ToolSearchToolCallingAdvisor.Builder</code> Bean。由于默认构建器上的 <code>@ConditionalOnMissingBean</code> 保护，这会透明地替换默认的 <code>ToolCallingAdvisor</code>——无需对您的 <code>ChatClient</code> 进行任何代码更改。底层机制请参阅 <a href="tools.html#custom-tool-advisor-autoconfig" class="xref page">自定义 ToolAdvisor：自动配置集成</a>。</p>
+</li>
+<li>
+<p>自动注册一个 <code>ToolIndex</code> Bean，除非您的应用显式声明了一个。</p>
+</li>
+</ul>
+</div>
+<div class="sect2">
+<h3 id="tool-index-auto-selection"><a class="anchor" href="#tool-index-auto-selection"></a><code>ToolIndex</code> 自动选择</h3>
+<div class="paragraph">
+<p>设置 <code>spring.ai.chat.client.tool-search-advisor.tool-index-type</code> 来选择实现：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">值</th>
+<th class="tableblock halign-left valign-top">实现</th>
+<th class="tableblock halign-left valign-top">要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>regex</code>（<strong>默认</strong>）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>RegexToolIndex</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">无额外依赖</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lucene</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>LuceneToolIndex</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">classpath 中有 <code>org.apache.lucene:lucene-core</code>（已包含在 starter 中）</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>vector</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>VectorToolIndex</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">应用上下文中的 <code>VectorStore</code> Bean</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>应用声明的自定义 <code>ToolIndex</code> Bean 始终优先——<code>@ConditionalOnMissingBean</code> 会跳过自动配置的 Bean。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="properties-reference"><a class="anchor" href="#properties-reference"></a>配置属性参考</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 57.1428%;">
+<col style="width: 14.2858%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.tool-search-advisor.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 advisor。当为 <code>true</code> 时替换默认的 <code>ToolCallingAdvisor</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.tool-search-advisor.tool-index-type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ToolIndex</code> 实现：<code>regex</code>、<code>lucene</code> 或 <code>vector</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>regex</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.tool-search-advisor.max-results</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">每次搜索调用返回的最大工具引用数。<code>null</code> 使用内置默认值。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>null</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.tool-search-advisor.system-message-suffix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">附加到系统消息的自定义提示后缀。<code>null</code> 使用内置模板。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>null</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.tool-search-advisor.reference-tool-name-accumulation</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">当为 <code>true</code> 时，跨所有搜索轮次累积工具名称；当为 <code>false</code> 时，仅保留最近一轮（包括其中的所有并行调用）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.tool-search-advisor.session-id-key-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">承载对话/会话 ID 的 advisor 上下文键。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>chat_memory_conversation_id</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.tool-search-advisor.advisor-order</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">此 advisor 在 advisor 链中的位置。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>HIGHEST_PRECEDENCE + 300</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.tool-search-advisor.eviction.lru-max-sessions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">LRU 回收策略保留的最大活跃会话数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1000</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.tool-search-advisor.eviction.ttl</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">空闲会话的 TTL。设置后，使用 LRU+TTL 复合策略。接受 <code>java.time.Duration</code> 字符串（例如 <code>30m</code>、<code>1h</code>）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>null</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.tool-search-advisor.lucene.min-score-threshold</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">命中结果的最低 Lucene 分数。当 <code>tool-index-type=lucene</code> 时生效。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0.25</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="example-configurations"><a class="anchor" href="#example-configurations"></a>配置示例</h3>
+<div class="paragraph">
+<p><strong>带自定义阈值和 TTL 回收的 Lucene：</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.chat.client.tool-search-advisor.enabled=true
+spring.ai.chat.client.tool-search-advisor.tool-index-type=lucene
+spring.ai.chat.client.tool-search-advisor.lucene.min-score-threshold=0.4
+spring.ai.chat.client.tool-search-advisor.eviction.ttl=30m</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>向量搜索（需要 <code>VectorStore</code> Bean）：</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.chat.client.tool-search-advisor.enabled=true
+spring.ai.chat.client.tool-search-advisor.tool-index-type=vector</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>多租户部署的自定义会话 ID 键：</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.chat.client.tool-search-advisor.enabled=true
+spring.ai.chat.client.tool-search-advisor.tool-index-type=vector
+spring.ai.chat.client.tool-search-advisor.session-id-key-name=tenantId</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="see-also"><a class="anchor" href="#see-also"></a>另请参阅</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="tools.html#scaling-to-hundreds-of-tools" class="xref page">工具调用：扩展到数百个工具</a>——概念概述</p>
+</li>
+<li>
+<p><a href="tools_tool-calling-advisor.html" class="xref page">ToolCallingAdvisor</a>——基类和继承的构建器选项</p>
+</li>
+<li>
+<p><a href="https://spring.io/blog/2025/12/11/spring-ai-tool-search-tools-tzolov">智能工具选择：节省 34-64% token</a>（2025 年 12 月）——基准测试和方法论</p>
+</li>
+<li>
+<p><a href="guides_dynamic-tool-search.html" class="xref page">动态工具发现指南</a>——实际示例</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+
+</article>
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="tools_tool-calling-advisor.html">‹ ToolCallingAdvisor</a></span>
+  <span class="next"><a href="tools_chatmodel-tool-calling.html">ChatModel 工具调用 ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc-menu"><ul>
+<li class="toc-item toc-h2"><a href="#how-it-works">工作原理</a></li>
+<li class="toc-item toc-h2"><a href="#when-to-use">何时使用</a></li>
+<li class="toc-item toc-h2"><a href="#installation">安装</a></li>
+<li class="toc-item toc-h2"><a href="#quick-start">快速开始</a></li>
+<li class="toc-item toc-h2"><a href="#session-scoping">会话作用域</a></li>
+<li class="toc-item toc-h2"><a href="#search-strategies">搜索策略</a></li>
+  <li class="toc-item toc-h3"><a href="#vector-tool-index">VectorToolIndex（语义）</a></li>
+  <li class="toc-item toc-h3"><a href="#lucene-tool-index">LuceneToolIndex（关键词）</a></li>
+  <li class="toc-item toc-h3"><a href="#regex-tool-index">RegexToolIndex（模式）</a></li>
+<li class="toc-item toc-h2"><a href="#configuration">配置</a></li>
+<li class="toc-item toc-h2"><a href="#tool-index-api">ToolIndex API</a></li>
+<li class="toc-item toc-h2"><a href="#index-eviction">索引回收</a></li>
+<li class="toc-item toc-h2"><a href="#spring-boot-auto-configuration">Spring Boot 自动配置</a></li>
+  <li class="toc-item toc-h3"><a href="#tool-index-auto-selection">ToolIndex 自动选择</a></li>
+  <li class="toc-item toc-h3"><a href="#properties-reference">配置属性参考</a></li>
+  <li class="toc-item toc-h3"><a href="#example-configurations">配置示例</a></li>
+<li class="toc-item toc-h2"><a href="#see-also">另请参阅</a></li>
+</ul></nav>
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

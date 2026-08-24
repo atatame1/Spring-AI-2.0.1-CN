@@ -1,0 +1,282 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="mcp-overview.html">Model Context Protocol (MCP)</a></li>
+      <li><a href="mcp-annotations-overview.html">MCP Annotations</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">MCP Annotations</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Spring AI MCP Annotations module provides annotation-based method handling for <a href="https://github.com/modelcontextprotocol/spec">Model Context Protocol (MCP)</a> servers and clients in Java.
+It simplifies the creation and registration of MCP server methods and client handlers through a clean, declarative approach using Java annotations.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre> The MCP Annotations enable developers to create and register MCP operation handlers using declarative annotations.
+This approach simplifies implementing MCP server and client functionality by reducing boilerplate code and improving maintainability.</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This library builds on top of the <a href="https://github.com/modelcontextprotocol/java-sdk">MCP Java SDK</a> to provide a higher-level, annotation-based programming model for implementing MCP servers and clients.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_architecture"><a class="anchor" href="#_architecture"></a>Architecture</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The MCP Annotations module consists of:</p>
+</div>
+<div class="sect2">
+<h3 id="_server_annotations"><a class="anchor" href="#_server_annotations"></a>Server Annotations</h3>
+<div class="paragraph">
+<p>For MCP Servers, the following annotations are provided:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>@McpTool</code> - Implements MCP tools with automatic JSON schema generation</p>
+</li>
+<li>
+<p><code>@McpResource</code> - Provides access to resources via URI templates</p>
+</li>
+<li>
+<p><code>@McpPrompt</code> - Generates prompt messages</p>
+</li>
+<li>
+<p><code>@McpComplete</code> - Provides auto-completion functionality</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_client_annotations"><a class="anchor" href="#_client_annotations"></a>Client Annotations</h3>
+<div class="paragraph">
+<p>For MCP Clients, the following annotations are provided:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>@McpLogging</code> - Handles logging message notifications</p>
+</li>
+<li>
+<p><code>@McpSampling</code> - Handles sampling requests</p>
+</li>
+<li>
+<p><code>@McpElicitation</code> - Handles elicitation requests for gathering additional information</p>
+</li>
+<li>
+<p><code>@McpProgress</code> - Handles progress notifications during long-running operations</p>
+</li>
+<li>
+<p><code>@McpToolListChanged</code> - Handles tool list change notifications</p>
+</li>
+<li>
+<p><code>@McpResourceListChanged</code> - Handles resource list change notifications</p>
+</li>
+<li>
+<p><code>@McpPromptListChanged</code> - Handles prompt list change notifications</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_special_parameters_and_annotations"><a class="anchor" href="#_special_parameters_and_annotations"></a>Special Parameters and Annotations</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><code>McpSyncRequestContext</code> - Special parameter type for synchronous operations that provides a unified interface for accessing MCP request context, including the original request, server exchange (for stateful operations), transport context (for stateless operations), and convenient methods for logging, progress, sampling, elicitation, and roots access. This parameter is automatically injected and excluded from JSON schema generation. <strong>Supported in Complete, Prompt, Resource, and Tool methods.</strong></p>
+</li>
+<li>
+<p><code>McpAsyncRequestContext</code> - Special parameter type for asynchronous operations that provides the same unified interface as <code>McpSyncRequestContext</code> but with reactive (Mono-based) return types. This parameter is automatically injected and excluded from JSON schema generation. <strong>Supported in Complete, Prompt, Resource, and Tool methods.</strong></p>
+</li>
+<li>
+<p><code>McpTransportContext</code> - Special parameter type for stateless operations that provides lightweight access to transport-level context without full server exchange functionality. This parameter is automatically injected and excluded from JSON schema generation</p>
+</li>
+<li>
+<p><code>@McpProgressToken</code> - Marks a method parameter to receive the progress token from the request. This parameter is automatically injected and excluded from the generated JSON schema. <strong>Note:</strong> When using <code>McpSyncRequestContext</code> or <code>McpAsyncRequestContext</code>, the progress token can be accessed via <code>ctx.request().progressToken()</code> instead of using this annotation.</p>
+</li>
+<li>
+<p><code>McpMeta</code> - Special parameter type that provides access to metadata from MCP requests, notifications, and results. This parameter is automatically injected and excluded from parameter count limits and JSON schema generation. <strong>Note:</strong> When using <code>McpSyncRequestContext</code> or <code>McpAsyncRequestContext</code>, metadata can be obtained via <code>ctx.requestMeta()</code> instead.</p>
+</li>
+<li>
+<p><code>MetaProvider</code> - Interface implemented to supply <code>_meta</code> field data for tool, prompt, and resource declarations. Referenced via the <code>metaProvider</code> attribute of <code>@McpTool</code>, <code>@McpPrompt</code>, and <code>@McpResource</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_getting_started"><a class="anchor" href="#_getting_started"></a>Getting Started</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_dependencies"><a class="anchor" href="#_dependencies"></a>Dependencies</h3>
+<div class="paragraph">
+<p>Add the MCP annotations dependency to your project:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-mcp-annotations&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The MCP annotations are automatically included when you use any of the MCP Boot Starters:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>spring-ai-starter-mcp-client</code></p>
+</li>
+<li>
+<p><code>spring-ai-starter-mcp-client-webflux</code></p>
+</li>
+<li>
+<p><code>spring-ai-starter-mcp-server</code></p>
+</li>
+<li>
+<p><code>spring-ai-starter-mcp-server-webflux</code></p>
+</li>
+<li>
+<p><code>spring-ai-starter-mcp-server-webmvc</code></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration"><a class="anchor" href="#_configuration"></a>Configuration</h3>
+<div class="paragraph">
+<p>The annotation scanning is enabled by default when using the MCP Boot Starters. You can configure the scanning behavior using the following properties:</p>
+</div>
+<div class="sect3">
+<h4 id="_client_annotation_scanner"><a class="anchor" href="#_client_annotation_scanner"></a>Client Annotation Scanner</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      client:
+        annotation-scanner:
+          enabled: true  # Enable/disable annotation scanning</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_server_annotation_scanner"><a class="anchor" href="#_server_annotation_scanner"></a>Server Annotation Scanner</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      server:
+        annotation-scanner:
+          enabled: true  # Enable/disable annotation scanning</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_quick_example"><a class="anchor" href="#_quick_example"></a>Quick Example</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Here&#8217;s a simple example of using MCP annotations to create a calculator tool:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CalculatorTools {
+
+    @McpTool(name = "add", description = "Add two numbers together")
+    public int add(
+            @McpToolParam(description = "First number", required = true) int a,
+            @McpToolParam(description = "Second number", required = true) int b) {
+        return a + b;
+    }
+
+    @McpTool(name = "multiply", description = "Multiply two numbers")
+    public double multiply(
+            @McpToolParam(description = "First number", required = true) double x,
+            @McpToolParam(description = "Second number", required = true) double y) {
+        return x * y;
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>And a simple client handler for logging:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class LoggingHandler {
+
+    @McpLogging(clients = "my-server")
+    public void handleLoggingMessage(LoggingMessageNotification notification) {
+        System.out.println("Received log: " + notification.level() +
+                          " - " + notification.data());
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With Spring Boot auto-configuration, these annotated beans are automatically detected and registered with the MCP server or client.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_documentation"><a class="anchor" href="#_documentation"></a>Documentation</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp-annotations-client.html" class="xref page">Client Annotations</a> - Detailed guide for client-side annotations</p>
+</li>
+<li>
+<p><a href="mcp-annotations-server.html" class="xref page">Server Annotations</a> - Detailed guide for server-side annotations</p>
+</li>
+<li>
+<p><a href="mcp-annotations-special-params.html" class="xref page">Special Parameters</a> - Guide for special parameter types</p>
+</li>
+<li>
+<p><a href="mcp-annotations-examples.html" class="xref page">Examples</a> - Comprehensive examples and use cases</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>Additional Resources</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp-overview.html" class="xref page">MCP Overview</a></p>
+</li>
+<li>
+<p><a href="mcp-client-boot-starter-docs.html" class="xref page">MCP Client Boot Starter</a></p>
+</li>
+<li>
+<p><a href="mcp-server-boot-starter-docs.html" class="xref page">MCP Server Boot Starter</a></p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.github.io/specification/">Model Context Protocol Specification</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp-security.html">MCP Security (WIP)</a></span>
+  <span class="next"><a href="mcp-annotations-client.html">Client Annotations</a></span>
+</nav>
+</article>

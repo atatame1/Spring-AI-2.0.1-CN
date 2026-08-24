@@ -1,0 +1,1824 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../index.html">Models</a></li>
+      <li><a href="../chatmodel.html">Chat Models</a></li>
+      <li><a href="openai-chat.html">OpenAI</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">OpenAI Chat</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI supports the various AI language models from OpenAI, the company behind ChatGPT, which has been instrumental in sparking interest in AI-driven text generation thanks to its creation of industry-leading text generation models and embeddings.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Starting from version <code>2.0.0-M5</code>, Spring AI uses the official <code>openai-java</code> SDK under the hood for all OpenAI models. The transition is expected to be seamless and there are no breaking changes for existing users of the OpenAI API properties and builders. If you find any issues, please report them to us at <a href="https://github.com/spring-projects/spring-ai/issues">Spring AI GitHub Issues</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You will need to create an API with OpenAI to access ChatGPT models.</p>
+</div>
+<div class="paragraph">
+<p>Create an account at <a href="https://platform.openai.com/signup">OpenAI signup page</a> and generate the token on the <a href="https://platform.openai.com/account/api-keys">API Keys page</a>.</p>
+</div>
+<div class="paragraph">
+<p>The Spring AI project defines a configuration property named <code>spring.ai.openai.api-key</code> that you should set to the value of the <code>API Key</code> obtained from openai.com.</p>
+</div>
+<div class="paragraph">
+<p>You can set this configuration property in your <code>application.properties</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.api-key=&lt;your-openai-api-key&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For enhanced security when handling sensitive information like API keys, you can use Spring Expression Language (SpEL) to reference a custom environment variable:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># In application.yml
+spring:
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash"># In your environment or .env file
+export OPENAI_API_KEY=&lt;your-openai-api-key&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also set this configuration programmatically in your application code:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Retrieve API key from a secure source or environment variable
+String apiKey = System.getenv("OPENAI_API_KEY");</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_add_repositories_and_bom"><a class="anchor" href="#_add_repositories_and_bom"></a>Add Repositories and BOM</h3>
+<div class="paragraph">
+<p>Spring AI artifacts are published in Maven Central and Spring Snapshot repositories.
+Refer to the <a href="../../getting-started.html#artifact-repositories" class="xref page">Artifact Repositories</a> section to add these repositories to your build system.</p>
+</div>
+<div class="paragraph">
+<p>To help with dependency management, Spring AI provides a BOM (bill of materials) to ensure that a consistent version of Spring AI is used throughout the entire project. Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build system.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the OpenAI Chat Client.
+To enable it add the following dependency to your project&#8217;s Maven <code>pom.xml</code> or Gradle <code>build.gradle</code> build files:</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_chat_properties"><a class="anchor" href="#_chat_properties"></a>Chat Properties</h3>
+<div class="sect3">
+<h4 id="_retry_properties"><a class="anchor" href="#_retry_properties"></a>Retry Properties</h4>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.retry</code> is used as the property prefix that lets you configure the retry mechanism for the OpenAI chat model.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.max-attempts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of retry attempts.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.initial-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Initial sleep duration for the exponential backoff policy.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2 sec.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.multiplier</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Backoff interval multiplier.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.max-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum backoff duration.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 min.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-client-errors</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If false, throw a NonTransientAiException, and do not attempt retry for <code>4xx</code> client error codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.exclude-on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List of HTTP status codes that should not trigger a retry (e.g. to throw NonTransientAiException).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">List of HTTP status codes that should trigger a retry (e.g. to throw TransientAiException).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_connection_properties"><a class="anchor" href="#_connection_properties"></a>Connection Properties</h4>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.openai</code> is used as the property prefix that lets you connect to OpenAI.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL to connect to</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://api.openai.com" class="bare">api.openai.com</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API Key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.organization-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optionally, you can specify which organization to use for an API request.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.project-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optionally, you can specify which project to use for an API request.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Request timeout for the OpenAI client.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">60 sec.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.max-retries</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of retries for the OpenAI client.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.proxy</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Proxy settings for the OpenAI client.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.custom-headers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Custom HTTP headers to add to OpenAI client requests.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.connection-pool-metrics-enabled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to enable connection pool metrics for the underlying OkHttp client.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+For users that belong to multiple organizations (or are accessing their projects through their legacy user API key), you can optionally specify which organization and project is used for an API request.
+Usage from these API requests will count as usage for the specified organization and project.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_user_agent_header"><a class="anchor" href="#_user_agent_header"></a>User-Agent Header</h4>
+<div class="paragraph">
+<p>Spring AI automatically sends a <code>User-Agent: spring-ai</code> header with all requests to OpenAI.
+This helps OpenAI identify requests originating from Spring AI for analytics and support purposes.
+This header is sent automatically and requires no configuration from Spring AI users.</p>
+</div>
+<div class="paragraph">
+<p>If you are an API provider building an OpenAI-compatible service, you can track Spring AI usage by reading the <code>User-Agent</code> HTTP header from incoming requests on your server.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h4>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Enabling and disabling of the chat auto-configurations are now configured via top level properties with the prefix <code>spring.ai.model.chat</code>.</p>
+</div>
+<div class="paragraph">
+<p>To enable, spring.ai.model.chat=openai (It is enabled by default)</p>
+</div>
+<div class="paragraph">
+<p>To disable, spring.ai.model.chat=none (or any value which doesn&#8217;t match openai)</p>
+</div>
+<div class="paragraph">
+<p>This change is done to allow configuration of multiple models.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.openai.chat</code> is the property prefix that lets you configure the chat model implementation for OpenAI.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.enabled (Removed and no longer valid)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable OpenAI chat model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.chat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable OpenAI chat model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">openai</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional override for the <code>spring.ai.openai.base-url</code> property to provide a chat-specific URL.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional override for the <code>spring.ai.openai.api-key</code> to provide a chat-specific API Key.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.organization-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optionally, you can specify which organization to use for an API request.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.project-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optionally, you can specify which project to use for an API request.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the OpenAI chat model to use. You can select between models such as: <code>gpt-5-mini</code>, <code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4-turbo</code>, <code>gpt-3.5-turbo</code>, and more. See the <a href="https://platform.openai.com/docs/models">models</a> page for more information.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gpt-5-mini</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The sampling temperature to use that controls the apparent creativity of generated completions. Higher values will make output more random while lower values will make results more focused and deterministic. It is not recommended to modify <code>temperature</code> and <code>top_p</code> for the same completions request as the interaction of these two settings is difficult to predict.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.8</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.frequency-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number between -2.0 and 2.0. Positive values penalize new tokens based on their existing frequency in the text so far, decreasing the model&#8217;s likelihood to repeat the same line verbatim.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0f</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.logit-bias</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Modify the likelihood of specified tokens appearing in the completion.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.max-tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum number of tokens to generate in the chat completion. The total length of input tokens and generated tokens is limited by the model&#8217;s context length. <strong>Use for non-reasoning models</strong> (e.g., gpt-4o, gpt-3.5-turbo). <strong>Cannot be used with reasoning models</strong> (e.g., o1, o3, o4-mini series). <strong>Mutually exclusive with maxCompletionTokens</strong> - setting both will result in an API error.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.max-completion-tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An upper bound for the number of tokens that can be generated for a completion, including visible output tokens and reasoning tokens. <strong>Required for reasoning models</strong> (e.g., o1, o3, o4-mini series). <strong>Cannot be used with non-reasoning models</strong> (e.g., gpt-4o, gpt-3.5-turbo). <strong>Mutually exclusive with maxTokens</strong> - setting both will result in an API error.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.n</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How many chat completion choices to generate for each input message. Note that you will be charged based on the number of generated tokens across all of the choices. Keep <code>n</code> as 1 to minimize costs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.store</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to store the output of this chat completion request for use in our model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.metadata</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Developer-defined tags and values used for filtering completions in the chat completion dashboard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty map</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.output-modalities</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Output types that you would like the model to generate for this request. Most models are capable of generating text, which is the default.
+The <code>gpt-audio</code> model can also be used to generate audio. To request that this model generate both text and audio responses,
+you can use: <code>text</code>, <code>audio</code>. Not supported for streaming.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.output-audio</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Audio parameters for the audio generation. Required when audio output is requested with <code>output-modalities</code>: <code>audio</code>.
+Requires the <code>gpt-audio</code> model and is not supported for streaming completions.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.presence-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model&#8217;s likelihood to talk about new topics.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.response-format.type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Compatible with <code>GPT-4o</code>, <code>GPT-4o mini</code>, <code>GPT-4 Turbo</code> and all <code>GPT-3.5 Turbo</code> models newer than <code>gpt-3.5-turbo-1106</code>. The <code>JSON_OBJECT</code> type enables JSON mode, which guarantees the message the model generates is valid JSON.
+The <code>JSON_SCHEMA</code> type enables <a href="https://platform.openai.com/docs/guides/structured-outputs">Structured Outputs</a> which guarantees the model will match your supplied JSON schema. The JSON_SCHEMA type requires setting the <code>responseFormat.schema</code> property as well.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.response-format.name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Response format schema name. Applicable only for <code>responseFormat.type=JSON_SCHEMA</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">custom_schema</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.response-format.schema</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Response format JSON schema. Applicable only for <code>responseFormat.type=JSON_SCHEMA</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.response-format.strict</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Response format JSON schema adherence strictness. Applicable only for <code>responseFormat.type=JSON_SCHEMA</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.seed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This feature is in Beta. If specified, our system will make a best effort to sample deterministically, such that repeated requests with the same seed and parameters should return the same result.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.stop</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Up to 4 sequences where the API will stop generating further tokens.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.top-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with <code>top_p</code> probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered. We generally recommend altering this or <code>temperature</code> but not both.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of tools the model may call. Currently, only functions are supported as a tool. Use this to provide a list of functions the model may generate JSON inputs for.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.tool-choice</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Controls which (if any) function is called by the model. <code>none</code> means the model will not call a function and instead generates a message. <code>auto</code> means the model can pick between generating a message or calling a function. Specifying a particular function via <code>{"type: "function", "function": {"name": "my_function"}}</code> forces the model to call that function. <code>none</code> is the default when no functions are present. <code>auto</code> is the default if functions are present.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.user</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A unique identifier representing your end-user, which can help OpenAI to monitor and detect abuse.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.stream-usage</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(For streaming only) Set to add an additional chunk with token usage statistics for the entire request. The <code>choices</code> field for this chunk is an empty array and all other chunks will also include a usage field, but with a null value.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.parallel-tool-calls</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to enable <a href="https://platform.openai.com/docs/guides/function-calling/parallel-function-calling">parallel function calling</a> during tool use.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.prompt-cache-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A cache key used by OpenAI to optimize cache hit rates for similar requests. Improves latency and reduces costs. Replaces the deprecated <code>user</code> field for caching purposes. <a href="https://platform.openai.com/docs/guides/prompt-caching">Learn more</a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.safety-identifier</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A stable identifier to help OpenAI detect users violating usage policies. Should be a hashed value (e.g., hashed username or email). Replaces the deprecated <code>user</code> field for safety tracking. <a href="https://platform.openai.com/docs/guides/safety-best-practices#safety-identifiers">Learn more</a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.http-headers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional HTTP headers to be added to the chat completion request. To override the <code>api-key</code> you need to use an <code>Authorization</code> header key, and you have to prefix the key value with the <code>Bearer</code> prefix.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.tool-callbacks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tool Callbacks to register with the ChatModel.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.service-tier</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specifies the <a href="https://platform.openai.com/docs/api-reference/responses/create#responses_create-service_tier">processing type</a> used for serving the request.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.extra-body</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Additional parameters to include in the request. Accepts any key-value pairs that are flattened to the top level of the JSON request. Intended for use with OpenAI-compatible servers (vLLM, Ollama, etc.) that support parameters beyond the standard OpenAI API. The official OpenAI API rejects unknown parameters with a 400 error. See <a href="#openai-compatible-servers">Using Extra Parameters with OpenAI-Compatible Servers</a> for details.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>When using a local Docker Model Runner that exposes an OpenAI-compatible API, you may need to append <code>/v1</code> to your base URL if the server expects it.
+For example: <code>spring.ai.openai.chat.base-url=http://localhost:12434/engines/v1</code> instead of <code><a href="http://localhost:12434/engines" class="bare">localhost:12434/engines</a></code>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>When using GPT-5 models such as <code>gpt-5</code>, <code>gpt-5-mini</code>, and <code>gpt-5-nano</code>, the <code>temperature</code> parameter is not supported.
+These models are optimized for reasoning and do not use temperature.
+Specifying a temperature value will result in an error.
+In contrast, conversational models like <code>gpt-5-chat</code> do support the <code>temperature</code> parameter.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+You can override the common <code>spring.ai.openai.base-url</code> and <code>spring.ai.openai.api-key</code> for the <code>ChatModel</code> and <code>EmbeddingModel</code> implementations.
+The <code>spring.ai.openai.chat.base-url</code> and <code>spring.ai.openai.chat.api-key</code> properties, if set, take precedence over the common properties.
+This is useful if you want to use different OpenAI accounts for different models and different model endpoints.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+All properties prefixed with <code>spring.ai.openai.chat</code> can be overridden at runtime by adding request-specific <a href="#chat-options">Runtime Options</a> to the <code>Prompt</code> call.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_token_limit_parameters_model_specific_usage"><a class="anchor" href="#_token_limit_parameters_model_specific_usage"></a>Token Limit Parameters: Model-Specific Usage</h3>
+<div class="paragraph">
+<p>OpenAI provides two mutually exclusive parameters for controlling token generation limits:</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Use Case</th>
+<th class="tableblock halign-left valign-top">Compatible Models</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>maxTokens</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Non-reasoning models</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">gpt-4o, gpt-4o-mini, gpt-4-turbo, gpt-3.5-turbo</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>maxCompletionTokens</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reasoning models</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">o1, o1-mini, o1-preview, o3, o4-mini series</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+These parameters are <strong>mutually exclusive</strong>. Setting both will result in an API error from OpenAI.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_usage_examples"><a class="anchor" href="#_usage_examples"></a>Usage Examples</h4>
+<div class="paragraph">
+<p><strong>For non-reasoning models (gpt-4o, gpt-3.5-turbo):</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Explain quantum computing in simple terms.",
+        OpenAiChatOptions.builder()
+            .model("gpt-4o")
+            .maxTokens(150)  // Use maxTokens for non-reasoning models
+        .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>For reasoning models (o1, o3 series):</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Solve this complex math problem step by step: ...",
+        OpenAiChatOptions.builder()
+            .model("o1-preview")
+            .maxCompletionTokens(1000)  // Use maxCompletionTokens for reasoning models
+        .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Builder Pattern Validation:</strong>
+The OpenAI ChatOptions builder automatically enforces mutual exclusivity with a "last-set-wins" approach:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// This will automatically clear maxTokens and use maxCompletionTokens
+OpenAiChatOptions options = OpenAiChatOptions.builder()
+    .maxTokens(100)           // Set first
+    .maxCompletionTokens(200) // This clears maxTokens and logs a warning
+    .build();
+
+// Result: maxTokens = null, maxCompletionTokens = 200</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="chat-options"><a class="anchor" href="#chat-options"></a>Runtime Options</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java">OpenAiChatOptions.java</a> class provides model configurations such as the model to use, the temperature, the frequency penalty, etc.</p>
+</div>
+<div class="paragraph">
+<p>On start-up, the default options can be configured with the <code>OpenAiChatModel(api, options)</code> constructor or the <code>spring.ai.openai.chat.*</code> properties.</p>
+</div>
+<div class="paragraph">
+<p>At run-time, you can override the default options by adding new, request-specific options to the <code>Prompt</code> call.
+For example, to override the default model and temperature for a specific request:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate the names of 5 famous pirates.",
+        OpenAiChatOptions.builder()
+            .model("gpt-4o")
+            .temperature(0.4)
+        .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+In addition to the model specific <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java">OpenAiChatOptions</a> you can use a portable <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java">ChatOptions</a> instance, created with <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java">ChatOptions#builder()</a>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tool_calling"><a class="anchor" href="#_tool_calling"></a>Tool Calling</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>OpenAiChatModel</code> supports tool calling. The model can request tool execution but does not run tools itself — Spring AI handles execution.</p>
+</div>
+<div class="paragraph">
+<p>For most applications, use <code>ChatClient</code> with the auto-registered <code>ToolCallingAdvisor</code> — see <a href="../tools.html" class="xref page">Tool Calling</a>. For low-level control where you drive the loop yourself, see <a href="../tools/chatmodel-tool-calling.html" class="xref page">ChatModel Tool Calling</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_multimodal"><a class="anchor" href="#_multimodal"></a>Multimodal</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Multimodality refers to a model&#8217;s ability to simultaneously understand and process information from various sources, including text, images, audio, and other data formats.
+OpenAI supports text, vision, and audio input modalities.</p>
+</div>
+<div class="sect2">
+<h3 id="_vision"><a class="anchor" href="#_vision"></a>Vision</h3>
+<div class="paragraph">
+<p>OpenAI models that offer vision multimodal support include <code>gpt-4</code>, <code>gpt-4o</code>, and <code>gpt-4o-mini</code>.
+Refer to the <a href="https://platform.openai.com/docs/guides/vision">Vision</a> guide for more information.</p>
+</div>
+<div class="paragraph">
+<p>The OpenAI <a href="https://platform.openai.com/docs/api-reference/chat/create#chat-create-messages">User Message API</a> can incorporate a list of base64-encoded images or image urls with the message.
+Spring AI’s <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/Message.java">Message</a> interface facilitates multimodal AI models by introducing the <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-commons/src/main/java/org/springframework/ai/content/Media.java">Media</a> type.
+This type encompasses data and details regarding media attachments in messages, utilizing Spring’s <code>org.springframework.util.MimeType</code> and a <code>org.springframework.core.io.Resource</code> for the raw media data.</p>
+</div>
+<div class="paragraph">
+<p>Below is a code example excerpted from <a href="https://github.com/spring-projects/spring-ai/blob/c9a3e66f90187ce7eae7eb78c462ec622685de6c/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/OpenAiChatModelIT.java#L293">OpenAiChatModelIT.java</a>, illustrating the fusion of user text with an image using the <code>gpt-4o</code> model.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var imageResource = new ClassPathResource("/multimodal.test.png");
+
+var userMessage = new UserMessage("Explain what do you see on this picture?",
+        new Media(MimeTypeUtils.IMAGE_PNG, this.imageResource));
+
+ChatResponse response = chatModel.call(new Prompt(this.userMessage,
+        OpenAiChatOptions.builder().model("gpt-4o").build()));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+GPT_4_VISION_PREVIEW will continue to be available only to existing users of this model starting June 17, 2024. If you are not an existing user, please use the GPT_4_O or GPT_4_TURBO models. More details <a href="https://platform.openai.com/docs/deprecations/2024-06-06-gpt-4-32k-and-vision-preview-models">here</a>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>or the image URL equivalent using the <code>gpt-4o</code> model:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var userMessage = new UserMessage("Explain what do you see on this picture?",
+        new Media(MimeTypeUtils.IMAGE_PNG,
+                URI.create("https://docs.spring.io/spring-ai/reference/_images/multimodal.test.png")));
+
+ChatResponse response = chatModel.call(new Prompt(this.userMessage,
+        OpenAiChatOptions.builder().model("gpt-4o").build()));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+You can pass multiple images as well.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The example shows a model taking as an input the <code>multimodal.test.png</code> image:</p>
+</div>
+<div class="imageblock text-left">
+<div class="content">
+<img src="../../_images/multimodal.test.png" alt="Multimodal Test Image" width="200" height="200">
+</div>
+</div>
+<div class="paragraph">
+<p>along with the text message "Explain what do you see on this picture?", and generating a response like this:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>This is an image of a fruit bowl with a simple design. The bowl is made of metal with curved wire edges that
+create an open structure, allowing the fruit to be visible from all angles. Inside the bowl, there are two
+yellow bananas resting on top of what appears to be a red apple. The bananas are slightly overripe, as
+indicated by the brown spots on their peels. The bowl has a metal ring at the top, likely to serve as a handle
+for carrying. The bowl is placed on a flat surface with a neutral-colored background that provides a clear
+view of the fruit inside.</pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_audio"><a class="anchor" href="#_audio"></a>Audio</h3>
+<div class="paragraph">
+<p>OpenAI models that offer input audio multimodal support include <code>gpt-audio</code>.
+Refer to the <a href="https://platform.openai.com/docs/guides/audio">Audio</a> guide for more information.</p>
+</div>
+<div class="paragraph">
+<p>The OpenAI <a href="https://platform.openai.com/docs/api-reference/chat/create#chat-create-messages">User Message API</a> can incorporate a list of base64-encoded audio files with the message.
+Spring AI’s <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/Message.java">Message</a> interface facilitates multimodal AI models by introducing the <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-commons/src/main/java/org/springframework/ai/content/Media.java">Media</a> type.
+This type encompasses data and details regarding media attachments in messages, utilizing Spring’s <code>org.springframework.util.MimeType</code> and a <code>org.springframework.core.io.Resource</code> for the raw media data.
+Currently, OpenAI support only the following media types: <code>audio/mp3</code> and <code>audio/wav</code>.</p>
+</div>
+<div class="paragraph">
+<p>Below is a code example excerpted from <a href="https://github.com/spring-projects/spring-ai/blob/c9a3e66f90187ce7eae7eb78c462ec622685de6c/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/OpenAiChatModelIT.java#L442">OpenAiChatModelIT.java</a>, illustrating the fusion of user text with an audio file using the <code>gpt-audio</code> model.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var audioResource = new ClassPathResource("speech1.mp3");
+
+var userMessage = new UserMessage("What is this recording about?",
+        List.of(new Media(MimeTypeUtils.parseMimeType("audio/mp3"), audioResource)));
+
+ChatResponse response = chatModel.call(new Prompt(List.of(userMessage),
+        OpenAiChatOptions.builder().model("gpt-audio").build()));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+You can pass multiple audio files as well.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_output_audio"><a class="anchor" href="#_output_audio"></a>Output Audio</h3>
+<div class="paragraph">
+<p>OpenAI models that offer input audio multimodal support include <code>gpt-audio</code>.
+Refer to the <a href="https://platform.openai.com/docs/guides/audio">Audio</a> guide for more information.</p>
+</div>
+<div class="paragraph">
+<p>The OpenAI <a href="https://platform.openai.com/docs/api-reference/chat/create#chat-create-messages">Assistant Message API</a> can contain a list of base64-encoded audio files with the message.
+Spring AI’s <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/Message.java">Message</a> interface facilitates multimodal AI models by introducing the <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-commons/src/main/java/org/springframework/ai/content/Media.java">Media</a> type.
+This type encompasses data and details regarding media attachments in messages, utilizing Spring’s <code>org.springframework.util.MimeType</code> and a <code>org.springframework.core.io.Resource</code> for the raw media data.
+Currently, OpenAI support only the following audio types: <code>audio/mp3</code> and <code>audio/wav</code>.</p>
+</div>
+<div class="paragraph">
+<p>Below is a code example, illustrating the response of user text along with an audio byte array, using the <code>gpt-audio</code> model:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var userMessage = new UserMessage("Tell me joke about Spring Framework");
+
+ChatResponse response = chatModel.call(new Prompt(List.of(userMessage),
+        OpenAiChatOptions.builder()
+            .model("gpt-audio")
+            .outputModalities(List.of("text", "audio"))
+            .outputAudio(new AudioParameters(Voice.ALLOY, AudioResponseFormat.WAV))
+            .build()));
+
+String text = response.getResult().getOutput().getText(); // audio transcript
+
+byte[] waveAudio = response.getResult().getOutput().getMedia().get(0).getDataAsByteArray(); // audio data</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You have to specify an <code>audio</code> modality in the <code>OpenAiChatOptions</code> to generate audio output.
+The <code>AudioParameters</code> class provides the voice and audio format for the audio output.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_structured_outputs"><a class="anchor" href="#_structured_outputs"></a>Structured Outputs</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>OpenAI provides custom <a href="https://platform.openai.com/docs/guides/structured-outputs">Structured Outputs</a> APIs that ensure your model generates responses conforming strictly to your provided <code>JSON Schema</code>.
+In addition to the existing Spring AI model-agnostic <a href="../structured-output.html" class="xref page">Structured Output</a>, these APIs offer enhanced control and precision.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Currently, OpenAI supports a <a href="https://platform.openai.com/docs/guides/structured-outputs/supported-schemas">subset of the JSON Schema language</a> format.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_configuration"><a class="anchor" href="#_configuration"></a>Configuration</h3>
+<div class="paragraph">
+<p>Spring AI allows you to configure your response format either programmatically using the <code>OpenAiChatOptions</code> builder or through application properties.</p>
+</div>
+<div class="sect3">
+<h4 id="_using_the_chat_options_builder"><a class="anchor" href="#_using_the_chat_options_builder"></a>Using the Chat Options Builder</h4>
+<div class="paragraph">
+<p>You can set the response format programmatically with the <code>OpenAiChatOptions</code> builder as shown below:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String jsonSchema = """
+        {
+            "type": "object",
+            "properties": {
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "explanation": { "type": "string" },
+                            "output": { "type": "string" }
+                        },
+                        "required": ["explanation", "output"],
+                        "additionalProperties": false
+                    }
+                },
+                "final_answer": { "type": "string" }
+            },
+            "required": ["steps", "final_answer"],
+            "additionalProperties": false
+        }
+        """;
+
+Prompt prompt = new Prompt("how can I solve 8x + 7 = -23",
+        OpenAiChatOptions.builder()
+            .model(ChatModel.GPT_4_O_MINI)
+            .responseFormat(new ResponseFormat(ResponseFormat.Type.JSON_SCHEMA, this.jsonSchema))
+            .build());
+
+ChatResponse response = this.openAiChatModel.call(this.prompt);</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Adhere to the OpenAI <a href="https://platform.openai.com/docs/guides/structured-outputs/supported-schemas">subset of the JSON Schema language</a> format.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_integrating_with_beanoutputconverter_utilities"><a class="anchor" href="#_integrating_with_beanoutputconverter_utilities"></a>Integrating with BeanOutputConverter Utilities</h4>
+<div class="paragraph">
+<p>You can leverage existing <a href="../structured-output/converters.html#_bean_output_converter" class="xref page">BeanOutputConverter</a> utilities to automatically generate the JSON Schema from your domain objects and later convert the structured response into domain-specific instances:</p>
+</div>
+<div class="openblock">
+<div class="content">
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_java" class="tab">
+<p>Java</p>
+</li>
+<li id="_tabs_2_kotlin" class="tab">
+<p>Kotlin</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_java--panel" class="tabpanel" aria-labelledby="_tabs_2_java">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">record MathReasoning(
+    @JsonProperty(required = true, value = "steps") Steps steps,
+    @JsonProperty(required = true, value = "final_answer") String finalAnswer) {
+
+    record Steps(
+        @JsonProperty(required = true, value = "items") Items[] items) {
+
+        record Items(
+            @JsonProperty(required = true, value = "explanation") String explanation,
+            @JsonProperty(required = true, value = "output") String output) {
+        }
+    }
+}
+
+var outputConverter = new BeanOutputConverter&lt;&gt;(MathReasoning.class);
+
+var jsonSchema = this.outputConverter.getJsonSchema();
+
+Prompt prompt = new Prompt("how can I solve 8x + 7 = -23",
+        OpenAiChatOptions.builder()
+            .model(ChatModel.GPT_4_O_MINI)
+            .responseFormat(new ResponseFormat(ResponseFormat.Type.JSON_SCHEMA, this.jsonSchema))
+            .build());
+
+ChatResponse response = this.openAiChatModel.call(this.prompt);
+String content = this.response.getResult().getOutput().getText();
+
+MathReasoning mathReasoning = this.outputConverter.convert(this.content);</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_kotlin--panel" class="tabpanel" aria-labelledby="_tabs_2_kotlin">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">data class MathReasoning(
+	val steps: Steps,
+	@get:JsonProperty(value = "final_answer") val finalAnswer: String) {
+
+	data class Steps(val items: Array&lt;Items&gt;) {
+
+		data class Items(
+			val explanation: String,
+			val output: String)
+	}
+}
+
+val outputConverter = BeanOutputConverter(MathReasoning::class.java)
+
+val jsonSchema = outputConverter.jsonSchema;
+
+val prompt = Prompt("how can I solve 8x + 7 = -23",
+	OpenAiChatOptions.builder()
+		.model(ChatModel.GPT_4_O_MINI)
+		.responseFormat(ResponseFormat(ResponseFormat.Type.JSON_SCHEMA, jsonSchema))
+		.build())
+
+val response = openAiChatModel.call(prompt)
+val content = response.getResult().getOutput().getText()
+
+val mathReasoning = outputConverter.convert(content)</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Although this is optional for JSON Schema, OpenAI <a href="https://platform.openai.com/docs/guides/structured-outputs/all-fields-must-be-required#all-fields-must-be-required">mandates</a> required fields for the structured response to function correctly. Kotlin reflection is used to infer which property are required or not based on the nullability of types and default values of parameters, so for most use case <code>@get:JsonProperty(required = true)</code> is not needed. <code>@get:JsonProperty(value = "custom_name")</code> can be useful to customize the property name. Make sure to generate the annotation on the related getters with this <code>@get:</code> syntax, see <a href="https://kotlinlang.org/docs/annotations.html#annotation-use-site-targets">related documentation</a>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuring_via_application_properties"><a class="anchor" href="#_configuring_via_application_properties"></a>Configuring via Application Properties</h4>
+<div class="paragraph">
+<p>Alternatively, when using the OpenAI auto-configuration, you can configure the desired response format through the following application properties:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.openai.api-key=YOUR_API_KEY
+spring.ai.openai.chat.model=gpt-4o-mini
+
+spring.ai.openai.chat.response-format.type=JSON_SCHEMA
+spring.ai.openai.chat.response-format.name=MySchemaName
+spring.ai.openai.chat.response-format.schema={"type":"object","properties":{"steps":{"type":"array","items":{"type":"object","properties":{"explanation":{"type":"string"},"output":{"type":"string"}},"required":["explanation","output"],"additionalProperties":false}},"final_answer":{"type":"string"}},"required":["steps","final_answer"],"additionalProperties":false}
+spring.ai.openai.chat.response-format.strict=true</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller"><a class="anchor" href="#_sample_controller"></a>Sample Controller</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://start.spring.io/">Create</a> a new Spring Boot project and add the <code>spring-ai-starter-model-openai</code> to your pom (or gradle) dependencies.</p>
+</div>
+<div class="paragraph">
+<p>Add an <code>application.properties</code> file under the <code>src/main/resources</code> directory to enable and configure the OpenAi chat model:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.openai.api-key=YOUR_API_KEY
+spring.ai.openai.chat.model=gpt-4o
+spring.ai.openai.chat.temperature=0.7</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Replace the <code>api-key</code> with your OpenAI credentials.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>This will create an <code>OpenAiChatModel</code> implementation that you can inject into your classes.
+Here is an example of a simple <code>@RestController</code> class that uses the chat model for text generations.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class ChatController {
+
+    private final OpenAiChatModel chatModel;
+
+    @Autowired
+    public ChatController(OpenAiChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    @GetMapping("/ai/generate")
+    public Map&lt;String,String&gt; generate(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return Map.of("generation", this.chatModel.call(message));
+    }
+
+    @GetMapping("/ai/generateStream")
+	public Flux&lt;ChatResponse&gt; generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        Prompt prompt = new Prompt(new UserMessage(message));
+        return this.chatModel.stream(prompt);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatModel.java">OpenAiChatModel</a> implements the <code>ChatModel</code> and <code>StreamingChatModel</code> and uses the <a href="#low-level-api">[low-level-api]</a> to connect to the OpenAI service.</p>
+</div>
+<div class="paragraph">
+<p>Add the <code>spring-ai-openai</code> dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-openai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Next, create an <code>OpenAiChatModel</code> and use it for text generations:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatModel = OpenAiChatModel.builder()
+    .options(OpenAiChatOptions.builder()
+        .apiKey(System.getenv("OPENAI_API_KEY"))
+        .model("gpt-3.5-turbo")
+        .temperature(0.4)
+        .maxTokens(200)
+        .build())
+    .build();
+
+ChatResponse response = this.chatModel.call(
+    new Prompt("Generate the names of 5 famous pirates."));
+
+// Or with streaming responses
+Flux&lt;ChatResponse&gt; response = this.chatModel.stream(
+    new Prompt("Generate the names of 5 famous pirates."));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>OpenAiChatOptions</code> provides the configuration information for the chat requests.
+The <code>OpenAiChatOptions.Builder</code> is a fluent options-builder for the chat config.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_api_key_management"><a class="anchor" href="#_api_key_management"></a>API Key Management</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI provides flexible API key management through the <code>ApiKey</code> interface and its implementations. The default implementation, <code>SimpleApiKey</code>, is suitable for most use cases, but you can also create custom implementations for more complex scenarios.</p>
+</div>
+<div class="sect2">
+<h3 id="_default_configuration"><a class="anchor" href="#_default_configuration"></a>Default Configuration</h3>
+<div class="paragraph">
+<p>By default, Spring Boot auto-configuration will create an API key bean using the <code>spring.ai.openai.api-key</code> property:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.api-key=your-api-key-here</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_custom_api_key_configuration"><a class="anchor" href="#_custom_api_key_configuration"></a>Custom API Key Configuration</h3>
+<div class="paragraph">
+<p>You can create a custom instance of <code>OpenAiChatModel</code> with your own <code>ApiKey</code> implementation using the builder pattern:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ApiKey customApiKey = new ApiKey() {
+    @Override
+    public String getValue() {
+        // Custom logic to retrieve API key
+        return "your-api-key-here";
+    }
+};
+
+// Create a chat model with the custom API key
+OpenAiChatModel chatModel = OpenAiChatModel.builder()
+    .options(OpenAiChatOptions.builder()
+        .apiKey(customApiKey.getValue())
+        .build())
+    .build();
+// Build the ChatClient using the custom chat model
+ChatClient openAiChatClient = ChatClient.builder(chatModel).build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This is useful when you need to:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Retrieve the API key from a secure key store</p>
+</li>
+<li>
+<p>Rotate API keys dynamically</p>
+</li>
+<li>
+<p>Implement custom API key selection logic</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_observability"><a class="anchor" href="#_observability"></a>Observability</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI emits Micrometer observations at two layers for every OpenAI call:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Chat-model layer.</strong> A <code>gen_ai.client.operation</code> observation wraps every call to <code>OpenAiChatModel.call(&#8230;&#8203;)</code> or <code>.stream(&#8230;&#8203;)</code>, carrying request parameters, response metadata, and token usage. See the <a href="../../observability/index.html" class="xref page">observability reference</a> for the full set of tags and metrics.</p>
+</li>
+<li>
+<p><strong>HTTP layer.</strong> An <code>okhttp.requests</code> observation wraps every HTTP attempt to the OpenAI API, carrying HTTP method, URI, status code, and exception tags. Each request also propagates <code>traceparent</code> on the wire to any downstream services (AI gateways, OpenAI-compatible inference servers, proxies).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>In a Spring Boot application with <code>spring-boot-starter-actuator</code> and a tracing bridge (<code>micrometer-tracing-bridge-otel</code> or <code>micrometer-tracing-bridge-brave</code>), both layers are wired automatically — no opt-in required.
+For non-Boot applications, pass an <code>ObservationRegistry</code> to <code>OpenAiChatModel.builder()</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OpenAiChatModel chatModel = OpenAiChatModel.builder()
+    .options(...)
+    .observationRegistry(observationRegistry)
+    .build();</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_connection_pool_metrics_opt_in"><a class="anchor" href="#_connection_pool_metrics_opt_in"></a>Connection-pool metrics (opt-in)</h3>
+<div class="paragraph">
+<p>Spring AI can additionally bind OkHttp connection-pool gauges (<code>okhttp.pool.connection.count</code> with <code>state=active|idle</code> and <code>client.kind=sync|async</code>) to the application&#8217;s <code>MeterRegistry</code>.
+These are secondary telemetry — useful for capacity tuning but not required for tracing or per-request latency — so they&#8217;re disabled by default.</p>
+</div>
+<div class="paragraph">
+<p>To enable them in a Spring Boot application:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.chat.connection-pool-metrics-enabled=true</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For non-Boot applications, pass a <code>MeterRegistry</code> directly to the builder; the gauges bind whenever a registry is supplied:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OpenAiChatModel chatModel = OpenAiChatModel.builder()
+    .options(...)
+    .observationRegistry(observationRegistry)
+    .meterRegistry(meterRegistry)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_http_dispatcher_executor_advanced"><a class="anchor" href="#_http_dispatcher_executor_advanced"></a>HTTP dispatcher executor (advanced)</h3>
+<div class="paragraph">
+<p>By default Spring AI manages the OkHttp dispatcher&#8217;s executor — an unbounded pool of platform threads, replicating the SDK&#8217;s stock behavior.
+For workloads with high HTTP concurrency, or to take advantage of Java 21+ virtual threads, you can supply your own <code>ExecutorService</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OpenAiChatModel chatModel = OpenAiChatModel.builder()
+    .options(...)
+    .dispatcherExecutor(Executors.newVirtualThreadPerTaskExecutor())
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The same executor backs both the sync and async (streaming) clients.
+When you supply your own executor, you own its lifecycle — Spring AI will never call <code>shutdown()</code> on it.
+When omitted, the internal executor is created and cleaned up automatically.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>Streaming HTTP observations are not parented under the chat-model observation</strong></p>
+</div>
+<div class="paragraph">
+<p>For synchronous calls, the <code>okhttp.requests</code> span is correctly nested under the <code>gen_ai.client.operation</code> span — the full trace tree forms as expected.</p>
+</div>
+<div class="paragraph">
+<p>For streaming calls, the <code>okhttp.requests</code> span fires and is recorded in the registry, the timer is recorded in <code>MeterRegistry</code>, and <code>traceparent</code> is still propagated on the outbound request — but the span is <strong>not</strong> nested under the chat-model span.
+This is because the OpenAI SDK&#8217;s async streaming implementation hops onto <code>ForkJoinPool.commonPool()</code> before invoking Spring AI&#8217;s HTTP client, dropping the calling thread&#8217;s observation context at that boundary.
+Spring AI cannot recover the context from within its HTTP-client wrapper.</p>
+</div>
+<div class="paragraph">
+<p>If you need to correlate streaming HTTP spans with their parent chat-model span in your tracing UI, filter by span name <code>okhttp.requests</code> with host <code>api.openai.com</code> and join to the corresponding <code>gen_ai.client.operation</code> span by trace ID or timestamp range.
+Built-in parent linkage for streaming is being pursued upstream in the OpenAI Java SDK.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_customizing_the_http_client"><a class="anchor" href="#_customizing_the_http_client"></a>Customizing the HTTP Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI uses the official <code>openai-java</code> SDK under the hood and configures its HTTP transport with a custom OkHttp client built by <code>SpringAiOpenAiHttpClient.Builder</code>.
+You can intercept that builder before the underlying <code>OkHttpClient</code> is created by exposing one or more <code>OpenAiHttpClientBuilderCustomizer</code> beans.
+Each customizer receives the same builder used by every OpenAI model (chat, embedding, image, audio, moderation), so the customization applies uniformly.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@FunctionalInterface
+public interface OpenAiHttpClientBuilderCustomizer {
+    void customize(SpringAiOpenAiHttpClient.Builder builder);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Typical use cases include:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>registering OkHttp <code>Interceptor</code> instances (authentication, propagation headers, custom logging);</p>
+</li>
+<li>
+<p>swapping the dispatcher <code>ExecutorService</code> (for example, to route async I/O through virtual threads);</p>
+</li>
+<li>
+<p>configuring proxy, SSL, hostname verification, or the connection-pool sizing exposed by the builder.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When several customizers are present, they are applied in <code>@Order</code> / <code>Ordered</code> order, after Spring AI&#8217;s own defaults, so user code wins.</p>
+</div>
+<div class="paragraph">
+<p>The same hook is available when wiring a model manually via the <code>OpenAi*Model.Builder</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatModel = OpenAiChatModel.builder()
+    .options(OpenAiChatOptions.builder().model("gpt-4o").build())
+    .httpClientBuilderCustomizer(myCustomizer)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="openai-compatible-servers"><a class="anchor" href="#openai-compatible-servers"></a>Using Extra Parameters with OpenAI-Compatible Servers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>OpenAI-compatible inference servers like vLLM, Ollama, and others often support additional parameters beyond those defined in OpenAI&#8217;s standard API.
+For example, these servers may accept parameters such as <code>top_k</code>, <code>repetition_penalty</code>, or other sampling controls that the official OpenAI API does not recognize.</p>
+</div>
+<div class="paragraph">
+<p>The <code>extraBody</code> option allows you to pass arbitrary parameters to these servers.
+Any key-value pairs provided in <code>extraBody</code> are included at the top level of the JSON request, enabling you to leverage server-specific features while using Spring AI&#8217;s OpenAI client.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The <code>extraBody</code> parameter is intended for use with OpenAI-compatible servers, not the official OpenAI API.
+The official OpenAI API applies strict validation and will return an HTTP 400 error (<code>"Unknown parameter: 'extra_body'"</code>) if unrecognized fields are encountered.</p>
+</div>
+<div class="paragraph">
+<p>If you are communicating with the official OpenAI API, you should <strong>never</strong> populate the <code>extraBody</code> parameter.</p>
+</div>
+<div class="paragraph">
+<p>Also note that the <code>extraBody</code> Map is intentionally flattened into the top-level of the JSON request during serialization. So setting <code>extraBody(Map.of("custom_flag", true))</code> results in <code>{"custom_flag": true}</code> at the root of the JSON payload, matching the behavior of official SDKs.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_configuration_with_properties"><a class="anchor" href="#_configuration_with_properties"></a>Configuration with Properties</h3>
+<div class="paragraph">
+<p>You can configure extra parameters using Spring Boot properties.
+Each property under <code>spring.ai.openai.chat.extra-body</code> becomes a top-level parameter in the request:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.base-url=http://localhost:8000
+spring.ai.openai.chat.model=meta-llama/Llama-3-8B-Instruct
+spring.ai.openai.chat.temperature=0.7
+spring.ai.openai.chat.extra-body.top_k=50
+spring.ai.openai.chat.extra-body.repetition_penalty=1.1</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This configuration would produce a JSON request like:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "model": "meta-llama/Llama-3-8B-Instruct",
+  "temperature": 0.7,
+  "top_k": 50,
+  "repetition_penalty": 1.1,
+  "messages": [...]
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_runtime_configuration_with_builder"><a class="anchor" href="#_runtime_configuration_with_builder"></a>Runtime Configuration with Builder</h3>
+<div class="paragraph">
+<p>You can also specify extra parameters at runtime using the options builder:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Tell me a creative story",
+        OpenAiChatOptions.builder()
+            .model("meta-llama/Llama-3-8B-Instruct")
+            .temperature(0.7)
+            .extraBody(Map.of(
+                "top_k", 50,
+                "repetition_penalty", 1.1,
+                "frequency_penalty", 0.5
+            ))
+            .build()
+    ));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_example_vllm_server"><a class="anchor" href="#_example_vllm_server"></a>Example: vLLM Server</h3>
+<div class="paragraph">
+<p>When running vLLM with a Llama model, you might want to use sampling parameters specific to vLLM:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.base-url=http://localhost:8000
+spring.ai.openai.chat.model=meta-llama/Llama-3-70B-Instruct
+spring.ai.openai.chat.extra-body.top_k=40
+spring.ai.openai.chat.extra-body.top_p=0.95
+spring.ai.openai.chat.extra-body.repetition_penalty=1.05
+spring.ai.openai.chat.extra-body.min_p=0.05</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Refer to the <a href="https://docs.vllm.ai/en/latest/">vLLM documentation</a> for a complete list of supported sampling parameters.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_example_ollama_server"><a class="anchor" href="#_example_ollama_server"></a>Example: Ollama Server</h3>
+<div class="paragraph">
+<p>When using Ollama through the OpenAI-compatible endpoint, you can pass Ollama-specific parameters:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OpenAiChatOptions options = OpenAiChatOptions.builder()
+    .model("llama3.2")
+    .extraBody(Map.of(
+        "num_predict", 100,
+        "top_k", 40,
+        "repeat_penalty", 1.1
+    ))
+    .build();
+
+ChatResponse response = chatModel.call(new Prompt("Generate text", options));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Consult the <a href="https://github.com/ollama/ollama/blob/main/docs/api.md">Ollama API documentation</a> for available parameters.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The <code>extraBody</code> parameter accepts any <code>Map&lt;String, Object&gt;</code>, allowing you to pass whatever parameters your target server supports.
+Spring AI does not validate these parameters—they are passed directly to the server.
+This design provides maximum flexibility for working with diverse OpenAI-compatible implementations.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_reasoning_content_from_reasoning_models"><a class="anchor" href="#_reasoning_content_from_reasoning_models"></a>Reasoning Content from Reasoning Models</h3>
+<div class="paragraph">
+<p>Some OpenAI-compatible servers that support reasoning models (such as DeepSeek R1, vLLM with reasoning parsers) expose the model&#8217;s internal chain of thought via a <code>reasoning_content</code> field in their API responses.
+This field contains the step-by-step reasoning process the model used to arrive at its final answer.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI maps this field from the JSON response to the <code>reasoningContent</code> key in the AssistantMessage metadata.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>Important distinction about <code>reasoning_content</code> availability:</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>OpenAI-compatible servers</strong> (DeepSeek, vLLM): Expose <code>reasoning_content</code> in Chat Completions API responses ✅</p>
+</li>
+<li>
+<p><strong>Official OpenAI models</strong> (GPT-5, o1, o3): Do <strong>NOT</strong> expose reasoning text in Chat Completions API responses ❌</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Official OpenAI reasoning models hide the chain-of-thought content when using the Chat Completions API.
+They only expose <code>reasoning_tokens</code> count in usage statistics.
+To access actual reasoning text from official OpenAI models, you must use OpenAI&#8217;s Responses API (a separate endpoint not currently supported by this client).</p>
+</div>
+<div class="paragraph">
+<p><strong>Fallback behavior:</strong> When <code>reasoning_content</code> is not provided by the server (e.g., official OpenAI Chat Completions), the <code>reasoningContent</code> metadata field will be an empty string.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_accessing_reasoning_content"><a class="anchor" href="#_accessing_reasoning_content"></a>Accessing Reasoning Content</h4>
+<div class="paragraph">
+<p>When using a compatible server, you can access the reasoning content from the response metadata.</p>
+</div>
+<div class="paragraph">
+<p><strong>Using ChatModel directly:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Configure to use DeepSeek R1 or vLLM with a reasoning model
+ChatResponse response = chatModel.call(
+    new Prompt("Which number is larger: 9.11 or 9.8?")
+);
+
+// Get the assistant message
+AssistantMessage message = response.getResult().getOutput();
+
+// Access the reasoning content from metadata
+String reasoning = message.getMetadata().get("reasoningContent");
+if (reasoning != null &amp;&amp; !reasoning.isEmpty()) {
+    System.out.println("Model's reasoning process:");
+    System.out.println(reasoning);
+}
+
+// The final answer is in the regular content
+System.out.println("\nFinal answer:");
+System.out.println(message.getContent());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Using ChatClient:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatClient chatClient = ChatClient.create(chatModel);
+
+String result = chatClient.prompt()
+    .user("Which number is larger: 9.11 or 9.8?")
+    .call()
+    .chatResponse()
+    .getResult()
+    .getOutput()
+    .getContent();
+
+// To access reasoning content with ChatClient, retrieve the full response
+ChatResponse response = chatClient.prompt()
+    .user("Which number is larger: 9.11 or 9.8?")
+    .call()
+    .chatResponse();
+
+AssistantMessage message = response.getResult().getOutput();
+String reasoning = message.getMetadata().get("reasoningContent");</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_streaming_reasoning_content"><a class="anchor" href="#_streaming_reasoning_content"></a>Streaming Reasoning Content</h4>
+<div class="paragraph">
+<p>When using streaming responses, reasoning content is accumulated across chunks just like regular message content:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Flux&lt;ChatResponse&gt; responseFlux = chatModel.stream(
+    new Prompt("Solve this logic puzzle...")
+);
+
+StringBuilder reasoning = new StringBuilder();
+StringBuilder answer = new StringBuilder();
+
+responseFlux.subscribe(chunk -&gt; {
+    AssistantMessage message = chunk.getResult().getOutput();
+
+    // Accumulate reasoning if present
+    String reasoningChunk = message.getMetadata().get("reasoningContent");
+    if (reasoningChunk != null) {
+        reasoning.append(reasoningChunk);
+    }
+
+    // Accumulate the final answer
+    if (message.getContent() != null) {
+        answer.append(message.getContent());
+    }
+});</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_deepseek_r1"><a class="anchor" href="#_example_deepseek_r1"></a>Example: DeepSeek R1</h4>
+<div class="paragraph">
+<p>DeepSeek R1 is a reasoning model that exposes its internal reasoning process:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.api-key=${DEEPSEEK_API_KEY}
+spring.ai.openai.base-url=https://api.deepseek.com
+spring.ai.openai.chat.model=deepseek-reasoner</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>When you make requests to DeepSeek R1, responses will include both the reasoning content (the model&#8217;s thought process) and the final answer.</p>
+</div>
+<div class="paragraph">
+<p>Refer to the <a href="https://api-docs.deepseek.com/guides/reasoning_model">DeepSeek API documentation</a> for more details on reasoning models.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_vllm_with_reasoning_parser"><a class="anchor" href="#_example_vllm_with_reasoning_parser"></a>Example: vLLM with Reasoning Parser</h4>
+<div class="paragraph">
+<p>vLLM supports reasoning models when configured with a reasoning parser:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">vllm serve deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B \
+    --enable-reasoning \
+    --reasoning-parser deepseek_r1</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.base-url=http://localhost:8000
+spring.ai.openai.chat.model=deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Consult the <a href="https://docs.vllm.ai/en/latest/features/reasoning_outputs.html">vLLM reasoning outputs documentation</a> for supported reasoning models and parsers.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The availability of <code>reasoning_content</code> depends entirely on the inference server you&#8217;re using.
+Not all OpenAI-compatible servers expose reasoning content, even when using reasoning-capable models.
+Always refer to your server&#8217;s API documentation to understand what fields are available in responses.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tool_call_additional_properties_for_openai_compatible_providers"><a class="anchor" href="#_tool_call_additional_properties_for_openai_compatible_providers"></a>Tool Call Additional Properties for OpenAI-Compatible Providers</h3>
+<div class="paragraph">
+<p>Some OpenAI-compatible providers attach extra fields to tool-call objects in their responses.
+A common example is Google Gemini&#8217;s OpenAI-compatible endpoint, which returns a <code>thought_signature</code> field required for multi-turn tool calling:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "tool_calls": [
+    {
+      "id": "call_1",
+      "type": "function",
+      "function": { "name": "get_weather", "arguments": "{\"location\":\"Seoul\"}" },
+      "extra_content": { "google": { "thought_signature": "..." } }
+    }
+  ]
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Without these provider-specific fields present in the follow-up request, some models reject the tool-call history.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI automatically captures any extra fields present on tool-call objects in the provider response and replays them verbatim when the assistant message is included in a subsequent request.
+No configuration is required — the behavior is transparent for both blocking and streaming flows.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>This applies only to extra fields on the tool-call object itself.
+Extra fields inside the nested <code>function</code> object are not preserved.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="oci-genai-chat.html">OCI Generative AI</a></span>
+  <span class="next"><a href="../embeddings.html">Embedding Models</a></span>
+</nav>
+</article>

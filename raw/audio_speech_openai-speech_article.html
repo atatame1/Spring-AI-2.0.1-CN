@@ -1,0 +1,996 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../../index.html">Models</a></li>
+      <li><a href="../../audio.html">Audio Models</a></li>
+      <li><a href="../speech.html">Text-To-Speech (TTS) API</a></li>
+      <li><a href="openai-speech.html">OpenAI</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">OpenAI Text-to-Speech (TTS)</h1>
+<div class="sect1">
+<h2 id="_introduction"><a class="anchor" href="#_introduction"></a>Introduction</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Audio API provides a speech endpoint based on OpenAI&#8217;s TTS (text-to-speech) model, enabling users to:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Narrate a written blog post.</p>
+</li>
+<li>
+<p>Produce spoken audio in multiple languages.</p>
+</li>
+<li>
+<p>Give real-time audio output using streaming.</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Starting from version <code>2.0.0-M5</code>, Spring AI uses the official <code>openai-java</code> SDK under the hood for all OpenAI models. The transition is expected to be seamless and there are no breaking changes for existing users of the OpenAI API properties and builders. If you find any issues, please report them to us at <a href="https://github.com/spring-projects/spring-ai/issues">Spring AI GitHub Issues</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Create an OpenAI account and obtain an API key. You can sign up at the <a href="https://platform.openai.com/signup">OpenAI signup page</a> and generate an API key on the <a href="https://platform.openai.com/account/api-keys">API Keys page</a>.</p>
+</li>
+<li>
+<p>Add the <code>spring-ai-openai</code> dependency to your project&#8217;s build file. For more information, refer to the <a href="../../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the OpenAI Text-to-Speech Client.
+To enable it add the following dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_speech_properties"><a class="anchor" href="#_speech_properties"></a>Speech Properties</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_connection_properties"><a class="anchor" href="#_connection_properties"></a>Connection Properties</h3>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.openai</code> is used as the property prefix that lets you connect to OpenAI.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL to connect to</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://api.openai.com" class="bare">api.openai.com</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API Key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.organization-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optionally you can specify which organization  used for an API request.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.project-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optionally, you can specify which project is used for an API request.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Request timeout for the OpenAI client.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">60 sec.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.max-retries</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of retries for the OpenAI client.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.proxy</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Proxy settings for the OpenAI client.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.custom-headers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Custom HTTP headers to add to OpenAI client requests.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">empty</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.connection-pool-metrics-enabled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to enable connection pool metrics for the underlying OkHttp client.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+For users that belong to multiple organizations (or are accessing their projects through their legacy user API key), optionally, you can specify which organization and project is used for an API request.
+Usage from these API requests will count as usage for the specified organization and project.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Enabling and disabling of the audio speech auto-configurations are now configured via top level properties with the prefix <code>spring.ai.model.audio.speech</code>.</p>
+</div>
+<div class="paragraph">
+<p>To enable, spring.ai.model.audio.speech=openai (It is enabled by default)</p>
+</div>
+<div class="paragraph">
+<p>To disable, spring.ai.model.audio.speech=none (or any value which doesn&#8217;t match openai)</p>
+</div>
+<div class="paragraph">
+<p>This change is done to allow configuration of multiple models.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.openai.audio.speech</code> is used as the property prefix that lets you configure the OpenAI Text-to-Speech client.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 50%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.audio.speech</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable Audio Speech Model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">openai</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.speech.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL to connect to</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://api.openai.com" class="bare">api.openai.com</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.speech.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API Key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.speech.organization-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optionally you can specify which organization  used for an API request.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.speech.project-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optionally, you can specify which project is used for an API request.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.speech.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ID of the model to use for generating the audio. Available models: <code>gpt-4o-mini-tts</code> (default, optimized for speed and cost), <code>gpt-4o-tts</code> (higher quality), <code>tts-1</code> (legacy, optimized for speed), or <code>tts-1-hd</code> (legacy, optimized for quality).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">gpt-4o-mini-tts</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.speech.voice</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The voice to use for synthesis. For OpenAI&#8217;s TTS API, One of the available voices for the chosen model: alloy, echo, fable, onyx, nova, and shimmer.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">alloy</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.speech.response-format</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The format of the audio output. Supported formats are mp3, opus, aac, flac, wav, and pcm.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mp3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.speech.speed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The speed of the voice synthesis. The acceptable range is from 0.25 (slowest) to 4.0 (fastest).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.audio.speech.instructions</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Control instructions for the voice delivery (e.g. tone, pace). Only supported by models such as <code>gpt-4o-mini-tts</code>; ignored by <code>tts-1</code> and <code>tts-1-hd</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+You can override the common <code>spring.ai.openai.base-url</code>, <code>spring.ai.openai.api-key</code>, <code>spring.ai.openai.organization-id</code> and <code>spring.ai.openai.project-id</code> properties.
+The <code>spring.ai.openai.audio.speech.base-url</code>, <code>spring.ai.openai.audio.speech.api-key</code>, <code>spring.ai.openai.audio.speech.organization-id</code> and <code>spring.ai.openai.audio.speech.project-id</code> properties if set take precedence over the common properties.
+This is useful if you want to use different OpenAI accounts for different models and different model endpoints.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+All properties prefixed with <code>spring.ai.openai.audio.speech</code> can be overridden at runtime.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="speech-options"><a class="anchor" href="#speech-options"></a>Runtime Options</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>OpenAiAudioSpeechOptions</code> class provides the options to use when making a text-to-speech request.
+On start-up, the options specified by <code>spring.ai.openai.audio.speech</code> are used but you can override these at runtime.</p>
+</div>
+<div class="paragraph">
+<p>The <code>OpenAiAudioSpeechOptions</code> class implements the <code>TextToSpeechOptions</code> interface, providing both portable and OpenAI-specific configuration options.</p>
+</div>
+<div class="paragraph">
+<p>For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OpenAiAudioSpeechOptions speechOptions = OpenAiAudioSpeechOptions.builder()
+    .model("gpt-4o-mini-tts")
+    .voice(OpenAiAudioApi.SpeechRequest.Voice.ALLOY)
+    .responseFormat(OpenAiAudioApi.SpeechRequest.AudioResponseFormat.MP3)
+    .speed(1.0)
+    .instructions("Friendly; warm tone; natural pauses")
+    .build();
+
+TextToSpeechPrompt speechPrompt = new TextToSpeechPrompt("Hello, this is a text-to-speech example.", speechOptions);
+TextToSpeechResponse response = openAiAudioSpeechModel.call(speechPrompt);</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Add the <code>spring-ai-openai</code> dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-openai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Next, create an <code>OpenAiAudioSpeechModel</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var openAiAudioApi = new OpenAiAudioApi()
+    .apiKey(System.getenv("OPENAI_API_KEY"))
+    .build();
+
+var openAiAudioSpeechModel = new OpenAiAudioSpeechModel(openAiAudioApi);
+
+var speechOptions = OpenAiAudioSpeechOptions.builder()
+    .responseFormat(OpenAiAudioApi.SpeechRequest.AudioResponseFormat.MP3)
+    .speed(1.0)
+    .model(OpenAiAudioApi.TtsModel.GPT_4_O_MINI_TTS.value)
+    .build();
+
+var speechPrompt = new TextToSpeechPrompt("Hello, this is a text-to-speech example.", speechOptions);
+TextToSpeechResponse response = openAiAudioSpeechModel.call(speechPrompt);
+
+// Accessing metadata (rate limit info)
+OpenAiAudioSpeechResponseMetadata metadata = (OpenAiAudioSpeechResponseMetadata) response.getMetadata();
+
+byte[] responseAsBytes = response.getResult().getOutput();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_streaming_real_time_audio"><a class="anchor" href="#_streaming_real_time_audio"></a>Streaming Real-time Audio</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Speech API provides support for real-time audio streaming using chunk transfer encoding. This means that the audio is able to be played before the full file has been generated and made accessible.</p>
+</div>
+<div class="paragraph">
+<p>The <code>OpenAiAudioSpeechModel</code> implements the <code>StreamingTextToSpeechModel</code> interface, providing both standard and streaming capabilities.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var openAiAudioApi = new OpenAiAudioApi()
+    .apiKey(System.getenv("OPENAI_API_KEY"))
+    .build();
+
+var openAiAudioSpeechModel = new OpenAiAudioSpeechModel(openAiAudioApi);
+
+OpenAiAudioSpeechOptions speechOptions = OpenAiAudioSpeechOptions.builder()
+    .voice(OpenAiAudioApi.SpeechRequest.Voice.ALLOY)
+    .speed(1.0)
+    .responseFormat(OpenAiAudioApi.SpeechRequest.AudioResponseFormat.MP3)
+    .model(OpenAiAudioApi.TtsModel.GPT_4_O_MINI_TTS.value)
+    .build();
+
+TextToSpeechPrompt speechPrompt = new TextToSpeechPrompt("Today is a wonderful day to build something people love!", speechOptions);
+
+Flux&lt;TextToSpeechResponse&gt; responseStream = openAiAudioSpeechModel.stream(speechPrompt);
+
+// You can also stream raw audio bytes directly
+Flux&lt;byte[]&gt; audioByteStream = openAiAudioSpeechModel.stream("Hello, world!");</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Each element of the stream carries at most 8 KB of audio, the internal read-buffer size <code>OpenAiAudioSpeechModel</code> uses when pulling bytes from the underlying HTTP response; chunks can be smaller than that, depending on how much data has arrived from OpenAI at the time of each read.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+If you need to hand this stream to an API that only accepts a blocking <code>java.io.InputStream</code>, see <a href="../speech.html#streaming-consume-inputstream" class="xref page">Consuming the Stream as a Blocking InputStream</a> for the practices that matter and a tested reference implementation.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Each open stream pins a thread for its whole response duration, so <code>OpenAiAudioSpeechModel</code> runs streaming on a dedicated bounded-elastic scheduler rather than Reactor&#8217;s shared <code>Schedulers.boundedElastic()</code>, keeping heavy speech-streaming load from starving unrelated blocking work elsewhere in the application.
+Override it with <code>OpenAiAudioSpeechModel.builder().streamScheduler(customScheduler)</code> to share a scheduler across components or to size the pool differently for expected concurrent-stream load.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_customizing_the_http_client"><a class="anchor" href="#_customizing_the_http_client"></a>Customizing the HTTP Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI uses the official <code>openai-java</code> SDK under the hood and configures its HTTP transport with a custom OkHttp client built by <code>SpringAiOpenAiHttpClient.Builder</code>.
+You can intercept that builder before the underlying <code>OkHttpClient</code> is created by exposing one or more <code>OpenAiHttpClientBuilderCustomizer</code> beans.
+Each customizer receives the same builder used by every OpenAI model (chat, embedding, image, audio, moderation), so the customization applies uniformly.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@FunctionalInterface
+public interface OpenAiHttpClientBuilderCustomizer {
+    void customize(SpringAiOpenAiHttpClient.Builder builder);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Typical use cases include:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>registering OkHttp <code>Interceptor</code> instances (authentication, propagation headers, custom logging);</p>
+</li>
+<li>
+<p>swapping the dispatcher <code>ExecutorService</code> (for example, to route async I/O through virtual threads);</p>
+</li>
+<li>
+<p>configuring proxy, SSL, hostname verification, or the connection-pool sizing exposed by the builder.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When several customizers are present, they are applied in <code>@Order</code> / <code>Ordered</code> order, after Spring AI&#8217;s own defaults, so user code wins.</p>
+</div>
+<div class="paragraph">
+<p>The same hook is available when wiring a model manually via the <code>OpenAi*Model.Builder</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatModel = OpenAiChatModel.builder()
+    .options(OpenAiChatOptions.builder().model("gpt-4o").build())
+    .httpClientBuilderCustomizer(myCustomizer)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_migration_guide"><a class="anchor" href="#_migration_guide"></a>Migration Guide</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>If you&#8217;re upgrading from the deprecated <code>SpeechModel</code> and <code>SpeechPrompt</code> classes, this guide provides detailed instructions for migrating to the new shared interfaces.</p>
+</div>
+<div class="sect2">
+<h3 id="_breaking_changes_summary"><a class="anchor" href="#_breaking_changes_summary"></a>Breaking Changes Summary</h3>
+<div class="paragraph">
+<p>This migration includes the following breaking changes:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Removed Classes</strong>: Six deprecated classes have been removed from <code>org.springframework.ai.openai.audio.speech</code> package</p>
+</li>
+<li>
+<p><strong>Package Changes</strong>: Core TTS classes moved to <code>org.springframework.ai.audio.tts</code> package</p>
+</li>
+<li>
+<p><strong>Type Changes</strong>: The <code>speed</code> parameter changed from <code>Float</code> to <code>Double</code> across all OpenAI TTS components</p>
+</li>
+<li>
+<p><strong>Interface Hierarchy</strong>: <code>TextToSpeechModel</code> now extends <code>StreamingTextToSpeechModel</code></p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_class_mapping_reference"><a class="anchor" href="#_class_mapping_reference"></a>Class Mapping Reference</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Deprecated (Removed)</th>
+<th class="tableblock halign-left valign-top">New Interface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SpeechModel</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TextToSpeechModel</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>StreamingSpeechModel</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>StreamingTextToSpeechModel</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SpeechPrompt</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TextToSpeechPrompt</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SpeechResponse</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TextToSpeechResponse</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SpeechMessage</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TextToSpeechMessage</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Speech</code> (in <code>org.springframework.ai.openai.audio.speech</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Speech</code> (in <code>org.springframework.ai.audio.tts</code>)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_step_by_step_migration_instructions"><a class="anchor" href="#_step_by_step_migration_instructions"></a>Step-by-Step Migration Instructions</h3>
+<div class="sect3">
+<h4 id="_step_1_update_imports"><a class="anchor" href="#_step_1_update_imports"></a>Step 1: Update Imports</h4>
+<div class="paragraph">
+<p>Replace all imports from the old <code>org.springframework.ai.openai.audio.speech</code> package with the new shared interfaces:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">Find:    import org.springframework.ai.openai.audio.speech.SpeechModel;
+Replace: import org.springframework.ai.audio.tts.TextToSpeechModel;
+
+Find:    import org.springframework.ai.openai.audio.speech.StreamingSpeechModel;
+Replace: import org.springframework.ai.audio.tts.StreamingTextToSpeechModel;
+
+Find:    import org.springframework.ai.openai.audio.speech.SpeechPrompt;
+Replace: import org.springframework.ai.audio.tts.TextToSpeechPrompt;
+
+Find:    import org.springframework.ai.openai.audio.speech.SpeechResponse;
+Replace: import org.springframework.ai.audio.tts.TextToSpeechResponse;
+
+Find:    import org.springframework.ai.openai.audio.speech.SpeechMessage;
+Replace: import org.springframework.ai.audio.tts.TextToSpeechMessage;
+
+Find:    import org.springframework.ai.openai.audio.speech.Speech;
+Replace: import org.springframework.ai.audio.tts.Speech;</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_step_2_update_type_references"><a class="anchor" href="#_step_2_update_type_references"></a>Step 2: Update Type References</h4>
+<div class="paragraph">
+<p>Replace all type references in your code:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">Find:    SpeechModel
+Replace: TextToSpeechModel
+
+Find:    StreamingSpeechModel
+Replace: StreamingTextToSpeechModel
+
+Find:    SpeechPrompt
+Replace: TextToSpeechPrompt
+
+Find:    SpeechResponse
+Replace: TextToSpeechResponse
+
+Find:    SpeechMessage
+Replace: TextToSpeechMessage</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_step_3_update_speed_parameter_float_double"><a class="anchor" href="#_step_3_update_speed_parameter_float_double"></a>Step 3: Update Speed Parameter (Float → Double)</h4>
+<div class="paragraph">
+<p>The <code>speed</code> parameter has changed from <code>Float</code> to <code>Double</code>. Update all occurrences:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">Find:    .speed(1.0f)
+Replace: .speed(1.0)
+
+Find:    .speed(0.5f)
+Replace: .speed(0.5)
+
+Find:    Float speed
+Replace: Double speed</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If you have serialized data or configuration files with Float values, you&#8217;ll need to update those as well:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">// Before
+{
+  "speed": 1.0
+}
+
+// After (no code change needed for JSON, but be aware of type change in Java)
+{
+  "speed": 1.0
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_step_4_update_bean_declarations"><a class="anchor" href="#_step_4_update_bean_declarations"></a>Step 4: Update Bean Declarations</h4>
+<div class="paragraph">
+<p>If you have Spring Boot auto-configuration or manual bean definitions:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Before
+@Bean
+public SpeechModel speechModel(OpenAiAudioApi audioApi) {
+    return new OpenAiAudioSpeechModel(audioApi);
+}
+
+// After
+@Bean
+public TextToSpeechModel textToSpeechModel(OpenAiAudioApi audioApi) {
+    return new OpenAiAudioSpeechModel(audioApi);
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_code_migration_examples"><a class="anchor" href="#_code_migration_examples"></a>Code Migration Examples</h3>
+<div class="sect3">
+<h4 id="_example_1_basic_text_to_speech_conversion"><a class="anchor" href="#_example_1_basic_text_to_speech_conversion"></a>Example 1: Basic Text-to-Speech Conversion</h4>
+<div class="paragraph">
+<p><strong>Before (deprecated):</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import org.springframework.ai.openai.audio.speech.*;
+
+</span><span class="fold-block">@Service
+public class OldNarrationService {
+
+    private final SpeechModel speechModel;
+
+    public OldNarrationService(SpeechModel speechModel) {
+        this.speechModel = speechModel;
+    }
+
+    public byte[] createNarration(String text) {
+        SpeechPrompt prompt = new SpeechPrompt(text);
+        SpeechResponse response = speechModel.call(prompt);
+        return response.getResult().getOutput();
+    }
+}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>After (using shared interfaces):</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import org.springframework.ai.audio.tts.*;
+import org.springframework.ai.openai.OpenAiAudioSpeechModel;
+
+</span><span class="fold-block">@Service
+public class NarrationService {
+
+    private final TextToSpeechModel textToSpeechModel;
+
+    public NarrationService(TextToSpeechModel textToSpeechModel) {
+        this.textToSpeechModel = textToSpeechModel;
+    }
+
+    public byte[] createNarration(String text) {
+        TextToSpeechPrompt prompt = new TextToSpeechPrompt(text);
+        TextToSpeechResponse response = textToSpeechModel.call(prompt);
+        return response.getResult().getOutput();
+    }
+}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_2_text_to_speech_with_custom_options"><a class="anchor" href="#_example_2_text_to_speech_with_custom_options"></a>Example 2: Text-to-Speech with Custom Options</h4>
+<div class="paragraph">
+<p><strong>Before (deprecated):</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import org.springframework.ai.openai.audio.speech.*;
+import org.springframework.ai.openai.api.OpenAiAudioApi;
+
+</span><span class="fold-block">SpeechModel model = new OpenAiAudioSpeechModel(audioApi);
+
+OpenAiAudioSpeechOptions options = OpenAiAudioSpeechOptions.builder()
+    .model("tts-1")
+    .voice(OpenAiAudioApi.SpeechRequest.Voice.NOVA)
+    .speed(1.0f)  // Float value
+    .responseFormat(OpenAiAudioApi.SpeechRequest.AudioResponseFormat.MP3)
+    .build();
+
+SpeechPrompt prompt = new SpeechPrompt("Hello, world!", options);
+SpeechResponse response = model.call(prompt);
+byte[] audio = response.getResult().getOutput();</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>After (using shared interfaces):</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import org.springframework.ai.audio.tts.*;
+import org.springframework.ai.openai.OpenAiAudioSpeechModel;
+import org.springframework.ai.openai.OpenAiAudioSpeechOptions;
+import org.springframework.ai.openai.api.OpenAiAudioApi;
+
+</span><span class="fold-block">TextToSpeechModel model = new OpenAiAudioSpeechModel(audioApi);
+
+OpenAiAudioSpeechOptions options = OpenAiAudioSpeechOptions.builder()
+    .model("tts-1")
+    .voice(OpenAiAudioApi.SpeechRequest.Voice.NOVA)
+    .speed(1.0)  // Double value
+    .responseFormat(OpenAiAudioApi.SpeechRequest.AudioResponseFormat.MP3)
+    .build();
+
+TextToSpeechPrompt prompt = new TextToSpeechPrompt("Hello, world!", options);
+TextToSpeechResponse response = model.call(prompt);
+byte[] audio = response.getResult().getOutput();</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_3_streaming_text_to_speech"><a class="anchor" href="#_example_3_streaming_text_to_speech"></a>Example 3: Streaming Text-to-Speech</h4>
+<div class="paragraph">
+<p><strong>Before (deprecated):</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import org.springframework.ai.openai.audio.speech.*;
+import reactor.core.publisher.Flux;
+
+</span><span class="fold-block">StreamingSpeechModel model = new OpenAiAudioSpeechModel(audioApi);
+SpeechPrompt prompt = new SpeechPrompt("Stream this text");
+
+Flux&lt;SpeechResponse&gt; stream = model.stream(prompt);
+stream.subscribe(response -&gt; {
+    byte[] audioChunk = response.getResult().getOutput();
+    // Process audio chunk
+});</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>After (using shared interfaces):</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import org.springframework.ai.audio.tts.*;
+import org.springframework.ai.openai.OpenAiAudioSpeechModel;
+import reactor.core.publisher.Flux;
+
+</span><span class="fold-block">TextToSpeechModel model = new OpenAiAudioSpeechModel(audioApi);
+TextToSpeechPrompt prompt = new TextToSpeechPrompt("Stream this text");
+
+Flux&lt;TextToSpeechResponse&gt; stream = model.stream(prompt);
+stream.subscribe(response -&gt; {
+    byte[] audioChunk = response.getResult().getOutput();
+    // Process audio chunk
+});</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_4_dependency_injection_with_spring_boot"><a class="anchor" href="#_example_4_dependency_injection_with_spring_boot"></a>Example 4: Dependency Injection with Spring Boot</h4>
+<div class="paragraph">
+<p><strong>Before (deprecated):</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class OldSpeechController {
+
+    private final SpeechModel speechModel;
+
+    @Autowired
+    public OldSpeechController(SpeechModel speechModel) {
+        this.speechModel = speechModel;
+    }
+
+    @PostMapping("/narrate")
+    public ResponseEntity&lt;byte[]&gt; narrate(@RequestBody String text) {
+        SpeechPrompt prompt = new SpeechPrompt(text);
+        SpeechResponse response = speechModel.call(prompt);
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType("audio/mpeg"))
+            .body(response.getResult().getOutput());
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>After (using shared interfaces):</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class SpeechController {
+
+    private final TextToSpeechModel textToSpeechModel;
+
+    @Autowired
+    public SpeechController(TextToSpeechModel textToSpeechModel) {
+        this.textToSpeechModel = textToSpeechModel;
+    }
+
+    @PostMapping("/narrate")
+    public ResponseEntity&lt;byte[]&gt; narrate(@RequestBody String text) {
+        TextToSpeechPrompt prompt = new TextToSpeechPrompt(text);
+        TextToSpeechResponse response = textToSpeechModel.call(prompt);
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType("audio/mpeg"))
+            .body(response.getResult().getOutput());
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_spring_boot_configuration_changes"><a class="anchor" href="#_spring_boot_configuration_changes"></a>Spring Boot Configuration Changes</h3>
+<div class="paragraph">
+<p>The Spring Boot auto-configuration properties remain the same. No changes are required to your <code>application.properties</code> or <code>application.yml</code> files.</p>
+</div>
+<div class="paragraph">
+<p>However, if you have explicit bean references or qualifiers, update them:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Before
+@Qualifier("speechModel")
+
+// After
+@Qualifier("textToSpeechModel")</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_benefits_of_the_migration"><a class="anchor" href="#_benefits_of_the_migration"></a>Benefits of the Migration</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Portability</strong>: Write code once, switch between OpenAI, ElevenLabs, or other TTS providers easily</p>
+</li>
+<li>
+<p><strong>Consistency</strong>: Same patterns as ChatModel and other Spring AI abstractions</p>
+</li>
+<li>
+<p><strong>Type Safety</strong>: Improved type hierarchy with proper interface implementations</p>
+</li>
+<li>
+<p><strong>Future-Proof</strong>: New TTS providers will automatically work with your existing code</p>
+</li>
+<li>
+<p><strong>Standardization</strong>: Consistent <code>Double</code> type for speed parameter across all TTS providers</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_common_migration_issues_and_solutions"><a class="anchor" href="#_common_migration_issues_and_solutions"></a>Common Migration Issues and Solutions</h3>
+<div class="sect3">
+<h4 id="_issue_1_compilation_error_cannot_find_symbol_speechmodel"><a class="anchor" href="#_issue_1_compilation_error_cannot_find_symbol_speechmodel"></a>Issue 1: Compilation Error - Cannot Find Symbol SpeechModel</h4>
+<div class="paragraph">
+<p><strong>Error:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">error: cannot find symbol SpeechModel</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Solution:</strong> Update your imports as described in Step 1, changing <code>SpeechModel</code> to <code>TextToSpeechModel</code>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_issue_2_type_mismatch_float_cannot_be_converted_to_double"><a class="anchor" href="#_issue_2_type_mismatch_float_cannot_be_converted_to_double"></a>Issue 2: Type Mismatch - Float Cannot Be Converted to Double</h4>
+<div class="paragraph">
+<p><strong>Error:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">error: incompatible types: float cannot be converted to Double</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Solution:</strong> Remove the <code>f</code> suffix from floating-point literals (e.g., change <code>1.0f</code> to <code>1.0</code>).</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_issue_3_bean_creation_error_at_runtime"><a class="anchor" href="#_issue_3_bean_creation_error_at_runtime"></a>Issue 3: Bean Creation Error at Runtime</h4>
+<div class="paragraph">
+<p><strong>Error:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">NoSuchBeanDefinitionException: No qualifying bean of type 'SpeechModel'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Solution:</strong> Update your dependency injection to use <code>TextToSpeechModel</code> instead of <code>SpeechModel</code>.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_example_code"><a class="anchor" href="#_example_code"></a>Example Code</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>The <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/audio/OpenAiAudioSpeechModelIT.java">OpenAiAudioSpeechModelIT.java</a> test provides some general examples of how to use the library.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../speech.html">Text-To-Speech (TTS) API</a></span>
+  <span class="next"><a href="elevenlabs-speech.html">ElevenLabs</a></span>
+</nav>
+</article>

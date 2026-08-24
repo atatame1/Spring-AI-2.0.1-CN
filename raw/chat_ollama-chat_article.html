@@ -1,0 +1,1475 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../index.html">Models</a></li>
+      <li><a href="../chatmodel.html">Chat Models</a></li>
+      <li><a href="ollama-chat.html">Ollama</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Ollama Chat</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>With <a href="https://ollama.ai/">Ollama</a> you can run various Large Language Models (LLMs) locally and generate text from them.
+Spring AI supports the Ollama chat completion capabilities with the <code>OllamaChatModel</code> API.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Ollama offers an OpenAI API compatible endpoint as well.
+The <a href="#_openai_api_compatibility">OpenAI API compatibility</a> section explains how to use the <a href="openai-chat.html" class="xref page">Spring AI OpenAI</a> to connect to an Ollama server.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You first need access to an Ollama instance. There are a few options, including the following:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://ollama.com/download">Download and install Ollama</a> on your local machine.</p>
+</li>
+<li>
+<p>Configure and <a href="../testcontainers.html" class="xref page">run Ollama via Testcontainers</a>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>You can pull the models you want to use in your application from the <a href="https://ollama.com/library">Ollama model library</a>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shellscript hljs" data-lang="shellscript">ollama pull &lt;model-name&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also pull any of the thousands, free, <a href="https://huggingface.co/models?library=gguf&amp;sort=trending">GGUF Hugging Face Models</a>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shellscript hljs" data-lang="shellscript">ollama pull hf.co/&lt;username&gt;/&lt;model-repository&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Alternatively, you can enable the option to download automatically any needed model: <a href="#auto-pulling-models">Auto-pulling Models</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the Ollama chat integration.
+To enable it add the following dependency to your project&#8217;s Maven <code>pom.xml</code> or Gradle <code>build.gradle</code> build files:</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+   &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+   &lt;artifactId&gt;spring-ai-starter-model-ollama&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_base_properties"><a class="anchor" href="#_base_properties"></a>Base Properties</h3>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.ollama</code> is the property prefix to configure the connection to Ollama.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 60%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base URL where Ollama API server is running.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>http://localhost:11434</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Here are the properties for initializing the Ollama integration and <a href="#auto-pulling-models">auto-pulling models</a>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 60%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.pull-model-strategy</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to pull models at startup-time and how.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>never</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long to wait for a model to be pulled.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>5m</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.max-retries</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of retries for the model pull operation.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.chat.include</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Include this type of models in the initialization task.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.chat.additional-models</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Additional models to initialize besides the ones configured via default properties.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>[]</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_chat_properties"><a class="anchor" href="#_chat_properties"></a>Chat Properties</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Enabling and disabling of the chat auto-configurations are now configured via top level properties with the prefix <code>spring.ai.model.chat</code>.</p>
+</div>
+<div class="paragraph">
+<p>To enable, spring.ai.model.chat=ollama (It is enabled by default)</p>
+</div>
+<div class="paragraph">
+<p>To disable, spring.ai.model.chat=none (or any value which doesn&#8217;t match ollama)</p>
+</div>
+<div class="paragraph">
+<p>This change is done to allow configuration of multiple models.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.ollama.chat</code> is the property prefix that configures the Ollama chat model.
+It includes the Ollama request (advanced) parameters such as the <code>model</code>, <code>keep-alive</code>, and <code>format</code> as well as the Ollama model <code>options</code> properties.</p>
+</div>
+<div class="paragraph">
+<p>Here are the advanced request parameter for the Ollama chat model:</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 60%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.enabled (Removed and no longer valid)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable Ollama chat model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.chat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable Ollama chat model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ollama</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the <a href="https://github.com/ollama/ollama?tab=readme-ov-file#model-library">supported model</a> to use.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mistral</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.format</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The format to return a response in. Accepts either <code>"json"</code> (any JSON structure) or a JSON Schema object (enforced structure). See <a href="#_structured_outputs">Structured Outputs</a> for details.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.keep_alive</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Controls how long the model will stay loaded into memory following the request</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5m</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.think</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Controls whether models emit their reasoning trace before the final answer.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The remaining <code>options</code> properties are based on the <a href="https://github.com/ollama/ollama/blob/main/docs/modelfile.md#valid-parameters-and-values">Ollama Valid Parameters and Values</a> and <a href="https://github.com/ollama/ollama/blob/main/api/types.go">Ollama Types</a>. The default values are based on the <a href="https://github.com/ollama/ollama/blob/b538dc3858014f94b099730a592751a5454cab0a/api/types.go#L364">Ollama Types Defaults</a>.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 60%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Description</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.numa</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to use NUMA.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.num-ctx</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sets the size of the context window used to generate the next token.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2048</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.num-batch</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prompt processing maximum batch size.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">512</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.num-gpu</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The number of layers to send to the GPU(s). On macOS it defaults to 1 to enable metal support, 0 to disable. 1 here indicates that NumGPU should be set dynamically</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.main-gpu</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When using multiple GPUs this option controls which GPU is used for small tensors for which the overhead of splitting the computation across all GPUs is not worthwhile. The GPU in question will use slightly more VRAM to store a scratch buffer for temporary results.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.low-vram</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.f16-kv</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.logits-all</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Return logits for all the tokens, not just the last one. To enable completions to return logprobs, this must be true.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.vocab-only</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Load only the vocabulary, not the weights.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.use-mmap</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">By default, models are mapped into memory, which allows the system to load only the necessary parts of the model as needed. However, if the model is larger than your total amount of RAM or if your system is low on available memory, using mmap might increase the risk of pageouts, negatively impacting performance. Disabling mmap results in slower load times but may reduce pageouts if you&#8217;re not using mlock. Note that if the model is larger than the total amount of RAM, turning off mmap would prevent the model from loading at all.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">null</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.use-mlock</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lock the model in memory, preventing it from being swapped out when memory-mapped. This can improve performance but trades away some of the advantages of memory-mapping by requiring more RAM to run and potentially slowing down load times as the model loads into RAM.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.num-thread</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sets the number of threads to use during computation. By default, Ollama will detect this for optimal performance. It is recommended to set this value to the number of physical CPU cores your system has (as opposed to the logical number of cores). 0 = let the runtime decide</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.num-keep</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.seed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sets the random number seed to use for generation. Setting this to a specific number will make the model generate the same text for the same prompt.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.num-predict</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum number of tokens to predict when generating text. (-1 = infinite generation, -2 = fill context)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.top-k</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reduces the probability of generating nonsense. A higher value (e.g., 100) will give more diverse answers, while a lower value (e.g., 10) will be more conservative.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">40</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.top-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Works together with top-k. A higher value (e.g., 0.95) will lead to more diverse text, while a lower value (e.g., 0.5) will generate more focused and conservative text.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.min-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Alternative to the top_p, and aims to ensure a balance of quality and variety. The parameter p represents the minimum probability for a token to be considered, relative to the probability of the most likely token. For example, with p=0.05 and the most likely token having a probability of 0.9, logits with a value less than 0.045 are filtered out.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.tfs-z</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tail-free sampling is used to reduce the impact of less probable tokens from the output. A higher value (e.g., 2.0) will reduce the impact more, while a value of 1.0 disables this setting.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.typical-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.repeat-last-n</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sets how far back for the model to look back to prevent repetition. (Default: 64, 0 = disabled, -1 = num_ctx)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">64</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The temperature of the model. Increasing the temperature will make the model answer more creatively.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.8</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.repeat-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sets how strongly to penalize repetitions. A higher value (e.g., 1.5) will penalize repetitions more strongly, while a lower value (e.g., 0.9) will be more lenient.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.presence-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.frequency-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.mirostat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable Mirostat sampling for controlling perplexity. (default: 0, 0 = disabled, 1 = Mirostat, 2 = Mirostat 2.0)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.mirostat-tau</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Controls the balance between coherence and diversity of the output. A lower value will result in more focused and coherent text.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.mirostat-eta</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Influences how quickly the algorithm responds to feedback from the generated text. A lower learning rate will result in slower adjustments, while a higher learning rate will make the algorithm more responsive.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.penalize-newline</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.stop</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sets the stop sequences to use. When this pattern is encountered the LLM will stop generating text and return. Multiple stop patterns may be set by specifying multiple separate stop parameters in a modelfile.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.chat.tool-callbacks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tool Callbacks to register with the ChatModel.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+All properties prefixed with <code>spring.ai.ollama.chat</code> can be overridden at runtime by adding request-specific <a href="#chat-options">Runtime Options</a> to the <code>Prompt</code> call.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="chat-options"><a class="anchor" href="#chat-options"></a>Runtime Options</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-ollama/src/main/java/org/springframework/ai/ollama/api/OllamaChatOptions.java">OllamaChatOptions.java</a> class provides model configurations, such as the model to use, the temperature, thinking mode, etc.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+The <code>OllamaOptions</code> class has been deprecated. Use <code>OllamaChatOptions</code> for chat models and <code>OllamaEmbeddingOptions</code> for embedding models instead. The new classes provide type-safe, model-specific configuration options.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>On start-up, the default options can be configured with the <code>OllamaChatModel(api, options)</code> constructor or the <code>spring.ai.ollama.chat.*</code> properties.</p>
+</div>
+<div class="paragraph">
+<p>At run-time, you can override the default options by adding new, request-specific options to the <code>Prompt</code> call.
+For example, to override the default model and temperature for a specific request:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate the names of 5 famous pirates.",
+        OllamaChatOptions.builder()
+            .model(OllamaModel.LLAMA3_1)
+            .temperature(0.4)
+            .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+In addition to the model specific <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-ollama/src/main/java/org/springframework/ai/ollama/api/OllamaChatOptions.java">OllamaChatOptions</a> you can use a portable <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java">ChatOptions</a> instance, created with <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java">ChatOptions#builder()</a>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="auto-pulling-models"><a class="anchor" href="#auto-pulling-models"></a>Auto-pulling Models</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI Ollama can automatically pull models when they are not available in your Ollama instance.
+This feature is particularly useful for development and testing as well as for deploying your applications to new environments.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+You can also pull, by name, any of the thousands, free, <a href="https://huggingface.co/models?library=gguf&amp;sort=trending">GGUF Hugging Face Models</a>.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>There are three strategies for pulling models:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>always</code> (defined in <code>PullModelStrategy.ALWAYS</code>): Always pull the model, even if it&#8217;s already available. Useful to ensure you&#8217;re using the latest version of the model.</p>
+</li>
+<li>
+<p><code>when_missing</code> (defined in <code>PullModelStrategy.WHEN_MISSING</code>): Only pull the model if it&#8217;s not already available. This may result in using an older version of the model.</p>
+</li>
+<li>
+<p><code>never</code> (defined in <code>PullModelStrategy.NEVER</code>): Never pull the model automatically.</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock caution">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-caution" title="Caution"></i>
+</td>
+<td class="content">
+Due to potential delays while downloading models, automatic pulling is not recommended for production environments. Instead, consider assessing and pre-downloading the necessary models in advance.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>All models defined via configuration properties and default options can be automatically pulled at startup time.
+You can configure the pull strategy, timeout, and maximum number of retries using configuration properties:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    ollama:
+      init:
+        pull-model-strategy: always
+        timeout: 60s
+        max-retries: 1</code></pre>
+</div>
+</div>
+<div class="admonitionblock caution">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-caution" title="Caution"></i>
+</td>
+<td class="content">
+The application will not complete its initialization until all specified models are available in Ollama. Depending on the model size and internet connection speed, this may significantly slow down your application&#8217;s startup time.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>You can initialize additional models at startup, which is useful for models used dynamically at runtime:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    ollama:
+      init:
+        pull-model-strategy: always
+        chat:
+          additional-models:
+            - llama3.2
+            - qwen2.5</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If you want to apply the pulling strategy only to specific types of models, you can exclude chat models from the initialization task:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    ollama:
+      init:
+        pull-model-strategy: always
+        chat:
+          include: false</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This configuration will apply the pulling strategy to all models except chat models.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tool_calling"><a class="anchor" href="#_tool_calling"></a>Tool Calling</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>OllamaChatModel</code> supports tool calling. The model can request tool execution but does not run tools itself — Spring AI handles execution.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+You need Ollama 0.2.8 or newer to use tool calling, and Ollama 0.4.6 or newer to use it in streaming mode.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>For most applications, use <code>ChatClient</code> with the auto-registered <code>ToolCallingAdvisor</code> — see <a href="../tools.html" class="xref page">Tool Calling</a>. For low-level control where you drive the loop yourself, see <a href="../tools/chatmodel-tool-calling.html" class="xref page">ChatModel Tool Calling</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_thinking_mode_reasoning"><a class="anchor" href="#_thinking_mode_reasoning"></a>Thinking Mode (Reasoning)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ollama supports thinking mode for reasoning models that can emit their internal reasoning process before providing a final answer. This feature is available for models like Qwen3, DeepSeek-v3.1, DeepSeek R1, and GPT-OSS.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Thinking mode helps you understand the model&#8217;s reasoning process and can improve response quality for complex problems.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<strong>Default Behavior (Ollama 0.12+)</strong>: Thinking-capable models (such as <code>qwen3:*-thinking</code>, <code>deepseek-r1</code>, <code>deepseek-v3.1</code>) <strong>auto-enable thinking by default</strong> when the think option is not explicitly set. Standard models (such as <code>qwen2.5:*</code>, <code>llama3.2</code>) do not enable thinking by default. To explicitly control this behavior, use <code>.enableThinking()</code> or <code>.disableThinking()</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_enabling_thinking_mode"><a class="anchor" href="#_enabling_thinking_mode"></a>Enabling Thinking Mode</h3>
+<div class="paragraph">
+<p>Most models (Qwen3, DeepSeek-v3.1, DeepSeek R1) support simple boolean enable/disable:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "How many letter 'r' are in the word 'strawberry'?",
+        OllamaChatOptions.builder()
+            .model("qwen3")
+            .enableThinking()
+            .build()
+    ));
+
+// Access the thinking process
+String thinking = response.getResult().getMetadata().get("thinking");
+String answer = response.getResult().getOutput().getText();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also disable thinking explicitly:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "What is 2+2?",
+        OllamaChatOptions.builder()
+            .model("deepseek-r1")
+            .disableThinking()
+            .build()
+    ));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_thinking_levels_gpt_oss_only"><a class="anchor" href="#_thinking_levels_gpt_oss_only"></a>Thinking Levels (GPT-OSS Only)</h3>
+<div class="paragraph">
+<p>The GPT-OSS model requires explicit thinking levels instead of boolean values:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Low thinking level
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate a short headline",
+        OllamaChatOptions.builder()
+            .model("gpt-oss")
+            .thinkLow()
+            .build()
+    ));
+
+// Medium thinking level
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "Analyze this dataset",
+        OllamaChatOptions.builder()
+            .model("gpt-oss")
+            .thinkMedium()
+            .build()
+    ));
+
+// High thinking level
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "Solve this complex problem",
+        OllamaChatOptions.builder()
+            .model("gpt-oss")
+            .thinkHigh()
+            .build()
+    ));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_accessing_thinking_content"><a class="anchor" href="#_accessing_thinking_content"></a>Accessing Thinking Content</h3>
+<div class="paragraph">
+<p>The thinking content is available in the response metadata:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Calculate 17 × 23",
+        OllamaChatOptions.builder()
+            .model("deepseek-r1")
+            .enableThinking()
+            .build()
+    ));
+
+// Get the reasoning process
+String thinking = response.getResult().getMetadata().get("thinking");
+System.out.println("Reasoning: " + thinking);
+// Output: "17 × 20 = 340, 17 × 3 = 51, 340 + 51 = 391"
+
+// Get the final answer
+String answer = response.getResult().getOutput().getText();
+System.out.println("Answer: " + answer);
+// Output: "The answer is 391"</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_streaming_with_thinking"><a class="anchor" href="#_streaming_with_thinking"></a>Streaming with Thinking</h3>
+<div class="paragraph">
+<p>Thinking mode works with streaming responses as well:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Flux&lt;ChatResponse&gt; stream = chatModel.stream(
+    new Prompt(
+        "Explain quantum entanglement",
+        OllamaChatOptions.builder()
+            .model("qwen3")
+            .enableThinking()
+            .build()
+    ));
+
+stream.subscribe(response -&gt; {
+    String thinking = response.getResult().getMetadata().get("thinking");
+    String content = response.getResult().getOutput().getText();
+
+    if (thinking != null &amp;&amp; !thinking.isEmpty()) {
+        System.out.println("[Thinking] " + thinking);
+    }
+    if (content != null &amp;&amp; !content.isEmpty()) {
+        System.out.println("[Response] " + content);
+    }
+});</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+When thinking is disabled or not set, the <code>thinking</code> metadata field will be null or empty.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_multimodal"><a class="anchor" href="#_multimodal"></a>Multimodal</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Multimodality refers to a model&#8217;s ability to simultaneously understand and process information from various sources, including text, images, audio, and other data formats.</p>
+</div>
+<div class="paragraph">
+<p>Some of the models available in Ollama with multimodality support are <a href="https://ollama.com/library/llava">LLaVA</a> and <a href="https://ollama.com/library/bakllava">BakLLaVA</a> (see the <a href="https://ollama.com/search?c=vision">full list</a>).
+For further details, refer to the <a href="https://llava-vl.github.io/">LLaVA: Large Language and Vision Assistant</a>.</p>
+</div>
+<div class="paragraph">
+<p>The Ollama <a href="https://github.com/ollama/ollama/blob/main/docs/api.md#parameters-1">Message API</a> provides an "images" parameter to incorporate a list of base64-encoded images with the message.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI’s <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/Message.java">Message</a> interface facilitates multimodal AI models by introducing the <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-commons/src/main/java/org/springframework/ai/content/Media.java">Media</a> type.
+This type encompasses data and details regarding media attachments in messages, utilizing Spring’s <code>org.springframework.util.MimeType</code> and a <code>org.springframework.core.io.Resource</code> for the raw media data.</p>
+</div>
+<div class="paragraph">
+<p>Below is a straightforward code example excerpted from <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-ollama/src/test/java/org/springframework/ai/ollama/OllamaChatModelMultimodalIT.java">OllamaChatModelMultimodalIT.java</a>, illustrating the fusion of user text with an image.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var imageResource = new ClassPathResource("/multimodal.test.png");
+
+var userMessage = new UserMessage("Explain what do you see on this picture?",
+        new Media(MimeTypeUtils.IMAGE_PNG, this.imageResource));
+
+ChatResponse response = chatModel.call(new Prompt(this.userMessage,
+        OllamaChatOptions.builder().model(OllamaModel.LLAVA)).build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The example shows a model taking as an input the <code>multimodal.test.png</code> image:</p>
+</div>
+<div class="imageblock text-left">
+<div class="content">
+<img src="../../_images/multimodal.test.png" alt="Multimodal Test Image" width="200" height="200">
+</div>
+</div>
+<div class="paragraph">
+<p>along with the text message "Explain what do you see on this picture?", and generating a response like this:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>The image shows a small metal basket filled with ripe bananas and red apples. The basket is placed on a surface,
+which appears to be a table or countertop, as there's a hint of what seems like a kitchen cabinet or drawer in
+the background. There's also a gold-colored ring visible behind the basket, which could indicate that this
+photo was taken in an area with metallic decorations or fixtures. The overall setting suggests a home environment
+where fruits are being displayed, possibly for convenience or aesthetic purposes.</pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_structured_outputs"><a class="anchor" href="#_structured_outputs"></a>Structured Outputs</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ollama provides custom <a href="https://ollama.com/blog/structured-outputs">Structured Outputs</a> APIs that ensure your model generates responses conforming strictly to your provided <code>JSON Schema</code>.
+In addition to the existing Spring AI model-agnostic <a href="../structured-output.html" class="xref page">Structured Output</a>, these APIs offer enhanced control and precision.</p>
+</div>
+<div class="sect2">
+<h3 id="_two_modes_for_structured_output"><a class="anchor" href="#_two_modes_for_structured_output"></a>Two Modes for Structured Output</h3>
+<div class="paragraph">
+<p>Ollama supports two different modes for structured output through the <code>format</code> parameter:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Simple "json" Format</strong>: Instructs Ollama to return any valid JSON structure (unpredictable schema)</p>
+</li>
+<li>
+<p><strong>JSON Schema Format</strong>: Instructs Ollama to return JSON conforming to a specific schema (predictable structure)</p>
+</li>
+</ol>
+</div>
+<div class="sect3">
+<h4 id="_simple_json_format"><a class="anchor" href="#_simple_json_format"></a>Simple "json" Format</h4>
+<div class="paragraph">
+<p>Use this when you want JSON output but don&#8217;t need a specific structure:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "List 3 countries in Europe",
+        OllamaChatOptions.builder()
+            .model("llama3.2")
+            .format("json")  // Any valid JSON
+            .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The model can return any JSON structure it chooses:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">["France", "Germany", "Italy"]
+// or
+{"countries": ["France", "Germany", "Italy"]}
+// or
+{"data": {"european_countries": ["France", "Germany", "Italy"]}}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_json_schema_format_recommended_for_production"><a class="anchor" href="#_json_schema_format_recommended_for_production"></a>JSON Schema Format (Recommended for Production)</h4>
+<div class="paragraph">
+<p>Use this when you need a guaranteed, predictable structure:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String jsonSchema = """
+{
+    "type": "object",
+    "properties": {
+        "countries": {
+            "type": "array",
+            "items": { "type": "string" }
+        }
+    },
+    "required": ["countries"]
+}
+""";
+
+ChatResponse response = chatModel.call(
+    new Prompt(
+        "List 3 countries in Europe",
+        OllamaChatOptions.builder()
+            .model("llama3.2")
+            .outputSchema(jsonSchema)  // Enforced schema
+            .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The model <strong>must</strong> return this exact structure:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"countries": ["France", "Germany", "Italy"]}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration"><a class="anchor" href="#_configuration"></a>Configuration</h3>
+<div class="paragraph">
+<p>Spring AI allows you to configure your response format programmatically using the <code>OllamaChatOptions</code> builder.</p>
+</div>
+<div class="sect3">
+<h4 id="_using_the_chat_options_builder_with_json_schema"><a class="anchor" href="#_using_the_chat_options_builder_with_json_schema"></a>Using the Chat Options Builder with JSON Schema</h4>
+<div class="paragraph">
+<p>You can set the response format programmatically with the <code>OllamaChatOptions</code> builder:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String jsonSchema = """
+        {
+            "type": "object",
+            "properties": {
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "explanation": { "type": "string" },
+                            "output": { "type": "string" }
+                        },
+                        "required": ["explanation", "output"],
+                        "additionalProperties": false
+                    }
+                },
+                "final_answer": { "type": "string" }
+            },
+            "required": ["steps", "final_answer"],
+            "additionalProperties": false
+        }
+        """;
+
+Prompt prompt = new Prompt("how can I solve 8x + 7 = -23",
+        OllamaChatOptions.builder()
+            .model(OllamaModel.LLAMA3_2.getName())
+            .outputSchema(jsonSchema)  // Pass JSON Schema as string
+            .build());
+
+ChatResponse response = this.ollamaChatModel.call(this.prompt);</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_integrating_with_beanoutputconverter_utilities"><a class="anchor" href="#_integrating_with_beanoutputconverter_utilities"></a>Integrating with BeanOutputConverter Utilities</h4>
+<div class="paragraph">
+<p>You can leverage existing <a href="../structured-output/converters.html#_bean_output_converter" class="xref page">BeanOutputConverter</a> utilities to automatically generate the JSON Schema from your domain objects and later convert the structured response into domain-specific instances:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">record MathReasoning(
+    @JsonProperty(required = true, value = "steps") Steps steps,
+    @JsonProperty(required = true, value = "final_answer") String finalAnswer) {
+
+    record Steps(
+        @JsonProperty(required = true, value = "items") Items[] items) {
+
+        record Items(
+            @JsonProperty(required = true, value = "explanation") String explanation,
+            @JsonProperty(required = true, value = "output") String output) {
+        }
+    }
+}
+
+var outputConverter = new BeanOutputConverter&lt;&gt;(MathReasoning.class);
+
+Prompt prompt = new Prompt("how can I solve 8x + 7 = -23",
+        OllamaChatOptions.builder()
+            .model(OllamaModel.LLAMA3_2.getName())
+            .outputSchema(outputConverter.getJsonSchema())  // Get JSON Schema as string
+            .build());
+
+ChatResponse response = this.ollamaChatModel.call(this.prompt);
+String content = this.response.getResult().getOutput().getText();
+
+MathReasoning mathReasoning = this.outputConverter.convert(this.content);</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Ensure you use the <code>@JsonProperty(required = true,&#8230;&#8203;)</code>  annotation for generating a schema that accurately marks fields as <code>required</code>.
+Although this is optional for JSON Schema, it&#8217;s recommended for the structured response to function correctly.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_api_methods_format_vs_outputschema"><a class="anchor" href="#_api_methods_format_vs_outputschema"></a>API Methods: <code>.format()</code> vs <code>.outputSchema()</code></h3>
+<div class="paragraph">
+<p>Spring AI provides two methods for configuring structured output:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Method</th>
+<th class="tableblock halign-left valign-top">Use Case</th>
+<th class="tableblock halign-left valign-top">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.format("json")</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Simple JSON mode - any structure</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.format("json")</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.outputSchema(jsonSchemaString)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">JSON Schema mode - enforced structure</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.outputSchema("{\"type\":\"object\",&#8230;&#8203;}")</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.format(mapObject)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">JSON Schema mode - alternative API</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.format(new JsonMapper().readValue(schema, Map.class))</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+For most use cases, use <code>.outputSchema(jsonSchemaString)</code> for JSON Schema validation or <code>.format("json")</code> for simple JSON output.
+The <code>.format(Map)</code> approach is also supported but requires manual JSON parsing.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_openai_api_compatibility"><a class="anchor" href="#_openai_api_compatibility"></a>OpenAI API Compatibility</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ollama is OpenAI API-compatible and you can use the <a href="openai-chat.html" class="xref page">Spring AI OpenAI</a> client to talk to Ollama and use tools.
+For this, you need to configure the OpenAI base URL to your Ollama instance: <code>spring.ai.openai.chat.base-url=http://localhost:11434/v1</code> and select one of the provided Ollama models: <code>spring.ai.openai.chat.model=mistral</code>.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+When using the OpenAI client with Ollama, you can pass Ollama-specific parameters (like <code>top_k</code>, <code>repeat_penalty</code>, <code>num_predict</code>) using the <a href="openai-chat.html#openai-compatible-servers" class="xref page"><code>extraBody</code> option</a>.
+This allows you to leverage Ollama&#8217;s full capabilities while using the OpenAI client.
+</td>
+</tr>
+</table>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../../_images/spring-ai-ollama-over-openai.jpg" alt="Ollama OpenAI API compatibility" width="800" height="600">
+</div>
+</div>
+<div class="sect2">
+<h3 id="_reasoning_content_via_openai_compatibility"><a class="anchor" href="#_reasoning_content_via_openai_compatibility"></a>Reasoning Content via OpenAI Compatibility</h3>
+<div class="paragraph">
+<p>Ollama&#8217;s OpenAI-compatible endpoint supports the <code>reasoning_content</code> field for thinking-capable models (such as <code>qwen3:*-thinking</code>, <code>deepseek-r1</code>, <code>deepseek-v3.1</code>).
+When using the Spring AI OpenAI client with Ollama, the model&#8217;s reasoning process is automatically captured and made available through the response metadata.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+This is an alternative to using Ollama&#8217;s native thinking mode API (documented in <a href="#_thinking_mode_reasoning">Thinking Mode (Reasoning)</a> above).
+Both approaches work with Ollama&#8217;s thinking models, but the OpenAI-compatible endpoint uses the <code>reasoning_content</code> field name instead of <code>thinking</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Here&#8217;s an example of accessing reasoning content from Ollama through the OpenAI client:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Configure Spring AI OpenAI client to point to Ollama
+@Configuration
+class OllamaConfig {
+    @Bean
+    OpenAiChatModel ollamaChatModel() {
+        return OpenAiChatModel.builder()
+            .options(OpenAiChatOptions.builder()
+                .baseUrl("http://localhost:11434/v1")
+                .apiKey("ollama")
+                .model("deepseek-r1")  // or qwen3, deepseek-v3.1, etc.
+                .build())
+            .build();
+    }
+}
+
+// Use the model with thinking-capable models
+ChatResponse response = chatModel.call(
+    new Prompt("How many letter 'r' are in the word 'strawberry'?"));
+
+// Access the reasoning process from metadata
+String reasoning = response.getResult().getMetadata().get("reasoningContent");
+if (reasoning != null &amp;&amp; !reasoning.isEmpty()) {
+    System.out.println("Model's reasoning process:");
+    System.out.println(reasoning);
+}
+
+// Get the final answer
+String answer = response.getResult().getOutput().getText();
+System.out.println("Answer: " + answer);</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Thinking-capable models in Ollama (0.12+) automatically enable thinking mode when accessed through the OpenAI-compatible endpoint.
+The reasoning content is captured automatically without requiring additional configuration.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Check the <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/proxy/OllamaWithOpenAiChatModelIT.java">OllamaWithOpenAiChatModelIT.java</a> tests for examples of using Ollama over Spring AI OpenAI.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_huggingface_models"><a class="anchor" href="#_huggingface_models"></a>HuggingFace Models</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ollama can access, out of the box, all <a href="https://huggingface.co/models?library=gguf&amp;sort=trending">GGUF Hugging Face </a> Chat Models.
+You can pull any of these models by name: <code>ollama pull hf.co/&lt;username&gt;/&lt;model-repository&gt;</code> or configure the auto-pulling strategy: <a href="#auto-pulling-models">Auto-pulling Models</a>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">spring.ai.ollama.chat.model=hf.co/bartowski/gemma-2-2b-it-GGUF
+spring.ai.ollama.init.pull-model-strategy=always</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>spring.ai.ollama.chat.model</code>: Specifies the <a href="https://huggingface.co/models?library=gguf&amp;sort=trending">Hugging Face GGUF model</a> to use.</p>
+</li>
+<li>
+<p><code>spring.ai.ollama.init.pull-model-strategy=always</code>: (optional) Enables automatic model pulling at startup time.
+For production, you should pre-download the models to avoid delays: <code>ollama pull hf.co/bartowski/gemma-2-2b-it-GGUF</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller"><a class="anchor" href="#_sample_controller"></a>Sample Controller</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://start.spring.io/">Create</a> a new Spring Boot project and add the <code>spring-ai-starter-model-ollama</code> to your pom (or gradle) dependencies.</p>
+</div>
+<div class="paragraph">
+<p>Add a <code>application.yaml</code> file, under the <code>src/main/resources</code> directory, to enable and configure the Ollama chat model:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: mistral
+          temperature: 0.7</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Replace the <code>base-url</code> with your Ollama server URL.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>This will create an <code>OllamaChatModel</code> implementation that you can inject into your classes.
+Here is an example of a simple <code>@RestController</code> class that uses the chat model for text generations.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class ChatController {
+
+    private final OllamaChatModel chatModel;
+
+    @Autowired
+    public ChatController(OllamaChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    @GetMapping("/ai/generate")
+    public Map&lt;String,String&gt; generate(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return Map.of("generation", this.chatModel.call(message));
+    }
+
+    @GetMapping("/ai/generateStream")
+	public Flux&lt;ChatResponse&gt; generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        Prompt prompt = new Prompt(new UserMessage(message));
+        return this.chatModel.stream(prompt);
+    }
+
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>If you don&#8217;t want to use the Spring Boot auto-configuration, you can manually configure the <code>OllamaChatModel</code> in your application.
+The <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-ollama/src/main/java/org/springframework/ai/ollama/OllamaChatModel.java">OllamaChatModel</a> implements the <code>ChatModel</code> and <code>StreamingChatModel</code> and uses the <a href="#low-level-api">Low-level OllamaApi Client</a> to connect to the Ollama service.</p>
+</div>
+<div class="paragraph">
+<p>To use it, add the <code>spring-ai-ollama</code> dependency to your project&#8217;s Maven <code>pom.xml</code> or Gradle <code>build.gradle</code> build files:</p>
+</div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-ollama&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-ollama'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+The <code>spring-ai-ollama</code> dependency provides access also to the <code>OllamaEmbeddingModel</code>.
+For more information about the <code>OllamaEmbeddingModel</code> refer to the <a href="../embeddings/ollama-embeddings.html">Ollama Embedding Model</a> section.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Next, create an <code>OllamaChatModel</code> instance and use it to send requests for text generation:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var ollamaApi = OllamaApi.builder().build();
+
+var chatModel = OllamaChatModel.builder()
+                    .ollamaApi(ollamaApi)
+                    .options(
+                        OllamaChatOptions.builder()
+                            .model(OllamaModel.MISTRAL)
+                            .temperature(0.9)
+                            .build())
+                    .build();
+
+ChatResponse response = this.chatModel.call(
+    new Prompt("Generate the names of 5 famous pirates."));
+
+// Or with streaming responses
+Flux&lt;ChatResponse&gt; response = this.chatModel.stream(
+    new Prompt("Generate the names of 5 famous pirates."));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>OllamaChatOptions</code> provides the configuration information for all chat requests.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="low-level-api"><a class="anchor" href="#low-level-api"></a>Low-level OllamaApi Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-ollama/src/main/java/org/springframework/ai/ollama/api/OllamaApi.java">OllamaApi</a> provides a lightweight Java client for the Ollama Chat Completion API <a href="https://github.com/ollama/ollama/blob/main/docs/api.md#generate-a-chat-completion">Ollama Chat Completion API</a>.</p>
+</div>
+<div class="paragraph">
+<p>The following class diagram illustrates the <code>OllamaApi</code> chat interfaces and building blocks:</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../../_images/ollama-chat-completion-api.jpg" alt="OllamaApi Chat Completion API Diagram" width="800" height="600">
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The <code>OllamaApi</code> is a low-level API and is not recommended for direct use. Use the <code>OllamaChatModel</code> instead.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Here is a simple snippet showing how to use the API programmatically:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OllamaApi ollamaApi = new OllamaApi("YOUR_HOST:YOUR_PORT");
+
+// Sync request
+var request = ChatRequest.builder("orca-mini")
+    .stream(false) // not streaming
+    .messages(List.of(
+            Message.builder(Role.SYSTEM)
+                .content("You are a geography teacher. You are talking to a student.")
+                .build(),
+            Message.builder(Role.USER)
+                .content("What is the capital of Bulgaria and what is the size? "
+                        + "What is the national anthem?")
+                .build()))
+    .options(OllamaChatOptions.builder().temperature(0.9).build())
+    .build();
+
+ChatResponse response = this.ollamaApi.chat(this.request);
+
+// Streaming request
+var request2 = ChatRequest.builder("orca-mini")
+    .ttream(true) // streaming
+    .messages(List.of(Message.builder(Role.USER)
+        .content("What is the capital of Bulgaria and what is the size? " + "What is the national anthem?")
+        .build()))
+    .options(OllamaChatOptions.builder().temperature(0.9).build().toMap())
+    .build();
+
+Flux&lt;ChatResponse&gt; streamingResponse = this.ollamaApi.streamingChat(this.request2);</code></pre>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="nvidia-chat.html">NVIDIA</a></span>
+  <span class="next"><a href="perplexity-chat.html">Perplexity AI</a></span>
+</nav>
+</article>

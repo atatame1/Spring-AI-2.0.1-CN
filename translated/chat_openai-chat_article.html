@@ -1,0 +1,1824 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../index.html">Models</a></li>
+      <li><a href="../chatmodel.html">Chat Models</a></li>
+      <li><a href="openai-chat.html">OpenAI</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">OpenAI Chat</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 支持来自 OpenAI 的各种 AI 语言模型。OpenAI 是 ChatGPT 背后的公司，凭借其创建的行业领先的文本生成模型和嵌入模型，在激发人们对 AI 驱动的文本生成的兴趣方面发挥了重要作用。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>从 <code>2.0.0-M5</code> 版本开始，Spring AI 在底层使用官方的 <code>openai-java</code> SDK 来处理所有 OpenAI 模型。此过渡预计是无缝的，对于现有的 OpenAI API 属性和构建器用户没有破坏性变更。如果您发现任何问题，请在 <a href="https://github.com/spring-projects/spring-ai/issues">Spring AI GitHub Issues</a> 上向我们报告。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>先决条件</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您需要在 OpenAI 创建一个 API 以访问 ChatGPT 模型。</p>
+</div>
+<div class="paragraph">
+<p>在 <a href="https://platform.openai.com/signup">OpenAI 注册页面</a> 创建一个账户，并在 <a href="https://platform.openai.com/account/api-keys">API Keys 页面</a> 生成令牌。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 项目定义了一个名为 <code>spring.ai.openai.api-key</code> 的配置属性，您应将其设置为从 openai.com 获取的 <code>API Key</code> 的值。</p>
+</div>
+<div class="paragraph">
+<p>您可以在 <code>application.properties</code> 文件中设置此配置属性：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.api-key=&lt;your-openai-api-key&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>为了在处理 API 密钥等敏感信息时增强安全性，您可以使用 Spring Expression Language (SpEL) 来引用自定义环境变量：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># In application.yml
+spring:
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash"># In your environment or .env file
+export OPENAI_API_KEY=&lt;your-openai-api-key&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您也可以在应用程序代码中以编程方式设置此配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Retrieve API key from a secure source or environment variable
+String apiKey = System.getenv("OPENAI_API_KEY");</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_add_repositories_and_bom"><a class="anchor" href="#_add_repositories_and_bom"></a>添加仓库和 BOM</h3>
+<div class="paragraph">
+<p>Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅 <a href="../../getting-started.html#artifact-repositories" class="xref page">构件仓库</a> 部分以将这些仓库添加到您的构建系统中。</p>
+</div>
+<div class="paragraph">
+<p>为了帮助进行依赖管理，Spring AI 提供了一个 BOM（物料清单），以确保在整个项目中使用一致的 Spring AI 版本。请参阅 <a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a> 部分以将 Spring AI BOM 添加到您的构建系统中。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 的自动配置和 starter 模块的构件名称已发生重大变更。
+请参阅 <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a> 了解更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 OpenAI Chat Client 提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到您项目的 Maven <code>pom.xml</code> 或 Gradle <code>build.gradle</code> 构建文件中：</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅 <a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a> 部分以将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_chat_properties"><a class="anchor" href="#_chat_properties"></a>Chat 属性</h3>
+<div class="sect3">
+<h4 id="_retry_properties"><a class="anchor" href="#_retry_properties"></a>重试属性</h4>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.retry</code> 用作属性前缀，让您配置 OpenAI Chat 模型的重试机制。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.max-attempts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">最大重试次数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.initial-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">指数退避策略的初始休眠时间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2 秒</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.multiplier</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">退避间隔乘数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.max-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">最大退避时间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 分钟</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-client-errors</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">如果为 false，则抛出 NonTransientAiException，且不对 <code>4xx</code> 客户端错误码尝试重试。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.exclude-on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">不应触发重试的 HTTP 状态码列表（例如，抛出 NonTransientAiException）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">空</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">应触发重试的 HTTP 状态码列表（例如，抛出 TransientAiException）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">空</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_connection_properties"><a class="anchor" href="#_connection_properties"></a>连接属性</h4>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.openai</code> 用作属性前缀，让您连接到 OpenAI。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要连接的 URL</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://api.openai.com" class="bare">api.openai.com</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">API 密钥</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.organization-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选地，您可以指定用于 API 请求的组织。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.project-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选地，您可以指定用于 API 请求的项目。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OpenAI 客户端的请求超时时间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">60 秒</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.max-retries</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OpenAI 客户端的最大重试次数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.proxy</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OpenAI 客户端的代理设置。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.custom-headers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">添加到 OpenAI 客户端请求的自定义 HTTP 头。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">空</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.connection-pool-metrics-enabled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否为底层 OkHttp 客户端启用连接池指标。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+对于属于多个组织的用户（或通过旧版用户 API 密钥访问其项目的用户），您可以选择性地指定用于 API 请求的组织和项目。
+这些 API 请求的使用量将计入指定组织和项目的使用量。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_user_agent_header"><a class="anchor" href="#_user_agent_header"></a>User-Agent 请求头</h4>
+<div class="paragraph">
+<p>Spring AI 自动在所有发往 OpenAI 的请求中发送 <code>User-Agent: spring-ai</code> 请求头。
+这有助于 OpenAI 识别来自 Spring AI 的请求，用于分析和支持目的。
+此请求头是自动发送的，Spring AI 用户无需进行任何配置。</p>
+</div>
+<div class="paragraph">
+<p>如果您是构建 OpenAI 兼容服务的 API 提供商，可以通过在服务器上读取传入请求的 <code>User-Agent</code> HTTP 请求头来跟踪 Spring AI 的使用情况。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>配置属性</h4>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Chat 自动配置的启用和禁用现在通过以 <code>spring.ai.model.chat</code> 为前缀的顶级属性进行配置。</p>
+</div>
+<div class="paragraph">
+<p>要启用，spring.ai.model.chat=openai（默认已启用）</p>
+</div>
+<div class="paragraph">
+<p>要禁用，spring.ai.model.chat=none（或任何不匹配 openai 的值）</p>
+</div>
+<div class="paragraph">
+<p>此更改是为了允许多个模型的配置。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.openai.chat</code> 是让您为 OpenAI 配置 Chat 模型实现的属性前缀。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.enabled（已移除，不再有效）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 OpenAI Chat 模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.chat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 OpenAI Chat 模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">openai</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.openai.base-url</code> 属性的可选覆盖，用于提供特定于 Chat 的 URL。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.openai.api-key</code> 的可选覆盖，用于提供特定于 Chat 的 API 密钥。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.organization-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选地，您可以指定用于 API 请求的组织。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.project-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选地，您可以指定用于 API 请求的项目。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的 OpenAI Chat 模型的名称。您可以在以下模型中选择：<code>gpt-5-mini</code>、<code>gpt-4o</code>、<code>gpt-4o-mini</code>、<code>gpt-4-turbo</code>、<code>gpt-3.5-turbo</code> 等。有关更多信息，请参阅 <a href="https://platform.openai.com/docs/models">models</a> 页面。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gpt-5-mini</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于控制生成完成结果的表面创造性的采样温度。较高的值将使输出更加随机，而较低的值将使结果更加集中和确定。不建议在同一完成请求中同时修改 <code>temperature</code> 和 <code>top_p</code>，因为这两个设置的交互很难预测。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.8</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.frequency-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">介于 -2.0 和 2.0 之间的数值。正值会根据新 token 在文本中已出现的频率对其进行惩罚，从而降低模型逐字重复相同内容的可能性。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0f</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.logit-bias</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">修改指定 token 在完成结果中出现的可能性。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.max-tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在 Chat 完成中生成的最大 token 数。输入 token 和生成 token 的总长度受模型上下文长度的限制。<strong>用于非推理模型</strong>（例如 gpt-4o、gpt-3.5-turbo）。<strong>不能与推理模型一起使用</strong>（例如 o1、o3、o4-mini 系列）。<strong>与 maxCompletionTokens 互斥</strong> - 同时设置两者将导致 API 错误。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.max-completion-tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可以为完成结果生成的 token 数量的上限，包括可见的输出 token 和推理 token。<strong>推理模型必需</strong>（例如 o1、o3、o4-mini 系列）。<strong>不能与非推理模型一起使用</strong>（例如 gpt-4o、gpt-3.5-turbo）。<strong>与 maxTokens 互斥</strong> - 同时设置两者将导致 API 错误。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.n</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">为每条输入消息生成多少个 Chat 完成选项。请注意，您将根据所有选项中生成的 token 数量付费。将 <code>n</code> 保持为 1 以最小化成本。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.store</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否存储此 Chat 完成请求的输出以供我们的模型使用。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.metadata</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">开发者定义的标签和值，用于在 Chat 完成仪表板中过滤完成结果。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">空 map</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.output-modalities</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">您希望模型为此请求生成的输出类型。大多数模型能够生成文本，这是默认值。
+<code>gpt-audio</code> 模型也可以用于生成音频。要请求此模型同时生成文本和音频响应，
+您可以使用：<code>text</code>、<code>audio</code>。不支持流式传输。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.output-audio</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">音频生成的音频参数。当通过 <code>output-modalities</code> 请求音频输出时需要：<code>audio</code>。
+需要 <code>gpt-audio</code> 模型，不支持流式完成。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.presence-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">介于 -2.0 和 2.0 之间的数值。正值会根据新 token 是否已在文本中出现对其进行惩罚，从而增加模型谈论新话题的可能性。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.response-format.type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">兼容 <code>GPT-4o</code>、<code>GPT-4o mini</code>、<code>GPT-4 Turbo</code> 以及所有比 <code>gpt-3.5-turbo-1106</code> 更新的 <code>GPT-3.5 Turbo</code> 模型。<code>JSON_OBJECT</code> 类型启用 JSON 模式，保证模型生成的消息是有效的 JSON。
+<code>JSON_SCHEMA</code> 类型启用 <a href="https://platform.openai.com/docs/guides/structured-outputs">Structured Outputs</a>，保证模型将匹配您提供的 JSON schema。JSON_SCHEMA 类型还需要设置 <code>responseFormat.schema</code> 属性。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.response-format.name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">响应格式 schema 名称。仅适用于 <code>responseFormat.type=JSON_SCHEMA</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">custom_schema</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.response-format.schema</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">响应格式 JSON schema。仅适用于 <code>responseFormat.type=JSON_SCHEMA</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.response-format.strict</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">响应格式 JSON schema 遵循的严格程度。仅适用于 <code>responseFormat.type=JSON_SCHEMA</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.seed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">此功能处于 Beta 阶段。如果指定，我们的系统将尽力进行确定性采样，使得使用相同种子和参数的重复请求应返回相同的结果。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.stop</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">最多 4 个序列，API 将在这些序列处停止生成更多 token。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.top-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">温度采样的替代方案，称为核采样，其中模型考虑概率质量为 <code>top_p</code> 的 token 的结果。因此 0.1 表示仅考虑概率质量排名前 10% 的 token。我们通常建议修改此参数或 <code>temperature</code>，但不要同时修改两者。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型可能调用的工具列表。目前，仅支持函数作为工具。使用此选项提供模型可能为其生成 JSON 输入的函数列表。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.tool-choice</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制模型调用哪个函数（如果有）。<code>none</code> 表示模型不会调用函数，而是生成一条消息。<code>auto</code> 表示模型可以在生成消息或调用函数之间进行选择。通过 <code>{"type: "function", "function": {"name": "my_function"}}</code> 指定特定函数会强制模型调用该函数。当没有函数存在时，<code>none</code> 是默认值。如果函数存在，<code>auto</code> 是默认值。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.user</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">代表您终端用户的唯一标识符，可以帮助 OpenAI 监控和检测滥用行为。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.stream-usage</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">（仅用于流式传输）设置后会添加一个包含整个请求 token 使用统计信息的额外块。此块的 <code>choices</code> 字段为空数组，所有其他块也将包含 usage 字段，但值为 null。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.parallel-tool-calls</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否在工具使用期间启用 <a href="https://platform.openai.com/docs/guides/function-calling/parallel-function-calling">并行函数调用</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.prompt-cache-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OpenAI 使用的缓存键，用于优化相似请求的缓存命中率。改善延迟并降低成本。取代了已弃用的 <code>user</code> 字段用于缓存目的。<a href="https://platform.openai.com/docs/guides/prompt-caching">了解更多</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.safety-identifier</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">一个稳定的标识符，帮助 OpenAI 检测违反使用政策的用户。应为哈希值（例如，哈希用户名或邮箱）。取代了已弃用的 <code>user</code> 字段用于安全跟踪。<a href="https://platform.openai.com/docs/guides/safety-best-practices#safety-identifiers">了解更多</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.http-headers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选地添加到 Chat 完成请求的 HTTP 请求头。要覆盖 <code>api-key</code>，您需要使用 <code>Authorization</code> 请求头键，并且必须在键值前加上 <code>Bearer</code> 前缀。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.tool-callbacks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">注册到 ChatModel 的工具回调。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.service-tier</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">指定用于服务请求的 <a href="https://platform.openai.com/docs/api-reference/responses/create#responses_create-service_tier">处理类型</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.extra-body</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">包含在请求中的附加参数。接受任何键值对，这些键值对会被扁平化到 JSON 请求的顶层。旨在用于支持标准 OpenAI API 之外参数的 OpenAI 兼容服务器（vLLM、Ollama 等）。官方 OpenAI API 会以 400 错误拒绝未知参数。有关详情，请参阅 <a href="#openai-compatible-servers">在 OpenAI 兼容服务器中使用额外参数</a>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>当使用暴露 OpenAI 兼容 API 的本地 Docker Model Runner 时，如果服务器要求，您可能需要在基础 URL 后附加 <code>/v1</code>。
+例如：<code>spring.ai.openai.chat.base-url=http://localhost:12434/engines/v1</code> 而不是 <code><a href="http://localhost:12434/engines" class="bare">localhost:12434/engines</a></code>。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>当使用 GPT-5 模型如 <code>gpt-5</code>、<code>gpt-5-mini</code> 和 <code>gpt-5-nano</code> 时，不支持 <code>temperature</code> 参数。
+这些模型针对推理进行了优化，不使用 temperature。
+指定 temperature 值将导致错误。
+相比之下，<code>gpt-5-chat</code> 等对话模型确实支持 <code>temperature</code> 参数。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+您可以为 <code>ChatModel</code> 和 <code>EmbeddingModel</code> 实现覆盖通用的 <code>spring.ai.openai.base-url</code> 和 <code>spring.ai.openai.api-key</code>。
+如果设置了 <code>spring.ai.openai.chat.base-url</code> 和 <code>spring.ai.openai.chat.api-key</code> 属性，它们将优先于通用属性。
+如果您想为不同的模型和不同的模型端点使用不同的 OpenAI 账户，这非常有用。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+所有以 <code>spring.ai.openai.chat</code> 为前缀的属性都可以在运行时通过向 <code>Prompt</code> 调用添加特定于请求的 <a href="#chat-options">运行时选项</a> 来覆盖。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_token_limit_parameters_model_specific_usage"><a class="anchor" href="#_token_limit_parameters_model_specific_usage"></a>Token 限制参数：特定于模型的用法</h3>
+<div class="paragraph">
+<p>OpenAI 提供了两个互斥的参数来控制 token 生成限制：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">参数</th>
+<th class="tableblock halign-left valign-top">用例</th>
+<th class="tableblock halign-left valign-top">兼容模型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>maxTokens</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">非推理模型</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">gpt-4o, gpt-4o-mini, gpt-4-turbo, gpt-3.5-turbo</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>maxCompletionTokens</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">推理模型</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">o1, o1-mini, o1-preview, o3, o4-mini 系列</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+这些参数是<strong>互斥的</strong>。同时设置两者将导致 OpenAI 返回 API 错误。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_usage_examples"><a class="anchor" href="#_usage_examples"></a>使用示例</h4>
+<div class="paragraph">
+<p><strong>对于非推理模型（gpt-4o、gpt-3.5-turbo）：</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Explain quantum computing in simple terms.",
+        OpenAiChatOptions.builder()
+            .model("gpt-4o")
+            .maxTokens(150)  // Use maxTokens for non-reasoning models
+        .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>对于推理模型（o1、o3 系列）：</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Solve this complex math problem step by step: ...",
+        OpenAiChatOptions.builder()
+            .model("o1-preview")
+            .maxCompletionTokens(1000)  // Use maxCompletionTokens for reasoning models
+        .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>构建器模式验证：</strong>
+OpenAI ChatOptions 构建器使用"最后设置优先"的方法自动强制互斥：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// This will automatically clear maxTokens and use maxCompletionTokens
+OpenAiChatOptions options = OpenAiChatOptions.builder()
+    .maxTokens(100)           // Set first
+    .maxCompletionTokens(200) // This clears maxTokens and logs a warning
+    .build();
+
+// Result: maxTokens = null, maxCompletionTokens = 200</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="chat-options"><a class="anchor" href="#chat-options"></a>运行时选项</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java">OpenAiChatOptions.java</a> 类提供了模型配置，如要使用的模型、temperature、frequency penalty 等。</p>
+</div>
+<div class="paragraph">
+<p>在启动时，可以使用 <code>OpenAiChatModel(api, options)</code> 构造函数或 <code>spring.ai.openai.chat.*</code> 属性配置默认选项。</p>
+</div>
+<div class="paragraph">
+<p>在运行时，您可以通过向 <code>Prompt</code> 调用添加新的、特定于请求的选项来覆盖默认选项。
+例如，要为特定请求覆盖默认模型和 temperature：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate the names of 5 famous pirates.",
+        OpenAiChatOptions.builder()
+            .model("gpt-4o")
+            .temperature(0.4)
+        .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+除了特定于模型的 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java">OpenAiChatOptions</a>，您还可以使用可移植的 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java">ChatOptions</a> 实例，通过 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java">ChatOptions#builder()</a> 创建。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tool_calling"><a class="anchor" href="#_tool_calling"></a>工具调用</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>OpenAiChatModel</code> 支持工具调用。模型可以请求工具执行，但不会自行运行工具 -- Spring AI 处理执行。</p>
+</div>
+<div class="paragraph">
+<p>对于大多数应用程序，请使用带有自动注册的 <code>ToolCallingAdvisor</code> 的 <code>ChatClient</code> -- 请参阅 <a href="../tools.html" class="xref page">工具调用</a>。对于您自己驱动循环的底层控制，请参阅 <a href="../tools/chatmodel-tool-calling.html" class="xref page">ChatModel 工具调用</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_multimodal"><a class="anchor" href="#_multimodal"></a>多模态</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>多模态是指模型同时理解和处理来自各种来源的信息的能力，包括文本、图像、音频和其他数据格式。
+OpenAI 支持文本、视觉和音频输入模态。</p>
+</div>
+<div class="sect2">
+<h3 id="_vision"><a class="anchor" href="#_vision"></a>视觉</h3>
+<div class="paragraph">
+<p>提供视觉多模态支持的 OpenAI 模型包括 <code>gpt-4</code>、<code>gpt-4o</code> 和 <code>gpt-4o-mini</code>。
+有关更多信息，请参阅 <a href="https://platform.openai.com/docs/guides/vision">Vision</a> 指南。</p>
+</div>
+<div class="paragraph">
+<p>OpenAI <a href="https://platform.openai.com/docs/api-reference/chat/create#chat-create-messages">User Message API</a> 可以在消息中包含一个 base64 编码的图像列表或图像 URL。
+Spring AI 的 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/Message.java">Message</a> 接口通过引入 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-commons/src/main/java/org/springframework/ai/content/Media.java">Media</a> 类型来支持多模态 AI 模型。
+此类型包含有关消息中媒体附件的数据和详情，使用 Spring 的 <code>org.springframework.util.MimeType</code> 和 <code>org.springframework.core.io.Resource</code> 来存储原始媒体数据。</p>
+</div>
+<div class="paragraph">
+<p>下面是从 <a href="https://github.com/spring-projects/spring-ai/blob/c9a3e66f90187ce7eae7eb78c462ec622685de6c/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/OpenAiChatModelIT.java#L293">OpenAiChatModelIT.java</a> 中摘录的代码示例，演示了使用 <code>gpt-4o</code> 模型将用户文本与图像融合：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var imageResource = new ClassPathResource("/multimodal.test.png");
+
+var userMessage = new UserMessage("Explain what do you see on this picture?",
+        new Media(MimeTypeUtils.IMAGE_PNG, this.imageResource));
+
+ChatResponse response = chatModel.call(new Prompt(this.userMessage,
+        OpenAiChatOptions.builder().model("gpt-4o").build()));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+GPT_4_VISION_PREVIEW 从 2024 年 6 月 17 日起将继续仅对该模型的现有用户可用。如果您不是现有用户，请使用 GPT_4_O 或 GPT_4_TURBO 模型。更多详情请参阅 <a href="https://platform.openai.com/docs/deprecations/2024-06-06-gpt-4-32k-and-vision-preview-models">此处</a>。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>或使用 <code>gpt-4o</code> 模型的图像 URL 等效方式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var userMessage = new UserMessage("Explain what do you see on this picture?",
+        new Media(MimeTypeUtils.IMAGE_PNG,
+                URI.create("https://docs.spring.io/spring-ai/reference/_images/multimodal.test.png")));
+
+ChatResponse response = chatModel.call(new Prompt(this.userMessage,
+        OpenAiChatOptions.builder().model("gpt-4o").build()));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+您也可以传递多张图像。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>此示例显示模型接受 <code>multimodal.test.png</code> 图像作为输入：</p>
+</div>
+<div class="imageblock text-left">
+<div class="content">
+<img src="../../_images/multimodal.test.png" alt="Multimodal Test Image" width="200" height="200">
+</div>
+</div>
+<div class="paragraph">
+<p>以及文本消息"Explain what do you see on this picture?"，并生成如下响应：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>This is an image of a fruit bowl with a simple design. The bowl is made of metal with curved wire edges that
+create an open structure, allowing the fruit to be visible from all angles. Inside the bowl, there are two
+yellow bananas resting on top of what appears to be a red apple. The bananas are slightly overripe, as
+indicated by the brown spots on their peels. The bowl has a metal ring at the top, likely to serve as a handle
+for carrying. The bowl is placed on a flat surface with a neutral-colored background that provides a clear
+view of the fruit inside.</pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_audio"><a class="anchor" href="#_audio"></a>音频</h3>
+<div class="paragraph">
+<p>提供输入音频多模态支持的 OpenAI 模型包括 <code>gpt-audio</code>。
+有关更多信息，请参阅 <a href="https://platform.openai.com/docs/guides/audio">Audio</a> 指南。</p>
+</div>
+<div class="paragraph">
+<p>OpenAI <a href="https://platform.openai.com/docs/api-reference/chat/create#chat-create-messages">User Message API</a> 可以在消息中包含一个 base64 编码的音频文件列表。
+Spring AI 的 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/Message.java">Message</a> 接口通过引入 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-commons/src/main/java/org/springframework/ai/content/Media.java">Media</a> 类型来支持多模态 AI 模型。
+此类型包含有关消息中媒体附件的数据和详情，使用 Spring 的 <code>org.springframework.util.MimeType</code> 和 <code>org.springframework.core.io.Resource</code> 来存储原始媒体数据。
+目前，OpenAI 仅支持以下媒体类型：<code>audio/mp3</code> 和 <code>audio/wav</code>。</p>
+</div>
+<div class="paragraph">
+<p>下面是从 <a href="https://github.com/spring-projects/spring-ai/blob/c9a3e66f90187ce7eae7eb78c462ec622685de6c/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/OpenAiChatModelIT.java#L442">OpenAiChatModelIT.java</a> 中摘录的代码示例，演示了使用 <code>gpt-audio</code> 模型将用户文本与音频文件融合：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var audioResource = new ClassPathResource("speech1.mp3");
+
+var userMessage = new UserMessage("What is this recording about?",
+        List.of(new Media(MimeTypeUtils.parseMimeType("audio/mp3"), audioResource)));
+
+ChatResponse response = chatModel.call(new Prompt(List.of(userMessage),
+        OpenAiChatOptions.builder().model("gpt-audio").build()));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+您也可以传递多个音频文件。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_output_audio"><a class="anchor" href="#_output_audio"></a>输出音频</h3>
+<div class="paragraph">
+<p>提供输入音频多模态支持的 OpenAI 模型包括 <code>gpt-audio</code>。
+有关更多信息，请参阅 <a href="https://platform.openai.com/docs/guides/audio">Audio</a> 指南。</p>
+</div>
+<div class="paragraph">
+<p>OpenAI <a href="https://platform.openai.com/docs/api-reference/chat/create#chat-create-messages">Assistant Message API</a> 可以在消息中包含一个 base64 编码的音频文件列表。
+Spring AI 的 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/Message.java">Message</a> 接口通过引入 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-commons/src/main/java/org/springframework/ai/content/Media.java">Media</a> 类型来支持多模态 AI 模型。
+此类型包含有关消息中媒体附件的数据和详情，使用 Spring 的 <code>org.springframework.util.MimeType</code> 和 <code>org.springframework.core.io.Resource</code> 来存储原始媒体数据。
+目前，OpenAI 仅支持以下音频类型：<code>audio/mp3</code> 和 <code>audio/wav</code>。</p>
+</div>
+<div class="paragraph">
+<p>下面是一个代码示例，演示了使用 <code>gpt-audio</code> 模型生成用户文本和音频字节数组的响应：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var userMessage = new UserMessage("Tell me joke about Spring Framework");
+
+ChatResponse response = chatModel.call(new Prompt(List.of(userMessage),
+        OpenAiChatOptions.builder()
+            .model("gpt-audio")
+            .outputModalities(List.of("text", "audio"))
+            .outputAudio(new AudioParameters(Voice.ALLOY, AudioResponseFormat.WAV))
+            .build()));
+
+String text = response.getResult().getOutput().getText(); // audio transcript
+
+byte[] waveAudio = response.getResult().getOutput().getMedia().get(0).getDataAsByteArray(); // audio data</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您必须在 <code>OpenAiChatOptions</code> 中指定 <code>audio</code> 模态以生成音频输出。
+<code>AudioParameters</code> 类提供音频输出的语音和音频格式。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_structured_outputs"><a class="anchor" href="#_structured_outputs"></a>结构化输出</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>OpenAI 提供了自定义的 <a href="https://platform.openai.com/docs/guides/structured-outputs">Structured Outputs</a> API，确保您的模型生成严格符合您提供的 <code>JSON Schema</code> 的响应。
+除了现有的 Spring AI 与模型无关的 <a href="../structured-output.html" class="xref page">结构化输出</a> 之外，这些 API 还提供了增强的控制和精度。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+目前，OpenAI 支持 <a href="https://platform.openai.com/docs/guides/structured-outputs/supported-schemas">JSON Schema 语言的子集</a> 格式。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_configuration"><a class="anchor" href="#_configuration"></a>配置</h3>
+<div class="paragraph">
+<p>Spring AI 允许您使用 <code>OpenAiChatOptions</code> 构建器以编程方式或通过应用程序属性来配置响应格式。</p>
+</div>
+<div class="sect3">
+<h4 id="_using_the_chat_options_builder"><a class="anchor" href="#_using_the_chat_options_builder"></a>使用 Chat Options 构建器</h4>
+<div class="paragraph">
+<p>您可以使用 <code>OpenAiChatOptions</code> 构建器以编程方式设置响应格式，如下所示：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String jsonSchema = """
+        {
+            "type": "object",
+            "properties": {
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "explanation": { "type": "string" },
+                            "output": { "type": "string" }
+                        },
+                        "required": ["explanation", "output"],
+                        "additionalProperties": false
+                    }
+                },
+                "final_answer": { "type": "string" }
+            },
+            "required": ["steps", "final_answer"],
+            "additionalProperties": false
+        }
+        """;
+
+Prompt prompt = new Prompt("how can I solve 8x + 7 = -23",
+        OpenAiChatOptions.builder()
+            .model(ChatModel.GPT_4_O_MINI)
+            .responseFormat(new ResponseFormat(ResponseFormat.Type.JSON_SCHEMA, this.jsonSchema))
+            .build());
+
+ChatResponse response = this.openAiChatModel.call(this.prompt);</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+请遵循 OpenAI <a href="https://platform.openai.com/docs/guides/structured-outputs/supported-schemas">JSON Schema 语言的子集</a> 格式。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_integrating_with_beanoutputconverter_utilities"><a class="anchor" href="#_integrating_with_beanoutputconverter_utilities"></a>与 BeanOutputConverter 工具集成</h4>
+<div class="paragraph">
+<p>您可以利用现有的 <a href="../structured-output/converters.html#_bean_output_converter" class="xref page">BeanOutputConverter</a> 工具从您的领域对象自动生成 JSON Schema，然后将结构化响应转换为特定领域的实例：</p>
+</div>
+<div class="openblock">
+<div class="content">
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_java" class="tab">
+<p>Java</p>
+</li>
+<li id="_tabs_2_kotlin" class="tab">
+<p>Kotlin</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_java--panel" class="tabpanel" aria-labelledby="_tabs_2_java">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">record MathReasoning(
+    @JsonProperty(required = true, value = "steps") Steps steps,
+    @JsonProperty(required = true, value = "final_answer") String finalAnswer) {
+
+    record Steps(
+        @JsonProperty(required = true, value = "items") Items[] items) {
+
+        record Items(
+            @JsonProperty(required = true, value = "explanation") String explanation,
+            @JsonProperty(required = true, value = "output") String output) {
+        }
+    }
+}
+
+var outputConverter = new BeanOutputConverter&lt;&gt;(MathReasoning.class);
+
+var jsonSchema = this.outputConverter.getJsonSchema();
+
+Prompt prompt = new Prompt("how can I solve 8x + 7 = -23",
+        OpenAiChatOptions.builder()
+            .model(ChatModel.GPT_4_O_MINI)
+            .responseFormat(new ResponseFormat(ResponseFormat.Type.JSON_SCHEMA, this.jsonSchema))
+            .build());
+
+ChatResponse response = this.openAiChatModel.call(this.prompt);
+String content = this.response.getResult().getOutput().getText();
+
+MathReasoning mathReasoning = this.outputConverter.convert(this.content);</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_kotlin--panel" class="tabpanel" aria-labelledby="_tabs_2_kotlin">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">data class MathReasoning(
+	val steps: Steps,
+	@get:JsonProperty(value = "final_answer") val finalAnswer: String) {
+
+	data class Steps(val items: Array&lt;Items&gt;) {
+
+		data class Items(
+			val explanation: String,
+			val output: String)
+	}
+}
+
+val outputConverter = BeanOutputConverter(MathReasoning::class.java)
+
+val jsonSchema = outputConverter.jsonSchema;
+
+val prompt = Prompt("how can I solve 8x + 7 = -23",
+	OpenAiChatOptions.builder()
+		.model(ChatModel.GPT_4_O_MINI)
+		.responseFormat(ResponseFormat(ResponseFormat.Type.JSON_SCHEMA, jsonSchema))
+		.build())
+
+val response = openAiChatModel.call(prompt)
+val content = response.getResult().getOutput().getText()
+
+val mathReasoning = outputConverter.convert(content)</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+虽然这对于 JSON Schema 是可选的，但 OpenAI <a href="https://platform.openai.com/docs/guides/structured-outputs/all-fields-must-be-required#all-fields-must-be-required">要求</a> 结构化响应必须具有必填字段才能正常工作。Kotlin 反射用于根据类型的可空性和参数的默认值推断哪些属性是必需的，因此对于大多数用例不需要 <code>@get:JsonProperty(required = true)</code>。<code>@get:JsonProperty(value = "custom_name")</code> 可用于自定义属性名称。请确保使用此 <code>@get:</code> 语法在相关的 getter 上生成注解，参见 <a href="https://kotlinlang.org/docs/annotations.html#annotation-use-site-targets">相关文档</a>。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_configuring_via_application_properties"><a class="anchor" href="#_configuring_via_application_properties"></a>通过应用程序属性配置</h4>
+<div class="paragraph">
+<p>或者，当使用 OpenAI 自动配置时，您可以通过以下应用程序属性配置所需的响应格式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.openai.api-key=YOUR_API_KEY
+spring.ai.openai.chat.model=gpt-4o-mini
+
+spring.ai.openai.chat.response-format.type=JSON_SCHEMA
+spring.ai.openai.chat.response-format.name=MySchemaName
+spring.ai.openai.chat.response-format.schema={"type":"object","properties":{"steps":{"type":"array","items":{"type":"object","properties":{"explanation":{"type":"string"},"output":{"type":"string"}},"required":["explanation","output"],"additionalProperties":false}},"final_answer":{"type":"string"}},"required":["steps","final_answer"],"additionalProperties":false}
+spring.ai.openai.chat.response-format.strict=true</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller"><a class="anchor" href="#_sample_controller"></a>示例控制器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://start.spring.io/">创建</a>一个新的 Spring Boot 项目，并将 <code>spring-ai-starter-model-openai</code> 添加到你的 pom（或 gradle）依赖中。</p>
+</div>
+<div class="paragraph">
+<p>在 <code>src/main/resources</code> 目录下添加一个 <code>application.properties</code> 文件，以启用和配置 OpenAI 聊天模型：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.openai.api-key=YOUR_API_KEY
+spring.ai.openai.chat.model=gpt-4o
+spring.ai.openai.chat.temperature=0.7</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+将 <code>api-key</code> 替换为你的 OpenAI 凭据。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>这将创建一个 <code>OpenAiChatModel</code> 实现，你可以将其注入到你的类中。
+下面是一个简单的 <code>@RestController</code> 类的示例，该类使用聊天模型进行文本生成。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class ChatController {
+
+    private final OpenAiChatModel chatModel;
+
+    @Autowired
+    public ChatController(OpenAiChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    @GetMapping("/ai/generate")
+    public Map&lt;String,String&gt; generate(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return Map.of("generation", this.chatModel.call(message));
+    }
+
+    @GetMapping("/ai/generateStream")
+	public Flux&lt;ChatResponse&gt; generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        Prompt prompt = new Prompt(new UserMessage(message));
+        return this.chatModel.stream(prompt);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatModel.java">OpenAiChatModel</a> 实现了 <code>ChatModel</code> 和 <code>StreamingChatModel</code>，并使用 <a href="#low-level-api">[low-level-api]</a> 连接到 OpenAI 服务。</p>
+</div>
+<div class="paragraph">
+<p>将 <code>spring-ai-openai</code> 依赖添加到你项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者添加到你的 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-openai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>部分，将 Spring AI BOM 添加到你的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>接下来，创建一个 <code>OpenAiChatModel</code> 并用它进行文本生成：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatModel = OpenAiChatModel.builder()
+    .options(OpenAiChatOptions.builder()
+        .apiKey(System.getenv("OPENAI_API_KEY"))
+        .model("gpt-3.5-turbo")
+        .temperature(0.4)
+        .maxTokens(200)
+        .build())
+    .build();
+
+ChatResponse response = this.chatModel.call(
+    new Prompt("Generate the names of 5 famous pirates."));
+
+// Or with streaming responses
+Flux&lt;ChatResponse&gt; response = this.chatModel.stream(
+    new Prompt("Generate the names of 5 famous pirates."));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>OpenAiChatOptions</code> 提供了聊天请求的配置信息。
+<code>OpenAiChatOptions.Builder</code> 是聊天配置的流式选项构建器。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_api_key_management"><a class="anchor" href="#_api_key_management"></a>API 密钥管理</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 通过 <code>ApiKey</code> 接口及其实现提供了灵活的 API 密钥管理。默认实现 <code>SimpleApiKey</code> 适用于大多数用例，但你也可以创建自定义实现来应对更复杂的场景。</p>
+</div>
+<div class="sect2">
+<h3 id="_default_configuration"><a class="anchor" href="#_default_configuration"></a>默认配置</h3>
+<div class="paragraph">
+<p>默认情况下，Spring Boot 自动配置会使用 <code>spring.ai.openai.api-key</code> 属性创建一个 API 密钥 Bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.api-key=your-api-key-here</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_custom_api_key_configuration"><a class="anchor" href="#_custom_api_key_configuration"></a>自定义 API 密钥配置</h3>
+<div class="paragraph">
+<p>你可以使用构建器模式创建一个带有自定义 <code>ApiKey</code> 实现的 <code>OpenAiChatModel</code> 自定义实例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ApiKey customApiKey = new ApiKey() {
+    @Override
+    public String getValue() {
+        // Custom logic to retrieve API key
+        return "your-api-key-here";
+    }
+};
+
+// Create a chat model with the custom API key
+OpenAiChatModel chatModel = OpenAiChatModel.builder()
+    .options(OpenAiChatOptions.builder()
+        .apiKey(customApiKey.getValue())
+        .build())
+    .build();
+// Build the ChatClient using the custom chat model
+ChatClient openAiChatClient = ChatClient.builder(chatModel).build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>当你需要以下功能时，这非常有用：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>从安全的密钥存储中检索 API 密钥</p>
+</li>
+<li>
+<p>动态轮换 API 密钥</p>
+</li>
+<li>
+<p>实现自定义的 API 密钥选择逻辑</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_observability"><a class="anchor" href="#_observability"></a>可观测性</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 在每次 OpenAI 调用时，在两个层面发出 Micrometer 观测数据：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>聊天模型层。</strong> 一个 <code>gen_ai.client.operation</code> 观测包装了每次对 <code>OpenAiChatModel.call(&#8230;&#8203;)</code> 或 <code>.stream(&#8230;&#8203;)</code> 的调用，携带请求参数、响应元数据和 Token 使用量。请参阅<a href="../../observability/index.html" class="xref page">可观测性参考</a>了解完整的标签和指标集合。</p>
+</li>
+<li>
+<p><strong>HTTP 层。</strong> 一个 <code>okhttp.requests</code> 观测包装了每次对 OpenAI API 的 HTTP 请求尝试，携带 HTTP 方法、URI、状态码和异常标签。每个请求还会在链路上向任何下游服务（AI 网关、OpenAI 兼容推理服务器、代理）传播 <code>traceparent</code>。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>在具有 <code>spring-boot-starter-actuator</code> 和追踪桥接器（<code>micrometer-tracing-bridge-otel</code> 或 <code>micrometer-tracing-bridge-brave</code>）的 Spring Boot 应用中，两个层面会自动接线——无需手动启用。
+对于非 Boot 应用，请将 <code>ObservationRegistry</code> 传递给 <code>OpenAiChatModel.builder()</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OpenAiChatModel chatModel = OpenAiChatModel.builder()
+    .options(...)
+    .observationRegistry(observationRegistry)
+    .build();</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_connection_pool_metrics_opt_in"><a class="anchor" href="#_connection_pool_metrics_opt_in"></a>连接池指标（可选启用）</h3>
+<div class="paragraph">
+<p>Spring AI 还可以将 OkHttp 连接池指标（<code>okhttp.pool.connection.count</code>，带有 <code>state=active|idle</code> 和 <code>client.kind=sync|async</code> 标签）绑定到应用的 <code>MeterRegistry</code>。
+这些是辅助遥测数据——对于容量调优很有用，但对于追踪或单次请求延迟并非必需——因此默认处于禁用状态。</p>
+</div>
+<div class="paragraph">
+<p>要在 Spring Boot 应用中启用它们：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.chat.connection-pool-metrics-enabled=true</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>对于非 Boot 应用，请直接向构建器传递一个 <code>MeterRegistry</code>；只要提供了注册表，指标就会绑定：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OpenAiChatModel chatModel = OpenAiChatModel.builder()
+    .options(...)
+    .observationRegistry(observationRegistry)
+    .meterRegistry(meterRegistry)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_http_dispatcher_executor_advanced"><a class="anchor" href="#_http_dispatcher_executor_advanced"></a>HTTP 调度器执行器（高级）</h3>
+<div class="paragraph">
+<p>默认情况下，Spring AI 管理 OkHttp 调度器的执行器——一个无界平台线程池，复现 SDK 的原生行为。
+对于 HTTP 并发量较高的工作负载，或者为了利用 Java 21+ 的虚拟线程，你可以提供自己的 <code>ExecutorService</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OpenAiChatModel chatModel = OpenAiChatModel.builder()
+    .options(...)
+    .dispatcherExecutor(Executors.newVirtualThreadPerTaskExecutor())
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>同一个执行器同时支持同步和异步（流式）客户端。
+当你提供自己的执行器时，你需要管理其生命周期——Spring AI 永远不会对其调用 <code>shutdown()</code>。
+如果未提供，内部执行器会自动创建和清理。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>流式 HTTP 观测不会作为聊天模型观测的子级</strong></p>
+</div>
+<div class="paragraph">
+<p>对于同步调用，<code>okhttp.requests</code> 跨度会正确地嵌套在 <code>gen_ai.client.operation</code> 跨度下——完整的追踪树会按预期形成。</p>
+</div>
+<div class="paragraph">
+<p>对于流式调用，<code>okhttp.requests</code> 跨度会被触发并记录在注册表中，计时器记录在 <code>MeterRegistry</code> 中，<code>traceparent</code> 仍然会在出站请求上传播——但该跨度<strong>不会</strong>嵌套在聊天模型跨度下。
+这是因为 OpenAI SDK 的异步流式实现会在调用 Spring AI 的 HTTP 客户端之前跳转到 <code>ForkJoinPool.commonPool()</code>，从而在该边界处丢失了调用线程的观测上下文。
+Spring AI 无法从其 HTTP 客户端包装器中恢复上下文。</p>
+</div>
+<div class="paragraph">
+<p>如果你需要在追踪 UI 中将流式 HTTP 跨度与其父聊天模型跨度关联起来，请按跨度名称 <code>okhttp.requests</code> 和主机 <code>api.openai.com</code> 进行过滤，并通过追踪 ID 或时间戳范围关联到相应的 <code>gen_ai.client.operation</code> 跨度。
+OpenAI Java SDK 的上游正在推进内置的流式父级链接功能。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_customizing_the_http_client"><a class="anchor" href="#_customizing_the_http_client"></a>自定义 HTTP 客户端</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 在底层使用官方的 <code>openai-java</code> SDK，并使用由 <code>SpringAiOpenAiHttpClient.Builder</code> 构建的自定义 OkHttp 客户端来配置其 HTTP 传输。
+你可以在底层 <code>OkHttpClient</code> 创建之前通过暴露一个或多个 <code>OpenAiHttpClientBuilderCustomizer</code> Bean 来拦截该构建器。
+每个自定义器接收与每个 OpenAI 模型（聊天、嵌入、图像、音频、审核）相同的构建器，因此自定义会统一应用。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@FunctionalInterface
+public interface OpenAiHttpClientBuilderCustomizer {
+    void customize(SpringAiOpenAiHttpClient.Builder builder);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>典型的用例包括：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>注册 OkHttp <code>Interceptor</code> 实例（身份验证、传播头、自定义日志记录）；</p>
+</li>
+<li>
+<p>替换调度器 <code>ExecutorService</code>（例如，将异步 I/O 路由到虚拟线程）；</p>
+</li>
+<li>
+<p>配置代理、SSL、主机名验证或构建器暴露的连接池大小。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>当存在多个自定义器时，它们会按 <code>@Order</code> / <code>Ordered</code> 顺序应用，在 Spring AI 自身的默认值之后，因此用户代码具有优先权。</p>
+</div>
+<div class="paragraph">
+<p>当通过 <code>OpenAi*Model.Builder</code> 手动接线模型时，也可以使用相同的钩子：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatModel = OpenAiChatModel.builder()
+    .options(OpenAiChatOptions.builder().model("gpt-4o").build())
+    .httpClientBuilderCustomizer(myCustomizer)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="openai-compatible-servers"><a class="anchor" href="#openai-compatible-servers"></a>在 OpenAI 兼容服务器上使用额外参数</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>OpenAI 兼容推理服务器如 vLLM、Ollama 等，通常支持超出 OpenAI 标准 API 定义范围的额外参数。
+例如，这些服务器可能接受 <code>top_k</code>、<code>repetition_penalty</code> 或其他官方 OpenAI API 不识别的采样控制参数。</p>
+</div>
+<div class="paragraph">
+<p><code>extraBody</code> 选项允许你向这些服务器传递任意参数。
+在 <code>extraBody</code> 中提供的任何键值对都会包含在 JSON 请求的顶层，使你能够在使用 Spring AI 的 OpenAI 客户端的同时利用服务器特有的功能。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><code>extraBody</code> 参数旨在与 OpenAI 兼容服务器配合使用，而非官方 OpenAI API。
+官方 OpenAI API 会进行严格验证，如果遇到无法识别的字段，将返回 HTTP 400 错误（<code>"Unknown parameter: 'extra_body'"</code>）。</p>
+</div>
+<div class="paragraph">
+<p>如果你正在与官方 OpenAI API 通信，你<strong>绝</strong>不应填充 <code>extraBody</code> 参数。</p>
+</div>
+<div class="paragraph">
+<p>另请注意，在序列化过程中，<code>extraBody</code> Map 会被有意地扁平化到 JSON 请求的顶层。因此设置 <code>extraBody(Map.of("custom_flag", true))</code> 会在 JSON 负载的根部产生 <code>{"custom_flag": true}</code>，与官方 SDK 的行为一致。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_configuration_with_properties"><a class="anchor" href="#_configuration_with_properties"></a>使用属性配置</h3>
+<div class="paragraph">
+<p>你可以使用 Spring Boot 属性配置额外参数。
+<code>spring.ai.openai.chat.extra-body</code> 下的每个属性都会成为请求中的顶层参数：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.base-url=http://localhost:8000
+spring.ai.openai.chat.model=meta-llama/Llama-3-8B-Instruct
+spring.ai.openai.chat.temperature=0.7
+spring.ai.openai.chat.extra-body.top_k=50
+spring.ai.openai.chat.extra-body.repetition_penalty=1.1</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此配置将生成如下 JSON 请求：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "model": "meta-llama/Llama-3-8B-Instruct",
+  "temperature": 0.7,
+  "top_k": 50,
+  "repetition_penalty": 1.1,
+  "messages": [...]
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_runtime_configuration_with_builder"><a class="anchor" href="#_runtime_configuration_with_builder"></a>使用构建器进行运行时配置</h3>
+<div class="paragraph">
+<p>你也可以在运行时使用选项构建器指定额外参数：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Tell me a creative story",
+        OpenAiChatOptions.builder()
+            .model("meta-llama/Llama-3-8B-Instruct")
+            .temperature(0.7)
+            .extraBody(Map.of(
+                "top_k", 50,
+                "repetition_penalty", 1.1,
+                "frequency_penalty", 0.5
+            ))
+            .build()
+    ));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_example_vllm_server"><a class="anchor" href="#_example_vllm_server"></a>示例：vLLM 服务器</h3>
+<div class="paragraph">
+<p>当使用 vLLM 运行 Llama 模型时，你可能希望使用 vLLM 特有的采样参数：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.base-url=http://localhost:8000
+spring.ai.openai.chat.model=meta-llama/Llama-3-70B-Instruct
+spring.ai.openai.chat.extra-body.top_k=40
+spring.ai.openai.chat.extra-body.top_p=0.95
+spring.ai.openai.chat.extra-body.repetition_penalty=1.05
+spring.ai.openai.chat.extra-body.min_p=0.05</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>请参阅 <a href="https://docs.vllm.ai/en/latest/">vLLM 文档</a>获取支持的采样参数完整列表。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_example_ollama_server"><a class="anchor" href="#_example_ollama_server"></a>示例：Ollama 服务器</h3>
+<div class="paragraph">
+<p>通过 OpenAI 兼容端点使用 Ollama 时，你可以传递 Ollama 特有的参数：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OpenAiChatOptions options = OpenAiChatOptions.builder()
+    .model("llama3.2")
+    .extraBody(Map.of(
+        "num_predict", 100,
+        "top_k", 40,
+        "repeat_penalty", 1.1
+    ))
+    .build();
+
+ChatResponse response = chatModel.call(new Prompt("Generate text", options));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>请查阅 <a href="https://github.com/ollama/ollama/blob/main/docs/api.md">Ollama API 文档</a>了解可用参数。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><code>extraBody</code> 参数接受任何 <code>Map&lt;String, Object&gt;</code>，允许你传递目标服务器支持的任何参数。
+Spring AI 不会验证这些参数——它们会直接传递给服务器。
+这种设计为使用各种 OpenAI 兼容实现提供了最大的灵活性。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_reasoning_content_from_reasoning_models"><a class="anchor" href="#_reasoning_content_from_reasoning_models"></a>来自推理模型的推理内容</h3>
+<div class="paragraph">
+<p>一些支持推理模型的 OpenAI 兼容服务器（如 DeepSeek R1、带有推理解析器的 vLLM）通过其 API 响应中的 <code>reasoning_content</code> 字段暴露模型的内部思维链。
+该字段包含模型得出最终答案所使用的逐步推理过程。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 将此字段从 JSON 响应映射到 AssistantMessage 元数据中的 <code>reasoningContent</code> 键。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>关于 <code>reasoning_content</code> 可用性的重要区分：</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>OpenAI 兼容服务器</strong>（DeepSeek、vLLM）：在 Chat Completions API 响应中暴露 <code>reasoning_content</code> ✅</p>
+</li>
+<li>
+<p><strong>官方 OpenAI 模型</strong>（GPT-5、o1、o3）：<strong>不</strong>在 Chat Completions API 响应中暴露推理文本 ❌</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>官方 OpenAI 推理模型在使用 Chat Completions API 时会隐藏思维链内容。
+它们仅在使用统计中暴露 <code>reasoning_tokens</code> 计数。
+要访问官方 OpenAI 模型的实际推理文本，你必须使用 OpenAI 的 Responses API（该客户端目前不支持的一个单独端点）。</p>
+</div>
+<div class="paragraph">
+<p><strong>回退行为：</strong>当服务器未提供 <code>reasoning_content</code> 时（例如官方 OpenAI Chat Completions），<code>reasoningContent</code> 元数据字段将为空字符串。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_accessing_reasoning_content"><a class="anchor" href="#_accessing_reasoning_content"></a>访问推理内容</h4>
+<div class="paragraph">
+<p>使用兼容服务器时，你可以从响应元数据中访问推理内容。</p>
+</div>
+<div class="paragraph">
+<p><strong>直接使用 ChatModel：</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Configure to use DeepSeek R1 or vLLM with a reasoning model
+ChatResponse response = chatModel.call(
+    new Prompt("Which number is larger: 9.11 or 9.8?")
+);
+
+// Get the assistant message
+AssistantMessage message = response.getResult().getOutput();
+
+// Access the reasoning content from metadata
+String reasoning = message.getMetadata().get("reasoningContent");
+if (reasoning != null &amp;&amp; !reasoning.isEmpty()) {
+    System.out.println("Model's reasoning process:");
+    System.out.println(reasoning);
+}
+
+// The final answer is in the regular content
+System.out.println("\nFinal answer:");
+System.out.println(message.getContent());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>使用 ChatClient：</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatClient chatClient = ChatClient.create(chatModel);
+
+String result = chatClient.prompt()
+    .user("Which number is larger: 9.11 or 9.8?")
+    .call()
+    .chatResponse()
+    .getResult()
+    .getOutput()
+    .getContent();
+
+// To access reasoning content with ChatClient, retrieve the full response
+ChatResponse response = chatClient.prompt()
+    .user("Which number is larger: 9.11 or 9.8?")
+    .call()
+    .chatResponse();
+
+AssistantMessage message = response.getResult().getOutput();
+String reasoning = message.getMetadata().get("reasoningContent");</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_streaming_reasoning_content"><a class="anchor" href="#_streaming_reasoning_content"></a>流式推理内容</h4>
+<div class="paragraph">
+<p>使用流式响应时，推理内容会像普通消息内容一样跨块累积：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Flux&lt;ChatResponse&gt; responseFlux = chatModel.stream(
+    new Prompt("Solve this logic puzzle...")
+);
+
+StringBuilder reasoning = new StringBuilder();
+StringBuilder answer = new StringBuilder();
+
+responseFlux.subscribe(chunk -&gt; {
+    AssistantMessage message = chunk.getResult().getOutput();
+
+    // Accumulate reasoning if present
+    String reasoningChunk = message.getMetadata().get("reasoningContent");
+    if (reasoningChunk != null) {
+        reasoning.append(reasoningChunk);
+    }
+
+    // Accumulate the final answer
+    if (message.getContent() != null) {
+        answer.append(message.getContent());
+    }
+});</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_deepseek_r1"><a class="anchor" href="#_example_deepseek_r1"></a>示例：DeepSeek R1</h4>
+<div class="paragraph">
+<p>DeepSeek R1 是一个暴露其内部推理过程的推理模型：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.api-key=${DEEPSEEK_API_KEY}
+spring.ai.openai.base-url=https://api.deepseek.com
+spring.ai.openai.chat.model=deepseek-reasoner</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>当你向 DeepSeek R1 发送请求时，响应将包含推理内容（模型的思考过程）和最终答案。</p>
+</div>
+<div class="paragraph">
+<p>请参阅 <a href="https://api-docs.deepseek.com/guides/reasoning_model">DeepSeek API 文档</a>了解更多关于推理模型的详细信息。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_example_vllm_with_reasoning_parser"><a class="anchor" href="#_example_vllm_with_reasoning_parser"></a>示例：vLLM 配合推理解析器</h4>
+<div class="paragraph">
+<p>vLLM 在配置推理解析器后支持推理模型：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">vllm serve deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B \
+    --enable-reasoning \
+    --reasoning-parser deepseek_r1</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.base-url=http://localhost:8000
+spring.ai.openai.chat.model=deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>请查阅 <a href="https://docs.vllm.ai/en/latest/features/reasoning_outputs.html">vLLM 推理输出文档</a>了解支持的推理模型和解析器。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><code>reasoning_content</code> 的可用性完全取决于你使用的推理服务器。
+并非所有 OpenAI 兼容服务器都会暴露推理内容，即使使用具有推理能力的模型也是如此。
+请始终查阅你的服务器 API 文档，以了解响应中可用的字段。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tool_call_additional_properties_for_openai_compatible_providers"><a class="anchor" href="#_tool_call_additional_properties_for_openai_compatible_providers"></a>OpenAI 兼容提供商的工具调用额外属性</h3>
+<div class="paragraph">
+<p>一些 OpenAI 兼容提供商会在其响应中的工具调用对象上附加额外字段。
+一个常见的例子是 Google Gemini 的 OpenAI 兼容端点，它返回一个用于多轮工具调用的 <code>thought_signature</code> 字段：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "tool_calls": [
+    {
+      "id": "call_1",
+      "type": "function",
+      "function": { "name": "get_weather", "arguments": "{\"location\":\"Seoul\"}" },
+      "extra_content": { "google": { "thought_signature": "..." } }
+    }
+  ]
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果后续请求中没有这些提供商特有的字段，某些模型会拒绝工具调用历史。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 会自动捕获提供商响应中工具调用对象上的任何额外字段，并在后续请求中包含助手消息时原样回放它们。
+无需配置——该行为在阻塞式和流式流程中都是透明的。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>这仅适用于工具调用对象本身的额外字段。
+嵌套在 <code>function</code> 对象内部的额外字段不会被保留。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="oci-genai-chat.html">OCI Generative AI</a></span>
+  <span class="next"><a href="../embeddings.html">嵌入模型</a></span>
+</nav>
+</article>

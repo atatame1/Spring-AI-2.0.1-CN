@@ -1,0 +1,576 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="prompt.html">Prompts</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Prompts</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Prompts 是引导 AI 模型生成特定输出的输入。
+这些 Prompts 的设计和措辞会显著影响模型的响应。</p>
+</div>
+<div class="paragraph">
+<p>在 Spring AI 中与 AI 模型进行交互的最底层，处理 Prompts 在某种程度上类似于管理 Spring MVC 中的"View"。
+这涉及创建包含动态内容占位符的大量文本。
+然后根据用户请求或应用程序中的其他代码替换这些占位符。
+另一个类比是包含某些表达式占位符的 SQL 语句。</p>
+</div>
+<div class="paragraph">
+<p>随着 Spring AI 的发展，它将引入更高级别的抽象来与 AI 模型交互。
+本节中描述的基础类可以类比为 JDBC 在其角色和功能方面的作用。
+例如，<code>ChatModel</code> 类类似于 JDK 中的核心 JDBC 库。
+<code>ChatClient</code> 类可以类比为 <code>JdbcClient</code>，它建立在 <code>ChatModel</code> 之上，并通过 <code>Advisor</code> 提供更高级的构造，
+以考虑与模型的过去交互、使用额外的上下文文档增强 Prompt，并引入 agentic 行为。</p>
+</div>
+<div class="paragraph">
+<p>Prompts 的结构在 AI 领域中随着时间的推移而不断发展。
+最初，Prompts 是简单的字符串。
+随着时间的推移，它们逐渐包含了用于特定输入的占位符，例如 AI 模型可以识别的 "USER:"。
+OpenAI 通过在 AI 模型处理之前将多个消息字符串分类为不同的角色，为 Prompts 引入了更多的结构。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_api_overview"><a class="anchor" href="#_api_overview"></a>API 概述</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_prompt"><a class="anchor" href="#_prompt"></a>Prompt</h3>
+<div class="paragraph">
+<p>通常使用 <code>ChatModel</code> 的 <code>call()</code> 方法，该方法接受一个 <code>Prompt</code> 实例并返回一个 <code>ChatResponse</code>。</p>
+</div>
+<div class="paragraph">
+<p><code>Prompt</code> 类作为一个容器，用于存放一系列有组织的 <code>Message</code> 对象和一个请求 <code>ChatOptions</code>。
+每个 <code>Message</code> 体现了 Prompt 中的一个独特角色，在其内容和意图上有所不同。
+这些角色可以包含各种元素，从用户查询到 AI 生成的响应，再到相关的背景信息。
+这种安排使得与 AI 模型的交互变得复杂而详细，因为 Prompt 由多个消息构建而成，每个消息都被分配了在对话中扮演的特定角色。</p>
+</div>
+<div class="paragraph">
+<p>下面是 Prompt 类的简略版本，为简洁起见省略了构造函数和实用方法：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class Prompt implements ModelRequest&lt;List&lt;Message&gt;&gt; {
+
+    private final List&lt;Message&gt; messages;
+
+    private ChatOptions chatOptions;
+}</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_convenience_methods"><a class="anchor" href="#_convenience_methods"></a>便捷方法</h4>
+<div class="paragraph">
+<p><code>Prompt</code> 类提供了几个便捷方法，用于按角色访问消息：</p>
+</div>
+<div class="paragraph">
+<p><strong>单个消息访问：</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>getUserMessage()</code>：返回 Prompt 中最后一条用户消息，如果不存在则返回空的 <code>UserMessage</code></p>
+</li>
+<li>
+<p><code>getSystemMessage()</code>：返回 Prompt 中第一条系统消息，如果不存在则返回空的 <code>SystemMessage</code></p>
+</li>
+<li>
+<p><code>getLastUserOrToolResponseMessage()</code>：返回最后一条用户或工具响应消息，适用于对话连续性</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>多个消息访问：</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>getUserMessages()</code>：返回 Prompt 中所有用户消息的列表，保持其顺序</p>
+</li>
+<li>
+<p><code>getSystemMessages()</code>：返回 Prompt 中所有系统消息的列表，保持其顺序</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>这些方法在处理多轮对话或需要按角色处理消息时特别有用。</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_message"><a class="anchor" href="#_message"></a>Message</h3>
+<div class="paragraph">
+<p><code>Message</code> 接口封装了 Prompt 的文本内容、一组元数据属性，以及称为 <code>MessageType</code> 的分类。</p>
+</div>
+<div class="paragraph">
+<p>该接口定义如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface Content {
+
+		String getContent();
+
+		Map&lt;String, Object&gt; getMetadata();
+	}
+
+	public interface Message extends Content {
+
+		MessageType getMessageType();
+	}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>多模态消息类型还实现了 <code>MediaContent</code> 接口，提供 <code>Media</code> 内容对象列表。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface MediaContent extends Content {
+
+		Collection&lt;Media&gt; getMedia();
+
+	}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>Message</code> 接口的各种实现对应于 AI 模型可以处理的不同类别消息。
+模型根据对话角色来区分消息类别。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../_images/spring-ai-message-api.jpg" alt="Spring AI Message API" width="800">
+</div>
+</div>
+<div class="paragraph">
+<p>这些角色由 <code>MessageType</code> 有效映射，如下所述。</p>
+</div>
+<div class="sect3">
+<h4 id="_roles"><a class="anchor" href="#_roles"></a>角色</h4>
+<div class="paragraph">
+<p>每条消息都被分配一个特定的角色。
+这些角色对消息进行分类，为 AI 模型澄清 Prompt 每个部分的上下文和目的。
+这种结构化方法增强了与 AI 通信的细微差别和有效性，因为 Prompt 的每个部分在交互中都扮演着不同且明确的角色。</p>
+</div>
+<div class="paragraph">
+<p>主要角色有：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>System 角色：指导 AI 的行为和响应风格，设置 AI 如何解释和回复输入的参数或规则。这类似于在开始对话之前向 AI 提供指令。</p>
+</li>
+<li>
+<p>User 角色：代表用户的输入——他们的问题、命令或对 AI 的陈述。这个角色是基础性的，因为它构成了 AI 响应的基础。</p>
+</li>
+<li>
+<p>Assistant 角色：AI 对用户输入的响应。
+不仅仅是答案或反应，它对于维持对话流程至关重要。
+通过跟踪 AI 之前的响应（其"Assistant 角色"消息），系统确保连贯且上下文相关的交互。
+Assistant 消息也可能包含 Function Tool Call 请求信息。
+这就像 AI 中的一个特殊功能，在需要时用于执行特定功能，如计算、获取数据或其他不仅仅是对话的任务。</p>
+</li>
+<li>
+<p>Tool/Function 角色：Tool/Function 角色专注于返回额外信息以响应 Tool Call Assistant 消息。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>在 Spring AI 中，角色表示为枚举，如下所示</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public enum MessageType {
+
+	USER("user"),
+
+	ASSISTANT("assistant"),
+
+	SYSTEM("system"),
+
+	TOOL("tool");
+
+    ...
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_prompttemplate"><a class="anchor" href="#_prompttemplate"></a>PromptTemplate</h3>
+<div class="paragraph">
+<p>Spring AI 中 Prompt 模板化的关键组件是 <code>PromptTemplate</code> 类，旨在促进创建结构化的 Prompts，然后发送给 AI 模型进行处理</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class PromptTemplate implements PromptTemplateActions, PromptTemplateMessageActions {
+
+    // 其他方法将在后面讨论
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此类使用 <code>TemplateRenderer</code> API 来渲染模板。默认情况下，Spring AI 使用 <code>StTemplateRenderer</code> 实现，该实现基于 Terence Parr 开发的开源 <a href="https://www.stringtemplate.org/">StringTemplate</a> 引擎。模板变量由 <code>{}</code> 语法标识，但您也可以配置分隔符以使用其他语法。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface TemplateRenderer extends BiFunction&lt;String, Map&lt;String, Object&gt;, String&gt; {
+
+	@Override
+	String apply(String template, Map&lt;String, Object&gt; variables);
+
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Spring AI 使用 <code>TemplateRenderer</code> 接口来处理变量替换到模板字符串中的实际操作。
+默认实现使用 <a href="#StringTemplate">[StringTemplate]</a>。
+如果需要自定义逻辑，您可以提供自己的 <code>TemplateRenderer</code> 实现。
+对于不需要模板渲染的场景（例如，模板字符串已经是完整的），您可以使用提供的 <code>NoOpTemplateRenderer</code>。</p>
+</div>
+<div class="listingblock">
+<div class="title">使用自定义 StringTemplate 渲染器和 '&lt;' '&gt;' 分隔符的示例</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">PromptTemplate promptTemplate = PromptTemplate.builder()
+    .renderer(StTemplateRenderer.builder().startDelimiterToken('&lt;').endDelimiterToken('&gt;').build())
+    .template("""
+            Tell me the names of 5 movies whose soundtrack was composed by &lt;composer&gt;.
+            """)
+    .build();
+
+String prompt = promptTemplate.render(Map.of("composer", "John Williams"));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此类实现的接口支持 Prompt 创建的不同方面：</p>
+</div>
+<div class="paragraph">
+<p><code>PromptTemplateStringActions</code> 专注于创建和渲染 Prompt 字符串，代表最基本的 Prompt 生成形式。</p>
+</div>
+<div class="paragraph">
+<p><code>PromptTemplateMessageActions</code> 专为通过生成和操作 <code>Message</code> 对象来创建 Prompt。</p>
+</div>
+<div class="paragraph">
+<p><code>PromptTemplateActions</code> 旨在返回 <code>Prompt</code> 对象，该对象可以传递给 <code>ChatModel</code> 以生成响应。</p>
+</div>
+<div class="paragraph">
+<p>虽然这些接口在许多项目中可能不会被广泛使用，但它们展示了创建 Prompt 的不同方法。</p>
+</div>
+<div class="paragraph">
+<p>实现的接口是</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface PromptTemplateStringActions {
+
+		String render();
+
+		String render(Map&lt;String, Object&gt; model);
+
+	}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>方法 <code>String render()</code>：将 Prompt 模板渲染为最终字符串格式，无需外部输入，适用于没有占位符或动态内容的模板。</p>
+</div>
+<div class="paragraph">
+<p>方法 <code>String render(Map&lt;String, Object&gt; model)</code>：增强渲染功能以包含动态内容。它使用 <code>Map&lt;String, Object&gt;</code>，其中 Map 的键是 Prompt 模板中的占位符名称，值是要插入的动态内容。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface PromptTemplateMessageActions {
+
+		Message createMessage();
+
+    Message createMessage(List&lt;Media&gt; mediaList);
+
+		Message createMessage(Map&lt;String, Object&gt; model);
+
+	}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>方法 <code>Message createMessage()</code>：创建一个没有附加数据的 <code>Message</code> 对象，用于静态或预定义的消息内容。</p>
+</div>
+<div class="paragraph">
+<p>方法 <code>Message createMessage(List&lt;Media&gt; mediaList)</code>：创建一个包含静态文本和媒体内容的 <code>Message</code> 对象。</p>
+</div>
+<div class="paragraph">
+<p>方法 <code>Message createMessage(Map&lt;String, Object&gt; model)</code>：扩展消息创建以集成动态内容，接受 <code>Map&lt;String, Object&gt;</code>，其中每个条目代表消息模板中的占位符及其对应的动态值。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface PromptTemplateActions extends PromptTemplateStringActions {
+
+		Prompt create();
+
+		Prompt create(ChatOptions modelOptions);
+
+		Prompt create(Map&lt;String, Object&gt; model);
+
+		Prompt create(Map&lt;String, Object&gt; model, ChatOptions modelOptions);
+
+	}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>方法 <code>Prompt create()</code>：生成一个没有外部数据输入的 <code>Prompt</code> 对象，适用于静态或预定义的 Prompts。</p>
+</div>
+<div class="paragraph">
+<p>方法 <code>Prompt create(ChatOptions modelOptions)</code>：生成一个没有外部数据输入的 <code>Prompt</code> 对象，并带有聊天请求的特定选项。</p>
+</div>
+<div class="paragraph">
+<p>方法 <code>Prompt create(Map&lt;String, Object&gt; model)</code>：扩展 Prompt 创建功能以包含动态内容，接受 <code>Map&lt;String, Object&gt;</code>，其中每个 Map 条目是 Prompt 模板中的占位符及其关联的动态值。</p>
+</div>
+<div class="paragraph">
+<p>方法 <code>Prompt create(Map&lt;String, Object&gt; model, ChatOptions modelOptions)</code>：扩展 Prompt 创建功能以包含动态内容，接受 <code>Map&lt;String, Object&gt;</code>，其中每个 Map 条目是 Prompt 模板中的占位符及其关联的动态值，以及聊天请求的特定选项。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_example_usage"><a class="anchor" href="#_example_usage"></a>使用示例</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>下面展示了一个来自 <a href="https://github.com/Azure-Samples/spring-ai-azure-workshop/blob/main/2-README-prompt-templating.md">AI Workshop on PromptTemplates</a> 的简单示例。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">PromptTemplate promptTemplate = new PromptTemplate("Tell me a {adjective} joke about {topic}");
+
+Prompt prompt = promptTemplate.create(Map.of("adjective", adjective, "topic", topic));
+
+return chatModel.call(prompt).getResult();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>另一个来自 <a href="https://github.com/Azure-Samples/spring-ai-azure-workshop/blob/main/3-README-prompt-roles.md">AI Workshop on Roles</a> 的示例如下所示。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String userText = """
+    Tell me about three famous pirates from the Golden Age of Piracy and why they did.
+    Write at least a sentence for each pirate.
+    """;
+
+Message userMessage = new UserMessage(userText);
+
+String systemText = """
+  You are a helpful AI assistant that helps people find information.
+  Your name is {name}
+  You should reply to the user's request with your name and also in the style of a {voice}.
+  """;
+
+SystemPromptTemplate systemPromptTemplate = new SystemPromptTemplate(systemText);
+Message systemMessage = systemPromptTemplate.createMessage(Map.of("name", name, "voice", voice));
+
+Prompt prompt = new Prompt(List.of(userMessage, systemMessage));
+
+List&lt;Generation&gt; response = chatModel.call(prompt).getResults();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这展示了如何通过使用 <code>SystemPromptTemplate</code> 创建具有系统角色的 <code>Message</code> 来构建 <code>Prompt</code> 实例，并传入占位符值。
+然后将具有 <code>user</code> 角色的消息与具有 <code>system</code> 角色的消息组合以形成 Prompt。
+然后将 Prompt 传递给 ChatModel 以获得生成响应。</p>
+</div>
+<div class="sect2">
+<h3 id="_using_a_custom_template_renderer"><a class="anchor" href="#_using_a_custom_template_renderer"></a>使用自定义模板渲染器</h3>
+<div class="paragraph">
+<p>您可以通过实现 <code>TemplateRenderer</code> 接口并将其传递给 <code>PromptTemplate</code> 构造函数来使用自定义模板渲染器。您也可以继续使用默认的 <code>StTemplateRenderer</code>，但使用自定义配置。</p>
+</div>
+<div class="paragraph">
+<p>默认情况下，模板变量由 <code>{}</code> 语法标识。如果您计划在 Prompt 中包含 JSON，您可能希望使用不同的语法以避免与 JSON 语法冲突。例如，您可以使用 <code>&lt;</code> 和 <code>&gt;</code> 分隔符。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">PromptTemplate promptTemplate = PromptTemplate.builder()
+    .renderer(StTemplateRenderer.builder().startDelimiterToken('&lt;').endDelimiterToken('&gt;').build())
+    .template("""
+            Tell me the names of 5 movies whose soundtrack was composed by &lt;composer&gt;.
+            """)
+    .build();
+
+String prompt = promptTemplate.render(Map.of("composer", "John Williams"));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_using_resources_instead_of_raw_strings"><a class="anchor" href="#_using_resources_instead_of_raw_strings"></a>使用资源替代原始字符串</h3>
+<div class="paragraph">
+<p>Spring AI 支持 <code>org.springframework.core.io.Resource</code> 抽象，因此您可以将 Prompt 数据放在文件中，该文件可以直接在 <code>PromptTemplate</code> 中使用。
+例如，您可以在 Spring 管理的组件中定义一个字段来获取 <code>Resource</code>。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Value("classpath:/prompts/system-message.st")
+private Resource systemResource;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后将该资源直接传递给 <code>SystemPromptTemplate</code>。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">SystemPromptTemplate systemPromptTemplate = new SystemPromptTemplate(systemResource);</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prompt_engineering"><a class="anchor" href="#_prompt_engineering"></a>Prompt 工程</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>在生成式 AI 中，创建 Prompts 是开发人员的一项关键任务。
+这些 Prompts 的质量和结构会显著影响 AI 输出的有效性。
+投入时间和精力设计深思熟虑的 Prompts 可以大大改善 AI 的结果。</p>
+</div>
+<div class="paragraph">
+<p>分享和讨论 Prompts 是 AI 社区中的常见做法。
+这种协作方法不仅创建了共享的学习环境，还导致了高效 Prompts 的识别和使用。</p>
+</div>
+<div class="paragraph">
+<p>该领域的研究通常涉及分析和比较不同的 Prompts，以评估它们在各种情况下的有效性。
+例如，一项重要研究表明，以"深呼吸并逐步解决这个问题"开头的 Prompt 显著提高了解决问题的效率。
+这突显了精心选择的语言对生成式 AI 系统性能的影响。</p>
+</div>
+<div class="paragraph">
+<p>掌握 Prompts 的最有效使用，特别是在 AI 技术快速发展的背景下，是一个持续的挑战。
+您应该认识到 Prompt 工程的重要性，并考虑使用来自社区和研究的见解来改进 Prompt 创建策略。</p>
+</div>
+<div class="sect2">
+<h3 id="_creating_effective_prompts"><a class="anchor" href="#_creating_effective_prompts"></a>创建有效的 Prompts</h3>
+<div class="paragraph">
+<p>在开发 Prompts 时，整合几个关键组件以确保清晰度和有效性非常重要：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>指令</strong>：向 AI 提供清晰直接的指令，就像与人交流一样。这种清晰度对于帮助 AI "理解"期望的内容至关重要。</p>
+</li>
+<li>
+<p><strong>外部上下文</strong>：在必要时包含相关的背景信息或 AI 响应的具体指导。这个"外部上下文"构建了 Prompt 的框架，并帮助 AI 把握整体场景。</p>
+</li>
+<li>
+<p><strong>用户输入</strong>：这是直接的部分——用户的直接请求或问题构成 Prompt 的核心。</p>
+</li>
+<li>
+<p><strong>输出指示器</strong>：这个方面可能比较棘手。它涉及指定 AI 响应的期望格式，例如 JSON。但是，请注意 AI 可能并不总是严格遵守此格式。例如，它可能会在实际 JSON 数据之前添加"here is your JSON"这样的短语，或者有时生成不准确的类似 JSON 的结构。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>在制作 Prompts 时，向 AI 提供预期问答格式的示例可能非常有益。
+这种做法帮助 AI "理解"查询的结构和意图，从而产生更精确和相关的响应。
+虽然本文档没有深入探讨这些技术，但它们为 AI Prompt 工程的进一步探索提供了起点。</p>
+</div>
+<div class="paragraph">
+<p>以下是进一步研究的资源列表。</p>
+</div>
+<div class="sect3">
+<h4 id="_simple_techniques"><a class="anchor" href="#_simple_techniques"></a>简单技术</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><strong><a href="https://www.promptingguide.ai/introduction/examples.en#text-summarization">文本摘要</a></strong>：<br>
+将大量文本精简为简洁的摘要，捕获要点和主要思想，同时省略不太关键的细节。</p>
+</li>
+<li>
+<p><strong><a href="https://www.promptingguide.ai/introduction/examples.en#question-answering">问答</a></strong>：<br>
+专注于从提供的文本中根据用户提出的问题得出具体答案。它涉及定位和提取相关信息以响应查询。</p>
+</li>
+<li>
+<p><strong><a href="https://www.promptingguide.ai/introduction/examples.en#text-classification">文本分类</a></strong>：<br>
+系统地将文本分类为预定义的类别或组，分析文本并根据其内容将其分配到最合适的类别。</p>
+</li>
+<li>
+<p><strong><a href="https://www.promptingguide.ai/introduction/examples.en#conversation">对话</a></strong>：<br>
+创建交互式对话，AI 可以与用户进行来回通信，模拟自然的对话流程。</p>
+</li>
+<li>
+<p><strong><a href="https://www.promptingguide.ai/introduction/examples.en#code-generation">代码生成</a></strong>：<br>
+根据特定的用户需求或描述生成功能代码片段，将自然语言指令转换为可执行代码。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_advanced_techniques"><a class="anchor" href="#_advanced_techniques"></a>高级技术</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><strong><a href="https://www.promptingguide.ai/techniques/zeroshot">Zero-shot</a>、<a href="https://www.promptingguide.ai/techniques/fewshot">Few-shot 学习</a></strong>：<br>
+使模型能够在几乎没有特定问题类型的先验示例的情况下做出准确预测或响应，使用学到的泛化来理解和处理新任务。</p>
+</li>
+<li>
+<p><strong><a href="https://www.promptingguide.ai/techniques/cot">思维链</a></strong>：<br>
+链接多个 AI 响应以创建连贯且具有上下文感知的对话。它帮助 AI 保持讨论的线索，确保相关性和连续性。</p>
+</li>
+<li>
+<p><strong><a href="https://www.promptingguide.ai/techniques/react">ReAct（推理 + 行动）</a></strong>：<br>
+在这种方法中，AI 首先分析（推理）输入，然后确定最合适的行动方案或响应。它将理解与决策相结合。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_microsoft_guidance"><a class="anchor" href="#_microsoft_guidance"></a>Microsoft Guidance</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><strong><a href="https://github.com/microsoft/guidance">Prompt 创建和优化框架</a></strong>：<br>
+Microsoft 提供了一种结构化的方法来开发和完善 Prompts。该框架指导用户创建有效的 Prompts，以从 AI 模型中引出所需的响应，优化交互以实现清晰度和效率。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tokens"><a class="anchor" href="#_tokens"></a>令牌</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>令牌在 AI 模型处理文本的方式中至关重要，充当将单词（我们所理解的）转换为 AI 模型可以处理的格式的桥梁。
+这种转换分两个阶段进行：在输入时将单词转换为令牌，然后在输出时将这些令牌转换回单词。</p>
+</div>
+<div class="paragraph">
+<p>令牌化是将文本分解为令牌的过程，是 AI 模型理解和处理语言的基础。
+AI 模型使用这种令牌化的格式来理解和响应 Prompts。</p>
+</div>
+<div class="paragraph">
+<p>为了更好地理解令牌，可以将它们视为单词的一部分。通常，一个令牌大约代表四分之三个单词。例如，莎士比亚的全部作品，总计约 90 万个单词，将转换为约 120 万个令牌。</p>
+</div>
+<div class="paragraph">
+<p>尝试使用 <a href="https://platform.openai.com/tokenizer">OpenAI Tokenizer UI</a> 来查看单词如何转换为令牌。</p>
+</div>
+<div class="paragraph">
+<p>令牌除了在 AI 处理中的技术角色外，还具有实际意义，特别是在计费和模型功能方面：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>计费：AI 模型服务通常根据令牌使用量计费。输入（Prompt）和输出（响应）都计入总令牌数，因此更短的 Prompts 更具成本效益。</p>
+</li>
+<li>
+<p>模型限制：不同的 AI 模型具有不同的令牌限制，定义了它们的"上下文窗口"——它们一次可以处理的最大信息量。例如，GPT-3 的限制是 4K 令牌，而其他模型如 Claude 2 和 Meta Llama 2 的限制是 100K 令牌，一些研究模型可以处理多达 100 万个令牌。</p>
+</li>
+<li>
+<p>上下文窗口：模型的令牌限制决定了其上下文窗口。超过此限制的输入不会被模型处理。发送最小有效信息集进行处理至关重要。例如，在询问"哈姆雷特"时，不需要包含莎士比亚所有其他作品的令牌。</p>
+</li>
+<li>
+<p>响应元数据：来自 AI 模型的响应元数据包括使用的令牌数量，这是管理使用和成本的重要信息。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="advisors-recursive.html">递归 Advisors</a></span>
+  <span class="next"><a href="structured-output.html">结构化输出</a></span>
+</nav>
+</article>

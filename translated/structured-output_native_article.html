@@ -1,0 +1,255 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="../structured-output.html">结构化输出</a></li>
+      <li><a href="native.html">提供者原生结构化输出</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">提供者原生结构化输出</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>默认情况下，<a href="../structured-output.html" class="xref page"><code>.entity(&#8230;&#8203;)</code></a> 会将 JSON schema 作为文本指令附加到提示词中。
+这是一种<em>响应端</em>的方法：要求模型遵守格式，然后在之后解析响应。</p>
+</div>
+<div class="paragraph">
+<p>互补的方法是<em>请求端</em>约束：在 API 层级告诉模型的提供者，响应必须符合某个 schema。
+大多数现代提供者都支持此功能（OpenAI 的 Structured Outputs、Anthropic 的结构化输出扩展、Gemini 的 <code>responseSchema</code>、Mistral 的 <code>response_format</code>）。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 通过 <code>EntityParamSpec</code> 消费者上的一个开关以可移植的方式暴露此功能：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms films = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorsFilms.class, spec -&gt; spec.useProviderStructuredOutput());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在传输层面发生了什么变化：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>系统提示词不再携带 JSON 格式指令（更简洁，更少的 token 消耗）。</p>
+</li>
+<li>
+<p>Schema 作为 API 层级的字段发送给提供者。</p>
+</li>
+<li>
+<p>提供者的运行时强制执行一致性——无效的响应根本无法被发出。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>这提供了：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>更高的可靠性</strong>：模型保证输出符合 schema。</p>
+</li>
+<li>
+<p><strong>更简洁的提示词</strong>：无需附加格式指令。</p>
+</li>
+<li>
+<p><strong>更好的性能</strong>：模型可以在内部针对结构化输出进行优化。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_how_spring_ai_detects_support"><a class="anchor" href="#_how_spring_ai_detects_support"></a>Spring AI 如何检测支持</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI 通过检查模型的聊天选项是否实现了 <code>StructuredOutputChatOptions</code> 接口来检测原生支持。
+如果没有，该标志会被静默忽略，调用将回退到基于提示词的默认方式。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_supported_models"><a class="anchor" href="#_supported_models"></a>支持的模型</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>截至 Spring AI 2.0，以下提供者支持原生结构化输出。
+无论接入的是哪个提供者，相同的 <code>.useProviderStructuredOutput()</code> 调用都可以使用：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>OpenAI</strong>：支持 JSON Schema 的 GPT-4o 及更新的模型。</p>
+</li>
+<li>
+<p><strong>Anthropic</strong>：Claude 3.5 Sonnet 及更新的模型。</p>
+</li>
+<li>
+<p><strong>Google GenAI</strong>：Gemini 1.5 Pro 及更新的模型。</p>
+</li>
+<li>
+<p><strong>Mistral AI</strong>：支持 JSON Schema 的 Mistral Small 及更新的模型。</p>
+</li>
+<li>
+<p><strong>Ollama</strong>：支持 JSON Schema 的模型（因模型而异；参见<a href="#_known_limitations">已知限制</a>）。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_why_its_off_by_default"><a class="anchor" href="#_why_its_off_by_default"></a>为什么默认关闭</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>兼容性。
+较旧的或不支持的模型会拒绝该请求，而基于提示词的默认方式在所有地方都能工作。</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+原生结构化输出<strong>默认未启用</strong>，因为不同模型和提供者之间的支持差异很大。
+仅在你需要它提供的更强的 API 层级 schema 强制执行时才启用它，并且始终使用你特定的模型版本进行测试。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_known_limitations"><a class="anchor" href="#_known_limitations"></a>已知限制</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>即使在宣传该功能的提供者上，原生结构化输出支持通常也是<em>部分的</em>——被接受的 JSON Schema 范围各不相同。
+<code>$ref</code>、深度嵌套的数组、<code>allOf</code>/<code>anyOf</code>/<code>oneOf</code>、正则表达式模式和递归类型是常见的限制。
+这可能导致的 schema 形状偏差正是 <a href="validation.html" class="xref page"><code>validateSchema()</code></a> 所擅长捕获的。</p>
+</div>
+<div class="sect2">
+<h3 id="_ollama_model_specific_instability"><a class="anchor" href="#_ollama_model_specific_instability"></a>Ollama：模型特定的不稳定性</h3>
+<div class="paragraph">
+<p>并非所有 Ollama 模型都能可靠地遵守结构化输出 schema 约束。
+特别是，具有内置推理或"思考"模式的模型（例如 <code>qwen3:8b</code>、<code>qwen3.5:9b</code> 和其他较新的 Qwen 变体）可能会将其内部推理轨迹作为纯文本返回，而不是结构化的 JSON，从而导致 <code>BeanOutputConverter</code> 中的反序列化错误，例如：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>StreamReadException: Unrecognized token 'The': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果你在使用 Ollama 时遇到此问题，请尝试使用其他模型（例如 <code>llama3.1:latest</code>）或回退到默认的基于提示词的方式。
+你也可以将 <code>useProviderStructuredOutput()</code> 与 <code>validateSchema()</code> 结合使用，以便自动重试格式错误的响应：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms films = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorsFilms.class, spec -&gt; spec
+        .useProviderStructuredOutput()
+        .validateSchema());</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_openai_no_top_level_array_support"><a class="anchor" href="#_openai_no_top_level_array_support"></a>OpenAI：不支持顶级数组</h3>
+<div class="paragraph">
+<p>OpenAI Structured Outputs API 不接受顶级 JSON 数组作为响应 schema（参见 <a href="https://community.openai.com/t/support-top-level-array-in-json-schema/896048">OpenAI 社区讨论</a>）。
+在启用原生结构化输出的情况下请求 <code>List&lt;T&gt;</code> 将导致 API 错误。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Does NOT work with OpenAI native structured output:
+List&lt;ActorsFilms&gt; films = chatClient.prompt()
+    .user("Generate filmographies for Tom Hanks and Bill Murray.")
+    .call()
+    .entity(new ParameterizedTypeReference&lt;List&lt;ActorsFilms&gt;&gt;() {},
+            spec -&gt; spec.useProviderStructuredOutput()); // fails with OpenAI</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>请改用以下替代方案之一：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Option 1: wrap the list in a container record
+record FilmographyList(List&lt;ActorsFilms&gt; films) {}
+
+FilmographyList result = chatClient.prompt()
+    .user("Generate filmographies for Tom Hanks and Bill Murray.")
+    .call()
+    .entity(FilmographyList.class, spec -&gt; spec.useProviderStructuredOutput());
+List&lt;ActorsFilms&gt; films = result.films();
+
+// Option 2: use the default prompt-based approach (no native output required)
+List&lt;ActorsFilms&gt; films = chatClient.prompt()
+    .user("Generate filmographies for Tom Hanks and Bill Murray.")
+    .call()
+    .entity(new ParameterizedTypeReference&lt;List&lt;ActorsFilms&gt;&gt;() {});</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>默认的基于提示词的流程没有此限制——不使用 <code>useProviderStructuredOutput()</code> 时，顶级数组可以正常工作。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_enabling_globally"><a class="anchor" href="#_enabling_globally"></a>全局启用</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>useProviderStructuredOutput()</code> 是一个逐次调用的开关。
+要为 <code>ChatClient</code> 上的每次调用启用原生结构化输出，请设置 <code>AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT</code> 顾问参数——可以在构建器上设置为默认值，也可以按请求设置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Per request
+ActorsFilms films = chatClient.prompt()
+    .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorsFilms.class);
+
+// Globally on the builder
+@Bean
+ChatClient chatClient(ChatClient.Builder builder) {
+    return builder
+        .defaultAdvisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
+        .build();
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_provider_built_in_json_mode"><a class="anchor" href="#_provider_built_in_json_mode"></a>提供者内置的 JSON 模式</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>独立于 <code>useProviderStructuredOutput()</code>，一些 AI 模型暴露了专门的配置选项来直接生成结构化（通常是 JSON）输出：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="../chat/openai-chat.html#_structured_outputs" class="xref page">OpenAI Structured Outputs</a> 可以确保模型生成严格符合你提供的 JSON Schema 的响应。可以选择 <code>JSON_OBJECT</code>（有效 JSON）或带有提供 schema 的 <code>JSON_SCHEMA</code>（<code>spring.ai.openai.chat.response-format</code> 选项）。</p>
+</li>
+<li>
+<p><a href="../chat/ollama-chat.html" class="xref page">Ollama</a> 提供了 <code>spring.ai.ollama.chat.format</code> 选项来指定响应格式。目前唯一接受的值是 <code>json</code>。</p>
+</li>
+<li>
+<p><a href="../chat/mistralai-chat.html" class="xref page">Mistral AI</a> 提供了 <code>spring.ai.mistralai.chat.response-format</code> 选项。将其设置为 <code>{ "type": "json_object" }</code> 可启用 JSON 模式；将其设置为 <code>{ "type": "json_schema" }</code> 并提供 schema 可启用与你 schema 匹配的原生结构化输出。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="validation.html">Schema 验证与自我纠正</a></span>
+  <span class="next"><a href="converters.html">输出转换器</a></span>
+</nav>
+</article>

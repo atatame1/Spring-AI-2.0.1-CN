@@ -1,0 +1,505 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../vectordbs.html">Vector Databases</a></li>
+      <li><a href="opensearch.html">OpenSearch</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">OpenSearch</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section walks you through setting up <code>OpenSearchVectorStore</code> to store document embeddings and perform similarity searches.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://opensearch.org">OpenSearch</a> is an open-source search and analytics engine originally forked from Elasticsearch, distributed under the Apache License 2.0. It enhances AI application development by simplifying the integration and management of AI-generated assets. OpenSearch supports vector, lexical, and hybrid search capabilities, leveraging advanced vector database functionalities to facilitate low-latency queries and similarity searches as detailed on the <a href="https://opensearch.org/platform/search/vector-database.html">vector database page</a>.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="https://opensearch.org/docs/latest/search-plugins/knn/index/">OpenSearch k-NN</a> functionality allows users to query vector embeddings from large datasets. An embedding is a numerical representation of a data object, such as text, image, audio, or document. Embeddings can be stored in the index and queried using various similarity functions.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>A running OpenSearch instance. The following options are available:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://opensearch.org/docs/latest/opensearch/install/index/">Self-Managed OpenSearch</a></p>
+</li>
+<li>
+<p><a href="https://docs.aws.amazon.com/opensearch-service/">Amazon OpenSearch Service</a></p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>If required, an API key for the <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> to generate the embeddings stored by the <code>OpenSearchVectorStore</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the OpenSearch Vector Store.
+To enable it, add the following dependency to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-opensearch&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-opensearch'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+For both self-hosted and Amazon OpenSearch Service, use the same dependency.
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Please have a look at the list of <a href="#_configuration_properties">configuration parameters</a> for the vector store to learn about the default values and configuration options.</p>
+</div>
+<div class="paragraph">
+<p>Additionally, you will need a configured <code>EmbeddingModel</code> bean. Refer to the <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> section for more information.</p>
+</div>
+<div class="paragraph">
+<p>Now you can auto-wire the <code>OpenSearchVectorStore</code> as a vector store in your application:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired VectorStore vectorStore;
+
+// ...
+
+List&lt;Document&gt; documents = List.of(
+    new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
+    new Document("The World is Big and Salvation Lurks Around the Corner"),
+    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
+
+// Add the documents to OpenSearch
+vectorStore.add(documents);
+
+// Retrieve documents similar to a query
+List&lt;Document&gt; results = vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h3>
+<div class="paragraph">
+<p>To connect to OpenSearch and use the <code>OpenSearchVectorStore</code>, you need to provide access details for your instance.
+A simple configuration can be provided via Spring Boot&#8217;s <code>application.yml</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    vectorstore:
+      opensearch:
+        uris: &lt;opensearch instance URIs&gt;
+        username: &lt;opensearch username&gt;
+        password: &lt;opensearch password&gt;
+        index-name: spring-ai-document-index
+        initialize-schema: true
+        similarity-function: cosinesimil
+        read-timeout: &lt;time to wait for response&gt;
+        connect-timeout: &lt;time to wait until connection established&gt;
+        path-prefix: &lt;custom path prefix&gt;
+        ssl-bundle: &lt;name of SSL bundle&gt;
+        aws:  # Only for Amazon OpenSearch Service
+          host: &lt;aws opensearch host&gt;
+          service-name: &lt;aws service name&gt;
+          access-key: &lt;aws access key&gt;
+          secret-key: &lt;aws secret key&gt;
+          region: &lt;aws region&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Properties starting with <code>spring.ai.vectorstore.opensearch.*</code> are used to configure the <code>OpenSearchVectorStore</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.uris</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">URIs of the OpenSearch cluster endpoints</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.username</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Username for accessing the OpenSearch cluster</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.password</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Password for the specified username</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.index-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the index to store vectors</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-document-index</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to initialize the required schema</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.similarity-function</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The similarity function to use (cosinesimil, l1, l2, linf, innerproduct)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cosinesimil</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.use-approximate-knn</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to use approximate k-NN for faster searches. If true, uses HNSW-based approximate search. If false, uses exact brute-force k-NN. See <a href="https://opensearch.org/docs/latest/search-plugins/knn/approximate-knn/">Approximate k-NN</a> and <a href="https://opensearch.org/docs/latest/search-plugins/knn/knn-score-script/">Exact k-NN</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.dimensions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of dimensions for vector embeddings. Used when creating index mapping for approximate k-NN. If not set, uses the embedding model&#8217;s dimensions.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1536</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.mapping-json</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Custom JSON mapping for the index. Overrides default mapping generation.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.read-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time to wait for response from the opposite endpoint. 0 - infinity.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.connect-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time to wait until connection established. 0 - infinity.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.path-prefix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Path prefix for OpenSearch API endpoints. Useful when OpenSearch is behind a reverse proxy with a non-root path.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.ssl-bundle</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the SSL Bundle to use in case of SSL connection</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.aws.host</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Hostname of the OpenSearch instance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.aws.service-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS service name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.aws.access-key</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS access key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.aws.secret-key</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS secret key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.opensearch.aws.region</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AWS region</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>You can control whether the AWS-specific OpenSearch auto-configuration is enabled using the <code>spring.ai.vectorstore.opensearch.aws.enabled</code> property.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>If this property is set to <code>false</code>, the non-AWS OpenSearch configuration is activated, even if AWS SDK classes are present on the classpath. This allows you to use self-managed or third-party OpenSearch clusters in environments where AWS SDKs are present for other services.</p>
+</li>
+<li>
+<p>If AWS SDK classes are not present, the non-AWS configuration is always used.</p>
+</li>
+<li>
+<p>If AWS SDK classes are present and the property is not set or set to <code>true</code>, the AWS-specific configuration is used by default.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>This fallback logic ensures that users have explicit control over the type of OpenSearch integration, preventing accidental activation of AWS-specific logic when not desired.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The <code>path-prefix</code> property allows you to specify a custom path prefix when OpenSearch is running behind a reverse proxy that uses a non-root path.
+For example, if your OpenSearch instance is accessible at <code><a href="https://example.com/opensearch/" class="bare">example.com/opensearch/</a></code> instead of <code><a href="https://example.com/" class="bare">example.com/</a></code>, you would set <code>path-prefix: /opensearch</code>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The following similarity functions are available:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>cosinesimil</code> - Default, suitable for most use cases. Measures cosine similarity between vectors.</p>
+</li>
+<li>
+<p><code>l1</code> - Manhattan distance between vectors.</p>
+</li>
+<li>
+<p><code>l2</code> - Euclidean distance between vectors.</p>
+</li>
+<li>
+<p><code>linf</code> - Chebyshev distance between vectors.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Instead of using the Spring Boot auto-configuration, you can manually configure the OpenSearch vector store. For this you need to add the <code>spring-ai-opensearch-store</code> to your project:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-opensearch-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-opensearch-store'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Create an OpenSearch client bean:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public OpenSearchClient openSearchClient() {
+    RestClient restClient = RestClient.builder(
+        HttpHost.create("http://localhost:9200"))
+        .build();
+
+    return new OpenSearchClient(new RestClientTransport(
+        restClient, new JacksonJsonpMapper()));
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then create the <code>OpenSearchVectorStore</code> bean using the builder pattern:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(OpenSearchClient openSearchClient, EmbeddingModel embeddingModel) {
+    return OpenSearchVectorStore.builder(openSearchClient, embeddingModel)
+        .index("custom-index")                // Optional: defaults to "spring-ai-document-index"
+        .similarityFunction("l2")             // Optional: defaults to "cosinesimil"
+        .useApproximateKnn(true)              // Optional: defaults to false (exact k-NN)
+        .dimensions(1536)                     // Optional: defaults to 1536 or embedding model's dimensions
+        .initializeSchema(true)               // Optional: defaults to false
+        .batchingStrategy(new TokenCountBatchingStrategy()) // Optional: defaults to TokenCountBatchingStrategy
+        .build();
+}
+
+// This can be any EmbeddingModel implementation
+@Bean
+public EmbeddingModel embeddingModel() {
+    return new OpenAiEmbeddingModel(OpenAiEmbeddingOptions.builder().apiKey(System.getenv("OPENAI_API_KEY")).build());
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>Metadata Filtering</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can leverage the generic, portable <a href="../vectordbs.html#metadata-filters" class="xref page">metadata filters</a> with OpenSearch as well.</p>
+</div>
+<div class="paragraph">
+<p>For example, you can use either the text expression language:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(
+    SearchRequest.builder()
+        .query("The World")
+        .topK(TOP_K)
+        .similarityThreshold(SIMILARITY_THRESHOLD)
+        .filterExpression("author in ['john', 'jill'] &amp;&amp; 'article_type' == 'blog'").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or programmatically using the <code>Filter.Expression</code> DSL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+    .query("The World")
+    .topK(TOP_K)
+    .similarityThreshold(SIMILARITY_THRESHOLD)
+    .filterExpression(b.and(
+        b.in("author", "john", "jill"),
+        b.eq("article_type", "blog")).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Those (portable) filter expressions get automatically converted into the proprietary OpenSearch <a href="https://opensearch.org/docs/latest/query-dsl/full-text/query-string/">Query string query</a>.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>For example, this portable filter expression:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">author in ['john', 'jill'] &amp;&amp; 'article_type' == 'blog'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>is converted into the proprietary OpenSearch filter format:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">(metadata.author:john OR jill) AND metadata.article_type:blog</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>Accessing the Native Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The OpenSearch Vector Store implementation provides access to the underlying native OpenSearch client (<code>OpenSearchClient</code>) through the <code>getNativeClient()</code> method:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">OpenSearchVectorStore vectorStore = context.getBean(OpenSearchVectorStore.class);
+Optional&lt;OpenSearchClient&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    OpenSearchClient client = nativeClient.get();
+    // Use the native client for OpenSearch-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The native client gives you access to OpenSearch-specific features and operations that might not be exposed through the <code>VectorStore</code> interface.</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="neo4j.html">Neo4j</a></span>
+  <span class="next"><a href="oracle.html">Oracle</a></span>
+</nav>
+</article>

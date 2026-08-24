@@ -1,0 +1,597 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../vectordbs.html">Vector Databases</a></li>
+      <li><a href="milvus.html">Milvus</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Milvus</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://milvus.io/">Milvus</a> is an open-source vector database that has garnered significant attention in the fields of data science and machine learning. One of its standout features lies in its robust support for vector indexing and querying. Milvus employs state-of-the-art, cutting-edge algorithms to accelerate the search process, making it exceptionally efficient at retrieving similar vectors, even when handling extensive datasets.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>A running Milvus instance. The following options are available:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://milvus.io/docs/install_standalone-docker.md">Milvus Standalone</a>: Docker, Operator, Helm,DEB/RPM, Docker Compose.</p>
+</li>
+<li>
+<p><a href="https://milvus.io/docs/install_cluster-milvusoperator.md">Milvus Cluster</a>: Operator, Helm.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>If required, an API key for the <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> to generate the embeddings stored by the <code>MilvusVectorStore</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_dependencies"><a class="anchor" href="#_dependencies"></a>Dependencies</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Then add the Milvus VectorStore boot starter dependency to your project:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+	&lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+	&lt;artifactId&gt;spring-ai-starter-vector-store-milvus&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-milvus'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+Refer to the <a href="../../getting-started.html#artifact-repositories" class="xref page">Artifact Repositories</a> section to add Maven Central and/or Snapshot Repositories to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The vector store implementation can initialize the requisite schema for you, but you must opt-in by specifying the <code>initializeSchema</code> boolean in the appropriate constructor or by setting <code>&#8230;&#8203;initialize-schema=true</code> in the <code>application.properties</code> file.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+this is a breaking change! In earlier versions of Spring AI, this schema initialization happened by default.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The Vector Store, also requires an <code>EmbeddingModel</code> instance to calculate embeddings for the documents.
+You can pick one of the available <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel Implementations</a>.</p>
+</div>
+<div class="paragraph">
+<p>To connect to and configure the <code>MilvusVectorStore</code>, you need to provide access details for your instance.
+A simple configuration can either be provided via Spring Boot&#8217;s <code>application.yml</code></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>spring:
+	ai:
+		vectorstore:
+			milvus:
+				client:
+					host: "localhost"
+					port: 19530
+					username: "root"
+					password: "milvus"
+				databaseName: "default"
+				collectionName: "vector_store"
+				embeddingDimension: 1536
+				indexType: IVF_FLAT
+				metricType: COSINE</pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Check the list of <a href="#milvus-properties">configuration parameters</a> to learn about the default values and configuration options.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Now you can Auto-wire the Milvus Vector Store in your application and use it</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired VectorStore vectorStore;
+
+// ...
+
+List &lt;Document&gt; documents = List.of(
+    new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
+    new Document("The World is Big and Salvation Lurks Around the Corner"),
+    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
+
+// Add the documents to Milvus Vector Store
+vectorStore.add(documents);
+
+// Retrieve documents similar to a query
+List&lt;Document&gt; results = this.vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>Manual Configuration</h3>
+<div class="paragraph">
+<p>Instead of using the Spring Boot auto-configuration, you can manually configure the <code>MilvusVectorStore</code>.
+To add the following dependencies to your project:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+	&lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+	&lt;artifactId&gt;spring-ai-milvus-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>To configure MilvusVectorStore in your application, you can use the following setup:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">	@Bean
+	public VectorStore vectorStore(MilvusServiceClient milvusClient, EmbeddingModel embeddingModel) {
+		return MilvusVectorStore.builder(milvusClient, embeddingModel)
+				.collectionName("test_vector_store")
+				.databaseName("default")
+				.indexType(IndexType.IVF_FLAT)
+				.metricType(MetricType.COSINE)
+				.batchingStrategy(new TokenCountBatchingStrategy())
+				.initializeSchema(true)
+				.build();
+	}
+
+	@Bean
+	public MilvusServiceClient milvusClient() {
+		return new MilvusServiceClient(ConnectParam.newBuilder()
+			.withAuthorization("minioadmin", "minioadmin")
+			.withUri(milvusContainer.getEndpoint())
+			.build());
+	}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>Metadata filtering</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can leverage the generic, portable <a href="https://docs.spring.io/spring-ai/reference/api/vectordbs.html#_metadata_filters">metadata filters</a> with the Milvus store.</p>
+</div>
+<div class="paragraph">
+<p>For example, you can use either the text expression language:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(
+    SearchRequest.builder()
+    .query("The World")
+    .topK(TOP_K)
+    .similarityThreshold(SIMILARITY_THRESHOLD)
+    .filterExpression("author in ['john', 'jill'] &amp;&amp; article_type == 'blog'").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or programmatically using the <code>Filter.Expression</code> DSL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+    .query("The World")
+    .topK(TOP_K)
+    .similarityThreshold(SIMILARITY_THRESHOLD)
+    .filterExpression(b.and(
+        b.in("author","john", "jill"),
+        b.eq("article_type", "blog")).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+These filter expressions are converted into the equivalent Milvus filters.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+When reading back metadata from search results, numeric values are
+deserialized using Gson.
+Integer values are returned as <code>Long</code> and decimal values as <code>Double</code>.
+Code that casts integer metadata fields directly to <code>Double</code> should be
+updated to use <code>Long</code> or the <code>Number</code> supertype instead.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_using_milvussearchrequest"><a class="anchor" href="#_using_milvussearchrequest"></a>Using MilvusSearchRequest</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MilvusSearchRequest extends SearchRequest, allowing you to use Milvus-specific search parameters such as native expressions and search parameter JSON.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MilvusSearchRequest request = MilvusSearchRequest.milvusBuilder()
+    .query("sample query")
+    .topK(5)
+    .similarityThreshold(0.7)
+    .nativeExpression("metadata[\"age\"] &gt; 30") // Overrides filterExpression if both are set
+    .filterExpression("age &lt;= 30") // Ignored if nativeExpression is set
+    .searchParamsJson("{\"nprobe\":128}")
+    .build();
+List results = vectorStore.similaritySearch(request);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This allows greater flexibility when using Milvus-specific search features.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_importance_of_nativeexpression_and_searchparamsjson_in_milvussearchrequest"><a class="anchor" href="#_importance_of_nativeexpression_and_searchparamsjson_in_milvussearchrequest"></a>Importance of <code>nativeExpression</code> and <code>searchParamsJson</code> in <code>MilvusSearchRequest</code></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>These two parameters enhance Milvus search precision and ensure optimal query performance:</p>
+</div>
+<div class="paragraph">
+<p><strong>nativeExpression</strong>: Enables additional filtering capabilities using Milvus' native filtering expressions.
+<a href="https://milvus.io/docs/boolean.md">Milvus Filtering</a></p>
+</div>
+<div class="paragraph">
+<p>Example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MilvusSearchRequest request = MilvusSearchRequest.milvusBuilder()
+    .query("sample query")
+    .topK(5)
+    .nativeExpression("metadata['category'] == 'science'")
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>searchParamsJson</strong>: Essential for tuning search behavior when using IVF_FLAT, Milvus' default index.
+<a href="https://milvus.io/docs/index.md?tab=floating">Milvus Vector Index</a></p>
+</div>
+<div class="paragraph">
+<p>By default, <code>IVF_FLAT</code> requires <code>nprobe</code> to be set for accurate results. If not specified, <code>nprobe</code> defaults to <code>1</code>, which can lead to poor recall or even zero search results.</p>
+</div>
+<div class="paragraph">
+<p>Example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MilvusSearchRequest request = MilvusSearchRequest.milvusBuilder()
+    .query("sample query")
+    .topK(5)
+    .searchParamsJson("{\"nprobe\":128}")
+    .build();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Using <code>nativeExpression</code> ensures advanced filtering, while <code>searchParamsJson</code> prevents ineffective searches caused by a low default <code>nprobe</code> value.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="milvus-properties"><a class="anchor" href="#milvus-properties"></a>Milvus VectorStore properties</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can use the following properties in your Spring Boot configuration to customize the Milvus vector store.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 50%;">
+<col style="width: 10%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.database-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the Milvus database to use.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">default</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.collection-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Milvus collection name to store the vectors</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">vector_store</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.partition-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Existing Milvus partition name used to scope insert, delete, and search operations. When unset or blank, Milvus default behavior is used.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.initialize-schema</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">whether to initialize Milvus' backend</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.embedding-dimension</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The dimension of the vectors to be stored in the Milvus collection.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1536</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.index-type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The type of the index to be created for the Milvus collection.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IVF_FLAT</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.metric-type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The metric type to be used for the Milvus collection.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">COSINE</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.index-parameters</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The index parameters to be used for the Milvus collection.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">{"nlist":1024}</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.id-field-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The ID field name for the collection</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">doc_id</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.auto-id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Boolean flag to indicate if the auto-id is used for the ID field</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.content-field-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The content field name for the collection</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">content</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.metadata-field-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The metadata field name for the collection</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">metadata</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.embedding-field-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The embedding field name for the collection</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">embedding</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.host</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name or address of the host.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">localhost</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.port</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The connection port.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">19530</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.uri</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The uri of Milvus instance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.token</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Token serving as the key for identification and authentication purposes.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.connect-timeout-ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Connection timeout value of client channel. The timeout value must be greater than zero .</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10000</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.keep-alive-time-ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keep-alive time value of client channel. The keep-alive value must be greater than zero.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">55000</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.keep-alive-timeout-ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The keep-alive timeout value of client channel. The timeout value must be greater than zero.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">20000</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.rpc-deadline-ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Deadline for how long you are willing to wait for a reply from the server. With a deadline setting, the client will wait when encounter fast RPC fail caused by network fluctuations. The deadline value must be larger than or equal to zero.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.client-key-path</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The client.key path for tls two-way authentication, only takes effect when "secure" is true</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.client-pem-path</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The client.pem path for tls two-way authentication, only takes effect when "secure" is true</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.ca-pem-path</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The ca.pem path for tls two-way authentication, only takes effect when "secure" is true</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.server-pem-path</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">server.pem path for tls one-way authentication, only takes effect when "secure" is true.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.server-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sets the target name override for SSL host name checking, only takes effect when "secure" is True. Note: this value is passed to grpc.ssl_target_name_override</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.secure</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Secure the authorization for this connection, set to True to enable TLS.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.idle-timeout-ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Idle timeout value of client channel. The timeout value must be larger than zero.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">24h</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.username</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The username and password for this connection.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">root</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.vectorstore.milvus.client.password</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The password for this connection.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">milvus</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_starting_milvus_store"><a class="anchor" href="#_starting_milvus_store"></a>Starting Milvus Store</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>From within the <code>src/test/resources/</code> folder run:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker-compose up</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To clean the environment:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker-compose down; rm -Rf ./volumes</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then connect to the vector store on <a href="http://localhost:19530">http://localhost:19530</a> or for management <a href="http://localhost:9001">http://localhost:9001</a> (user: <code>minioadmin</code>, pass: <code>minioadmin</code>)</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_troubleshooting"><a class="anchor" href="#_troubleshooting"></a>Troubleshooting</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>If Docker complains about resources, then execute:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">docker system prune --all --force --volumes</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>Accessing the Native Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Milvus Vector Store implementation provides access to the underlying native Milvus client (<code>MilvusServiceClient</code>) through the <code>getNativeClient()</code> method:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">MilvusVectorStore vectorStore = context.getBean(MilvusVectorStore.class);
+Optional&lt;MilvusServiceClient&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    MilvusServiceClient client = nativeClient.get();
+    // Use the native client for Milvus-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The native client gives you access to Milvus-specific features and operations that might not be exposed through the <code>VectorStore</code> interface.</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mariadb.html">MariaDB Vector Store</a></span>
+  <span class="next"><a href="mongodb.html">MongoDB Atlas</a></span>
+</nav>
+</article>

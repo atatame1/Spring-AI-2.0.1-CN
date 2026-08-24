@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat Client API :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item is-current-page has-children expanded" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">Chat Client API</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ChatClient</code> 提供了一个流式 API，用于与 AI 模型进行通信。
+它支持同步和流式两种编程模型。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>请参阅本文档底部的<a href="#_implementation_notes">实现说明</a>，了解在 <code>ChatClient</code> 中组合使用命令式和响应式编程模型的相关内容。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>该流式 API 提供了用于构建 <a href="prompt.html#_prompt" class="xref page">Prompt</a> 各组成部分的方法，该 Prompt 会作为输入传递给 AI 模型。
+<code>Prompt</code> 包含用于指导 AI 模型输出和行为的指令文本。从 API 的角度来看，Prompt 由一组消息组成。</p>
+</div>
+<div class="paragraph">
+<p>AI 模型处理两种主要类型的消息：用户消息（来自用户的直接输入）和系统消息（由系统生成以引导对话）。</p>
+</div>
+<div class="paragraph">
+<p>这些消息通常包含占位符，这些占位符在运行时根据用户输入进行替换，以根据用户输入自定义 AI 模型的响应。</p>
+</div>
+<div class="paragraph">
+<p>还可以指定 Prompt 选项，例如要使用的 AI 模型名称以及控制生成输出随机性或创造性的温度设置。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_creating_a_chatclient"><a class="anchor" href="#_creating_a_chatclient"></a>创建 ChatClient</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ChatClient</code> 使用 <code>ChatClient.Builder</code> 对象创建。
+您可以获取任何 <a href="chatmodel.html" class="xref page">ChatModel</a> Spring Boot 自动配置的 <code>ChatClient.Builder</code> 实例，也可以以编程方式创建。</p>
+</div>
+<div class="sect2">
+<h3 id="_using_an_autoconfigured_chatclient_builder"><a class="anchor" href="#_using_an_autoconfigured_chatclient_builder"></a>使用自动配置的 ChatClient.Builder</h3>
+<div class="paragraph">
+<p>在最简单的用例中，Spring AI 提供了 Spring Boot 自动配置，为您创建一个原型 <code>ChatClient.Builder</code> Bean，以便注入到您的类中。
+下面是一个简单的示例，展示如何获取对简单用户请求的 <code>String</code> 响应。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+class MyController {
+
+    private final ChatClient chatClient;
+
+    public MyController(ChatClient.Builder chatClientBuilder) {
+        this.chatClient = chatClientBuilder.build();
+    }
+
+    @GetMapping("/ai")
+    String generation(String userInput) {
+        return this.chatClient.prompt()
+            .user(userInput)
+            .call()
+            .content();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在这个简单的示例中，用户输入设置了用户消息的内容。
+<code>call()</code> 方法向 AI 模型发送请求，<code>content()</code> 方法将 AI 模型的响应作为 <code>String</code> 返回。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_working_with_multiple_chat_models"><a class="anchor" href="#_working_with_multiple_chat_models"></a>使用多个 Chat 模型</h3>
+<div class="paragraph">
+<p>在某些场景下，您可能需要在单个应用中使用多个 Chat 模型：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>为不同类型的任务使用不同的模型（例如，用强大的模型处理复杂推理，用更快、更便宜的模型处理简单任务）</p>
+</li>
+<li>
+<p>当某个模型服务不可用时实现回退机制</p>
+</li>
+<li>
+<p>对不同模型或配置进行 A/B 测试</p>
+</li>
+<li>
+<p>根据用户偏好提供模型选择</p>
+</li>
+<li>
+<p>组合使用专业模型（一个用于代码生成，另一个用于创意内容等）</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>默认情况下，Spring AI 自动配置单个 <code>ChatClient.Builder</code> Bean。
+但是，您的应用可能需要使用多个 Chat 模型。
+以下是如何处理此场景的方法：</p>
+</div>
+<div class="sect3">
+<h4 id="_multiple_chatclients_with_a_single_model_type"><a class="anchor" href="#_multiple_chatclients_with_a_single_model_type"></a>使用单一模型类型的多个 ChatClient</h4>
+<div class="paragraph">
+<p>本节介绍一个常见用例，即需要创建多个 ChatClient 实例，它们都使用相同的底层模型类型但具有不同的配置。
+您可以使用自动配置的 <code>ChatClient.Builder</code>，因为它是原型作用域的，这意味着每个注入点都会创建一个新实例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+class ChatClientConfig {
+
+    @Bean
+    ChatClient defaultChatClient(ChatClient.Builder builder) {
+        return builder.build();
+    }
+
+    @Bean
+    ChatClient customChatClient(ChatClient.Builder builder) {
+        return builder.defaultSystem("You are a helpful assistant.").build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_chatclients_for_different_model_types"><a class="anchor" href="#_chatclients_for_different_model_types"></a>不同模型类型的 ChatClient</h4>
+<div class="paragraph">
+<p>在使用多个 AI 模型时，您可能会想通过使用 <code>ChatClient.create(chatModel)</code> 或 <code>ChatClient.builder(chatModel)</code> 来定义单独的 <code>ChatClient</code> Bean。
+但是，这样做会绕过自动配置的 <code>ChatClient.Builder</code>，这意味着可观测性和 <code>ChatClientBuilderCustomizer</code> Bean 将被忽略。</p>
+</div>
+<div class="paragraph">
+<p>为了保留可观测性和自定义器，您应该注入 <code>ChatClientBuilderConfigurer</code> 来创建自定义 Builder。
+<code>ChatClientBuilderConfigurer</code> 会应用所有注册的 <code>ChatClientBuilderCustomizer</code> Bean 并连接可观测性，与自动配置在内部所做的操作一致。</p>
+</div>
+<div class="paragraph">
+<p>当应用上下文中存在多个 <code>ChatModel</code> Bean 时，Spring 无法明确地解析自动配置的 <code>ChatClient.Builder</code> Bean 的 <code>ChatModel</code> 依赖。
+为了解决这个问题，您可以将其中一个 <code>ChatClient</code> Bean 标记为 <code>@Primary</code>。如果您是手动定义 <code>ChatModel</code> Bean，可能还需要将其中一个标记为 <code>@Primary</code>，或者定义自己的 <code>ChatClient.Builder</code> Bean 来覆盖自动配置的 Bean。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java"><span class="fold-block is-hidden-folded">import io.micrometer.observation.ObservationRegistry;
+import org.springframework.ai.anthropic.AnthropicChatModel;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
+import org.springframework.ai.chat.client.advisor.observation.AdvisorObservationConvention;
+import org.springframework.ai.chat.client.observation.ChatClientObservationConvention;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.model.chat.client.autoconfigure.ChatClientBuilderConfigurer;
+import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
+
+</span><span class="fold-block">@Configuration
+public class ChatClientConfig {
+
+    @Bean
+    @Primary
+    public ChatClient openAiChatClient(OpenAiChatModel chatModel, ChatClientBuilderConfigurer configurer,
+            ObjectProvider&lt;ObservationRegistry&gt; observationRegistry,
+            ObjectProvider&lt;ChatClientObservationConvention&gt; chatClientObservationConvention,
+            ObjectProvider&lt;AdvisorObservationConvention&gt; advisorObservationConvention,
+            ObjectProvider&lt;ToolCallingAdvisor.Builder&lt;?&gt;&gt; toolCallingAdvisorBuilder) {
+        return buildChatClient(chatModel, configurer, observationRegistry,
+                chatClientObservationConvention, advisorObservationConvention, toolCallingAdvisorBuilder);
+    }
+
+    @Bean
+    public ChatClient anthropicChatClient(AnthropicChatModel chatModel, ChatClientBuilderConfigurer configurer,
+            ObjectProvider&lt;ObservationRegistry&gt; observationRegistry,
+            ObjectProvider&lt;ChatClientObservationConvention&gt; chatClientObservationConvention,
+            ObjectProvider&lt;AdvisorObservationConvention&gt; advisorObservationConvention,
+            ObjectProvider&lt;ToolCallingAdvisor.Builder&lt;?&gt;&gt; toolCallingAdvisorBuilder) {
+        return buildChatClient(chatModel, configurer, observationRegistry,
+                chatClientObservationConvention, advisorObservationConvention, toolCallingAdvisorBuilder);
+    }
+
+    private ChatClient buildChatClient(ChatModel chatModel, ChatClientBuilderConfigurer configurer,
+            ObjectProvider&lt;ObservationRegistry&gt; observationRegistry,
+            ObjectProvider&lt;ChatClientObservationConvention&gt; chatClientObservationConvention,
+            ObjectProvider&lt;AdvisorObservationConvention&gt; advisorObservationConvention,
+            ObjectProvider&lt;ToolCallingAdvisor.Builder&lt;?&gt;&gt; toolCallingAdvisorBuilder) {
+        ChatClient.Builder builder = ChatClient.builder(chatModel,
+                observationRegistry.getIfUnique(() -&gt; ObservationRegistry.NOOP),
+                chatClientObservationConvention.getIfUnique(),
+                advisorObservationConvention.getIfUnique(),
+                toolCallingAdvisorBuilder.getIfAvailable());
+        return configurer.configure(builder).build();
+    }
+}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后，您可以使用 <code>@Qualifier</code> 注解将这些 Bean 注入到应用组件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class ChatClientExample {
+
+    @Bean
+    CommandLineRunner cli(
+            @Qualifier("openAiChatClient") ChatClient openAiChatClient,
+            @Qualifier("anthropicChatClient") ChatClient anthropicChatClient) {
+
+        return args -&gt; {
+            var scanner = new Scanner(System.in);
+            ChatClient chat;
+
+            // Model selection
+            System.out.println("\nSelect your AI model:");
+            System.out.println("1. OpenAI");
+            System.out.println("2. Anthropic");
+            System.out.print("Enter your choice (1 or 2): ");
+
+            String choice = scanner.nextLine().trim();
+
+            if (choice.equals("1")) {
+                chat = openAiChatClient;
+                System.out.println("Using OpenAI model");
+            } else {
+                chat = anthropicChatClient;
+                System.out.println("Using Anthropic model");
+            }
+
+            // Use the selected chat client
+            System.out.print("\nEnter your question: ");
+            String input = scanner.nextLine();
+            String response = chat.prompt(input).call().content();
+            System.out.println("ASSISTANT: " + response);
+
+            scanner.close();
+        };
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_multiple_openai_compatible_api_endpoints"><a class="anchor" href="#_multiple_openai_compatible_api_endpoints"></a>多个 OpenAI 兼容 API 端点</h4>
+<div class="paragraph">
+<p>您可以使用 Builder 创建多个 <code>OpenAiChatModel</code> 实例，以连接到不同的 OpenAI 兼容 API。
+当您需要使用多个提供商时，这尤其有用。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Service
+public class MultiModelService {
+
+    private static final Logger logger = LoggerFactory.getLogger(MultiModelService.class);
+
+    public void multiClientFlow() {
+        try {
+            // Create a new OpenAiChatModel for Groq (Llama3)
+            OpenAiChatModel groqModel = OpenAiChatModel.builder()
+                .options(OpenAiChatOptions.builder()
+                    .baseUrl("https://api.groq.com/openai/v1")
+                    .apiKey(System.getenv("GROQ_API_KEY"))
+                    .model("llama3-70b-8192")
+                    .temperature(0.5)
+                    .build())
+                .build();
+
+            // Create a new OpenAiChatModel for GPT-4
+            OpenAiChatModel gpt4Model = OpenAiChatModel.builder()
+                .options(OpenAiChatOptions.builder()
+                    .baseUrl("https://api.openai.com")
+                    .apiKey(System.getenv("OPENAI_API_KEY"))
+                    .model("gpt-4")
+                    .temperature(0.7)
+                    .build())
+                .build();
+
+            // Simple prompt for both models
+            String prompt = "What is the capital of France?";
+
+            String groqResponse = ChatClient.builder(groqModel).build().prompt(prompt).call().content();
+            String gpt4Response = ChatClient.builder(gpt4Model).build().prompt(prompt).call().content();
+
+            logger.info("Groq (Llama3) response: {}", groqResponse);
+            logger.info("OpenAI GPT-4 response: {}", gpt4Response);
+        }
+        catch (Exception e) {
+            logger.error("Error in multi-client flow", e);
+        }
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_chatclient_fluent_api"><a class="anchor" href="#_chatclient_fluent_api"></a>ChatClient 流式 API</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ChatClient</code> 流式 API 允许您通过三种不同的方式创建 Prompt，使用重载的 <code>prompt</code> 方法来启动流式 API：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>prompt()</code>：这个无参方法让您开始使用流式 API，允许您构建用户、系统和 Prompt 的其他部分。</p>
+</li>
+<li>
+<p><code>prompt(Prompt prompt)</code>：这个方法接受一个 <code>Prompt</code> 参数，允许您传入使用 Prompt 的非流式 API 创建的 <code>Prompt</code> 实例。</p>
+</li>
+<li>
+<p><code>prompt(String content)</code>：这是一个便捷方法，类似于上一个重载。它接受用户的文本内容。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_chatclient_responses"><a class="anchor" href="#_chatclient_responses"></a>ChatClient 响应</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ChatClient</code> API 提供了多种方式来使用流式 API 格式化 AI 模型的响应。</p>
+</div>
+<div class="sect2">
+<h3 id="_returning_a_chatresponse"><a class="anchor" href="#_returning_a_chatresponse"></a>返回 ChatResponse</h3>
+<div class="paragraph">
+<p>AI 模型的响应是一个丰富的结构，由类型 <code><a href="chatmodel.html#ChatResponse" class="xref page">ChatResponse</a></code> 定义。
+它包含有关响应生成方式的元数据，还可以包含多个响应，称为 <a href="chatmodel.html#Generation" class="xref page">Generation</a>，每个响应都有自己的元数据。
+元数据包括用于创建响应的 token 数量（每个 token 大约为 3/4 个单词）。
+此信息很重要，因为托管的 AI 模型根据每个请求使用的 token 数量收费。</p>
+</div>
+<div class="paragraph">
+<p>下面的示例展示了如何返回包含元数据的 <code>ChatResponse</code> 对象，在 <code>call()</code> 方法之后调用 <code>chatResponse()</code>。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse chatResponse = chatClient.prompt()
+    .user("Tell me a joke")
+    .call()
+    .chatResponse();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_returning_an_entity"><a class="anchor" href="#_returning_an_entity"></a>返回实体</h3>
+<div class="paragraph">
+<p>您通常希望返回一个从返回的 <code>String</code> 映射而来的实体类。
+<code>entity()</code> 方法提供了此功能。</p>
+</div>
+<div class="paragraph">
+<p>例如，给定以下 Java record：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">record ActorFilms(String actor, List&lt;String&gt; movies) {}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您可以使用 <code>entity()</code> 方法轻松地将 AI 模型的输出映射到此 record，如下所示：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorFilms actorFilms = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorFilms.class);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>还有一个重载的 <code>entity</code> 方法，签名为 <code>entity(ParameterizedTypeReference&lt;T&gt; type)</code>，允许您指定泛型 List 等类型：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;ActorFilms&gt; actorFilms = chatClient.prompt()
+    .user("Generate the filmography of 5 movies for Tom Hanks and Bill Murray.")
+    .call()
+    .entity(new ParameterizedTypeReference&lt;List&lt;ActorFilms&gt;&gt;() {});</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_reliability_switches_entityparamspec"><a class="anchor" href="#_reliability_switches_entityparamspec"></a>可靠性开关：EntityParamSpec</h4>
+<div class="paragraph">
+<p>所有 <code>entity()</code> 重载都接受一个可选的 <code>Consumer&lt;EntityParamSpec&gt;</code>，它启用了两个独立的、可组合的行为：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>validateSchema()</code> —— 根据实体 schema 验证 JSON 响应，失败时自动使用错误反馈进行重试。</p>
+</li>
+<li>
+<p><code>useProviderStructuredOutput()</code> —— 将 schema 作为 API 级别的约束发送给提供商，而不是作为 Prompt 文本。</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorFilms actorFilms = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorFilms.class, spec -&gt; spec
+        .useProviderStructuredOutput()
+        .validateSchema());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>有关这些开关、支持的提供商、限制以及底层转换器 API 的完整详情，请参阅<a href="structured-output.html" class="xref page">结构化输出</a>参考文档。</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_streaming_responses"><a class="anchor" href="#_streaming_responses"></a>流式响应</h3>
+<div class="paragraph">
+<p><code>stream()</code> 方法允许您获取异步响应，如下所示：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Flux&lt;String&gt; output = chatClient.prompt()
+    .user("Tell me a joke")
+    .stream()
+    .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您也可以使用 <code>Flux&lt;ChatResponse&gt; chatResponse()</code> 方法来流式传输 <code>ChatResponse</code>。</p>
+</div>
+<div class="paragraph">
+<p>未来，我们将提供一个便捷方法，允许您使用响应式 <code>stream()</code> 方法返回 Java 实体。
+在此期间，您应该使用<a href="structured-output_converters.html" class="xref page">结构化输出转换器</a>来显式转换聚合的响应，如下所示。
+这也展示了在流式 API 中使用参数的方式，我们将在文档的后续章节中更详细地讨论。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var converter = new BeanOutputConverter&lt;&gt;(new ParameterizedTypeReference&lt;List&lt;ActorsFilms&gt;&gt;() {});
+
+Flux&lt;String&gt; flux = this.chatClient.prompt()
+    .user(u -&gt; u.text("""
+                        Generate the filmography for a random actor.
+                        {format}
+                      """)
+            .param("format", this.converter.getFormat()))
+    .stream()
+    .content();
+
+String content = this.flux.collectList().block().stream().collect(Collectors.joining());
+
+List&lt;ActorsFilms&gt; actorFilms = this.converter.convert(this.content);</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prompt_templates"><a class="anchor" href="#_prompt_templates"></a>Prompt 模板</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ChatClient</code> 流式 API 允许您将用户和系统文本作为带有变量的模板提供，这些变量在运行时被替换。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String answer = ChatClient.create(chatModel).prompt()
+    .user(u -&gt; u
+            .text("Tell me the names of 5 movies whose soundtrack was composed by {composer}")
+            .param("composer", "John Williams"))
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在内部，ChatClient 使用 <code>PromptTemplate</code> 类来处理用户和系统文本，并根据给定的 <code>TemplateRenderer</code> 实现将变量替换为运行时提供的值。
+默认情况下，Spring AI 使用 <code>StTemplateRenderer</code> 实现，它基于 Terence Parr 开发的开源 <a href="https://www.stringtemplate.org/">StringTemplate</a> 引擎。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 还提供了 <code>NoOpTemplateRenderer</code>，用于不需要模板处理的情况。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+直接在 <code>ChatClient</code> 上配置的 <code>TemplateRenderer</code>（通过 <code>.templateRenderer()</code>）仅适用于直接在 <code>ChatClient</code> Builder 链中定义的 Prompt 内容（例如通过 <code>.user()</code>、<code>.system()</code>）。
+它<strong>不会</strong>影响 <a href="retrieval-augmented-generation.html#_questionansweradvisor" class="xref page">Advisor</a> 内部使用的模板，例如 <code>QuestionAnswerAdvisor</code>，它们有自己的模板自定义机制（参见<a href="retrieval-augmented-generation.html#_custom_template" class="xref page">自定义 Advisor 模板</a>）。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>如果您希望使用不同的模板引擎，可以直接向 ChatClient 提供 <code>TemplateRenderer</code> 接口的自定义实现。您也可以继续使用默认的 <code>StTemplateRenderer</code>，但使用自定义配置。</p>
+</div>
+<div class="paragraph">
+<p>例如，默认情况下，模板变量由 <code>{}</code> 语法标识。
+如果您计划在 Prompt 中包含 JSON，您可能希望使用不同的语法以避免与 JSON 语法冲突。例如，您可以使用 <code>&lt;</code> 和 <code>&gt;</code> 分隔符。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String answer = ChatClient.create(chatModel).prompt()
+    .user(u -&gt; u
+            .text("Tell me the names of 5 movies whose soundtrack was composed by &lt;composer&gt;")
+            .param("composer", "John Williams"))
+    .templateRenderer(StTemplateRenderer.builder().startDelimiterToken('&lt;').endDelimiterToken('&gt;').build())
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_call_return_values"><a class="anchor" href="#_call_return_values"></a>call() 返回值</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>在 <code>ChatClient</code> 上指定 <code>call()</code> 方法后，响应类型有几种不同的选项。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>String content()</code>：返回响应的 String 内容</p>
+</li>
+<li>
+<p><code>ChatResponse chatResponse()</code>：返回 <code>ChatResponse</code> 对象，其中包含多个 Generation 以及关于响应的元数据，例如创建响应使用了多少 token。</p>
+</li>
+<li>
+<p><code>ChatClientResponse chatClientResponse()</code>：返回 <code>ChatClientResponse</code> 对象，其中包含 <code>ChatResponse</code> 对象和 ChatClient 执行上下文，使您能够访问 Advisor 执行期间使用的额外数据（例如在 RAG 流程中检索到的相关文档）。</p>
+</li>
+<li>
+<p><code>entity()</code> 返回 Java 类型</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>entity(ParameterizedTypeReference&lt;T&gt; type)</code>：用于返回实体类型的 <code>Collection</code>。</p>
+</li>
+<li>
+<p><code>entity(Class&lt;T&gt; type)</code>：用于返回特定的实体类型。</p>
+</li>
+<li>
+<p><code>entity(StructuredOutputConverter&lt;T&gt; structuredOutputConverter)</code>：用于指定 <code>StructuredOutputConverter</code> 实例，将 <code>String</code> 转换为实体类型。</p>
+</li>
+<li>
+<p><code>entity(ParameterizedTypeReference&lt;T&gt; type, Consumer&lt;EntityParamSpec&gt; spec)</code>：与上面相同，带有可选的 <a href="#_entityparamspec">EntityParamSpec</a> 配置。</p>
+</li>
+<li>
+<p><code>entity(Class&lt;T&gt; type, Consumer&lt;EntityParamSpec&gt; spec)</code>：与上面相同，带有可选的 <a href="#_entityparamspec">EntityParamSpec</a> 配置。</p>
+</li>
+<li>
+<p><code>entity(StructuredOutputConverter&lt;T&gt; converter, Consumer&lt;EntityParamSpec&gt; spec)</code>：与上面相同，带有可选的 <a href="#_entityparamspec">EntityParamSpec</a> 配置。</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><code>responseEntity()</code> 同时返回 <code>ChatResponse</code> 和 Java 类型。当您需要在单次调用中同时访问完整的 AI 模型响应（包含元数据和 Generation）和结构化输出实体时，这非常有用。</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>responseEntity(Class&lt;T&gt; type)</code>：用于返回包含完整 <code>ChatResponse</code> 对象和特定实体类型的 <code>ResponseEntity</code>。</p>
+</li>
+<li>
+<p><code>responseEntity(Class&lt;T&gt; type, Consumer&lt;EntityParamSpec&gt; spec)</code>：与上面相同，带有可选的 <a href="#_entityparamspec">EntityParamSpec</a> 配置。</p>
+</li>
+<li>
+<p><code>responseEntity(ParameterizedTypeReference&lt;T&gt; type)</code>：用于返回包含完整 <code>ChatResponse</code> 对象和实体类型 <code>Collection</code> 的 <code>ResponseEntity</code>。</p>
+</li>
+<li>
+<p><code>responseEntity(ParameterizedTypeReference&lt;T&gt; type, Consumer&lt;EntityParamSpec&gt; spec)</code>：与上面相同，带有可选的 <a href="#_entityparamspec">EntityParamSpec</a> 配置。</p>
+</li>
+<li>
+<p><code>responseEntity(StructuredOutputConverter&lt;T&gt; structuredOutputConverter)</code>：用于返回包含完整 <code>ChatResponse</code> 对象和使用指定 <code>StructuredOutputConverter</code> 转换的实体的 <code>ResponseEntity</code>。</p>
+</li>
+<li>
+<p><code>responseEntity(StructuredOutputConverter&lt;T&gt; converter, Consumer&lt;EntityParamSpec&gt; spec)</code>：与上面相同，带有可选的 <a href="#_entityparamspec">EntityParamSpec</a> 配置。</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>您也可以调用 <code>stream()</code> 方法来代替 <code>call()</code>。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+调用 <code>call()</code> 方法实际上并不会触发 AI 模型的执行。它只是指示 Spring AI 使用同步调用还是流式调用。
+实际的 AI 模型调用发生在调用 <code>content()</code>、<code>chatResponse()</code> 和 <code>responseEntity()</code> 等方法时。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_stream_return_values"><a class="anchor" href="#_stream_return_values"></a>stream() 返回值</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>在 <code>ChatClient</code> 上指定 <code>stream()</code> 方法后，响应类型有以下几种选项：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>Flux&lt;String&gt; content()</code>：返回 AI 模型正在生成的字符串的 <code>Flux</code>。</p>
+</li>
+<li>
+<p><code>Flux&lt;ChatResponse&gt; chatResponse()</code>：返回 <code>ChatResponse</code> 对象的 <code>Flux</code>，其中包含关于响应的额外元数据。</p>
+</li>
+<li>
+<p><code>Flux&lt;ChatClientResponse&gt; chatClientResponse()</code>：返回 <code>ChatClientResponse</code> 对象的 <code>Flux</code>，其中包含 <code>ChatResponse</code> 对象和 ChatClient 执行上下文，使您能够访问 Advisor 执行期间使用的额外数据（例如在 RAG 流程中检索到的相关文档）。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_message_metadata"><a class="anchor" href="#_message_metadata"></a>消息元数据</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>ChatClient 支持向用户消息和系统消息添加元数据。
+元数据提供了关于消息的额外上下文和信息，可被 AI 模型或下游处理使用。</p>
+</div>
+<div class="sect2">
+<h3 id="_adding_metadata_to_user_messages"><a class="anchor" href="#_adding_metadata_to_user_messages"></a>向用户消息添加元数据</h3>
+<div class="paragraph">
+<p>您可以使用 <code>metadata()</code> 方法向用户消息添加元数据：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Adding individual metadata key-value pairs
+String response = chatClient.prompt()
+    .user(u -&gt; u.text("What's the weather like?")
+        .metadata("messageId", "msg-123")
+        .metadata("userId", "user-456")
+        .metadata("priority", "high"))
+    .call()
+    .content();
+
+// Adding multiple metadata entries at once
+Map&lt;String, Object&gt; userMetadata = Map.of(
+    "messageId", "msg-123",
+    "userId", "user-456",
+    "timestamp", System.currentTimeMillis()
+);
+
+String response = chatClient.prompt()
+    .user(u -&gt; u.text("What's the weather like?")
+        .metadata(userMetadata))
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_adding_metadata_to_system_messages"><a class="anchor" href="#_adding_metadata_to_system_messages"></a>向系统消息添加元数据</h3>
+<div class="paragraph">
+<p>同样，您可以向系统消息添加元数据：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Adding metadata to system messages
+String response = chatClient.prompt()
+    .system(s -&gt; s.text("You are a helpful assistant.")
+        .metadata("version", "1.0")
+        .metadata("model", "gpt-4"))
+    .user("Tell me a joke")
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_default_metadata_support"><a class="anchor" href="#_default_metadata_support"></a>默认元数据支持</h3>
+<div class="paragraph">
+<p>您还可以在 ChatClient Builder 级别配置默认元数据：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+class Config {
+    @Bean
+    ChatClient chatClient(ChatClient.Builder builder) {
+        return builder
+            .defaultSystem(s -&gt; s.text("You are a helpful assistant")
+                .metadata("assistantType", "general")
+                .metadata("version", "1.0"))
+            .defaultUser(u -&gt; u.text("Default user context")
+                .metadata("sessionId", "default-session"))
+            .build();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_metadata_validation"><a class="anchor" href="#_metadata_validation"></a>元数据验证</h3>
+<div class="paragraph">
+<p>ChatClient 会验证元数据以确保数据完整性：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>元数据键不能为 null 或空</p>
+</li>
+<li>
+<p>元数据值不能为 null</p>
+</li>
+<li>
+<p>当传入 Map 时，键和值都不能包含 null 元素</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// This will throw an IllegalArgumentException
+chatClient.prompt()
+    .user(u -&gt; u.text("Hello")
+        .metadata(null, "value"))  // Invalid: null key
+    .call()
+    .content();
+
+// This will also throw an IllegalArgumentException
+chatClient.prompt()
+    .user(u -&gt; u.text("Hello")
+        .metadata("key", null))    // Invalid: null value
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_accessing_metadata"><a class="anchor" href="#_accessing_metadata"></a>访问元数据</h3>
+<div class="paragraph">
+<p>元数据包含在生成的 UserMessage 和 SystemMessage 对象中，可以通过消息的 <code>getMetadata()</code> 方法访问。
+这在 Advisor 中处理消息或检查对话历史记录时特别有用。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_using_defaults"><a class="anchor" href="#_using_defaults"></a>使用默认值</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>在 <code>@Configuration</code> 类中创建带有默认系统文本的 <code>ChatClient</code> 可以简化运行时代码。
+通过设置默认值，您只需在调用 <code>ChatClient</code> 时指定用户文本，无需在运行时代码路径中为每个请求设置系统文本。</p>
+</div>
+<div class="sect2">
+<h3 id="_default_system_text"><a class="anchor" href="#_default_system_text"></a>默认系统文本</h3>
+<div class="paragraph">
+<p>在以下示例中，我们将配置系统文本始终以海盗的语气回复。
+为了避免在运行时代码中重复系统文本，我们将在 <code>@Configuration</code> 类中创建一个 <code>ChatClient</code> 实例。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+class Config {
+
+    @Bean
+    ChatClient chatClient(ChatClient.Builder builder) {
+        return builder.defaultSystem("You are a friendly chat bot that answers question in the voice of a Pirate")
+                .build();
+    }
+
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>以及一个用于调用它的 <code>@RestController</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+class AIController {
+
+	private final ChatClient chatClient;
+
+	AIController(ChatClient chatClient) {
+		this.chatClient = chatClient;
+	}
+
+	@GetMapping("/ai/simple")
+	public Map&lt;String, String&gt; completion(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+		return Map.of("completion", this.chatClient.prompt().user(message).call().content());
+	}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>通过 curl 调用应用端点时，结果如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">❯ curl localhost:8080/ai/simple
+{"completion":"Why did the pirate go to the comedy club? To hear some arrr-rated jokes! Arrr, matey!"}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_default_system_text_with_parameters"><a class="anchor" href="#_default_system_text_with_parameters"></a>带参数的默认系统文本</h3>
+<div class="paragraph">
+<p>在以下示例中，我们将在系统文本中使用占位符，在运行时（而非设计时）指定回复的语气。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+class Config {
+
+    @Bean
+    ChatClient chatClient(ChatClient.Builder builder) {
+        return builder.defaultSystem("You are a friendly chat bot that answers question in the voice of a {voice}")
+                .build();
+    }
+
+}</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+class AIController {
+	private final ChatClient chatClient;
+
+	AIController(ChatClient chatClient) {
+		this.chatClient = chatClient;
+	}
+
+	@GetMapping("/ai")
+	Map&lt;String, String&gt; completion(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message, String voice) {
+		return Map.of("completion",
+				this.chatClient.prompt()
+						.system(sp -&gt; sp.param("voice", voice))
+						.user(message)
+						.call()
+						.content());
+	}
+
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>通过 httpie 调用应用端点时，结果如下：</p>
+</div>
+<div class="listingblock bash">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">http localhost:8080/ai voice=='Robert DeNiro'
+{
+    "completion": "You talkin' to me? Okay, here's a joke for ya: Why couldn't the bicycle stand up by itself? Because it was two tired! Classic, right?"
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_other_defaults"><a class="anchor" href="#_other_defaults"></a>其他默认值</h3>
+<div class="paragraph">
+<p>在 <code>ChatClient.Builder</code> 级别，您可以指定默认的 Prompt 配置。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>defaultOptions(ChatOptions chatOptions)</code>：传入在 <code>ChatOptions</code> 类中定义的可移植选项或特定于模型的选项，例如 <code>OpenAiChatOptions</code> 中的选项。
+有关特定于模型的 <code>ChatOptions</code> 实现的更多信息，请参阅 JavaDocs。</p>
+</li>
+<li>
+<p><code>defaultTools(Object&#8230;&#8203; tools)</code>：注册一个或多个默认工具，每个请求都可以使用。接受 <code>ToolCallback</code>、<code>ToolCallbackProvider</code> 或带有 <code>@Tool</code> 注解方法的 POJO 的混合。</p>
+</li>
+<li>
+<p><code>defaultToolContext(Map&lt;String, Object&gt; toolContext)</code>：设置工具执行的默认上下文。</p>
+</li>
+<li>
+<p><code>defaultSystem(String text)</code>、<code>defaultSystem(Resource text)</code>、<code>defaultSystem(Consumer&lt;PromptSystemSpec&gt; systemSpecConsumer)</code>：这些方法让您定义默认的系统文本。</p>
+</li>
+<li>
+<p><code>defaultUser(String text)</code>、<code>defaultUser(Resource text)</code>、<code>defaultUser(Consumer&lt;UserSpec&gt; userSpecConsumer)</code>：这些方法让您定义用户文本。
+<code>Consumer&lt;UserSpec&gt;</code> 允许您使用 Lambda 表达式指定用户文本和任何默认参数。</p>
+</li>
+<li>
+<p><code>defaultTemplateRenderer(TemplateRenderer templateRenderer)</code>：为 Prompt 模板设置默认的 <code>TemplateRenderer</code>。</p>
+</li>
+<li>
+<p><code>defaultAdvisors(Advisor&#8230;&#8203; advisor)</code>、<code>defaultAdvisors(List&lt;Advisor&gt; advisors)</code>：Advisor 允许修改用于创建 <code>Prompt</code> 的数据。
+<code>QuestionAnswerAdvisor</code> 实现通过将与用户文本相关的上下文信息附加到 Prompt 来实现 <code>检索增强生成</code> 的模式。</p>
+</li>
+<li>
+<p><code>defaultAdvisors(Consumer&lt;AdvisorSpec&gt; advisorSpecConsumer)</code>：此方法允许您定义一个 <code>Consumer</code> 来使用 <code>AdvisorSpec</code> 配置多个 Advisor。Advisor 可以修改用于创建最终 <code>Prompt</code> 的数据。
+<code>Consumer&lt;AdvisorSpec&gt;</code> 允许您指定 Lambda 表达式来添加 Advisor，例如 <code>QuestionAnswerAdvisor</code>，它通过根据用户文本附加相关上下文信息来支持 <code>检索增强生成</code>。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>您可以在运行时使用对应的方法（不带 <code>default</code> 前缀）来覆盖这些默认值。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>options(ChatOptions.Builder optionsCustomizer)</code></p>
+</li>
+<li>
+<p><code>tools(Object&#8230;&#8203; tools)</code></p>
+</li>
+<li>
+<p><code>toolContext(Map&lt;String, Object&gt; toolContext)</code></p>
+</li>
+<li>
+<p><code>messages(Message&#8230;&#8203; messages)</code>、<code>messages(List&lt;Message&gt; messages)</code></p>
+</li>
+<li>
+<p><code>system(String text)</code>、<code>system(Resource text)</code>、<code>system(Consumer&lt;PromptSystemSpec&gt; systemSpecConsumer)</code></p>
+</li>
+<li>
+<p><code>user(String text)</code>、<code>user(Resource text)</code>、<code>user(Consumer&lt;UserSpec&gt; userSpecConsumer)</code></p>
+</li>
+<li>
+<p><code>templateRenderer(TemplateRenderer templateRenderer)</code></p>
+</li>
+<li>
+<p><code>advisors(Advisor&#8230;&#8203; advisor)</code>、<code>advisors(List&lt;Advisor&gt; advisors)</code></p>
+</li>
+<li>
+<p><code>advisors(Consumer&lt;AdvisorSpec&gt; advisorSpecConsumer)</code></p>
+</li>
+</ul>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/chat-client-options-merging.png" alt="chat client options merging">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mutating_the_chatclient"><a class="anchor" href="#_mutating_the_chatclient"></a>修改 ChatClient</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您可以使用 <code>mutate()</code> 方法从现有 ChatClient 复制设置来创建新的 <code>ChatClient</code>（或 <code>ChatClientRequestSpec</code>）：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>在 <code>ChatClient</code> 上：<code>Builder mutate()</code> 返回一个使用客户端默认设置初始化的 <code>ChatClient.Builder</code>。</p>
+</li>
+<li>
+<p>在 <code>ChatClientRequestSpec</code> 上：<code>Builder mutate()</code> 返回一个使用请求当前设置初始化的 <code>ChatClient.Builder</code>。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>这对于创建派生客户端或请求而无需重新定义所有选项非常有用。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_advisors"><a class="anchor" href="#_advisors"></a>Advisor</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="advisors.html" class="xref page">Advisor API</a> 提供了一种灵活而强大的方式来拦截、修改和增强 Spring 应用中的 AI 驱动交互。</p>
+</div>
+<div class="paragraph">
+<p>使用用户文本调用 AI 模型时的一个常见模式是使用上下文数据附加或增强 Prompt。</p>
+</div>
+<div class="paragraph">
+<p>这些上下文数据可以是不同类型。常见的类型包括：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>您自己的数据</strong>：这是 AI 模型未经训练的数据。
+即使模型已经看过类似的数据，附加的上下文数据在生成响应时也具有优先权。</p>
+</li>
+<li>
+<p><strong>对话历史记录</strong>：Chat 模型的 API 是无状态的。
+如果您告诉 AI 模型您的名字，它在后续交互中不会记住。
+对话历史记录必须随每个请求一起发送，以确保在生成响应时考虑先前的交互。</p>
+</li>
+</ul>
+</div>
+<div class="sect2">
+<h3 id="_advisor_configuration_in_chatclient"><a class="anchor" href="#_advisor_configuration_in_chatclient"></a>ChatClient 中的 Advisor 配置</h3>
+<div class="paragraph">
+<p>ChatClient 流式 API 提供了 <code>AdvisorSpec</code> 接口来配置 Advisor。
+此接口提供了添加参数、一次设置多个参数以及向链中添加一个或多个 Advisor 的方法。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">interface AdvisorSpec {
+    AdvisorSpec param(String k, Object v);
+    AdvisorSpec params(Map&lt;String, Object&gt; p);
+    AdvisorSpec advisors(Advisor... advisors);
+    AdvisorSpec advisors(List&lt;Advisor&gt; advisors);
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Advisor 添加到链中的顺序至关重要，因为它决定了它们的执行顺序。
+每个 Advisor 都以某种方式修改 Prompt 或上下文，一个 Advisor 所做的更改会传递给链中的下一个 Advisor。
+</td>
+</tr>
+</table>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatClient.builder(chatModel)
+    .build()
+    .prompt()
+    .advisors(a -&gt; a
+        .advisors(
+            MessageChatMemoryAdvisor.builder(chatMemory).build(),
+            QuestionAnswerAdvisor.builder(vectorStore).build()
+        )
+        .param(ChatMemory.CONVERSATION_ID, conversationId))
+    .user(userText)
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在此配置中，<code>MessageChatMemoryAdvisor</code> 将首先执行，将对话历史记录添加到 Prompt 中。
+然后，<code>QuestionAnswerAdvisor</code> 将根据用户的问题和添加的对话历史记录执行搜索，可能会提供更相关的结果。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<code>ChatMemory.CONVERSATION_ID</code> 必须通过 <code>.param()</code> 在每个使用 Memory Advisor 的调用中提供。省略它会在运行时抛出 <code>IllegalArgumentException</code>。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="retrieval-augmented-generation.html#_questionansweradvisor" class="xref page">了解 Question Answer Advisor</a></p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_retrieval_augmented_generation"><a class="anchor" href="#_retrieval_augmented_generation"></a>检索增强生成</h3>
+<div class="paragraph">
+<p>请参阅<a href="retrieval-augmented-generation.html" class="xref page">检索增强生成</a>指南。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_logging"><a class="anchor" href="#_logging"></a>日志记录</h3>
+<div class="paragraph">
+<p><code>SimpleLoggerAdvisor</code> 是一个记录 <code>ChatClient</code> 的 <code>request</code> 和 <code>response</code> 数据的 Advisor。
+这对于调试和监控 AI 交互非常有用。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Spring AI 支持 LLM 和向量存储交互的可观测性。
+请参阅<a href="observability_index.html" class="xref page">可观测性</a>指南了解更多信息。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>要启用日志记录，请在创建 ChatClient 时将 <code>SimpleLoggerAdvisor</code> 添加到 Advisor 链中。
+建议将其添加到链的末尾：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = ChatClient.create(chatModel).prompt()
+        .advisors(new SimpleLoggerAdvisor())
+        .user("Tell me a joke?")
+        .call()
+        .chatResponse();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>要查看日志，请将 Advisor 包的日志级别设置为 <code>DEBUG</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>logging.level.org.springframework.ai.chat.client.advisor=DEBUG</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>将此添加到您的 <code>application.properties</code> 或 <code>application.yaml</code> 文件中。</p>
+</div>
+<div class="paragraph">
+<p>您可以使用以下构造函数自定义记录 <code>AdvisedRequest</code> 和 <code>ChatResponse</code> 中的哪些数据：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">SimpleLoggerAdvisor(
+    Function&lt;ChatClientRequest, String&gt; requestToString,
+    Function&lt;ChatResponse, String&gt; responseToString,
+    int order
+)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>使用示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">SimpleLoggerAdvisor customLogger = new SimpleLoggerAdvisor(
+    request -&gt; "Custom request: " + request.prompt().getUserMessage(),
+    response -&gt; "Custom response: " + response.getResult(),
+    0
+);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这允许您根据特定需求定制记录的信息。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+在生产环境中，请谨慎记录敏感信息。
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tool_calling"><a class="anchor" href="#_tool_calling"></a>工具调用</h3>
+<div class="paragraph">
+<p><code>ChatClient</code> 始终在 Advisor 链中自动注册 <code>ToolCallingAdvisor</code>，除非明确禁用自动注册（见下文）。
+这确保了在运行时由另一个 Advisor 动态注入的工具能够被正确处理，即使在调用时没有配置静态工具。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">String response = ChatClient.builder(chatModel)
+    .build()
+    .prompt("What day is tomorrow?")
+    .tools(new DateTimeTools())   // ToolCallingAdvisor is auto-registered
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>ToolCallingAdvisor</code> 默认注册在 <code>Ordered.HIGHEST_PRECEDENCE + 300</code> 位置。</p>
+</div>
+<div class="sect3">
+<h4 id="_disabling_auto_registration"><a class="anchor" href="#_disabling_auto_registration"></a>禁用自动注册</h4>
+<div class="sect4">
+<h5 id="_globally_all_calls"><a class="anchor" href="#_globally_all_calls"></a>全局（所有调用）</h5>
+<div class="paragraph">
+<p>设置 <code>spring.ai.chat.client.tool-calling.enabled=false</code> 可以禁用自动配置的 <code>ChatClient</code> 发出的每个调用的自动注册：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.chat.client.tool-calling.enabled=false</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>设置此属性后，工具仍然会作为定义发送给 AI 模型，但响应中的工具调用不会自动执行。
+使用<a href="tools.html#user-controlled-tool-execution" class="xref page">用户控制的工具执行</a>来自己驱动循环。</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_per_call"><a class="anchor" href="#_per_call"></a>每次调用</h5>
+<div class="paragraph">
+<p>您可以使用 <code>AdvisorParams.toolCallingAdvisorAutoRegister(false)</code> 禁用单次调用的自动注册：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">chatClient.prompt("What day is tomorrow?")
+    .tools(new DateTimeTools())
+    .advisors(AdvisorParams.toolCallingAdvisorAutoRegister(false))
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者您可以提供自己的 <code>ToolCallingAdvisor</code>（或任何其他实现 <code>ToolAdvisor</code> 的 Advisor）—— 在这种情况下，自动注册会被自动抑制，因为链中已经包含了一个 <code>ToolAdvisor</code>。</p>
+</div>
+<div class="paragraph">
+<p>您可以通过 <code>.advisors()</code> 传递自定义 Advisor：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">chatClient.prompt("What day is tomorrow?")
+    .tools(new DateTimeTools())
+    .advisors(customAdvisor)    // auto-registration suppressed
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_customizing_the_default_toolcallingadvisor"><a class="anchor" href="#_customizing_the_default_toolcallingadvisor"></a>自定义默认 ToolCallingAdvisor</h4>
+<div class="paragraph">
+<p><code>spring.ai.chat.client.tool-calling.*</code> 属性控制自动配置的 <code>ToolCallingAdvisor</code>：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 42.8571%;">
+<col style="width: 14.2857%;">
+<col style="width: 42.8572%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+<th class="tableblock halign-left valign-top">描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.tool-calling.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置为 <code>false</code> 可禁用所有调用的 <code>ToolCallingAdvisor</code> 自动注册。工具仍然会发送给模型，但工具调用不会自动执行。</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.tool-calling.advisor-order</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Ordered.HIGHEST_PRECEDENCE + 300</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">自动注册的 <code>ToolCallingAdvisor</code> 在 Advisor 链中的位置。</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect4">
+<h5 id="_spring_boot_advisor_order_property"><a class="anchor" href="#_spring_boot_advisor_order_property"></a>Spring Boot：Advisor 排序属性</h5>
+<div class="paragraph">
+<p>调整自动注册的 Advisor 最简单的方式是通过 <code>spring.ai.chat.client.tool-calling.advisor-order</code> 属性。
+它控制 <code>ToolCallingAdvisor</code> 在 Advisor 链中插入的位置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.chat.client.tool-calling.advisor-order=0</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>该值必须低于任何应在工具调用循环<em>内部</em>运行的 Advisor（即在每次迭代中重复执行），并且高于任何应在循环<em>外部</em>运行的 Advisor（即每个用户请求只执行一次）。
+默认值为 <code>ToolCallingAdvisor.DEFAULT_ORDER</code>。</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_spring_boot_user_controlled_tool_execution"><a class="anchor" href="#_spring_boot_user_controlled_tool_execution"></a>Spring Boot：用户控制的工具执行</h5>
+<div class="paragraph">
+<p>要观察工具调用循环的每次迭代——例如将中间块转发到 UI——请使用 <code>AdvisorParams.toolCallingAdvisorAutoRegister(false)</code> 按调用禁用自动注册的 Advisor，并自己驱动循环。
+请参阅<a href="tools.html#user-controlled-tool-execution" class="xref page">用户控制的工具执行——使用 ChatClient</a> 了解完整示例。</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_spring_boot_custom_toolcallingadvisor_builder_bean"><a class="anchor" href="#_spring_boot_custom_toolcallingadvisor_builder_bean"></a>Spring Boot：自定义 <code>ToolCallingAdvisor.Builder</code> Bean</h5>
+<div class="paragraph">
+<p>对于更深层的自定义——例如提供自定义的 <code>ToolCallingManager</code>——请声明一个 <code>ToolCallingAdvisor.Builder&lt;?&gt;</code> Bean。
+Spring Boot 对自动配置的 Bean 使用的 <code>@ConditionalOnMissingBean</code> 意味着您的 Bean 优先：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+ToolCallingAdvisor.Builder&lt;?&gt; toolCallingAdvisorBuilder(ToolCallingManager myToolCallingManager) {
+    return ToolCallingAdvisor.builder()
+        .toolCallingManager(myToolCallingManager)
+        .advisorOrder(Ordered.LOWEST_PRECEDENCE);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后，<code>ChatClient.Builder</code> Bean 会自动连接到此自定义 Builder。</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_without_spring_boot"><a class="anchor" href="#_without_spring_boot"></a>不使用 Spring Boot</h5>
+<div class="paragraph">
+<p>不使用 Spring Boot 自动配置时，直接将预配置的 <code>ToolCallingAdvisor.Builder</code> 传递给 <code>ChatClient.builder()</code>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ToolCallingManager customManager = ToolCallingManager.builder()
+    // custom resolver, exception processor, etc.
+    .build();
+
+ChatClient chatClient = ChatClient
+    .builder(chatModel, observationRegistry, null, null,
+            ToolCallingAdvisor.builder().toolCallingManager(customManager))
+    .build();
+
+// Every prompt that registers tools will use customManager in the auto-registered advisor
+chatClient.prompt("What day is tomorrow?")
+    .tools(new DateTimeTools())
+    .call()
+    .content();</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_tooladvisor_marker_interface"><a class="anchor" href="#_tooladvisor_marker_interface"></a>ToolAdvisor 标记接口</h4>
+<div class="paragraph">
+<p><code>ToolAdvisor</code> 是一个标记接口，向 <code>ChatClient</code> 发出信号表明 Advisor 链已经处理了工具执行。在自定义 Advisor 上实现此接口可以防止第二个 <code>ToolCallingAdvisor</code> 的自动注册。</p>
+</div>
+<div class="paragraph">
+<p>更多详情请参阅<a href="tools.html#extending-the-loop" class="xref page">扩展循环：自定义 ToolAdvisor</a>。</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_chat_memory"><a class="anchor" href="#_chat_memory"></a>聊天记忆</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ChatMemory</code> 接口表示聊天对话记忆的存储。
+它提供了向对话添加消息、从对话中检索消息以及清除对话历史记录的方法。</p>
+</div>
+<div class="paragraph">
+<p>目前有一个内置实现：<code>MessageWindowChatMemory</code>。</p>
+</div>
+<div class="paragraph">
+<p><code>MessageWindowChatMemory</code> 是一种聊天记忆实现，它维护一个消息窗口，最大大小为指定数量（默认：20 条消息）。
+当消息数量超过此限制时，较旧的消息会被驱逐，但系统消息会被保留。
+如果添加了新的系统消息，所有之前的系统消息都会从记忆中移除。
+这确保了最新的上下文始终可用于对话，同时保持内存使用量有界。</p>
+</div>
+<div class="paragraph">
+<p><code>MessageWindowChatMemory</code> 由 <code>ChatMemoryRepository</code> 抽象支持，该抽象提供了聊天对话记忆的存储实现。
+有几种可用的实现，包括 <code>InMemoryChatMemoryRepository</code>、<code>JdbcChatMemoryRepository</code>、<code>CassandraChatMemoryRepository</code>、<code>Neo4jChatMemoryRepository</code>、<code>MongoChatMemoryRepository</code> 和 <code>RedisChatMemoryRepository</code>。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<code>ChatMemory.CONVERSATION_ID</code> 参数对于所有 Memory Advisor 都是<strong>必需的</strong>。必须在每次调用时通过 <code>.advisors(a &#8594; a.param(ChatMemory.CONVERSATION_ID, conversationId))</code> 提供。省略它会抛出 <code>IllegalArgumentException</code>。没有默认的对话 ID。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>有关更多详情和使用示例，请参阅<a href="chat-memory.html" class="xref page">聊天记忆</a>文档。</p>
+</div>
+<div class="sect2">
+<h3 id="_memoryadvisor_marker_interface"><a class="anchor" href="#_memoryadvisor_marker_interface"></a>MemoryAdvisor 标记接口</h3>
+<div class="paragraph">
+<p><code>MemoryAdvisor</code> 是由 <code>BaseChatMemoryAdvisor</code> 扩展的标记接口。
+<code>DefaultChatClient</code> 使用此标记在自动注册逻辑中检测下游 Memory Advisor。</p>
+</div>
+<div class="paragraph">
+<p>未扩展 <code>BaseChatMemoryAdvisor</code> 但应参与此检测的自定义 Memory Advisor 应实现 <code>MemoryAdvisor</code>。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_implementation_notes"><a class="anchor" href="#_implementation_notes"></a>实现说明</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>在 <code>ChatClient</code> 中组合使用命令式和响应式编程模型是该 API 的一个独特方面。
+通常，一个应用要么是响应式的，要么是命令式的，但不会同时使用两者。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>自定义模型实现的 HTTP 客户端交互时，必须同时配置 RestClient 和 WebClient。</p>
+</li>
+<li>
+<p>流式传输仅通过响应式栈支持。
+命令式应用必须包含响应式栈（例如 spring-boot-starter-webflux）。</p>
+</li>
+<li>
+<p>非流式传输仅通过 Servlet 栈支持。
+响应式应用必须包含 Servlet 栈（例如 spring-boot-starter-web），并且某些调用将是阻塞的。</p>
+</li>
+<li>
+<p>工具调用是命令式的，会导致阻塞工作流。
+这也会导致部分/中断的 Micrometer 观测（例如 ChatClient span 和工具调用 span 未连接，因此第一个 span 保持不完整）。</p>
+</li>
+<li>
+<p>内置 Advisor 对标准调用执行阻塞操作，对流式调用执行非阻塞操作。
+用于 Advisor 流式调用的 Reactor Scheduler 可以通过每个 Advisor 类上的 Builder 进行配置。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+
+</article>
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="index.html">‹ API 概览</a></span>
+  <span class="next"><a href="advisors.html">Advisors ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc-menu"><ul>
+<li class="toc-h2"><a href="#_creating_a_chatclient">创建 ChatClient</a></li>
+<li class="toc-h3"><a href="#_using_an_autoconfigured_chatclient_builder">使用自动配置的 ChatClient.Builder</a></li>
+<li class="toc-h3"><a href="#_working_with_multiple_chat_models">使用多个 Chat 模型</a></li>
+<li class="toc-h4"><a href="#_multiple_chatclients_with_a_single_model_type">使用单一模型类型的多个 ChatClient</a></li>
+<li class="toc-h4"><a href="#_chatclients_for_different_model_types">不同模型类型的 ChatClient</a></li>
+<li class="toc-h4"><a href="#_multiple_openai_compatible_api_endpoints">多个 OpenAI 兼容 API 端点</a></li>
+<li class="toc-h2"><a href="#_chatclient_fluent_api">ChatClient 流式 API</a></li>
+<li class="toc-h2"><a href="#_chatclient_responses">ChatClient 响应</a></li>
+<li class="toc-h3"><a href="#_returning_a_chatresponse">返回 ChatResponse</a></li>
+<li class="toc-h3"><a href="#_returning_an_entity">返回实体</a></li>
+<li class="toc-h4"><a href="#_reliability_switches_entityparamspec">可靠性开关：EntityParamSpec</a></li>
+<li class="toc-h3"><a href="#_streaming_responses">流式响应</a></li>
+<li class="toc-h2"><a href="#_prompt_templates">Prompt 模板</a></li>
+<li class="toc-h2"><a href="#_call_return_values">call() 返回值</a></li>
+<li class="toc-h2"><a href="#_stream_return_values">stream() 返回值</a></li>
+<li class="toc-h2"><a href="#_message_metadata">消息元数据</a></li>
+<li class="toc-h3"><a href="#_adding_metadata_to_user_messages">向用户消息添加元数据</a></li>
+<li class="toc-h3"><a href="#_adding_metadata_to_system_messages">向系统消息添加元数据</a></li>
+<li class="toc-h3"><a href="#_default_metadata_support">默认元数据支持</a></li>
+<li class="toc-h3"><a href="#_metadata_validation">元数据验证</a></li>
+<li class="toc-h3"><a href="#_accessing_metadata">访问元数据</a></li>
+<li class="toc-h2"><a href="#_using_defaults">使用默认值</a></li>
+<li class="toc-h3"><a href="#_default_system_text">默认系统文本</a></li>
+<li class="toc-h3"><a href="#_default_system_text_with_parameters">带参数的默认系统文本</a></li>
+<li class="toc-h3"><a href="#_other_defaults">其他默认值</a></li>
+<li class="toc-h2"><a href="#_mutating_the_chatclient">修改 ChatClient</a></li>
+<li class="toc-h2"><a href="#_advisors">Advisor</a></li>
+<li class="toc-h3"><a href="#_advisor_configuration_in_chatclient">ChatClient 中的 Advisor 配置</a></li>
+<li class="toc-h3"><a href="#_retrieval_augmented_generation">检索增强生成</a></li>
+<li class="toc-h3"><a href="#_logging">日志记录</a></li>
+<li class="toc-h3"><a href="#_tool_calling">工具调用</a></li>
+<li class="toc-h4"><a href="#_disabling_auto_registration">禁用自动注册</a></li>
+<li class="toc-h5"><a href="#_globally_all_calls">全局（所有调用）</a></li>
+<li class="toc-h5"><a href="#_per_call">每次调用</a></li>
+<li class="toc-h4"><a href="#_customizing_the_default_toolcallingadvisor">自定义默认 ToolCallingAdvisor</a></li>
+<li class="toc-h5"><a href="#_spring_boot_advisor_order_property">Spring Boot：Advisor 排序属性</a></li>
+<li class="toc-h5"><a href="#_spring_boot_user_controlled_tool_execution">Spring Boot：用户控制的工具执行</a></li>
+<li class="toc-h5"><a href="#_spring_boot_custom_toolcallingadvisor_builder_bean">Spring Boot：自定义 ToolCallingAdvisor.Builder Bean</a></li>
+<li class="toc-h5"><a href="#_without_spring_boot">不使用 Spring Boot</a></li>
+<li class="toc-h4"><a href="#_tooladvisor_marker_interface">ToolAdvisor 标记接口</a></li>
+<li class="toc-h2"><a href="#_chat_memory">聊天记忆</a></li>
+<li class="toc-h3"><a href="#_memoryadvisor_marker_interface">MemoryAdvisor 标记接口</a></li>
+<li class="toc-h2"><a href="#_implementation_notes">实现说明</a></li>
+</ul></nav>
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

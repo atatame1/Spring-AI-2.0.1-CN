@@ -1,0 +1,41 @@
+<nav><ul>
+<li class="toc-h2"><a href="#_architecture_overview">架构概述</a></li>
+<li class="toc-h2"><a href="#quick-start">快速开始</a></li>
+<li class="toc-h2"><a href="#defining-tools">定义工具</a></li>
+<li class="toc-h3"><a href="#declarative-tool">声明式：@Tool</a></li>
+<li class="toc-h3"><a href="#method-tool-callback">编程式：MethodToolCallback</a></li>
+<li class="toc-h3"><a href="#function-tool-callback">编程式：FunctionToolCallback</a></li>
+<li class="toc-h3"><a href="#tool-callback-beans">ToolCallback Bean</a></li>
+<li class="toc-h2"><a href="#passing-tools">将工具传递给 ChatClient</a></li>
+<li class="toc-h2"><a href="#the-tool-calling-loop">工具调用循环</a></li>
+<li class="toc-h2"><a href="#memory-and-the-tool-loop">内存与工具循环</a></li>
+<li class="toc-h3"><a href="#outside-the-loop">循环外部（默认）</a></li>
+<li class="toc-h3"><a href="#inside-the-loop">循环内部</a></li>
+<li class="toc-h3"><a href="#backend-compatibility">后端兼容性</a></li>
+<li class="toc-h2"><a href="#scaling-to-hundreds-of-tools">扩展到数百个工具</a></li>
+<li class="toc-h2"><a href="#mcp-tools">MCP 工具</a></li>
+<li class="toc-h3"><a href="#consuming-mcp-server-tools">消费 MCP 服务器工具</a></li>
+<li class="toc-h3"><a href="#exposing-mcp-server-tools">将 Spring 工具暴露为 MCP 服务器</a></li>
+<li class="toc-h3"><a href="#combining-local-and-mcp-tools">组合本地和 MCP 工具</a></li>
+<li class="toc-h2"><a href="#tool-argument-augmentation">工具参数增强</a></li>
+<li class="toc-h3"><a href="#augmentation-quick-start">快速开始</a></li>
+<li class="toc-h3"><a href="#augmentation-components">核心组件</a></li>
+<li class="toc-h2"><a href="#user-controlled-tool-execution">用户控制的工具执行</a></li>
+<li class="toc-h2"><a href="#extending-the-loop">扩展循环：自定义 ToolAdvisor</a></li>
+<li class="toc-h3"><a href="#hook-methods">Hook 方法</a></li>
+<li class="toc-h3"><a href="#custom-tool-advisor-autoconfig">自动配置集成</a></li>
+<li class="toc-h2"><a href="#tool-specification-reference">工具规范参考</a></li>
+<li class="toc-h3"><a href="#tool-callback">ToolCallback</a></li>
+<li class="toc-h3"><a href="#tool-definition">ToolDefinition</a></li>
+<li class="toc-h3"><a href="#json-schema">JSON Schema</a></li>
+<li class="toc-h3"><a href="#tool-context">工具上下文</a></li>
+<li class="toc-h3"><a href="#return-direct">直接返回</a></li>
+<li class="toc-h3"><a href="#result-conversion">结果转换</a></li>
+<li class="toc-h3"><a href="#method-tool-limitations">方法工具限制</a></li>
+<li class="toc-h3"><a href="#exception-handling">异常处理</a></li>
+<li class="toc-h3"><a href="#tool-call-limits">工具调用限制</a></li>
+<li class="toc-h2"><a href="#tool-resolution">工具解析</a></li>
+<li class="toc-h2"><a href="#observability">可观测性</a></li>
+<li class="toc-h3"><a href="#logging">日志记录</a></li>
+<li class="toc-h2"><a href="#chatmodel-tool-calling">ChatModel Tool Calling</a></li>
+</ul></nav>

@@ -1,0 +1,255 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../structured-output.html">Structured Output</a></li>
+      <li><a href="native.html">Provider-Native Structured Output</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Provider-Native Structured Output</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>By default, <a href="../structured-output.html" class="xref page"><code>.entity(&#8230;&#8203;)</code></a> appends the JSON schema to the prompt as text instructions.
+That is a <em>response-side</em> approach: the model is asked to comply, and the response is parsed afterward.</p>
+</div>
+<div class="paragraph">
+<p>The complementary approach is a <em>request-side</em> constraint: tell the model&#8217;s provider, at the API level, that the response must conform to a schema.
+Most modern providers support this (OpenAI&#8217;s Structured Outputs, Anthropic&#8217;s structured output extension, Gemini&#8217;s <code>responseSchema</code>, Mistral&#8217;s <code>response_format</code>).</p>
+</div>
+<div class="paragraph">
+<p>Spring AI exposes it portably with a switch on the <code>EntityParamSpec</code> consumer:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms films = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorsFilms.class, spec -&gt; spec.useProviderStructuredOutput());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>What changes at the wire level:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The system prompt no longer carries a JSON format instruction (cleaner, fewer tokens).</p>
+</li>
+<li>
+<p>The schema is sent to the provider as an API-level field.</p>
+</li>
+<li>
+<p>The provider&#8217;s runtime enforces conformance&#8201;&#8212;&#8201;invalid responses cannot be emitted at all.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>This provides:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Higher reliability</strong>: the model guarantees output conforming to the schema.</p>
+</li>
+<li>
+<p><strong>Cleaner prompts</strong>: no need to append format instructions.</p>
+</li>
+<li>
+<p><strong>Better performance</strong>: models can optimize for structured output internally.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_how_spring_ai_detects_support"><a class="anchor" href="#_how_spring_ai_detects_support"></a>How Spring AI Detects Support</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI detects native support by checking whether the model&#8217;s chat options implement the <code>StructuredOutputChatOptions</code> interface.
+If not, the flag is silently ignored and the call falls back to the prompt-based default.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_supported_models"><a class="anchor" href="#_supported_models"></a>Supported Models</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The following providers support native structured output as of Spring AI 2.0.
+The same <code>.useProviderStructuredOutput()</code> call works regardless of which is wired in:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>OpenAI</strong>: GPT-4o and later models with JSON Schema support.</p>
+</li>
+<li>
+<p><strong>Anthropic</strong>: Claude 3.5 Sonnet and later models.</p>
+</li>
+<li>
+<p><strong>Google GenAI</strong>: Gemini 1.5 Pro and later models.</p>
+</li>
+<li>
+<p><strong>Mistral AI</strong>: Mistral Small and later models with JSON Schema support.</p>
+</li>
+<li>
+<p><strong>Ollama</strong>: models with JSON Schema support (model-specific; see <a href="#_known_limitations">Known Limitations</a>).</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_why_its_off_by_default"><a class="anchor" href="#_why_its_off_by_default"></a>Why It&#8217;s Off by Default</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Compatibility.
+Older or non-supporting models would reject the request, and the prompt-based default works everywhere.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+Native structured output is <strong>not enabled by default</strong> because support varies significantly across models and providers.
+Enable it only when you need the stronger API-level schema enforcement it provides, and always test with your specific model version.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_known_limitations"><a class="anchor" href="#_known_limitations"></a>Known Limitations</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Even on providers that advertise the feature, native structured output support is often <em>partial</em>&#8201;&#8212;&#8201;the accepted JSON Schema surface varies.
+<code>$ref</code>, deeply nested arrays, <code>allOf</code>/<code>anyOf</code>/<code>oneOf</code>, regex patterns, and recursive types are common limitations.
+The shape drift this can cause is exactly what <a href="validation.html" class="xref page"><code>validateSchema()</code></a> is good at catching.</p>
+</div>
+<div class="sect2">
+<h3 id="_ollama_model_specific_instability"><a class="anchor" href="#_ollama_model_specific_instability"></a>Ollama: Model-Specific Instability</h3>
+<div class="paragraph">
+<p>Not all Ollama models reliably honor the structured output schema constraint.
+In particular, models with a built-in reasoning or "thinking" mode (for example <code>qwen3:8b</code>, <code>qwen3.5:9b</code>, and other newer Qwen variants) may return their internal reasoning trace as plain text rather than structured JSON, causing a deserialization error in <code>BeanOutputConverter</code> such as:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>StreamReadException: Unrecognized token 'The': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If you encounter this with Ollama, try a different model (for example <code>llama3.1:latest</code>) or fall back to the default prompt-based approach.
+You can also combine <code>useProviderStructuredOutput()</code> with <code>validateSchema()</code> so that malformed responses are automatically retried:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ActorsFilms films = chatClient.prompt()
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorsFilms.class, spec -&gt; spec
+        .useProviderStructuredOutput()
+        .validateSchema());</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_openai_no_top_level_array_support"><a class="anchor" href="#_openai_no_top_level_array_support"></a>OpenAI: No Top-Level Array Support</h3>
+<div class="paragraph">
+<p>The OpenAI Structured Outputs API does not accept a top-level JSON array as the response schema (see the <a href="https://community.openai.com/t/support-top-level-array-in-json-schema/896048">OpenAI community discussion</a>).
+Requesting a <code>List&lt;T&gt;</code> with native structured output enabled will result in an API error.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Does NOT work with OpenAI native structured output:
+List&lt;ActorsFilms&gt; films = chatClient.prompt()
+    .user("Generate filmographies for Tom Hanks and Bill Murray.")
+    .call()
+    .entity(new ParameterizedTypeReference&lt;List&lt;ActorsFilms&gt;&gt;() {},
+            spec -&gt; spec.useProviderStructuredOutput()); // fails with OpenAI</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use one of these alternatives instead:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Option 1: wrap the list in a container record
+record FilmographyList(List&lt;ActorsFilms&gt; films) {}
+
+FilmographyList result = chatClient.prompt()
+    .user("Generate filmographies for Tom Hanks and Bill Murray.")
+    .call()
+    .entity(FilmographyList.class, spec -&gt; spec.useProviderStructuredOutput());
+List&lt;ActorsFilms&gt; films = result.films();
+
+// Option 2: use the default prompt-based approach (no native output required)
+List&lt;ActorsFilms&gt; films = chatClient.prompt()
+    .user("Generate filmographies for Tom Hanks and Bill Murray.")
+    .call()
+    .entity(new ParameterizedTypeReference&lt;List&lt;ActorsFilms&gt;&gt;() {});</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The default prompt-based flow has no such restriction&#8201;&#8212;&#8201;top-level arrays work fine without <code>useProviderStructuredOutput()</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_enabling_globally"><a class="anchor" href="#_enabling_globally"></a>Enabling Globally</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>useProviderStructuredOutput()</code> is a per-call switch.
+To enable native structured output for every call on a <code>ChatClient</code>, set the <code>AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT</code> advisor parameter&#8201;&#8212;&#8201;as a default on the builder, or per request:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Per request
+ActorsFilms films = chatClient.prompt()
+    .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
+    .user("Generate the filmography for a random actor.")
+    .call()
+    .entity(ActorsFilms.class);
+
+// Globally on the builder
+@Bean
+ChatClient chatClient(ChatClient.Builder builder) {
+    return builder
+        .defaultAdvisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
+        .build();
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_provider_built_in_json_mode"><a class="anchor" href="#_provider_built_in_json_mode"></a>Provider Built-in JSON Mode</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Independently of <code>useProviderStructuredOutput()</code>, some AI models expose dedicated configuration options to generate structured (usually JSON) output directly:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="../chat/openai-chat.html#_structured_outputs" class="xref page">OpenAI Structured Outputs</a> can ensure the model generates responses conforming strictly to your provided JSON Schema. Choose between <code>JSON_OBJECT</code> (valid JSON) or <code>JSON_SCHEMA</code> with a supplied schema (<code>spring.ai.openai.chat.response-format</code> option).</p>
+</li>
+<li>
+<p><a href="../chat/ollama-chat.html" class="xref page">Ollama</a> provides a <code>spring.ai.ollama.chat.format</code> option to specify the response format. Currently, the only accepted value is <code>json</code>.</p>
+</li>
+<li>
+<p><a href="../chat/mistralai-chat.html" class="xref page">Mistral AI</a> provides a <code>spring.ai.mistralai.chat.response-format</code> option. Setting it to <code>{ "type": "json_object" }</code> enables JSON mode; setting it to <code>{ "type": "json_schema" }</code> with a supplied schema enables native structured output that matches your schema.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="validation.html">Schema Validation &amp; Self-Correction</a></span>
+  <span class="next"><a href="converters.html">Output Converters</a></span>
+</nav>
+</article>

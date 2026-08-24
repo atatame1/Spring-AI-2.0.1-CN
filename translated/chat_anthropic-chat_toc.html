@@ -1,0 +1,77 @@
+<nav class="toc-menu"><ul>
+<li class="toc-item toc-h2"><a href="#_prerequisites">前提条件</a></li>
+  <li class="toc-item toc-h3"><a href="#_add_repositories_and_bom">添加仓库和 BOM</a></li>
+<li class="toc-item toc-h2"><a href="#_auto_configuration">自动配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_configuration_properties">配置属性</a></li>
+<li class="toc-item toc-h2"><a href="#_manual_configuration">手动配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_authentication">身份验证</a></li>
+  <li class="toc-item toc-h3"><a href="#_basic_usage">基本用法</a></li>
+<li class="toc-item toc-h2"><a href="#chat-options">运行时选项</a></li>
+  <li class="toc-item toc-h3"><a href="#_chat_options">聊天选项</a></li>
+  <li class="toc-item toc-h3"><a href="#_tool_calling_options">工具调用选项</a></li>
+<li class="toc-item toc-h2"><a href="#_rate_limit_metadata">速率限制元数据</a></li>
+<li class="toc-item toc-h2"><a href="#_tool_calling">工具调用</a></li>
+  <li class="toc-item toc-h3"><a href="#_tool_choice_options">工具选择选项</a></li>
+<li class="toc-item toc-h2"><a href="#_streaming">流式响应</a></li>
+<li class="toc-item toc-h2"><a href="#_extended_thinking">扩展思维</a></li>
+  <li class="toc-item toc-h3"><a href="#_thinking_configuration">思维配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_convenience_builder_methods">便捷构建方法</a></li>
+  <li class="toc-item toc-h3"><a href="#_thinking_display_setting">思维显示设置</a></li>
+  <li class="toc-item toc-h3"><a href="#_non_streaming_example">非流式示例</a></li>
+  <li class="toc-item toc-h3"><a href="#_streaming_example">流式示例</a></li>
+  <li class="toc-item toc-h3"><a href="#_response_structure">响应结构</a></li>
+  <li class="toc-item toc-h3"><a href="#_thinking_with_tool_calls">带工具调用的思维</a></li>
+<li class="toc-item toc-h2"><a href="#_multi_modal_support">多模态支持</a></li>
+  <li class="toc-item toc-h3"><a href="#_image_input">图像输入</a></li>
+  <li class="toc-item toc-h3"><a href="#_pdf_document_input">PDF 文档输入</a></li>
+  <li class="toc-item toc-h3"><a href="#_multiple_media_items">多个媒体项</a></li>
+<li class="toc-item toc-h2"><a href="#_citations">引用</a></li>
+  <li class="toc-item toc-h3"><a href="#_creating_citation_documents">创建引用文档</a></li>
+  <li class="toc-item toc-h3"><a href="#_using_citations_in_requests">在请求中使用引用</a></li>
+  <li class="toc-item toc-h3"><a href="#_accessing_citations">访问引用</a></li>
+  <li class="toc-item toc-h3"><a href="#_citation_types">引用类型</a></li>
+  <li class="toc-item toc-h3"><a href="#_complete_example">完整示例</a></li>
+  <li class="toc-item toc-h3"><a href="#_best_practices">最佳实践</a></li>
+  <li class="toc-item toc-h3"><a href="#_citation_document_options">引用文档选项</a></li>
+<li class="toc-item toc-h2"><a href="#_prompt_caching">提示缓存</a></li>
+  <li class="toc-item toc-h3"><a href="#_caching_strategies">缓存策略</a></li>
+  <li class="toc-item toc-h3"><a href="#_basic_usage_2">基本用法</a></li>
+  <li class="toc-item toc-h3"><a href="#_cache_configuration_options">缓存配置选项</a></li>
+  <li class="toc-item toc-h3"><a href="#_caching_tool_results">缓存工具结果</a></li>
+  <li class="toc-item toc-h3"><a href="#_multi_block_system_caching">多块系统缓存</a></li>
+  <li class="toc-item toc-h3"><a href="#_spring_boot_configuration">Spring Boot 配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_accessing_cache_token_usage">访问缓存令牌使用量</a></li>
+  <li class="toc-item toc-h3"><a href="#_conversation_history_caching">会话历史缓存</a></li>
+<li class="toc-item toc-h2"><a href="#_structured_output">结构化输出</a></li>
+  <li class="toc-item toc-h3"><a href="#_json_schema_output">JSON Schema 输出</a></li>
+  <li class="toc-item toc-h3"><a href="#_effort_control">Effort 控制</a></li>
+  <li class="toc-item toc-h3"><a href="#_combined_schema_and_effort">组合使用 Schema 和 Effort</a></li>
+  <li class="toc-item toc-h3"><a href="#_direct_outputconfig">直接使用 OutputConfig</a></li>
+  <li class="toc-item toc-h3"><a href="#_structuredoutputchatoptions_interface">StructuredOutputChatOptions 接口</a></li>
+<li class="toc-item toc-h2"><a href="#_service_tier">服务层级</a></li>
+<li class="toc-item toc-h2"><a href="#_per_request_http_headers">按请求设置 HTTP 头</a></li>
+<li class="toc-item toc-h2"><a href="#_sample_controller">示例控制器</a></li>
+<li class="toc-item toc-h2"><a href="#_accessing_the_raw_response">访问原始响应</a></li>
+<li class="toc-item toc-h2"><a href="#_skills">技能（Skills）</a></li>
+  <li class="toc-item toc-h3"><a href="#_pre_built_anthropic_skills">预构建的 Anthropic 技能</a></li>
+  <li class="toc-item toc-h3"><a href="#_basic_usage_3">基本用法</a></li>
+  <li class="toc-item toc-h3"><a href="#_multiple_skills">多个技能</a></li>
+  <li class="toc-item toc-h3"><a href="#_using_anthropicskillcontainer_for_advanced_configuration">使用 AnthropicSkillContainer 进行高级配置</a></li>
+  <li class="toc-item toc-h3"><a href="#_downloading_generated_files">下载生成的文件</a></li>
+  <li class="toc-item toc-h3"><a href="#_complete_example_2">完整示例</a></li>
+  <li class="toc-item toc-h3"><a href="#_best_practices_2">最佳实践</a></li>
+<li class="toc-item toc-h2"><a href="#_web_search">网络搜索</a></li>
+  <li class="toc-item toc-h3"><a href="#_basic_usage_4">基本用法</a></li>
+  <li class="toc-item toc-h3"><a href="#_configuration_options">配置选项</a></li>
+  <li class="toc-item toc-h3"><a href="#_domain_filtering">域名过滤</a></li>
+  <li class="toc-item toc-h3"><a href="#_user_location">用户位置</a></li>
+  <li class="toc-item toc-h3"><a href="#_accessing_web_search_results">访问网络搜索结果</a></li>
+  <li class="toc-item toc-h3"><a href="#_spring_boot_configuration_2">Spring Boot 配置</a></li>
+<li class="toc-item toc-h2"><a href="#_observability">可观测性</a></li>
+  <li class="toc-item toc-h3"><a href="#_connection_pool_metrics_opt_in">连接池指标（可选启用）</a></li>
+  <li class="toc-item toc-h3"><a href="#_http_dispatcher_executor_advanced">HTTP 调度器执行器（高级）</a></li>
+<li class="toc-item toc-h2"><a href="#_logging">日志记录</a></li>
+<li class="toc-item toc-h2"><a href="#_limitations">限制</a></li>
+<li class="toc-item toc-h2"><a href="#_customizing_the_http_client">自定义 HTTP 客户端</a></li>
+<li class="toc-item toc-h2"><a href="#_additional_resources">更多资源</a></li>
+</ul></nav>

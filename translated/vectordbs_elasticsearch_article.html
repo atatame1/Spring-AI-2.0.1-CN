@@ -1,0 +1,529 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="../vectordbs.html">向量数据库</a></li>
+      <li><a href="elasticsearch.html">Elasticsearch</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Elasticsearch</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>本节将引导您设置 Elasticsearch <code>VectorStore</code> 以存储文档嵌入向量并执行相似性搜索。</p>
+</div>
+<div class="paragraph">
+<p><a href="https://www.elastic.co/elasticsearch">Elasticsearch</a> 是一个基于 Apache Lucene 库的开源搜索和分析引擎。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前提条件</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>一个正在运行的 Elasticsearch 实例。以下选项可供选择：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://hub.docker.com/_/elasticsearch/">Docker</a></p>
+</li>
+<li>
+<p><a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/install-elasticsearch.html#elasticsearch-install-packages">自管理 Elasticsearch</a></p>
+</li>
+<li>
+<p><a href="https://www.elastic.co/cloud/elasticsearch-service/signup?page=docs&amp;placement=docs-body">Elastic Cloud</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 的自动配置和 starter 模块的构件名称已发生重大变更。
+请参阅<a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a>了解更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 Elasticsearch 向量存储提供了 Spring Boot 自动配置。
+要启用此功能，请将以下依赖添加到项目的 Maven <code>pom.xml</code> 或 Gradle <code>build.gradle</code> 构建文件中：</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-elasticsearch&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-elasticsearch'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>对于 spring-boot 3.3.0 之前的版本，需要显式添加版本大于 8.13.3 的 elasticsearch-java 依赖，否则使用的旧版本将与执行的查询不兼容：</p>
+</div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;co.elastic.clients&lt;/groupId&gt;
+    &lt;artifactId&gt;elasticsearch-java&lt;/artifactId&gt;
+    &lt;version&gt;8.13.3&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'co.elastic.clients:elasticsearch-java:8.13.3'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>部分，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="提示"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#artifact-repositories" class="xref page">构件仓库</a>部分，将 Maven Central 和/或 Snapshot 仓库添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>向量存储实现可以为您初始化所需的架构，但您必须通过在相应的构造函数中指定 <code>initializeSchema</code> 布尔值或在 <code>application.properties</code> 文件中设置 <code>&#8230;&#8203;initialize-schema=true</code> 来选择启用。
+或者，您可以选择不进行初始化，而使用 Elasticsearch 客户端手动创建索引，这在索引需要高级映射或额外配置时非常有用。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+这是一个破坏性变更！在早期版本的 Spring AI 中，此架构初始化是默认执行的。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>请查看<a href="#elasticsearchvector-properties">配置参数</a>列表，了解默认值和配置选项。
+这些属性也可以通过配置 <code>ElasticsearchVectorStoreOptions</code> bean 来设置。</p>
+</div>
+<div class="paragraph">
+<p>此外，您还需要一个已配置的 <code>EmbeddingModel</code> bean。请参阅<a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a>部分了解更多信息。</p>
+</div>
+<div class="paragraph">
+<p>现在您可以在应用程序中将 <code>ElasticsearchVectorStore</code> 自动装配为向量存储。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired VectorStore vectorStore;
+
+// ...
+
+List &lt;Document&gt; documents = List.of(
+    new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
+    new Document("The World is Big and Salvation Lurks Around the Corner"),
+    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
+
+// Add the documents to Elasticsearch
+vectorStore.add(documents);
+
+// Retrieve documents similar to a query
+List&lt;Document&gt; results = this.vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="elasticsearchvector-properties"><a class="anchor" href="#elasticsearchvector-properties"></a>配置属性</h3>
+<div class="paragraph">
+<p>要连接到 Elasticsearch 并使用 <code>ElasticsearchVectorStore</code>，您需要提供实例的访问详细信息。
+简单的配置可以通过 Spring Boot 的 <code>application.yml</code> 提供：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  elasticsearch:
+    uris: &lt;elasticsearch instance URIs&gt;
+    username: &lt;elasticsearch username&gt;
+    password: &lt;elasticsearch password&gt;
+  ai:
+    vectorstore:
+      elasticsearch:
+        initialize-schema: true
+        index-name: custom-index
+        dimensions: 1536
+        similarity: cosine</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>以 <code>spring.elasticsearch.*</code> 开头的 Spring Boot 属性用于配置 Elasticsearch 客户端：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.elasticsearch.connection-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">与 Elasticsearch 通信时使用的连接超时时间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1s</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.elasticsearch.password</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于 Elasticsearch 身份验证的密码。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.elasticsearch.username</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于 Elasticsearch 身份验证的用户名。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.elasticsearch.uris</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的 Elasticsearch 实例的逗号分隔列表。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>http://localhost:9200</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.elasticsearch.path-prefix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">添加到发送到 Elasticsearch 的每个请求路径的前缀。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.elasticsearch.restclient.sniffer.delay-after-failure</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">失败后计划执行嗅探的延迟时间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1m</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.elasticsearch.restclient.sniffer.interval</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">连续常规嗅探执行之间的间隔时间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>5m</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.elasticsearch.restclient.ssl.bundle</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SSL 包名称。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.elasticsearch.socket-keep-alive</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否在客户端和 Elasticsearch 之间启用 socket 保活。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.elasticsearch.socket-timeout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">与 Elasticsearch 通信时使用的 socket 超时时间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>30s</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>以 <code>spring.ai.vectorstore.elasticsearch.*</code> 开头的属性用于配置 <code>ElasticsearchVectorStore</code>：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.elasticsearch.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否初始化所需的架构</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.elasticsearch.index-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">用于存储向量的索引名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-document-index</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.elasticsearch.dimensions</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">向量的维度数</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1536</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.elasticsearch.similarity</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的相似性函数</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cosine</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.elasticsearch.embedding-field-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要搜索的向量字段名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>embedding</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>以下相似性函数可用：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>cosine</code> - 默认值，适用于大多数用例。衡量向量之间的余弦相似度。</p>
+</li>
+<li>
+<p><code>l2_norm</code> - 向量之间的欧几里得距离。值越低表示相似度越高。</p>
+</li>
+<li>
+<p><code>dot_product</code> - 对归一化向量（例如 OpenAI 嵌入）性能最佳。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>有关更多详细信息，请参阅<a href="https://www.elastic.co/guide/en/elasticsearch/reference/master/dense-vector.html#dense-vector-params">Elasticsearch 文档</a>中关于密集向量的部分。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>元数据过滤</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您也可以使用通用的、可移植的<a href="../vectordbs.html#metadata-filters" class="xref page">元数据过滤器</a>与 Elasticsearch 配合使用。</p>
+</div>
+<div class="paragraph">
+<p>例如，您可以使用文本表达式语言：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(SearchRequest.builder()
+        .query("The World")
+        .topK(TOP_K)
+        .similarityThreshold(SIMILARITY_THRESHOLD)
+        .filterExpression("author in ['john', 'jill'] &amp;&amp; 'article_type' == 'blog'").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或使用 <code>Filter.Expression</code> DSL 以编程方式实现：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+        .query("The World")
+        .topK(TOP_K)
+        .similarityThreshold(SIMILARITY_THRESHOLD)
+        .filterExpression(b.and(
+                b.in("author", "john", "jill"),
+                b.eq("article_type", "blog")).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="注意"></i>
+</td>
+<td class="content">
+这些（可移植的）过滤表达式会自动转换为 Elasticsearch 专有的<a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-query-string-query.html">查询字符串查询</a>。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>例如，这个可移植的过滤表达式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">author in ['john', 'jill'] &amp;&amp; 'article_type' == 'blog'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>会被转换为 Elasticsearch 专有的过滤器格式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">(metadata.author:john OR jill) AND metadata.article_type:blog</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>除了使用 Spring Boot 自动配置外，您还可以手动配置 Elasticsearch 向量存储。为此，您需要将 <code>spring-ai-elasticsearch-store</code> 添加到项目中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-elasticsearch-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-elasticsearch-store'
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>创建一个 Elasticsearch <code>Rest5Client</code> bean。
+请阅读 <a href="https://www.elastic.co/guide/en/elasticsearch/client/java-api-client/current/java-rest-low-usage-initialization.html">Elasticsearch 文档</a>以获取有关自定义 Rest5Client 配置的更深入信息。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public Rest5Client restClient() {
+    return Rest5Client.builder(new HttpHost("&lt;host&gt;", 9200, "http"))
+        .setDefaultHeaders(new Header[]{
+            new BasicHeader("Authorization", "Basic &lt;encoded username and password&gt;")
+        })
+        .build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>然后使用构建器模式创建 <code>ElasticsearchVectorStore</code> bean：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(Rest5Client restClient, EmbeddingModel embeddingModel) {
+    ElasticsearchVectorStoreOptions options = new ElasticsearchVectorStoreOptions();
+    options.setIndexName("custom-index");    // Optional: defaults to "spring-ai-document-index"
+    options.setSimilarity(COSINE);           // Optional: defaults to COSINE
+    options.setDimensions(1536);             // Optional: defaults to model dimensions or 1536
+
+    return ElasticsearchVectorStore.builder(restClient, embeddingModel)
+        .options(options)                     // Optional: use custom options
+        .initializeSchema(true)               // Optional: defaults to false
+        .batchingStrategy(new TokenCountBatchingStrategy()) // Optional: defaults to TokenCountBatchingStrategy
+        .build();
+}
+
+// This can be any EmbeddingModel implementation
+@Bean
+public EmbeddingModel embeddingModel() {
+    return new OpenAiEmbeddingModel(OpenAiEmbeddingOptions.builder().apiKey(System.getenv("OPENAI_API_KEY")).build());
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>访问原生客户端</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Elasticsearch 向量存储实现通过 <code>getNativeClient()</code> 方法提供对底层原生 Elasticsearch 客户端（<code>ElasticsearchClient</code>）的访问：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ElasticsearchVectorStore vectorStore = context.getBean(ElasticsearchVectorStore.class);
+Optional&lt;ElasticsearchClient&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    ElasticsearchClient client = nativeClient.get();
+    // Use the native client for Elasticsearch-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>原生客户端使您可以访问可能未通过 <code>VectorStore</code> 接口暴露的 Elasticsearch 特定功能和操作。</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="couchbase.html">Couchbase</a></span>
+  <span class="next"><a href="gemfire.html">GemFire</a></span>
+</nav>
+</article>

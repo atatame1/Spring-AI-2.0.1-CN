@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advisors :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item is-current-page has-children expanded" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">Advisors API</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI Advisors API 提供了一种灵活而强大的方式来拦截、修改和增强 Spring 应用程序中由 AI 驱动的交互。
+通过利用 Advisors API，开发者可以创建更复杂、可复用且可维护的 AI 组件。</p>
+</div>
+<div class="paragraph">
+<p>其主要优势包括封装常见的生成式 AI 模式、转换发送到大语言模型（LLM）和从大语言模型返回的数据，以及提供跨各种模型和用例的可移植性。</p>
+</div>
+<div class="paragraph">
+<p>您可以使用 <a href="chatclient.html#_advisor_configuration_in_chatclient" class="xref page">ChatClient API</a> 配置现有的 advisor，如以下示例所示：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatMemory chatMemory = ... // Initialize your chat memory store
+VectorStore vectorStore = ... // Initialize your vector store
+
+var chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(
+        MessageChatMemoryAdvisor.builder(chatMemory).build(), // chat-memory advisor
+        QuestionAnswerAdvisor.builder(vectorStore).build()    // RAG advisor
+    )
+    .build();
+
+var conversationId = "678";
+
+String response = this.chatClient.prompt()
+    // Set advisor parameters at runtime
+    .advisors(advisor -&gt; advisor.param(ChatMemory.CONVERSATION_ID, conversationId))
+    .user(userText)
+    .call()
+	.content();</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>建议在构建时使用构建器的 <code>defaultAdvisors()</code> 方法注册 advisor。</p>
+</div>
+<div class="paragraph">
+<p>Advisors 也会参与可观测性（Observability）体系，因此您可以查看与其执行相关的指标和追踪信息。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="retrieval-augmented-generation.html#_questionansweradvisor" class="xref page">了解 Question Answer Advisor</a></p>
+</li>
+<li>
+<p><a href="chat-memory.html#_memory_in_chat_client" class="xref page">了解 Chat Memory Advisor</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_core_components"><a class="anchor" href="#_core_components"></a>核心组件</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>该 API 由用于非流式场景的 <code>CallAdvisor</code> 和 <code>CallAdvisorChain</code>，以及用于流式场景的 <code>StreamAdvisor</code> 和 <code>StreamAdvisorChain</code> 组成。
+它还包括用于表示未密封的 Prompt 请求的 <code>ChatClientRequest</code>，以及用于表示 Chat Completion 响应的 <code>ChatClientResponse</code>。两者都持有一个 <code>advise-context</code> 以在 advisor 链中共享状态。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/advisors-api-classes.jpg" alt="Advisors API Classes" width="600">
+</div>
+</div>
+<div class="paragraph">
+<p><code>adviseCall()</code> 和 <code>adviseStream()</code> 是关键的 advisor 方法，通常执行诸如检查未密封的 Prompt 数据、自定义和增强 Prompt 数据、调用 advisor 链中的下一个实体、可选地阻止请求、检查 chat completion 响应以及抛出异常以指示处理错误等操作。</p>
+</div>
+<div class="paragraph">
+<p>此外，<code>getOrder()</code> 方法确定 advisor 在链中的顺序，而 <code>getName()</code> 提供唯一的 advisor 名称。</p>
+</div>
+<div class="paragraph">
+<p>Advisor 链由 Spring AI 框架创建，允许按 <code>getOrder()</code> 值顺序调用多个 advisor。
+较小的值会先执行。
+最后一个自动添加的 advisor 会将请求发送到 LLM。</p>
+</div>
+<div class="paragraph">
+<p>以下流程图展示了 advisor 链与 Chat Model 之间的交互：</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/advisors-flow.jpg" alt="Advisors API Flow" width="400">
+</div>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Spring AI 框架根据用户的 <code>Prompt</code> 创建一个 <code>ChatClientRequest</code>，同时创建一个空的 advisor <code>context</code> 对象。</p>
+</li>
+<li>
+<p>链中的每个 advisor 处理请求，并可能对其进行修改。或者，它可以选择不调用下一个实体来阻止请求。在后一种情况下，advisor 负责填充响应。</p>
+</li>
+<li>
+<p>由框架提供的最终 advisor 将请求发送到 <code>Chat Model</code>。</p>
+</li>
+<li>
+<p>Chat Model 的响应随后通过 advisor 链传回，并转换为 <code>ChatClientResponse</code>。后者包含共享的 advisor <code>context</code> 实例。</p>
+</li>
+<li>
+<p>每个 advisor 可以处理或修改响应。</p>
+</li>
+<li>
+<p>最终的 <code>ChatClientResponse</code> 通过提取 <code>ChatCompletion</code> 返回给客户端。</p>
+</li>
+</ol>
+</div>
+<div class="sect2">
+<h3 id="_advisor_order"><a class="anchor" href="#_advisor_order"></a>Advisor 顺序</h3>
+<div class="paragraph">
+<p>advisor 在链中的执行顺序由 <code>getOrder()</code> 方法决定。需要理解的关键要点：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>具有较低顺序值的 advisor 会先执行。</p>
+</li>
+<li>
+<p>Advisor 链以栈的方式运作：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>链中的第一个 advisor 是第一个处理请求的。</p>
+</li>
+<li>
+<p>它也是最后一个处理响应的。</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>要控制执行顺序：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>将顺序设置为接近 <code>Ordered.HIGHEST_PRECEDENCE</code> 以确保 advisor 在链中最先执行（最先处理请求，最后处理响应）。</p>
+</li>
+<li>
+<p>将顺序设置为接近 <code>Ordered.LOWEST_PRECEDENCE</code> 以确保 advisor 在链中最后执行（最后处理请求，最先处理响应）。</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>较大的值被解释为较低的优先级。</p>
+</li>
+<li>
+<p>如果多个 advisor 具有相同的顺序值，则它们的执行顺序无法保证。</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>顺序和执行顺序之间看似矛盾的现象是由于 advisor 链的栈特性：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>具有最高优先级（最低顺序值）的 advisor 被添加到栈的顶部。</p>
+</li>
+<li>
+<p>当栈展开时，它将是第一个处理请求的。</p>
+</li>
+<li>
+<p>当栈回溯时，它将是最后一个处理响应的。</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>作为提醒，以下是 Spring <code>Ordered</code> 接口的语义：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface Ordered {
+
+    /**
+     * Constant for the highest precedence value.
+     * @see java.lang.Integer#MIN_VALUE
+     */
+    int HIGHEST_PRECEDENCE = Integer.MIN_VALUE;
+
+    /**
+     * Constant for the lowest precedence value.
+     * @see java.lang.Integer#MAX_VALUE
+     */
+    int LOWEST_PRECEDENCE = Integer.MAX_VALUE;
+
+    /**
+     * Get the order value of this object.
+     * &lt;p&gt;Higher values are interpreted as lower priority. As a consequence,
+     * the object with the lowest value has the highest priority (somewhat
+     * analogous to Servlet {@code load-on-startup} values).
+     * &lt;p&gt;Same order values will result in arbitrary sort positions for the
+     * affected objects.
+     * @return the order value
+     * @see #HIGHEST_PRECEDENCE
+     * @see #LOWEST_PRECEDENCE
+     */
+    int getOrder();
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>对于需要在输入和输出两侧都排在链中第一位的用例：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>为每一侧使用单独的 advisor。</p>
+</li>
+<li>
+<p>使用不同的顺序值配置它们。</p>
+</li>
+<li>
+<p>使用 advisor context 在它们之间共享状态。</p>
+</li>
+</ol>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_api_overview"><a class="anchor" href="#_api_overview"></a>API 概览</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>主要的 Advisor 接口位于 <code>org.springframework.ai.chat.client.advisor.api</code> 包中。以下是创建自定义 advisor 时会遇到的关键接口：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface Advisor extends Ordered {
+
+		String getName();
+
+	}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>用于同步和响应式 Advisor 的两个子接口是</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface CallAdvisor extends Advisor {
+
+	ChatClientResponse adviseCall(
+		ChatClientRequest chatClientRequest, CallAdvisorChain callAdvisorChain);
+
+	}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>和</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface StreamAdvisor extends Advisor {
+
+	Flux&lt;ChatClientResponse&gt; adviseStream(
+		ChatClientRequest chatClientRequest, StreamAdvisorChain streamAdvisorChain);
+
+	}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>要在 Advice 实现中继续 Advice 链，请使用 <code>CallAdvisorChain</code> 和 <code>StreamAdvisorChain</code>：</p>
+</div>
+<div class="paragraph">
+<p>接口如下</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface CallAdvisorChain extends AdvisorChain {
+
+	/**
+	 * Invokes the next {@link CallAdvisor} in the {@link CallAdvisorChain} with the given
+	 * request.
+	 */
+	ChatClientResponse nextCall(ChatClientRequest chatClientRequest);
+
+	/**
+	 * Returns the list of all the {@link CallAdvisor} instances included in this chain at
+	 * the time of its creation.
+	 */
+	List&lt;CallAdvisor&gt; getCallAdvisors();
+
+	}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>和</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface StreamAdvisorChain extends AdvisorChain {
+
+	/**
+	 * Invokes the next {@link StreamAdvisor} in the {@link StreamAdvisorChain} with the
+	 * given request.
+	 */
+	Flux&lt;ChatClientResponse&gt; nextStream(ChatClientRequest chatClientRequest);
+
+	/**
+	 * Returns the list of all the {@link StreamAdvisor} instances included in this chain
+	 * at the time of its creation.
+	 */
+	List&lt;StreamAdvisor&gt; getStreamAdvisors();
+
+	}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_implementing_an_advisor"><a class="anchor" href="#_implementing_an_advisor"></a>实现 Advisor</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>要创建 advisor，请实现 <code>CallAdvisor</code> 或 <code>StreamAdvisor</code>（或两者）。需要实现的关键方法是非流式的 <code>nextCall()</code> 或流式的 <code>nextStream()</code>。</p>
+</div>
+<div class="sect2">
+<h3 id="_examples"><a class="anchor" href="#_examples"></a>示例</h3>
+<div class="paragraph">
+<p>我们将提供几个实践示例来说明如何实现用于观察和增强用例的 advisor。</p>
+</div>
+<div class="sect3">
+<h4 id="_logging_advisor"><a class="anchor" href="#_logging_advisor"></a>日志 Advisor</h4>
+<div class="paragraph">
+<p>我们可以实现一个简单的日志 advisor，在调用链中的下一个 advisor 之前记录 <code>ChatClientRequest</code>，在调用之后记录 <code>ChatClientResponse</code>。
+请注意，该 advisor 仅观察请求和响应，不会修改它们。
+此实现支持非流式和流式场景。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class SimpleLoggerAdvisor implements CallAdvisor, StreamAdvisor {
+
+	private static final Logger logger = LoggerFactory.getLogger(SimpleLoggerAdvisor.class);
+
+	@Override
+	public String getName() { <i class="conum" data-value="1"></i><b>(1)</b>
+		return this.getClass().getSimpleName();
+	}
+
+	@Override
+	public int getOrder() { <i class="conum" data-value="2"></i><b>(2)</b>
+		return 0;
+	}
+
+
+	@Override
+	public ChatClientResponse adviseCall(ChatClientRequest chatClientRequest, CallAdvisorChain callAdvisorChain) {
+		logRequest(chatClientRequest);
+
+		ChatClientResponse chatClientResponse = callAdvisorChain.nextCall(chatClientRequest);
+
+		logResponse(chatClientResponse);
+
+		return chatClientResponse;
+	}
+
+	@Override
+	public Flux&lt;ChatClientResponse&gt; adviseStream(ChatClientRequest chatClientRequest,
+			StreamAdvisorChain streamAdvisorChain) {
+		logRequest(chatClientRequest);
+
+		Flux&lt;ChatClientResponse&gt; chatClientResponses = streamAdvisorChain.nextStream(chatClientRequest);
+
+		return new ChatClientMessageAggregator().aggregateChatClientResponse(chatClientResponses, this::logResponse); <i class="conum" data-value="3"></i><b>(3)</b>
+	}
+
+	private void logRequest(ChatClientRequest request) {
+		logger.debug("request: {}", request);
+	}
+
+	private void logResponse(ChatClientResponse chatClientResponse) {
+		logger.debug("response: {}", chatClientResponse);
+	}
+
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>为 advisor 提供唯一的名称。</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>您可以通过设置顺序值来控制执行顺序。较小的值先执行。</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td><code>MessageAggregator</code> 是一个工具类，将 Flux 响应聚合为单个 ChatClientResponse。
+这对于需要观察整个响应而不是流中单个项的日志记录或其他处理非常有用。
+请注意，您无法在 <code>MessageAggregator</code> 中修改响应，因为它是只读操作。</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_re_reading_re2_advisor"><a class="anchor" href="#_re_reading_re2_advisor"></a>Re-Reading (Re2) Advisor</h4>
+<div class="paragraph">
+<p>"<a href="https://arxiv.org/pdf/2309.06275">Re-Reading Improves Reasoning in Large Language Models</a>" 这篇文章介绍了一种名为 Re-Reading（Re2）的技术，可以提高大语言模型的推理能力。
+Re2 技术需要像这样增强输入提示：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>{Input_Query}
+Read the question again: {Input_Query}</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>实现一个将 Re2 技术应用于用户输入查询的 advisor 可以这样做：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class ReReadingAdvisor implements BaseAdvisor {
+
+	private static final String DEFAULT_RE2_ADVISE_TEMPLATE = """
+			{re2_input_query}
+			Read the question again: {re2_input_query}
+			""";
+
+	private final String re2AdviseTemplate;
+
+	private int order = 0;
+
+	public ReReadingAdvisor() {
+		this(DEFAULT_RE2_ADVISE_TEMPLATE);
+	}
+
+	public ReReadingAdvisor(String re2AdviseTemplate) {
+		this.re2AdviseTemplate = re2AdviseTemplate;
+	}
+
+	@Override
+	public ChatClientRequest before(ChatClientRequest chatClientRequest, AdvisorChain advisorChain) { <i class="conum" data-value="1"></i><b>(1)</b>
+		String augmentedUserText = PromptTemplate.builder()
+			.template(this.re2AdviseTemplate)
+			.variables(Map.of("re2_input_query", chatClientRequest.prompt().getUserMessage().getText()))
+			.build()
+			.render();
+
+		return chatClientRequest.mutate()
+			.prompt(chatClientRequest.prompt().augmentUserMessage(augmentedUserText))
+			.build();
+	}
+
+	@Override
+	public ChatClientResponse after(ChatClientResponse chatClientResponse, AdvisorChain advisorChain) {
+		return chatClientResponse;
+	}
+
+	@Override
+	public int getOrder() { <i class="conum" data-value="2"></i><b>(2)</b>
+		return this.order;
+	}
+
+	public ReReadingAdvisor withOrder(int order) {
+		this.order = order;
+		return this;
+	}
+
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td><code>before</code> 方法通过应用 Re-Reading 技术来增强用户的输入查询。</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>您可以通过设置顺序值来控制执行顺序。较小的值先执行。</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_spring_ai_built_in_advisors"><a class="anchor" href="#_spring_ai_built_in_advisors"></a>Spring AI 内置 Advisor</h4>
+<div class="paragraph">
+<p>Spring AI 框架提供了多个内置 advisor 来增强您的 AI 交互。以下是可用 advisor 的概述：</p>
+</div>
+<div class="sect4">
+<h5 id="_chat_memory_advisors"><a class="anchor" href="#_chat_memory_advisors"></a>Chat Memory Advisor</h5>
+<div class="paragraph">
+<p>这些 advisor 在聊天记忆存储中管理对话历史：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>MessageChatMemoryAdvisor</code></p>
+<div class="paragraph">
+<p>检索记忆并将其作为消息集合添加到提示中。这种方法保持了对话历史的结构。请注意，并非所有 AI 模型都支持这种方法。</p>
+</div>
+</li>
+<li>
+<p><code>VectorStoreChatMemoryAdvisor</code></p>
+<div class="paragraph">
+<p>从 VectorStore 检索记忆并将其添加到提示的系统文本中。此 advisor 对于从大型数据集中高效搜索和检索相关信息非常有用。</p>
+</div>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_question_answering_advisor"><a class="anchor" href="#_question_answering_advisor"></a>问答 Advisor</h5>
+<div class="ulist">
+<ul>
+<li>
+<p><code>QuestionAnswerAdvisor</code></p>
+<div class="paragraph">
+<p>此 advisor 使用向量存储提供问答能力，实现了朴素 RAG（检索增强生成）模式。</p>
+</div>
+</li>
+<li>
+<p><code>RetrievalAugmentationAdvisor</code></p>
+<div class="paragraph">
+<p>实现了常见检索增强生成（RAG）流程的 Advisor，使用 <code>org.springframework.ai.rag</code> 包中定义的构建模块，并遵循模块化 RAG 架构。</p>
+</div>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_reasoning_advisor"><a class="anchor" href="#_reasoning_advisor"></a>推理 Advisor</h5>
+<div class="ulist">
+<ul>
+<li>
+<p><code>ReReadingAdvisor</code></p>
+<div class="paragraph">
+<p>实现了用于 LLM 推理的重读策略（称为 RE2），以增强输入阶段的理解能力。
+基于文章：<a href="https://arxiv.org/pdf/2309.06275">Re-Reading Improves Reasoning in LLMs</a>。</p>
+</div>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_tool_calling_advisor"><a class="anchor" href="#_tool_calling_advisor"></a>工具调用 Advisor</h5>
+<div class="ulist">
+<ul>
+<li>
+<p><code>ToolCallingAdvisor</code></p>
+<div class="paragraph">
+<p>在 advisor 链中处理工具调用循环。此 advisor 始终由 <code>ChatClient</code> 自动注册（除非显式禁用），因此即使未配置静态工具，也支持由另一个 advisor 在运行时注入的工具。它执行模型请求的工具调用并将结果发送回去，迭代执行直到不再需要工具调用。实现了 <code>ToolAdvisor</code>，这是一个标记接口，用于防止第二个 <code>ToolCallingAdvisor</code> 被自动注册。</p>
+</div>
+<div class="paragraph">
+<p>完整文档请参阅 <a href="advisors-recursive.html#_toolcallingadvisor" class="xref page">递归 Advisor - ToolCallingAdvisor</a> 和 <a href="chatclient.html#_tool_calling" class="xref page">ChatClient - 工具调用</a>。</p>
+</div>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_content_safety_advisor"><a class="anchor" href="#_content_safety_advisor"></a>内容安全 Advisor</h5>
+<div class="ulist">
+<ul>
+<li>
+<p><code>SafeGuardAdvisor</code></p>
+<div class="paragraph">
+<p>一个简单的 advisor，旨在防止模型生成有害或不当内容。</p>
+</div>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_streaming_vs_non_streaming"><a class="anchor" href="#_streaming_vs_non_streaming"></a>流式与非流式</h3>
+<div class="imageblock text-center">
+<div class="content">
+<img src="img/advisors-non-stream-vs-stream.jpg" alt="Advisors Streaming vs Non-Streaming Flow" width="800">
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>非流式 advisor 处理完整的请求和响应。</p>
+</li>
+<li>
+<p>流式 advisor 将请求和响应作为连续流处理，使用响应式编程概念（例如，使用 Flux 处理响应）。</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Override
+public Flux&lt;ChatClientResponse&gt; adviseStream(ChatClientRequest chatClientRequest, StreamAdvisorChain chain) {
+
+    return  Mono.just(chatClientRequest)
+            .publishOn(Schedulers.boundedElastic())
+            .map(request -&gt; {
+                // This can be executed by blocking and non-blocking Threads.
+                // Advisor before next section
+            })
+            .flatMapMany(request -&gt; chain.nextStream(request))
+            .map(response -&gt; {
+                // Advisor after next section
+            });
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_best_practices"><a class="anchor" href="#_best_practices"></a>最佳实践</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>保持 advisor 专注于特定任务以获得更好的模块化。</p>
+</li>
+<li>
+<p>在必要时使用 <code>adviseContext</code> 在 advisor 之间共享状态。</p>
+</li>
+<li>
+<p>为您的 advisor 实现流式和非流式版本以获得最大灵活性。</p>
+</li>
+<li>
+<p>仔细考虑链中 advisor 的顺序以确保正确的数据流。</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_breaking_api_changes"><a class="anchor" href="#_breaking_api_changes"></a>破坏性 API 变更</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_advisor_interfaces"><a class="anchor" href="#_advisor_interfaces"></a>Advisor 接口</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>在 1.0 M2 中，有单独的 <code>RequestAdvisor</code> 和 <code>ResponseAdvisor</code> 接口。</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>RequestAdvisor</code> 在 <code>ChatModel.call</code> 和 <code>ChatModel.stream</code> 方法之前被调用。</p>
+</li>
+<li>
+<p><code>ResponseAdvisor</code> 在这些方法之后被调用。</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>在 1.0 M3 中，这些接口已被替换为：</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>CallAroundAdvisor</code></p>
+</li>
+<li>
+<p><code>StreamAroundAdvisor</code></p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><code>StreamResponseMode</code> 以前是 <code>ResponseAdvisor</code> 的一部分，已被移除。</p>
+</li>
+<li>
+<p>在 1.0.0 中这些接口已被替换：</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>CallAroundAdvisor</code> &#8594; <code>CallAdvisor</code>，<code>StreamAroundAdvisor</code> &#8594; <code>StreamAdvisor</code>，<code>CallAroundAdvisorChain</code> &#8594; <code>CallAdvisorChain</code> 和 <code>StreamAroundAdvisorChain</code> &#8594; <code>StreamAdvisorChain</code>。</p>
+</li>
+<li>
+<p><code>AdvisedRequest</code> &#8594; <code>ChatClientRequest</code> 和 <code>AdivsedResponse</code> &#8594; <code>ChatClientResponse</code>。</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_context_map_handling"><a class="anchor" href="#_context_map_handling"></a>Context Map 处理</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>在 1.0 M2 中：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>context map 是一个单独的方法参数。</p>
+</li>
+<li>
+<p>该 map 是可变的，并沿链传递。</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>在 1.0 M3 中：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>context map 现在是 <code>AdvisedRequest</code> 和 <code>AdvisedResponse</code> 记录的一部分。</p>
+</li>
+<li>
+<p>该 map 是不可变的。</p>
+</li>
+<li>
+<p>要更新 context，请使用 <code>updateContext</code> 方法，该方法会创建一个包含更新内容的新不可变 map。</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+
+</article>
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="chatclient.html">‹ Chat Client API</a></span>
+  <span class="next"><a href="advisors-recursive.html">递归 Advisors ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc-menu"><ul><li class="toc-h2"><a href="#_core_components">核心组件</a></li><li class="toc-h3"><a href="#_advisor_order">Advisor 顺序</a></li><li class="toc-h2"><a href="#_api_overview">API 概览</a></li><li class="toc-h2"><a href="#_implementing_an_advisor">实现 Advisor</a></li><li class="toc-h3"><a href="#_examples">示例</a></li><li class="toc-h3"><a href="#_streaming_vs_non_streaming">流式与非流式</a></li><li class="toc-h3"><a href="#_best_practices">最佳实践</a></li><li class="toc-h2"><a href="#_breaking_api_changes">破坏性 API 变更</a></li><li class="toc-h3"><a href="#_advisor_interfaces">Advisor 接口</a></li><li class="toc-h3"><a href="#_context_map_handling">Context Map 处理</a></li></ul></nav>
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

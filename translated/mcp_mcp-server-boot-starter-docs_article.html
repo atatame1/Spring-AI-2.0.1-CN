@@ -1,0 +1,533 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="mcp-overview.html">Model Context Protocol (MCP)</a></li>
+      <li><a href="mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">MCP Server Boot Starter</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://modelcontextprotocol.io/docs/learn/server-concepts">Model Context Protocol (MCP) Servers</a> are programs that expose specific capabilities to AI applications through standardized protocol interfaces.
+Each server provides focused functionality for a particular domain.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI MCP Server Boot Starters 为在 Spring Boot 应用中设置 <a href="https://modelcontextprotocol.io/docs/learn/server-concepts">MCP Servers</a> 提供了自动配置。
+它们将 MCP 服务器功能与 Spring Boot 的自动配置系统进行无缝集成。</p>
+</div>
+<div class="paragraph">
+<p>MCP Server Boot Starters 提供：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>自动配置 MCP 服务器组件，包括工具、资源和提示</p>
+</li>
+<li>
+<p>支持不同的 MCP 协议版本，包括 STDIO、SSE、Streamable-HTTP 和无状态服务器</p>
+</li>
+<li>
+<p>支持同步和异步操作模式</p>
+</li>
+<li>
+<p>多种传输层选项</p>
+</li>
+<li>
+<p>灵活的工具、资源和提示规范</p>
+</li>
+<li>
+<p>变更通知功能</p>
+</li>
+<li>
+<p><a href="mcp-annotations-server.html" class="xref page">基于注解的服务器开发</a>，支持自动 Bean 扫描和注册</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>基于 HTTP 的服务器传输（SSE、Streamable-HTTP 和 Stateless）默认暴露未经身份验证的 JSON-RPC 端点。
+Starter 本身不实施任何身份验证或授权，因此任何能访问该端点的客户端都可以列出并调用每个已注册的工具、资源和提示。
+在将 MCP 服务器暴露到 localhost 之外之前，你必须在其前面放置安全边界。
+详见 <a href="#securing-the-mcp-server">保护 MCP 服务器</a>。</p>
+</div>
+<div class="paragraph">
+<p>这不适用于 <code>STDIO</code> 传输，它在进程内运行且无法通过网络访问。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_server_boot_starters"><a class="anchor" href="#_mcp_server_boot_starters"></a>MCP Server Boot Starters</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP 服务器支持多种协议和传输机制。
+使用专用的 starter 和正确的 <code>spring.ai.mcp.server.protocol</code> 属性来配置你的服务器：</p>
+</div>
+<div class="sect2">
+<h3 id="_stdio"><a class="anchor" href="#_stdio"></a>STDIO</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">服务器类型</th>
+<th class="tableblock halign-left valign-top">依赖</th>
+<th class="tableblock halign-left valign-top">属性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stdio-sse-server-boot-starter-docs.html" class="xref page">Standard Input/Output (STDIO)</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.stdio=true</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_webmvc"><a class="anchor" href="#_webmvc"></a>WebMVC</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">服务器类型</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">依赖</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stdio-sse-server-boot-starter-docs.html#<em>sse_webmvc_server" class="xref page">SSE WebMVC</a> _（自 2.0.0 起已弃用，请改用 STREAMABLE）</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webmvc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=SSE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-streamable-http-server-boot-starter-docs.html#_streamable_http_webmvc_server" class="xref page">Streamable-HTTP WebMVC</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webmvc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STREAMABLE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stateless-server-boot-starter-docs.html#_stateless_webmvc_server" class="xref page">Stateless WebMVC</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webmvc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STATELESS</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_webflux_reactive"><a class="anchor" href="#_webflux_reactive"></a>WebFlux（响应式）</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">服务器类型</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">依赖</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stdio-sse-server-boot-starter-docs.html#<em>sse_webflux_server" class="xref page">SSE WebFlux</a> _（自 2.0.0 起已弃用，请改用 STREAMABLE）</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webflux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=SSE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-streamable-http-server-boot-starter-docs.html#_streamable_http_webflux_server" class="xref page">Streamable-HTTP WebFlux</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webflux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STREAMABLE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="mcp-stateless-server-boot-starter-docs.html#_stateless_webflux_server" class="xref page">Stateless WebFlux</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring-ai-starter-mcp-server-webflux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.mcp.server.protocol=STATELESS</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_server_capabilities"><a class="anchor" href="#_server_capabilities"></a>服务器功能</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>根据服务器和传输类型的不同，MCP 服务器可以支持各种功能，例如：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Tools</strong> - 允许服务器暴露可由语言模型调用的工具</p>
+</li>
+<li>
+<p><strong>Resources</strong> - 为服务器向客户端暴露资源提供标准化方式</p>
+</li>
+<li>
+<p><strong>Prompts</strong> - 为服务器向客户端暴露提示模板提供标准化方式</p>
+</li>
+<li>
+<p><strong>Utility/Completions</strong> - 为服务器提供提示和资源 URI 的参数自动补全建议的标准化方式</p>
+</li>
+<li>
+<p><strong>Utility/Logging</strong> - 为服务器向客户端发送结构化日志消息提供标准化方式</p>
+</li>
+<li>
+<p><strong>Utility/Progress</strong> - 通过通知消息对长时间运行的操作进行可选的进度跟踪</p>
+</li>
+<li>
+<p><strong>Utility/Ping</strong> - 服务器报告其状态的可选健康检查机制</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>所有功能默认启用。禁用某个功能将阻止服务器向客户端注册和暴露相应的特性。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_server_protocols"><a class="anchor" href="#_server_protocols"></a>服务器协议</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP 提供了多种协议类型，包括：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp-stdio-sse-server-boot-starter-docs.html" class="xref page"><strong>STDIO</strong></a> - 进程内协议（例如服务器在宿主应用程序内运行）。通过标准输入和标准输出进行通信。要启用 <code>STDIO</code>，设置 <code>spring.ai.mcp.server.stdio=true</code>。</p>
+</li>
+<li>
+<p><a href="mcp-stdio-sse-server-boot-starter-docs.html#_sse_webmvc_server" class="xref page"><strong>SSE</strong></a> - 用于实时更新的服务器推送事件协议。服务器作为独立进程运行，可以处理多个客户端连接。</p>
+</li>
+<li>
+<p><a href="mcp-streamable-http-server-boot-starter-docs.html" class="xref page"><strong>Streamable-HTTP</strong></a> - <a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http">Streamable HTTP 传输</a>允许 MCP 服务器作为独立进程运行，可以使用 HTTP POST 和 GET 请求处理多个客户端连接，并可选择使用 Server-Sent Events (SSE) 流式传输多个服务器消息。它取代了 SSE 传输。要启用 <code>STREAMABLE</code> 协议，设置 <code>spring.ai.mcp.server.protocol=STREAMABLE</code>。</p>
+</li>
+<li>
+<p><a href="mcp-stateless-server-boot-starter-docs.html" class="xref page"><strong>Stateless</strong></a> - 无状态 MCP 服务器专为简化部署而设计，在请求之间不维护会话状态。它们非常适合微服务架构和云原生部署。要启用 <code>STATELESS</code> 协议，设置 <code>spring.ai.mcp.server.protocol=STATELESS</code>。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="securing-the-mcp-server"><a class="anchor" href="#securing-the-mcp-server"></a>保护 MCP 服务器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP 服务器传输是有意不涉及身份验证的：自动配置连接了端点，但不强制执行身份验证或授权。
+与任何其他 Spring Web 端点一样，保护基于 HTTP 的 MCP 服务器（SSE、Streamable-HTTP 或 Stateless）是你在它前面添加的专用安全层的责任——它不是由传输层提供的。
+安全库的示例包括 Spring Security 和 <a href="https://github.com/spring-ai-community/mcp-security">MCP Security</a>。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+在默认配置下，MCP 端点（默认为 <code>POST /mcp</code>）接受所有请求，允许任何可访问网络的客户端在无需凭据的情况下枚举和调用你已注册的工具、资源和提示。
+将工具、资源或提示的注册视为决定暴露它，并在部署到 localhost 之外之前确保端点安全。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_syncasync_server_api_options"><a class="anchor" href="#_syncasync_server_api_options"></a>同步/异步服务器 API 选项</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP Server API 支持命令式（即同步）和响应式（即异步）编程模型。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>同步服务器</strong> - 使用 <code>McpSyncServer</code> 实现的默认服务器类型。它专为应用程序中简单的请求-响应模式而设计。要启用此服务器类型，请在配置中设置 <code>spring.ai.mcp.server.type=SYNC</code>。激活后，它会自动处理同步工具规范的配置。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>注意：</strong>SYNC 服务器将只注册同步的 MCP 注解方法。异步方法将被忽略。</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>异步服务器</strong> - 异步服务器实现使用 <code>McpAsyncServer</code>，针对非阻塞操作进行了优化。要启用此服务器类型，请使用 <code>spring.ai.mcp.server.type=ASYNC</code> 配置你的应用程序。此服务器类型会自动设置带有内置 Project Reactor 支持的异步工具规范。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>注意：</strong>ASYNC 服务器将只注册异步的 MCP 注解方法。同步方法将被忽略。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mcp_server_annotations"><a class="anchor" href="#_mcp_server_annotations"></a>MCP 服务器注解</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>MCP Server Boot Starters 为基于注解的服务器开发提供了全面支持，允许你使用声明式 Java 注解而非手动配置来创建 MCP 服务器。</p>
+</div>
+<div class="sect2">
+<h3 id="_key_annotations"><a class="anchor" href="#_key_annotations"></a>核心注解</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong><a href="mcp-annotations-server.html#_mcptool" class="xref page">@McpTool</a></strong> - 将方法标记为 MCP 工具，自动生成 JSON schema</p>
+</li>
+<li>
+<p><strong><a href="mcp-annotations-server.html#_mcpresource" class="xref page">@McpResource</a></strong> - 通过 URI 模板提供对资源的访问</p>
+</li>
+<li>
+<p><strong><a href="mcp-annotations-server.html#_mcpprompt" class="xref page">@McpPrompt</a></strong> - 为 AI 交互生成提示消息</p>
+</li>
+<li>
+<p><strong><a href="mcp-annotations-server.html#_mcpcomplete" class="xref page">@McpComplete</a></strong> - 为提示提供自动补全功能</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_special_parameters"><a class="anchor" href="#_special_parameters"></a>特殊参数</h3>
+<div class="paragraph">
+<p>注解系统支持 <a href="mcp-annotations-special-params.html" class="xref page">特殊参数类型</a>，提供额外的上下文：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong><code>McpMeta</code></strong> - 访问 MCP 请求中的元数据</p>
+</li>
+<li>
+<p><strong><code>@McpProgressToken</code></strong> - 接收长时间运行操作的进度令牌</p>
+</li>
+<li>
+<p><strong><code>McpSyncServerExchange</code>/<code>McpAsyncServerExchange</code></strong> - 用于高级操作的完整服务器上下文</p>
+</li>
+<li>
+<p><strong><code>McpTransportContext</code></strong> - 用于无状态操作的轻量级上下文</p>
+</li>
+<li>
+<p><strong><code>CallToolRequest</code></strong> - 灵活工具的动态 schema 支持</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_simple_example"><a class="anchor" href="#_simple_example"></a>简单示例</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Component
+public class CalculatorTools {
+
+    @McpTool(name = "add", description = "Add two numbers together")
+    public int add(
+            @McpToolParam(description = "First number", required = true) int a,
+            @McpToolParam(description = "Second number", required = true) int b) {
+        return a + b;
+    }
+
+    @McpResource(uri = "config://{key}", name = "Configuration")
+    public String getConfig(String key) {
+        return configData.get(key);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_adding_data_to_mcptransportcontext"><a class="anchor" href="#_adding_data_to_mcptransportcontext"></a>向 McpTransportContext 添加数据</h3>
+<div class="paragraph">
+<p>默认情况下，<code>McpTransportContext</code> 是空的（<code>McpTransportContext.EMPTY</code>）。
+这是设计如此，以保持 MCP 服务器的传输无关性。</p>
+</div>
+<div class="paragraph">
+<p>如果你的工具中需要传输特定的元数据（例如 HTTP 头信息、远程主机等），请在你的传输提供者上配置 <code>TransportContextExtractor</code>。</p>
+</div>
+<div class="paragraph">
+<p>对于 WebMVC：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public WebMvcStreamableServerTransportProvider transport() {
+    return WebMvcStreamableServerTransportProvider.builder()
+        .contextExtractor(serverRequest -&gt; {
+            String authorization = serverRequest.headers().firstHeader("Authorization");
+            return McpTransportContext.create(Map.of("authorization", authorization));
+        })
+        .build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>对于 WebFlux（响应式）：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public WebFluxStreamableServerTransportProvider transport() {
+    return WebFluxStreamableServerTransportProvider.builder()
+        .contextExtractor(serverRequest -&gt; {
+            String authorization = serverRequest.headers().firstHeader("Authorization");
+            return McpTransportContext.create(Map.of("authorization", authorization));
+        })
+        .build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>配置完成后，在你的工具中通过 <code>McpSyncRequestContext</code>（或 <code>McpAsyncRequestContext</code>）访问上下文。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@McpTool
+public String accessProtectedResource(McpSyncRequestContext requestContext) {
+    McpTransportContext context = requestContext.transportContext();
+    String authorization = (String) context.get("authorization");
+
+    return "Successfully accessed protected resource.";
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h3>
+<div class="paragraph">
+<p>通过 Spring Boot 自动配置，带注解的 Bean 会被自动检测和注册：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@SpringBootApplication
+public class McpServerApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(McpServerApplication.class, args);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>自动配置将：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>扫描带有 MCP 注解的 Bean</p>
+</li>
+<li>
+<p>创建相应的规范</p>
+</li>
+<li>
+<p>将它们注册到 MCP 服务器</p>
+</li>
+<li>
+<p>根据配置处理同步和异步实现</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>配置属性</h3>
+<div class="paragraph">
+<p>配置服务器注解扫描器：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    mcp:
+      server:
+        type: SYNC  # or ASYNC
+        annotation-scanner:
+          enabled: true</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_additional_resources"><a class="anchor" href="#_additional_resources"></a>其他资源</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp-annotations-server.html" class="xref page">Server Annotations Reference</a> - 服务器注解完整指南</p>
+</li>
+<li>
+<p><a href="mcp-annotations-special-params.html" class="xref page">Special Parameters</a> - 高级参数注入</p>
+</li>
+<li>
+<p><a href="mcp-annotations-examples.html" class="xref page">Examples</a> - 综合示例和用例</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_example_applications"><a class="anchor" href="#_example_applications"></a>示例应用</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/weather/starter-webflux-server">Weather Server (SSE WebFlux)</a> - 使用 WebFlux 传输的 Spring AI MCP Server Boot Starter</p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/weather/starter-stdio-server">Weather Server (STDIO)</a> - 使用 STDIO 传输的 Spring AI MCP Server Boot Starter</p>
+</li>
+<li>
+<p><a href="https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/weather/manual-webflux-server">Weather Server Manual Configuration</a> - 不使用自动配置而是使用 Java SDK 手动配置服务器的 Spring AI MCP Server Boot Starter</p>
+</li>
+<li>
+<p>Streamable-HTTP WebFlux/WebMVC 示例 - TODO</p>
+</li>
+<li>
+<p>Stateless WebFlux/WebMVC 示例 - TODO</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_additional_resources_2"><a class="anchor" href="#_additional_resources_2"></a>其他资源</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="mcp-annotations-server.html" class="xref page">MCP Server Annotations</a> - 使用注解的声明式服务器开发</p>
+</li>
+<li>
+<p><a href="mcp-annotations-special-params.html" class="xref page">Special Parameters</a> - 高级参数注入和上下文访问</p>
+</li>
+<li>
+<p><a href="mcp-annotations-examples.html" class="xref page">MCP Annotations Examples</a> - 综合示例和用例</p>
+</li>
+<li>
+<p><a href="https://docs.spring.io/spring-ai/reference/">Spring AI Documentation</a></p>
+</li>
+<li>
+<p><a href="https://modelcontextprotocol.io/specification">Model Context Protocol Specification</a></p>
+</li>
+<li>
+<p><a href="https://docs.spring.io/spring-boot/docs/current/reference/html/features.html#features.developing-auto-configuration">Spring Boot Auto-configuration</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a></span>
+  <span class="next"><a href="mcp-stdio-sse-server-boot-starter-docs.html">STDIO and SSE MCP Servers</a></span>
+</nav>
+</article>

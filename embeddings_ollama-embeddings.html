@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ollama :: Spring AI 参考文档 (中文)</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Top header -->
+<div class="top-header">
+  <a class="brand" href="index.html">Spring AI</a>
+  <span class="version">2.0.1</span>
+  <span class="lang-tag">中文翻译</span>
+</div>
+
+<!-- Main 3-column layout -->
+<div class="main-layout">
+
+  <!-- Left: Navigation sidebar -->
+  <nav class="nav-sidebar" id="nav-sidebar">
+    <ul class="nav-list">
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="index.html">API 概览</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="chatclient.html">Chat Client API</a>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="advisors.html">Advisors</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="advisors-recursive.html">递归 Advisors</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="prompt.html">Prompts</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="structured-output.html">Structured Output</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_validation.html">Schema 验证与自修正</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_native.html">Provider 原生 Structured Output</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="structured-output_converters.html">Output Converters</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="multimodality.html">多模态</a>
+</li>
+<li class="nav-item has-children expanded" data-depth="2">
+  <span class="nav-text">模型</span>
+  <ul class="nav-list">
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="chatmodel.html">聊天模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_comparison.html">模型对比</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_bedrock-converse.html">Amazon Bedrock</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_anthropic-chat.html">Anthropic</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_azure-openai-chat.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_deepseek-chat.html">DeepSeek</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_dmr-chat.html">Docker Model Runner</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_google-genai-chat.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_groq-chat.html">Groq</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_mistralai-chat.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_minimax-chat.html">MiniMax</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_nvidia-chat.html">NVIDIA</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_ollama-chat.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_perplexity-chat.html">Perplexity AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_oci-genai-chat.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="chat_openai-chat.html">OpenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children expanded" data-depth="3">
+    <a class="nav-link" href="embeddings.html">Embedding 模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="bedrock.html">Amazon Bedrock</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-cohere-embedding.html">Cohere</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_bedrock-titan-embedding.html">Titan</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_azure-openai-embeddings.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_google-genai-embeddings-text.html">Google GenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_mistralai-embeddings.html">Mistral AI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_oci-genai-embeddings.html">OCI GenAI</a>
+    </li>
+    <li class="nav-item is-current-page expanded" data-depth="4">
+      <a class="nav-link" href="embeddings_ollama-embeddings.html">Ollama</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_onnx.html">ONNX Transformers</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_openai-embeddings.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="embeddings_postgresml-embeddings.html">PostgresML</a>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <span class="nav-text">VertexAI</span>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-text.html">Text Embedding</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="embeddings_vertexai-embeddings-multimodal.html">Multimodal Embedding</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="imageclient.html">图像模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_azure-openai-image.html">Azure OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_openai-image.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_stabilityai-image.html">Stability</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="image_google-genai-image.html">Google GenAI</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="audio.html">音频模型</a>
+    <ul class="nav-list">
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_transcriptions.html">语音转录 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_azure-openai-transcriptions.html">Azure OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_transcriptions_openai-transcriptions.html">OpenAI</a>
+      </li>
+      </ul>
+    </li>
+    <li class="nav-item has-children" data-depth="4">
+      <a class="nav-link" href="audio_speech.html">文本转语音 API</a>
+      <ul class="nav-list">
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_openai-speech.html">OpenAI</a>
+      </li>
+      <li class="nav-item" data-depth="5">
+        <a class="nav-link" href="audio_speech_elevenlabs-speech.html">ElevenLabs</a>
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="moderation.html">内容审核模型</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_openai-moderation.html">OpenAI</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="moderation_mistral-ai-moderation.html">Mistral AI</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="chat-memory.html">对话记忆</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="tools.html">工具调用</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-calling-advisor.html">ToolCallingAdvisor</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_tool-search-tool.html">Tool Search Tool</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="tools_chatmodel-tool-calling.html">ChatModel 工具调用</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="mcp_mcp-overview.html">模型上下文协议 (MCP)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-client-boot-starter-docs.html">MCP Client Boot Starters</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-server-boot-starter-docs.html">MCP Server Boot Starters</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stdio-sse-server-boot-starter-docs.html">STDIO 和 SSE 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-streamable-http-server-boot-starter-docs.html">Streamable-HTTP 服务</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-stateless-server-boot-starter-docs.html">无状态 Streamable-HTTP</a>
+    </li>
+    </ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-security.html">MCP 安全</a>
+  </li>
+  <li class="nav-item has-children" data-depth="3">
+    <a class="nav-link" href="mcp_mcp-annotations-overview.html">MCP 注解</a>
+    <ul class="nav-list">
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-client.html">客户端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-server.html">服务端注解</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-special-params.html">特殊参数</a>
+    </li>
+    <li class="nav-item" data-depth="4">
+      <a class="nav-link" href="mcp_mcp-annotations-examples.html">注解示例</a>
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="retrieval-augmented-generation.html">检索增强生成 (RAG)</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="etl-pipeline.html">ETL Pipeline</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testing.html">模型评估</a>
+</li>
+<li class="nav-item has-children" data-depth="2">
+  <a class="nav-link" href="vectordbs.html">向量数据库</a>
+  <ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure.html">Azure AI Service</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_azure-cosmos-db.html">Azure Cosmos DB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_bedrock-knowledge-base.html">Bedrock Knowledge Base</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_apache-cassandra.html">Apache Cassandra</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_chroma.html">Chroma</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_couchbase.html">Couchbase</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_elasticsearch.html">Elasticsearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_gemfire.html">GemFire</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mariadb.html">MariaDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_milvus.html">Milvus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_mongodb.html">MongoDB Atlas</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_neo4j.html">Neo4j</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_opensearch.html">OpenSearch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_oracle.html">Oracle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pgvector.html">PGvector</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_pinecone.html">Pinecone</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_qdrant.html">Qdrant</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_redis.html">Redis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_typesense.html">Typesense</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_weaviate.html">Weaviate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="vectordbs_s3-vector-store.html">S3 Vector Store</a>
+  </li>
+  </ul>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="docker-compose.html">开发时服务</a>
+</li>
+<li class="nav-item" data-depth="2">
+  <a class="nav-link" href="testcontainers.html">Testcontainers</a>
+</li>
+</ul>
+  </nav>
+
+  <!-- Center: Document content -->
+  <div class="content-wrapper">
+    <article class="article-content">
+      <div class="article-body">
+        <article class="doc">
+<h1 id="page-title" class="page">Ollama Embeddings</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>通过 <a href="https://ollama.ai/">Ollama</a>，您可以在本地运行各种 <a href="https://ollama.com/search?c=embedding">AI 模型</a>并从中生成 Embedding。
+Embedding 是一个浮点数的向量（列表）。
+两个向量之间的距离衡量它们的相关性。
+距离小表示相关性高，距离大表示相关性低。</p>
+</div>
+<div class="paragraph">
+<p><code>OllamaEmbeddingModel</code> 实现利用了 Ollama 的 <a href="https://github.com/ollama/ollama/blob/main/docs/api.md#generate-embeddings">Embeddings API</a> 端点。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前提条件</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>您首先需要访问一个 Ollama 实例。有几种选择，包括以下方式：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>在本地机器上 <a href="https://ollama.com/download">下载并安装 Ollama</a>。</p>
+</li>
+<li>
+<p>配置并 <a href="testcontainers.html" class="xref page">通过 Testcontainers 运行 Ollama</a>。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>您可以从 <a href="https://ollama.com/search?c=embedding">Ollama 模型库</a>中拉取要在应用程序中使用的模型：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shellscript hljs" data-lang="shellscript">ollama pull &lt;model-name&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>您也可以拉取数千个免费的 <a href="https://huggingface.co/models?library=gguf&amp;sort=trending">GGUF Hugging Face 模型</a>中的任何一个：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shellscript hljs" data-lang="shellscript">ollama pull hf.co/&lt;username&gt;/&lt;model-repository&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者，您可以启用自动下载所需模型的选项：<a href="#auto-pulling-models">自动拉取模型</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 自动配置、starter 模块的构件名称发生了重大变更。
+请参阅 <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a> 了解更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 Ollama Embedding 模型提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到 Maven <code>pom.xml</code> 或 Gradle <code>build.gradle</code> 构建文件中：</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+   &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+   &lt;artifactId&gt;spring-ai-starter-model-ollama&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 章节，将 Spring AI BOM 添加到您的构建文件中。
+Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅仓库章节将这些仓库添加到您的构建系统中。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_base_properties"><a class="anchor" href="#_base_properties"></a>基础属性</h3>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.ollama</code> 是用于配置与 Ollama 连接的属性前缀</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 60%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ollama API 服务器运行的基础 URL。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>http://localhost:11434</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>以下是用于初始化 Ollama 集成和 <a href="#auto-pulling-models">自动拉取模型</a> 的属性。</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;">
+<col style="width: 60%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.pull-model-strategy</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否在启动时拉取模型以及拉取方式。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>never</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.timeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">等待模型拉取的超时时间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>5m</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.max-retries</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型拉取操作的最大重试次数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.embedding.include</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">在初始化任务中包含此类型的模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.init.embedding.additional-models</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">除通过默认属性配置的模型外，需要额外初始化的模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>[]</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_embedding_properties"><a class="anchor" href="#_embedding_properties"></a>Embedding 属性</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>现在通过带前缀 <code>spring.ai.model.embedding</code> 的顶级属性来配置 Embedding 自动配置的启用和禁用。</p>
+</div>
+<div class="paragraph">
+<p>要启用，spring.ai.model.embedding=ollama（默认已启用）</p>
+</div>
+<div class="paragraph">
+<p>要禁用，spring.ai.model.embedding=none（或任何不匹配 ollama 的值）</p>
+</div>
+<div class="paragraph">
+<p>此更改是为了支持配置多个模型。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.ollama.embedding</code> 是用于配置 Ollama Embedding 模型的属性前缀。
+它包括 Ollama 请求（高级）参数，如 <code>model</code>、<code>keep-alive</code> 和 <code>truncate</code>，以及 Ollama 模型属性。</p>
+</div>
+<div class="paragraph">
+<p>以下是 Ollama Embedding 模型的高级请求参数：</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 50%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.enabled（已移除，不再有效）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 Ollama Embedding 模型自动配置。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.embedding</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 Ollama Embedding 模型自动配置。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ollama</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">要使用的 <a href="https://github.com/ollama/ollama?tab=readme-ov-file#model-library">支持模型</a> 的名称。
+您可以使用专用的 <a href="https://ollama.com/search?c=embedding">Embedding 模型</a> 类型</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mxbai-embed-large</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.keep_alive</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制请求后模型在内存中保持加载的时长</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5m</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.truncate</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">截断每个输入的末尾以适应上下文长度。如果为 false 且超出上下文长度，则返回错误。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>其余的 <code>options</code> 属性基于 <a href="https://github.com/ollama/ollama/blob/main/docs/modelfile.md#valid-parameters-and-values">Ollama 有效参数和值</a> 以及 <a href="https://github.com/ollama/ollama/blob/main/api/types.go">Ollama 类型</a>。默认值基于：<a href="https://github.com/ollama/ollama/blob/b538dc3858014f94b099730a592751a5454cab0a/api/types.go#L364">Ollama 类型默认值</a>。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 50%;">
+<col style="width: 10%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">属性</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">描述</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认值</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.numa</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否使用 NUMA。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.num-ctx</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置用于生成下一个 token 的上下文窗口大小。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2048</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.num-batch</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">提示处理的最大批处理大小。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">512</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.num-gpu</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">发送到 GPU 的层数。在 macOS 上默认为 1 以启用 metal 支持，0 为禁用。这里的 1 表示 NumGPU 应动态设置</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.main-gpu</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">使用多个 GPU 时，此选项控制哪个 GPU 用于小张量，因为将计算拆分到所有 GPU 的开销不值得。该 GPU 将使用稍多的 VRAM 来存储临时结果的暂存缓冲区。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.low-vram</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.f16-kv</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.logits-all</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">返回所有 token 的 logits，而不仅仅是最后一个。要使 completions 返回 logprobs，此值必须为 true。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.vocab-only</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">仅加载词汇表，不加载权重。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.use-mmap</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">默认情况下，模型被映射到内存中，这允许系统根据需要仅加载模型的必要部分。但是，如果模型大于您的总内存量或系统可用内存不足，使用 mmap 可能会增加页面换出的风险，对性能产生负面影响。禁用 mmap 会导致加载时间变长，但如果您没有使用 mlock，则可能会减少页面换出。请注意，如果模型大于总内存量，关闭 mmap 将导致模型根本无法加载。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">null</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.use-mlock</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">将模型锁定在内存中，防止其在内存映射时被换出。这可以提高性能，但会牺牲内存映射的部分优势，因为需要更多 RAM 来运行，并且在模型加载到 RAM 时可能会减慢加载速度。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.num-thread</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置计算期间使用的线程数。默认情况下，Ollama 将自动检测以获得最佳性能。建议将此值设置为系统物理 CPU 核心数（而非逻辑核心数）。0 = 由运行时决定</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.num-keep</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.seed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置用于生成的随机数种子。将此值设置为特定数字将使模型对相同的提示生成相同的文本。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.num-predict</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">生成文本时要预测的最大 token 数。（-1 = 无限生成，-2 = 填充上下文）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.top-k</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">减少生成无意义内容的概率。较高的值（例如 100）将给出更多样化的答案，而较低的值（例如 10）将更加保守。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">40</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.top-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">与 top-k 配合使用。较高的值（例如 0.95）将产生更多样化的文本，而较低的值（例如 0.5）将生成更集中和保守的文本。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.9</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.min-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">top_p 的替代方案，旨在确保质量和多样性的平衡。参数 p 表示 token 被考虑的最小概率，相对于最可能的 token 的概率。例如，当 p=0.05 且最可能的 token 概率为 0.9 时，值小于 0.045 的 logits 将被过滤掉。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.tfs-z</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">尾部采样用于减少低概率 token 对输出的影响。较高的值（例如 2.0）将更大程度地减少影响，而值为 1.0 将禁用此设置。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.typical-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.repeat-last-n</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置模型回溯多远以防止重复。（默认值：64，0 = 禁用，-1 = num_ctx）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">64</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型的温度。增加温度将使模型的回答更具创造性。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.8</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.repeat-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置对重复的惩罚力度。较高的值（例如 1.5）将更强烈地惩罚重复，而较低的值（例如 0.9）将更加宽容。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.presence-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.frequency-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.mirostat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 Mirostat 采样以控制困惑度。（默认值：0，0 = 禁用，1 = Mirostat，2 = Mirostat 2.0）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.mirostat-tau</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制输出的连贯性和多样性之间的平衡。较低的值将产生更集中和连贯的文本。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.mirostat-eta</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">影响算法对生成文本反馈的响应速度。较低的学习率将导致较慢的调整，而较高的学习率将使算法更具响应性。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.penalize-newline</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.stop</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">设置要使用的停止序列。当遇到此模式时，LLM 将停止生成文本并返回。可以通过在 modelfile 中指定多个单独的 stop 参数来设置多个停止模式。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.ollama.embedding.functions</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">函数列表，通过名称标识，用于在单个提示请求中启用函数调用。具有这些名称的函数必须存在于 toolCallbacks 注册表中。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+所有以 <code>spring.ai.ollama.embedding</code> 为前缀的属性都可以在运行时通过向 <code>EmbeddingRequest</code> 调用添加请求特定的 <a href="#embedding-options">运行时选项</a> 来覆盖。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="embedding-options"><a class="anchor" href="#embedding-options"></a>运行时选项</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-ollama/src/main/java/org/springframework/ai/ollama/api/OllamaEmbeddingOptions.java">OllamaEmbeddingOptions.java</a> 提供了 Ollama 配置，如要使用的模型、底层 GPU 和 CPU 调优等。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<code>OllamaOptions</code> 类已被弃用。请使用 <code>OllamaChatOptions</code> 用于聊天模型，使用 <code>OllamaEmbeddingOptions</code> 用于 Embedding 模型。新类提供了类型安全、特定于模型的配置选项。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>默认选项也可以使用 <code>spring.ai.ollama.embedding</code> 属性进行配置。</p>
+</div>
+<div class="paragraph">
+<p>在启动时使用 <code>OllamaEmbeddingModel(OllamaApi ollamaApi, OllamaEmbeddingOptions options)</code> 来配置用于所有 Embedding 请求的默认选项。
+在运行时您可以使用 <code>OllamaEmbeddingOptions</code> 实例作为 <code>EmbeddingRequest</code> 的一部分来覆盖默认选项。</p>
+</div>
+<div class="paragraph">
+<p>例如，覆盖特定请求的默认模型名称：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">EmbeddingResponse embeddingResponse = embeddingModel.call(
+    new EmbeddingRequest(List.of("Hello World", "World is big and salvation is near"),
+        OllamaEmbeddingOptions.builder()
+            .model("Different-Embedding-Model-Deployment-Name"))
+            .truncates(false)
+            .build());</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="auto-pulling-models"><a class="anchor" href="#auto-pulling-models"></a>自动拉取模型</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI Ollama 可以在模型在您的 Ollama 实例中不可用时自动拉取模型。
+此功能对于开发和测试以及将应用程序部署到新环境特别有用。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+您也可以按名称拉取数千个免费的 <a href="https://huggingface.co/models?library=gguf&amp;sort=trending">GGUF Hugging Face 模型</a> 中的任何一个。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>有三种拉取模型的策略：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>always</code>（在 <code>PullModelStrategy.ALWAYS</code> 中定义）：始终拉取模型，即使它已经可用。用于确保您使用的是模型的最新版本。</p>
+</li>
+<li>
+<p><code>when_missing</code>（在 <code>PullModelStrategy.WHEN_MISSING</code> 中定义）：仅在模型不可用时拉取。这可能导致使用模型的旧版本。</p>
+</li>
+<li>
+<p><code>never</code>（在 <code>PullModelStrategy.NEVER</code> 中定义）：从不自动拉取模型。</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock caution">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-caution" title="Caution"></i>
+</td>
+<td class="content">
+由于下载模型可能存在延迟，不建议在生产环境中使用自动拉取。相反，请考虑提前评估和预下载必要的模型。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>所有通过配置属性和默认选项定义的模型都可以在启动时自动拉取。
+您可以使用配置属性配置拉取策略、超时时间和最大重试次数：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    ollama:
+      init:
+        pull-model-strategy: always
+        timeout: 60s
+        max-retries: 1</code></pre>
+</div>
+</div>
+<div class="admonitionblock caution">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-caution" title="Caution"></i>
+</td>
+<td class="content">
+应用程序将等到所有指定的模型在 Ollama 中可用后才会完成初始化。根据模型大小和互联网连接速度，这可能会显著减慢应用程序的启动时间。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>您可以在启动时初始化额外的模型，这对于在运行时动态使用的模型很有用：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    ollama:
+      init:
+        pull-model-strategy: always
+        embedding:
+          additional-models:
+            - mxbai-embed-large
+            - nomic-embed-text</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果您只想将拉取策略应用于特定类型的模型，可以从初始化任务中排除 Embedding 模型：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spring:
+  ai:
+    ollama:
+      init:
+        pull-model-strategy: always
+        embedding:
+          include: false</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>此配置将对除 Embedding 模型之外的所有模型应用拉取策略。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_huggingface_models"><a class="anchor" href="#_huggingface_models"></a>HuggingFace 模型</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ollama 可以开箱即用地访问所有 <a href="https://huggingface.co/models?library=gguf&amp;sort=trending">GGUF Hugging Face</a> Embedding 模型。
+您可以通过名称拉取这些模型中的任何一个：<code>ollama pull hf.co/&lt;username&gt;/&lt;model-repository&gt;</code> 或配置自动拉取策略：<a href="#auto-pulling-models">自动拉取模型</a>：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">spring.ai.ollama.embedding.model=hf.co/mixedbread-ai/mxbai-embed-large-v1
+spring.ai.ollama.init.pull-model-strategy=always</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>spring.ai.ollama.embedding.model</code>：指定要使用的 <a href="https://huggingface.co/models?library=gguf&amp;sort=trending">Hugging Face GGUF 模型</a>。</p>
+</li>
+<li>
+<p><code>spring.ai.ollama.init.pull-model-strategy=always</code>：（可选）在启动时启用自动模型拉取。
+对于生产环境，您应该预下载模型以避免延迟：<code>ollama pull hf.co/mixedbread-ai/mxbai-embed-large-v1</code>。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller"><a class="anchor" href="#_sample_controller"></a>示例控制器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>这将创建一个 <code>EmbeddingModel</code> 实现，您可以将其注入到您的类中。
+下面是一个使用 <code>EmbeddingModel</code> 实现的简单 <code>@Controller</code> 类示例。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class EmbeddingController {
+
+    private final EmbeddingModel embeddingModel;
+
+    @Autowired
+    public EmbeddingController(EmbeddingModel embeddingModel) {
+        this.embeddingModel = embeddingModel;
+    }
+
+    @GetMapping("/ai/embedding")
+    public Map embed(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        EmbeddingResponse embeddingResponse = this.embeddingModel.embedForResponse(List.of(message));
+        return Map.of("embedding", embeddingResponse);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>如果您不使用 Spring Boot，可以手动配置 <code>OllamaEmbeddingModel</code>。
+为此，请将 spring-ai-ollama 依赖项添加到项目的 Maven pom.xml 或 Gradle <code>build.gradle</code> 构建文件中：</p>
+</div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-ollama&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-ollama'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅 <a href="getting-started.html#dependency-management" class="xref page">依赖管理</a> 章节，将 Spring AI BOM 添加到您的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<code>spring-ai-ollama</code> 依赖项还提供了对 <code>OllamaChatModel</code> 的访问。
+有关 <code>OllamaChatModel</code> 的更多信息，请参阅 <a href="chat_ollama-chat.html">Ollama Chat 客户端</a> 章节。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>接下来，创建一个 <code>OllamaEmbeddingModel</code> 实例，并使用专用的 <code>chroma/all-minilm-l6-v2-f32</code> Embedding 模型来计算两个输入文本的 Embedding：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var ollamaApi = OllamaApi.builder().build();
+
+var embeddingModel = new OllamaEmbeddingModel(this.ollamaApi,
+        OllamaEmbeddingOptions.builder()
+			.model(OllamaModel.MISTRAL.id())
+            .build());
+
+EmbeddingResponse embeddingResponse = this.embeddingModel.call(
+    new EmbeddingRequest(List.of("Hello World", "World is big and salvation is near"),
+        OllamaEmbeddingOptions.builder()
+            .model("chroma/all-minilm-l6-v2-f32"))
+            .truncate(false)
+            .build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>OllamaEmbeddingOptions</code> 提供了所有 Embedding 请求的配置信息。</p>
+</div>
+</div>
+</div>
+
+</article>
+
+      </div>
+    </article>
+    <nav class="pagination">
+  <span class="prev"><a href="embeddings_oci-genai-embeddings.html">‹ OCI GenAI</a></span>
+  <span class="next"><a href="embeddings_onnx.html">ONNX Transformers ›</a></span>
+</nav>
+  </div>
+
+  <!-- Right: Page TOC -->
+  <aside class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-title">本页目录</div>
+    <nav class="toc-menu">
+<ul>
+<li class="toc-h2"><a href="#_prerequisites">前提条件</a></li>
+<li class="toc-h2"><a href="#_auto_configuration">自动配置</a></li>
+<li class="toc-h3"><a href="#_base_properties">基础属性</a></li>
+<li class="toc-h3"><a href="#_embedding_properties">Embedding 属性</a></li>
+<li class="toc-h2"><a href="#embedding-options">运行时选项</a></li>
+<li class="toc-h2"><a href="#auto-pulling-models">自动拉取模型</a></li>
+<li class="toc-h2"><a href="#_huggingface_models">HuggingFace 模型</a></li>
+<li class="toc-h2"><a href="#_sample_controller">示例控制器</a></li>
+<li class="toc-h2"><a href="#_manual_configuration">手动配置</a></li>
+</ul>
+</nav>
+
+  </aside>
+
+</div>
+
+<script>
+// TOC smooth scroll & highlight
+document.querySelectorAll('.toc-sidebar a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.toc-sidebar a').forEach(l => l.classList.remove('active'));
+      a.classList.add('active');
+    }
+  });
+});
+
+// Collapsible nav - click toggle arrow area
+document.querySelectorAll('.nav-sidebar .nav-item.has-children').forEach(item => {
+  const link = item.querySelector(':scope > .nav-link, :scope > .nav-text');
+  if (link) {
+    link.addEventListener('click', e => {
+      // Only toggle if clicking near the left edge (the arrow area)
+      const rect = link.getBoundingClientRect();
+      if (e.clientX - rect.left < 24 && link.classList.contains('nav-text')) {
+        e.preventDefault();
+        item.classList.toggle('expanded');
+      }
+    });
+  }
+  // Also support clicking the ::before pseudo-element area via a dedicated toggle
+  const toggle = document.createElement('span');
+  toggle.className = 'nav-toggle-arrow';
+  toggle.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.classList.toggle('expanded');
+  });
+  item.insertBefore(toggle, item.firstChild);
+});
+
+// Expand current page path
+document.querySelectorAll('.nav-sidebar .is-current-page').forEach(el => {
+  let parent = el.parentElement;
+  while (parent && parent !== document.querySelector('.nav-sidebar')) {
+    if (parent.classList && parent.classList.contains('nav-item')) {
+      parent.classList.add('expanded');
+    }
+    parent = parent.parentElement;
+  }
+});
+
+// TOC scroll highlight
+const headings = document.querySelectorAll('.article-content h2[id], .article-content h3[id]');
+const tocLinks = document.querySelectorAll('.toc-sidebar a');
+if (headings.length > 0 && tocLinks.length > 0) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+  headings.forEach(h => observer.observe(h));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,617 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../vectordbs.html">Vector Databases</a></li>
+      <li><a href="azure.html">Azure AI Service</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Azure AI Service</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section will walk you through setting up the <code>AzureVectorStore</code> to store document embeddings and perform similarity searches using the Azure AI Search Service.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://azure.microsoft.com/en-us/products/ai-services/ai-search/">Azure AI Search</a> is a versatile cloud-hosted cloud information retrieval system that is part of Microsoft&#8217;s larger AI platform. Among other features, it allows users to query information using vector-based storage and retrieval.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Azure Subscription: You will need an <a href="https://azure.microsoft.com/en-us/free/">Azure subscription</a> to use any Azure service.</p>
+</li>
+<li>
+<p>Azure AI Search Service: Create an <a href="https://portal.azure.com/#create/Microsoft.Search">AI Search service</a>. Once the service is created, obtain the admin apiKey from the <code>Keys</code> section under <code>Settings</code> and retrieve the endpoint from the <code>Url</code> field under the <code>Overview</code> section.</p>
+</li>
+<li>
+<p>(Optional) Azure OpenAI Service: Create an Azure <a href="https://portal.azure.com/#create/Microsoft.AIServicesOpenAI">OpenAI service</a>. <strong>NOTE:</strong> You may have to fill out a separate form to gain access to Azure Open AI services. Once the service is created, obtain the endpoint and apiKey from the <code>Keys and Endpoint</code> section under <code>Resource Management</code>.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration"><a class="anchor" href="#_configuration"></a>Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>On startup, the <code>AzureVectorStore</code> can  attempt to create a new index within your AI Search service instance if you&#8217;ve opted in by setting the relevant <code>initialize-schema</code> <code>boolean</code> property to <code>true</code> in the constructor or, if using Spring Boot, setting <code>&#8230;&#8203;initialize-schema=true</code>  in your <code>application.properties</code> file.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+this is a breaking change! In earlier versions of Spring AI, this schema initialization happened by default.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Alternatively, you can create the index manually.</p>
+</div>
+<div class="paragraph">
+<p>To set up an AzureVectorStore, you will need the settings retrieved from the prerequisites above along with your index name:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Azure AI Search Endpoint</p>
+</li>
+<li>
+<p>Azure AI Search Key</p>
+</li>
+<li>
+<p>(optional) Azure OpenAI API Endpoint</p>
+</li>
+<li>
+<p>(optional) Azure OpenAI API Key</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>You can provide these values as OS environment variables.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">export AZURE_AI_SEARCH_API_KEY=&lt;My AI Search API Key&gt;
+export AZURE_AI_SEARCH_ENDPOINT=&lt;My AI Search Index&gt;
+export OPENAI_API_KEY=&lt;My Azure AI API Key&gt; (Optional)</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>You can replace Azure Open AI implementation with any valid OpenAI implementation that supports the Embeddings interface. For example, you could use Spring AI&#8217;s Open AI or <code>TransformersEmbedding</code> implementations for embeddings instead of the Azure implementation.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_dependencies"><a class="anchor" href="#_dependencies"></a>Dependencies</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Add these dependencies to your project:</p>
+</div>
+<div class="sect2">
+<h3 id="_1_select_an_embeddings_interface_implementation_you_can_choose_between"><a class="anchor" href="#_1_select_an_embeddings_interface_implementation_you_can_choose_between"></a>1. Select an Embeddings interface implementation. You can choose between:</h3>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_openai_embedding" class="tab">
+<p>OpenAI Embedding</p>
+</li>
+<li id="_tabs_1_azure_ai_embedding" class="tab">
+<p>Azure AI Embedding</p>
+</li>
+<li id="_tabs_1_local_sentence_transformers_embedding" class="tab">
+<p>Local Sentence Transformers Embedding</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_openai_embedding--panel" class="tabpanel" aria-labelledby="_tabs_1_openai_embedding">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+   &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+   &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_azure_ai_embedding--panel" class="tabpanel" aria-labelledby="_tabs_1_azure_ai_embedding">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+ &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+ &lt;artifactId&gt;spring-ai-starter-model-azure-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_local_sentence_transformers_embedding--panel" class="tabpanel" aria-labelledby="_tabs_1_local_sentence_transformers_embedding">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+ &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+ &lt;artifactId&gt;spring-ai-starter-model-transformers&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_2_azure_ai_search_vector_store"><a class="anchor" href="#_2_azure_ai_search_vector_store"></a>2. Azure (AI Search) Vector Store</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-azure-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can use the following properties in your Spring Boot configuration to customize the Azure vector store.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Default value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.url</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.api-key</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.use-keyless-auth</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.index-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring_ai_azure_vector_store</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.default-top-k</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.default-similarity-threshold</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.content-field-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">content</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.embedding-field-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">embedding</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.azure.metadata-field-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">metadata</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_code"><a class="anchor" href="#_sample_code"></a>Sample Code</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To configure an Azure <code>SearchIndexClient</code> in your application, you can use the following code:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public SearchIndexClient searchIndexClient() {
+  return new SearchIndexClientBuilder().endpoint(System.getenv("AZURE_AI_SEARCH_ENDPOINT"))
+    .credential(new AzureKeyCredential(System.getenv("AZURE_AI_SEARCH_API_KEY")))
+    .buildClient();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To create a vector store, you can use the following code by injecting the <code>SearchIndexClient</code> bean created in the above sample along with an <code>EmbeddingModel</code> provided by the Spring AI library that implements the desired Embeddings interface.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(SearchIndexClient searchIndexClient, EmbeddingModel embeddingModel) {
+
+  return AzureVectorStore.builder(searchIndexClient, embeddingModel)
+    .initializeSchema(true)
+    // Define the metadata fields to be used
+    // in the similarity search filters.
+    .filterMetadataFields(List.of(MetadataField.text("country"), MetadataField.int64("year"),
+            MetadataField.date("activationDate")))
+    .defaultTopK(5)
+    .defaultSimilarityThreshold(0.7)
+    .indexName("spring-ai-document-index")
+    .build();
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>You must list explicitly all metadata field names and types for any metadata key used in the filter expression. The list above registers filterable metadata fields: <code>country</code> of type <code>TEXT</code>, <code>year</code> of type <code>INT64</code>, and <code>active</code> of type <code>BOOLEAN</code>.</p>
+</div>
+<div class="paragraph">
+<p>If the filterable metadata fields are expanded with new entries, you have to (re)upload/update the documents with this metadata.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>In your main code, create some documents:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; documents = List.of(
+	new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("country", "BG", "year", 2020)),
+	new Document("The World is Big and Salvation Lurks Around the Corner"),
+	new Document("You walk forward facing the past and you turn back toward the future.", Map.of("country", "NL", "year", 2023)));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Add the documents to your vector store:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.add(documents);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>And finally, retrieve documents similar to a query:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; results = vectorStore.similaritySearch(
+    SearchRequest.builder()
+      .query("Spring")
+      .topK(5).build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If all goes well, you should retrieve the document containing the text "Spring AI rocks!!".</p>
+</div>
+<div class="sect2">
+<h3 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>Metadata filtering</h3>
+<div class="paragraph">
+<p>You can leverage the generic, portable <a href="https://docs.spring.io/spring-ai/reference/api/vectordbs.html#_metadata_filters">metadata filters</a> with AzureVectorStore as well.</p>
+</div>
+<div class="paragraph">
+<p>For example, you can use either the text expression language:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(
+   SearchRequest.builder()
+      .query("The World")
+      .topK(TOP_K)
+      .similarityThreshold(SIMILARITY_THRESHOLD)
+      .filterExpression("country in ['UK', 'NL'] &amp;&amp; year &gt;= 2020").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or programmatically using the expression DSL:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(
+    SearchRequest.builder()
+      .query("The World")
+      .topK(TOP_K)
+      .similarityThreshold(SIMILARITY_THRESHOLD)
+      .filterExpression(b.and(
+         b.in("country", "UK", "NL"),
+         b.gte("year", 2020)).build()).build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The portable filter expressions get automatically converted into the proprietary Azure Search <a href="https://learn.microsoft.com/en-us/azure/search/search-query-odata-filter">OData filters</a>. For example, the following portable filter expression:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">country in ['UK', 'NL'] &amp;&amp; year &gt;= 2020</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>is converted into the following Azure OData <a href="https://learn.microsoft.com/en-us/azure/search/search-query-odata-filter">filter expression</a>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-graphql hljs" data-lang="graphql">$filter search.in(meta_country, 'UK,NL', ',') and meta_year ge 2020</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_custom_field_names"><a class="anchor" href="#_custom_field_names"></a>Custom Field Names</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>By default, the Azure Vector Store uses the following field names in the Azure AI Search index:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>content</code> - for document text</p>
+</li>
+<li>
+<p><code>embedding</code> - for vector embeddings</p>
+</li>
+<li>
+<p><code>metadata</code> - for document metadata</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>However, when working with existing Azure AI Search indexes that use different field names, you can configure custom field names to match your index schema. This allows you to integrate Spring AI with pre-existing indexes without needing to modify them.</p>
+</div>
+<div class="sect2">
+<h3 id="_use_cases"><a class="anchor" href="#_use_cases"></a>Use Cases</h3>
+<div class="paragraph">
+<p>Custom field names are particularly useful when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Integrating with existing indexes</strong>: Your organization already has Azure AI Search indexes with established field naming conventions (e.g., <code>chunk_text</code>, <code>vector</code>, <code>meta_data</code>).</p>
+</li>
+<li>
+<p><strong>Following naming standards</strong>: Your team follows specific naming conventions that differ from the defaults.</p>
+</li>
+<li>
+<p><strong>Migrating from other systems</strong>: You&#8217;re migrating from another vector database or search system and want to maintain consistent field names.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_via_properties"><a class="anchor" href="#_configuration_via_properties"></a>Configuration via Properties</h3>
+<div class="paragraph">
+<p>You can configure custom field names using Spring Boot application properties:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.vectorstore.azure.url=${AZURE_AI_SEARCH_ENDPOINT}
+spring.ai.vectorstore.azure.api-key=${AZURE_AI_SEARCH_API_KEY}
+spring.ai.vectorstore.azure.index-name=my-existing-index
+spring.ai.vectorstore.azure.initialize-schema=false
+
+# Custom field names to match existing index schema
+spring.ai.vectorstore.azure.content-field-name=chunk_text
+spring.ai.vectorstore.azure.embedding-field-name=vector
+spring.ai.vectorstore.azure.metadata-field-name=meta_data</code></pre>
+</div>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+When using an existing index with custom field names, set <code>initialize-schema=false</code> to prevent Spring AI from trying to create a new index with the default schema.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_via_builder_api"><a class="anchor" href="#_configuration_via_builder_api"></a>Configuration via Builder API</h3>
+<div class="paragraph">
+<p>Alternatively, you can configure custom field names programmatically using the builder API:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(SearchIndexClient searchIndexClient, EmbeddingModel embeddingModel) {
+
+	return AzureVectorStore.builder(searchIndexClient, embeddingModel)
+		.indexName("my-existing-index")
+		.initializeSchema(false) // Don't create schema - use existing index
+		// Configure custom field names to match existing index
+		.contentFieldName("chunk_text")
+		.embeddingFieldName("vector")
+		.metadataFieldName("meta_data")
+		.filterMetadataFields(List.of(
+			MetadataField.text("category"),
+			MetadataField.text("source")))
+		.build();
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_complete_example_working_with_existing_index"><a class="anchor" href="#_complete_example_working_with_existing_index"></a>Complete Example: Working with Existing Index</h3>
+<div class="paragraph">
+<p>Here&#8217;s a complete example showing how to use Spring AI with an existing Azure AI Search index that has custom field names:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Configuration
+public class VectorStoreConfig {
+
+	@Bean
+	public SearchIndexClient searchIndexClient() {
+		return new SearchIndexClientBuilder()
+			.endpoint(System.getenv("AZURE_AI_SEARCH_ENDPOINT"))
+			.credential(new AzureKeyCredential(System.getenv("AZURE_AI_SEARCH_API_KEY")))
+			.buildClient();
+	}
+
+	@Bean
+	public VectorStore vectorStore(SearchIndexClient searchIndexClient,
+			EmbeddingModel embeddingModel) {
+
+		return AzureVectorStore.builder(searchIndexClient, embeddingModel)
+			.indexName("production-documents-index")
+			.initializeSchema(false) // Use existing index
+			// Map to existing index field names
+			.contentFieldName("document_text")
+			.embeddingFieldName("text_vector")
+			.metadataFieldName("document_metadata")
+			// Define filterable metadata fields from existing schema
+			.filterMetadataFields(List.of(
+				MetadataField.text("department"),
+				MetadataField.int64("year"),
+				MetadataField.date("created_date")))
+			.defaultTopK(10)
+			.defaultSimilarityThreshold(0.75)
+			.build();
+	}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can then use the vector store as normal:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Search using the existing index with custom field names
+List&lt;Document&gt; results = vectorStore.similaritySearch(
+	SearchRequest.builder()
+		.query("artificial intelligence")
+		.topK(5)
+		.filterExpression("department == 'Engineering' &amp;&amp; year &gt;= 2023")
+		.build());
+
+// The results contain documents with text from the 'document_text' field
+results.forEach(doc -&gt; System.out.println(doc.getText()));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_creating_new_index_with_custom_field_names"><a class="anchor" href="#_creating_new_index_with_custom_field_names"></a>Creating New Index with Custom Field Names</h3>
+<div class="paragraph">
+<p>You can also create a new index with custom field names by setting <code>initializeSchema=true</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore vectorStore(SearchIndexClient searchIndexClient,
+		EmbeddingModel embeddingModel) {
+
+	return AzureVectorStore.builder(searchIndexClient, embeddingModel)
+		.indexName("new-custom-index")
+		.initializeSchema(true) // Create new index with custom field names
+		.contentFieldName("text_content")
+		.embeddingFieldName("content_vector")
+		.metadataFieldName("doc_metadata")
+		.filterMetadataFields(List.of(
+			MetadataField.text("category"),
+			MetadataField.text("author")))
+		.build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This will create a new Azure AI Search index with your custom field names, allowing you to establish your own naming conventions from the start.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_accessing_the_native_client"><a class="anchor" href="#_accessing_the_native_client"></a>Accessing the Native Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Azure Vector Store implementation provides access to the underlying native Azure Search client (<code>SearchClient</code>) through the <code>getNativeClient()</code> method:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AzureVectorStore vectorStore = context.getBean(AzureVectorStore.class);
+Optional&lt;SearchClient&gt; nativeClient = vectorStore.getNativeClient();
+
+if (nativeClient.isPresent()) {
+    SearchClient client = nativeClient.get();
+    // Use the native client for Azure Search-specific operations
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The native client gives you access to Azure Search-specific features and operations that might not be exposed through the <code>VectorStore</code> interface.</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../vectordbs.html">Vector Databases</a></span>
+  <span class="next"><a href="azure-cosmos-db.html">Azure Cosmos DB</a></span>
+</nav>
+</article>

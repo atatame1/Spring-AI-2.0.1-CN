@@ -1,0 +1,258 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="index.html">模型</a></li>
+      <li><a href="embeddings.html">Embedding 模型</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Embedding 模型 API</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Embedding 是文本、图像或视频的数值表示，用于捕获输入之间的关系。</p>
+</div>
+<div class="paragraph">
+<p>Embedding 的工作原理是将文本、图像和视频转换为浮点数数组，称为向量。
+这些向量旨在捕获文本、图像和视频的含义。
+Embedding 数组的长度称为向量的维度。</p>
+</div>
+<div class="paragraph">
+<p>通过计算两段文本的向量表示之间的数值距离，应用程序可以确定用于生成 Embedding 向量的对象之间的相似性。</p>
+</div>
+<div class="paragraph">
+<p><code>EmbeddingModel</code> 接口专为与 AI 和机器学习中的 Embedding 模型进行直接集成而设计。
+其主要功能是将文本转换为数值向量，通常称为 Embedding。
+这些 Embedding 对于语义分析和文本分类等各种任务至关重要。</p>
+</div>
+<div class="paragraph">
+<p>EmbeddingModel 接口的设计围绕两个主要目标：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>可移植性</strong>：此接口确保在各种 Embedding 模型之间轻松适配。
+它允许开发人员以最少的代码更改在不同的 Embedding 技术或模型之间切换。
+此设计符合 Spring 的模块化和可互换性理念。</p>
+</li>
+<li>
+<p><strong>简洁性</strong>：EmbeddingModel 简化了将文本转换为 Embedding 的过程。
+通过提供诸如 <code>embed(String text)</code> 和 <code>embed(Document document)</code> 之类的直接方法，它消除了处理原始文本数据和 Embedding 算法的复杂性。这种设计选择使开发人员（尤其是 AI 新手）能够在其应用程序中使用 Embedding，而无需深入了解底层机制。</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_api_overview"><a class="anchor" href="#_api_overview"></a>API 概览</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Embedding 模型 API 构建在通用的 <a href="https://github.com/spring-projects/spring-ai/tree/main/spring-ai-model/src/main/java/org/springframework/ai/model">Spring AI 模型 API</a> 之上，该 API 是 Spring AI 库的一部分。
+因此，EmbeddingModel 接口扩展了 <code>Model</code> 接口，该接口提供了一组用于与 AI 模型交互的标准方法。<code>EmbeddingRequest</code> 和 <code>EmbeddingResponse</code> 类分别扩展自 <code>ModelRequest</code> 和 <code>ModelResponse</code>，用于封装 Embedding 模型的输入和输出。</p>
+</div>
+<div class="paragraph">
+<p>Embedding API 反过来被更高级别的组件用于为特定的 Embedding 模型（如 OpenAI、Titan、Ollie 等）实现 Embedding 模型。</p>
+</div>
+<div class="paragraph">
+<p>下图说明了 Embedding API 及其与 Spring AI 模型 API 和 Embedding 模型的关系：</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="../_images/embeddings-api.jpg" alt="embeddings api" width="900" title="Embeddings API"></span></p>
+</div>
+<div class="sect2">
+<h3 id="_embeddingmodel"><a class="anchor" href="#_embeddingmodel"></a>EmbeddingModel</h3>
+<div class="paragraph">
+<p>本节提供 <code>EmbeddingModel</code> 接口及相关类的指南。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public interface EmbeddingModel extends Model&lt;EmbeddingRequest, EmbeddingResponse&gt; {
+
+	@Override
+	EmbeddingResponse call(EmbeddingRequest request);
+
+
+	/**
+	 * Embeds the given document's content into a vector.
+	 * @param document the document to embed.
+	 * @return the embedded vector.
+	 */
+	float[] embed(Document document);
+
+	/**
+	 * Extracts the text content from a Document to be used for embedding.
+	 * By default, returns Document.getText(). Implementations that support
+	 * MetadataMode should override this to return
+	 * Document.getFormattedContent(MetadataMode) so that metadata is
+	 * included in the text sent to the embedding API.
+	 */
+	default String getEmbeddingContent(Document document) {
+		return document.getText();
+	}
+
+	/**
+	 * Embeds the given text into a vector.
+	 * @param text the text to embed.
+	 * @return the embedded vector.
+	 */
+	default float[] embed(String text) {
+		Assert.notNull(text, "Text must not be null");
+		return this.embed(List.of(text)).iterator().next();
+	}
+
+	/**
+	 * Embeds a batch of texts into vectors.
+	 * @param texts list of texts to embed.
+	 * @return list of list of embedded vectors.
+	 */
+	default List&lt;float[]&gt; embed(List&lt;String&gt; texts) {
+		Assert.notNull(texts, "Texts must not be null");
+		return this.call(new EmbeddingRequest(texts, EmbeddingOptions.EMPTY))
+			.getResults()
+			.stream()
+			.map(Embedding::getOutput)
+			.toList();
+	}
+
+	/**
+	 * Embeds a batch of texts into vectors and returns the {@link EmbeddingResponse}.
+	 * @param texts list of texts to embed.
+	 * @return the embedding response.
+	 */
+	default EmbeddingResponse embedForResponse(List&lt;String&gt; texts) {
+		Assert.notNull(texts, "Texts must not be null");
+		return this.call(new EmbeddingRequest(texts, EmbeddingOptions.EMPTY));
+	}
+
+	/**
+	 * @return the number of dimensions of the embedded vectors. It is generative
+	 * specific.
+	 */
+	default int dimensions() {
+		return embed("Test String").size();
+	}
+
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>embed 方法提供了多种将文本转换为 Embedding 的选项，可处理单个字符串、结构化的 <code>Document</code> 对象或批量文本。</p>
+</div>
+<div class="paragraph">
+<p>提供了多个用于 Embedding 文本的快捷方法，包括 <code>embed(String text)</code> 方法，该方法接受单个字符串并返回相应的 Embedding 向量。
+所有快捷方法都围绕 <code>call</code> 方法实现，该方法是调用 Embedding 模型的主要方法。</p>
+</div>
+<div class="paragraph">
+<p><code>getEmbeddingContent(Document)</code> 方法控制在 Embedding 之前如何从 <code>Document</code> 中提取文本。
+默认情况下，它返回 <code>Document.getText()</code>，但支持 <code>MetadataMode</code> 的 Embedding 模型实现（如 OpenAI 或 Mistral AI）会重写此方法以返回 <code>Document.getFormattedContent(MetadataMode)</code>，确保在配置时将文档元数据包含在发送到 Embedding API 的文本中。
+此方法被向量存储所依赖的批量 Embedding 路径使用。</p>
+</div>
+<div class="paragraph">
+<p>通常，Embedding 返回一个浮点数列表，以数值向量格式表示 Embedding。</p>
+</div>
+<div class="paragraph">
+<p><code>embedForResponse</code> 方法提供更全面的输出，可能包含有关 Embedding 的额外信息。</p>
+</div>
+<div class="paragraph">
+<p>dimensions 方法是一个方便的工具，开发人员可以快速确定 Embedding 向量的大小，这对于理解 Embedding 空间和后续处理步骤非常重要。</p>
+</div>
+<div class="sect3">
+<h4 id="_embeddingrequest"><a class="anchor" href="#_embeddingrequest"></a>EmbeddingRequest</h4>
+<div class="paragraph">
+<p><code>EmbeddingRequest</code> 是一个 <code>ModelRequest</code>，它接受一个文本对象列表和可选的 Embedding 请求选项。
+以下清单显示了 EmbeddingRequest 类的精简版本，不包括构造函数和其他实用方法：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class EmbeddingRequest implements ModelRequest&lt;List&lt;String&gt;&gt; {
+	private final List&lt;String&gt; inputs;
+	private final EmbeddingOptions options;
+	// other methods omitted
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_embeddingresponse"><a class="anchor" href="#_embeddingresponse"></a>EmbeddingResponse</h4>
+<div class="paragraph">
+<p><code>EmbeddingResponse</code> 类的结构如下：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class EmbeddingResponse implements ModelResponse&lt;Embedding&gt; {
+
+	private List&lt;Embedding&gt; embeddings;
+	private EmbeddingResponseMetadata metadata = new EmbeddingResponseMetadata();
+	// other methods omitted
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>EmbeddingResponse</code> 类持有 AI 模型的输出，其中每个 <code>Embedding</code> 实例包含来自单个文本输入的结果向量数据。</p>
+</div>
+<div class="paragraph">
+<p><code>EmbeddingResponse</code> 类还携带一个 <code>EmbeddingResponseMetadata</code> 元数据，包含有关 AI 模型响应的信息。</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_embedding"><a class="anchor" href="#_embedding"></a>Embedding</h4>
+<div class="paragraph">
+<p><code>Embedding</code> 表示单个 Embedding 向量。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class Embedding implements ModelResult&lt;float[]&gt; {
+	private float[] embedding;
+	private Integer index;
+	private EmbeddingResultMetadata metadata;
+	// other methods omitted
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="available-implementations"><a class="anchor" href="#available-implementations"></a>可用实现</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>在内部，各种 <code>EmbeddingModel</code> 实现使用不同的底层库和 API 来执行 Embedding 任务。以下是 <code>EmbeddingModel</code> 实现的一些可用实现：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="embeddings/openai-embeddings.html" class="xref page">Spring AI OpenAI Embeddings</a></p>
+</li>
+<li>
+<p><a href="embeddings/ollama-embeddings.html" class="xref page">Spring AI Ollama Embeddings</a></p>
+</li>
+<li>
+<p><a href="embeddings/onnx.html" class="xref page">Spring AI Transformers (ONNX) Embeddings</a></p>
+</li>
+<li>
+<p><a href="embeddings/postgresml-embeddings.html" class="xref page">Spring AI PostgresML Embeddings</a></p>
+</li>
+<li>
+<p><a href="embeddings/bedrock-cohere-embedding.html" class="xref page">Spring AI Bedrock Cohere Embeddings</a></p>
+</li>
+<li>
+<p><a href="embeddings/bedrock-titan-embedding.html" class="xref page">Spring AI Bedrock Titan Embeddings</a></p>
+</li>
+<li>
+<p><a href="embeddings/vertexai-embeddings-text.html" class="xref page">Spring AI VertexAI Embeddings</a></p>
+</li>
+<li>
+<p><a href="embeddings/mistralai-embeddings.html" class="xref page">Spring AI Mistral AI Embeddings</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="chat/openai-chat.html">OpenAI</a></span>
+  <span class="next"><a href="bedrock.html">Amazon Bedrock</a></span>
+</nav>
+</article>

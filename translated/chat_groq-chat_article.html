@@ -1,0 +1,650 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="../index.html">模型</a></li>
+      <li><a href="../chatmodel.html">聊天模型</a></li>
+      <li><a href="groq-chat.html">Groq</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Groq 聊天</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://groq.com/">Groq</a> 是一个极其快速的、基于 LPU™ 的 AI 推理引擎，支持多种 <a href="https://console.groq.com/docs/models">AI 模型</a>，
+支持 <code>工具/函数调用</code> 并暴露了兼容 <code>OpenAI API</code> 的端点。</p>
+</div>
+<div class="paragraph">
+<p>Spring AI 通过复用现有的 <a href="openai-chat.html" class="xref page">OpenAI</a> 客户端与 <a href="https://groq.com/">Groq</a> 进行集成。
+为此，你需要获取 <a href="https://console.groq.com/keys">Groq API 密钥</a>，将 base-url 设置为 <a href="https://api.groq.com/openai/v1" class="bare">api.groq.com/openai/v1</a> 并选择一个
+提供的 <a href="https://console.groq.com/docs/models">Groq 模型</a>。</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="../../_images/spring-ai-groq-integration.jpg" alt="spring ai groq integration">
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Groq API 与 OpenAI API 并非完全兼容。
+请注意以下 <a href="https://console.groq.com/docs/openai">兼容性限制</a>。
+此外，目前 Groq 不支持多模态消息。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>请查看 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/proxy/GroqWithOpenAiChatModelIT.java">GroqWithOpenAiChatModelIT.java</a> 测试
+了解在 Spring AI 中使用 Groq 的示例。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前提条件</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><strong>创建 API 密钥</strong>：
+访问<a href="https://console.groq.com/keys">此处</a>创建 API 密钥。
+Spring AI 项目定义了一个名为 <code>spring.ai.openai.api-key</code> 的配置属性，你应该将其设置为从 groq.com 获取的 <code>API 密钥</code> 的值。</p>
+</li>
+<li>
+<p><strong>设置 Groq URL</strong>：
+你需要将 <code>spring.ai.openai.base-url</code> 属性设置为 <code>https://api.groq.com/openai/v1</code>。</p>
+</li>
+<li>
+<p><strong>选择 Groq 模型</strong>：
+使用 <code>spring.ai.openai.chat.model=&lt;model name&gt;</code> 属性从可用的 <a href="https://console.groq.com/docs/models">Groq 模型</a>中选择。</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>你可以在 <code>application.properties</code> 文件中设置这些配置属性：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">spring.ai.openai.api-key=&lt;your-groq-api-key&gt;
+spring.ai.openai.base-url=https://api.groq.com/openai/v1
+spring.ai.openai.chat.model=llama3-70b-8192</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>为了在处理 API 密钥等敏感信息时增强安全性，你可以使用 Spring 表达式语言（SpEL）引用自定义环境变量：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># In application.yml
+spring:
+  ai:
+    openai:
+      api-key: ${GROQ_API_KEY}
+      base-url: ${GROQ_BASE_URL}
+      chat:
+        model: ${GROQ_MODEL}</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash"># In your environment or .env file
+export GROQ_API_KEY=&lt;your-groq-api-key&gt;
+export GROQ_BASE_URL=https://api.groq.com/openai/v1
+export GROQ_MODEL=llama3-70b-8192</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>你也可以在应用程序代码中以编程方式设置这些配置：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Retrieve configuration from secure sources or environment variables
+String apiKey = System.getenv("GROQ_API_KEY");
+String baseUrl = System.getenv("GROQ_BASE_URL");
+String model = System.getenv("GROQ_MODEL");</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_add_repositories_and_bom"><a class="anchor" href="#_add_repositories_and_bom"></a>添加仓库和 BOM</h3>
+<div class="paragraph">
+<p>Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅<a href="../../getting-started.html#artifact-repositories" class="xref page">构件仓库</a>章节，将这些仓库添加到你的构建系统中。</p>
+</div>
+<div class="paragraph">
+<p>为了帮助管理依赖，Spring AI 提供了 BOM（物料清单），以确保在整个项目中使用一致的 Spring AI 版本。请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>章节，将 Spring AI BOM 添加到你的构建系统中。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 的自动配置和 starter 模块的构件名称发生了重大变化。
+请参阅<a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a>获取更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 OpenAI 聊天客户端提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到项目的 Maven <code>pom.xml</code> 或 Gradle <code>build.gradle</code> 构建文件中：</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>章节，将 Spring AI BOM 添加到你的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_chat_properties"><a class="anchor" href="#_chat_properties"></a>聊天属性</h3>
+<div class="sect3">
+<h4 id="_retry_properties"><a class="anchor" href="#_retry_properties"></a>重试属性</h4>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.retry</code> 用作配置 OpenAI 聊天模型重试机制的属性前缀。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.max-attempts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">最大重试次数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.initial-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">指数退避策略的初始休眠时间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2 秒</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.multiplier</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">退避间隔乘数。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.backoff.max-interval</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">最大退避时间。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 分钟</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-client-errors</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">如果为 false，则抛出 NonTransientAiException，且不对 <code>4xx</code> 客户端错误码进行重试</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.exclude-on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">不应触发重试的 HTTP 状态码列表（例如抛出 NonTransientAiException）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">空</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.retry.on-http-codes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">应触发重试的 HTTP 状态码列表（例如抛出 TransientAiException）。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">空</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_connection_properties"><a class="anchor" href="#_connection_properties"></a>连接属性</h4>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.openai</code> 用作连接 OpenAI 的属性前缀。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">连接的 URL。必须设置为 <code>https://api.groq.com/openai/v1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Groq API 密钥</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>配置属性</h4>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>聊天自动配置的启用和禁用现在通过带有前缀 <code>spring.ai.model.chat</code> 的顶层属性进行配置。</p>
+</div>
+<div class="paragraph">
+<p>要启用，spring.ai.model.chat=openai（默认已启用）</p>
+</div>
+<div class="paragraph">
+<p>要禁用，spring.ai.model.chat=none（或任何不匹配 openai 的值）</p>
+</div>
+<div class="paragraph">
+<p>此更改是为了允许多模型配置。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>前缀 <code>spring.ai.openai.chat</code> 是用于配置 OpenAI 聊天模型实现的属性前缀。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 55.5555%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.enabled（已移除，不再有效）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 OpenAI 聊天模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">启用 OpenAI 聊天模型。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">openai</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.base-url</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选，覆盖 spring.ai.openai.base-url 以提供聊天专用 URL。必须设置为 <code>https://api.groq.com/openai/v1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.api-key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">可选，覆盖 spring.ai.openai.api-key 以提供聊天专用 API 密钥</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://console.groq.com/docs/models">可用模型</a>名称为 <code>llama3-8b-8192</code>、<code>llama3-70b-8192</code>、<code>mixtral-8x7b-32768</code>、<code>gemma2-9b-it</code>。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">采样温度，用于控制生成补全内容的创造性。值越高输出越随机，值越低结果越集中且确定性越强。不建议在同一补全请求中同时修改 temperature 和 top_p，因为这两个设置的交互难以预测。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.8</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.frequency-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">介于 -2.0 和 2.0 之间的数值。正值会根据新标记在文本中已出现的频率对其进行惩罚，降低模型逐字重复同一行话的可能性。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.0f</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.max-tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">聊天补全中要生成的最大标记数。输入标记和生成标记的总长度受模型上下文长度限制。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.n</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">为每条输入消息生成的聊天补全选项数量。请注意，系统将根据所有选项中生成的标记数量向你收费。将 n 保持为 1 以最小化成本。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.presence-penalty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">介于 -2.0 和 2.0 之间的数值。正值会根据新标记是否在文本中出现过对其进行惩罚，增加模型谈论新话题的可能性。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.response-format</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">指定模型必须输出格式的对象。设置为 <code>{ "type": "json_object" }</code> 可启用 JSON 模式，该模式保证模型生成的消息是有效的 JSON。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.seed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">此功能处于 Beta 阶段。如果指定，系统将尽力进行确定性采样，使得使用相同种子和参数的重复请求应返回相同结果。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.stop</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">最多 4 个序列，API 将在这些序列处停止生成后续标记。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.top-p</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">温度采样的替代方案，称为核采样，模型会考虑具有 top_p 概率质量的标记的结果。因此 0.1 表示仅考虑构成前 10% 概率质量的标记。我们通常建议修改此参数或 temperature，但不要同时修改两者。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">模型可调用的工具列表。目前仅支持函数作为工具。使用此选项提供模型可为其生成 JSON 输入的函数列表。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.tool-choice</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">控制模型调用哪个函数（如果有）。none 表示模型不会调用函数，而是生成消息。auto 表示模型可以在生成消息或调用函数之间进行选择。通过 {"type: "function", "function": {"name": "my_function"}} 指定特定函数会强制模型调用该函数。没有函数时默认为 none。有函数时默认为 auto。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.user</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">代表最终用户的唯一标识符，可帮助 OpenAI 监控和检测滥用行为。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.stream-usage</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">（仅用于流式传输）设置后将为整个请求添加包含标记使用统计信息的额外数据块。此数据块的 <code>choices</code> 字段为空数组，所有其他数据块也将包含 usage 字段，但值为 null。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.openai.chat.tool-callbacks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">注册到 ChatModel 的工具回调。</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+所有以 <code>spring.ai.openai.chat</code> 为前缀的属性都可以在运行时通过向 <code>Prompt</code> 调用添加请求特定的<a href="#chat-options">运行时选项</a>来覆盖。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="chat-options"><a class="anchor" href="#chat-options"></a>运行时选项</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java">OpenAiChatOptions.java</a> 提供了模型配置，如要使用的模型、温度、频率惩罚等。</p>
+</div>
+<div class="paragraph">
+<p>启动时，可以通过 <code>OpenAiChatModel(api, options)</code> 构造函数或 <code>spring.ai.openai.chat.*</code> 属性配置默认选项。</p>
+</div>
+<div class="paragraph">
+<p>在运行时，你可以通过向 <code>Prompt</code> 调用添加新的、请求特定的选项来覆盖默认选项。
+例如，覆盖特定请求的默认模型和温度：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">ChatResponse response = chatModel.call(
+    new Prompt(
+        "Generate the names of 5 famous pirates.",
+        OpenAiChatOptions.builder()
+            .model("mixtral-8x7b-32768")
+            .temperature(0.4)
+        .build()
+    ));</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+除了模型特定的 <a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java">OpenAiChatOptions</a>，你还可以使用通过 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java">ChatOptions#builder()</a> 创建的可移植 <a href="https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java">ChatOptions</a> 实例。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tool_calling"><a class="anchor" href="#_tool_calling"></a>工具调用</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Groq 在所选模型支持的情况下支持<a href="https://console.groq.com/docs/tool-use">工具调用</a>。Spring AI 处理工具执行循环。</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请查看<a href="https://console.groq.com/docs/tool-use">支持的模型</a>。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>对于大多数应用程序，请使用带有自动注册的 <code>ToolCallingAdvisor</code> 的 <code>ChatClient</code> -- 请参阅<a href="../tools.html" class="xref page">工具调用</a>。如需自行驱动循环的底层控制，请参阅<a href="../tools/chatmodel-tool-calling.html" class="xref page">ChatModel 工具调用</a>。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_multimodal"><a class="anchor" href="#_multimodal"></a>多模态</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+目前 Groq API 不支持媒体内容。
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sample_controller"><a class="anchor" href="#_sample_controller"></a>示例控制器</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://start.spring.io/">创建</a>一个新的 Spring Boot 项目，并将 <code>spring-ai-starter-model-openai</code> 添加到你的 pom（或 gradle）依赖中。</p>
+</div>
+<div class="paragraph">
+<p>在 <code>src/main/resources</code> 目录下添加 <code>application.properties</code> 文件，以启用和配置 OpenAI 聊天模型：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-application.properties hljs" data-lang="application.properties">spring.ai.openai.api-key=&lt;GROQ_API_KEY&gt;
+spring.ai.openai.base-url=https://api.groq.com/openai/v1
+spring.ai.openai.chat.model=llama3-70b-8192
+spring.ai.openai.chat.temperature=0.7</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+将 <code>api-key</code> 替换为你的 OpenAI 凭据。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>这将创建一个 <code>OpenAiChatModel</code> 实现，你可以将其注入到你的类中。
+下面是一个简单的 <code>@Controller</code> 类示例，使用聊天模型进行文本生成。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@RestController
+public class ChatController {
+
+    private final OpenAiChatModel chatModel;
+
+    @Autowired
+    public ChatController(OpenAiChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
+
+    @GetMapping("/ai/generate")
+    public Map generate(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return Map.of("generation", this.chatModel.call(message));
+    }
+
+    @GetMapping("/ai/generateStream")
+	public Flux&lt;ChatResponse&gt; generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        Prompt prompt = new Prompt(new UserMessage(message));
+        return this.chatModel.stream(prompt);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatModel.java">OpenAiChatModel</a> 实现了 <code>ChatModel</code> 和 <code>StreamingChatModel</code>，并使用 <a href="#low-level-api">[low-level-api]</a> 连接到 OpenAI 服务。</p>
+</div>
+<div class="paragraph">
+<p>将 <code>spring-ai-openai</code> 依赖添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或添加到 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-openai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅<a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a>章节，将 Spring AI BOM 添加到你的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>接下来，创建一个 <code>OpenAiChatModel</code> 并使用它进行文本生成：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var chatModel = OpenAiChatModel.builder()
+    .options(OpenAiChatOptions.builder()
+        .baseUrl("https://api.groq.com/openai/v1")
+        .apiKey(System.getenv("GROQ_API_KEY"))
+        .model("llama3-70b-8192")
+        .temperature(0.4)
+        .maxTokens(200)
+        .build())
+    .build();
+
+
+ChatResponse response = this.chatModel.call(
+    new Prompt("Generate the names of 5 famous pirates."));
+
+// Or with streaming responses
+Flux&lt;ChatResponse&gt; response = this.chatModel.stream(
+    new Prompt("Generate the names of 5 famous pirates."));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>OpenAiChatOptions</code> 提供了聊天请求的配置信息。
+<code>OpenAiChatOptions.Builder</code> 是流畅的选项构建器。</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="google-genai-chat.html">Google GenAI</a></span>
+  <span class="next"><a href="mistralai-chat.html">Mistral AI</a></span>
+</nav>
+</article>

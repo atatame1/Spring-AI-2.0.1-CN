@@ -1,0 +1,113 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="docker-compose.html">Development-time Services</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Docker Compose</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for establishing a connection to a model service
+or vector store running via Docker Compose. To enable it, add the following dependency
+to your project&#8217;s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+   &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+   &lt;artifactId&gt;spring-ai-spring-boot-docker-compose&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-spring-boot-docker-compose'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Refer to the <a href="../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_service_connections"><a class="anchor" href="#_service_connections"></a>Service Connections</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The following service connection factories are provided in the <code>spring-ai-spring-boot-docker-compose</code> module:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Connection Details</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Matched on</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AwsOpenSearchConnectionDetails</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Containers named <code>localstack/localstack</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ChromaConnectionDetails</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Containers named <code>chromadb/chroma</code>, <code>ghcr.io/chroma-core/chroma</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MilvusServiceClientConnectionDetails</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Containers named <code>milvusdb/milvus</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>OllamaConnectionDetails</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Containers named <code>ollama/ollama</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>OpenSearchConnectionDetails</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Containers named <code>opensearchproject/opensearch</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>QdrantConnectionDetails</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Containers named <code>qdrant/qdrant</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TypesenseConnectionDetails</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Containers named <code>typesense/typesense</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WeaviateConnectionDetails</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Containers named <code>semitechnologies/weaviate</code>, <code>cr.weaviate.io/semitechnologies/weaviate</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>McpSseClientConnectionDetails</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Containers named <code>docker/mcp-gateway</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>More service connections are provided by the spring boot module <code>spring-boot-docker-compose</code>. Refer to the <a href="https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.docker-compose">Docker Compose Support</a> documentation page for the full list.</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../observability/index.html">Observability</a></span>
+  <span class="next"><a href="testcontainers.html">Testcontainers</a></span>
+</nav>
+</article>

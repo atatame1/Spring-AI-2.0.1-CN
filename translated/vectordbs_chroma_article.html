@@ -1,0 +1,527 @@
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>参考文档</li>
+      <li><a href="../vectordbs.html">Vector Database</a></li>
+      <li><a href="chroma.html">Chroma</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Chroma</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>本节将引导你设置 Chroma VectorStore，以存储文档嵌入向量并执行相似性搜索。</p>
+</div>
+<div class="paragraph">
+<p><a href="https://docs.trychroma.com/">Chroma</a> 是一个开源嵌入向量数据库。它为你提供了存储文档嵌入向量、内容和元数据的工具，以及搜索这些嵌入向量的能力，包括元数据过滤。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>前提条件</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>能够访问 ChromaDB。兼容 <a href="https://trychroma.com/signup">Chroma Cloud</a>，或者在附录中<a href="#run Chroma Locally">设置本地 ChromaDB</a> 介绍了如何使用 Docker 容器在本地设置数据库。</p>
+<div class="ulist">
+<ul>
+<li>
+<p>对于 Chroma Cloud：你需要从 Chroma Cloud 控制面板获取 API 密钥、租户名称和数据库名称。</p>
+</li>
+<li>
+<p>对于本地 ChromaDB：除了启动容器外，不需要额外的配置。</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><code>EmbeddingModel</code> 实例，用于计算文档嵌入向量。有多种选择可用：</p>
+<div class="ulist">
+<ul>
+<li>
+<p>如有需要，需为 <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> 提供一个 API 密钥，以生成由 <code>ChromaVectorStore</code> 存储的嵌入向量。</p>
+</li>
+</ul>
+</div>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>在启动时，如果尚未配置相应的 collection，<code>ChromaVectorStore</code> 会自动创建所需的 collection。</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"></a>自动配置</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Spring AI 的自动配置和 starter 模块的构件名称发生了重大变更。
+请参阅 <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">升级说明</a> 了解更多信息。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI 为 Chroma Vector Store 提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven <code>pom.xml</code> 文件中：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-vector-store-chroma&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者添加到你的 Gradle <code>build.gradle</code> 构建文件中。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-chroma'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅 <a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a> 章节，将 Spring AI BOM 添加到你的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅 <a href="../../getting-started.html#artifact-repositories" class="xref page">构件仓库</a> 章节，将 Maven Central 和/或 Snapshot 仓库添加到你的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Vector Store 实现可以为你初始化所需的 schema，但你必须通过在相应的构造函数中指定 <code>initializeSchema</code> 布尔值，或在 <code>application.properties</code> 文件中设置 <code>&#8230;&#8203;initialize-schema=true</code> 来主动启用。</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+这是一个破坏性变更！在 Spring AI 的早期版本中，此 schema 初始化是默认执行的。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>此外，你还需要一个已配置的 <code>EmbeddingModel</code> bean。请参阅 <a href="../embeddings.html#available-implementations" class="xref page">EmbeddingModel</a> 章节了解更多信息。</p>
+</div>
+<div class="paragraph">
+<p>以下是所需 bean 的示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public EmbeddingModel embeddingModel() {
+    // Can be any other EmbeddingModel implementation.
+    return new OpenAiEmbeddingModel(OpenAiEmbeddingOptions.builder().apiKey(System.getenv("OPENAI_API_KEY")).build());
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>要连接到 Chroma，你需要提供实例的访问详情。
+一个简单的配置可以通过 Spring Boot 的 <em>application.properties</em> 提供，</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties"># Chroma Vector Store connection properties
+spring.ai.vectorstore.chroma.client.host=&lt;your Chroma instance host&gt;  // for Chroma Cloud: api.trychroma.com
+spring.ai.vectorstore.chroma.client.port=&lt;your Chroma instance port&gt; // for Chroma Cloud: 443
+spring.ai.vectorstore.chroma.client.key-token=&lt;your access token (if configure)&gt; // for Chroma Cloud: use the API key
+spring.ai.vectorstore.chroma.client.username=&lt;your username (if configure)&gt;
+spring.ai.vectorstore.chroma.client.password=&lt;your password (if configure)&gt;
+
+# Chroma Vector Store tenant and database properties (required for Chroma Cloud)
+spring.ai.vectorstore.chroma.tenant-name=&lt;your tenant name&gt; // default: SpringAiTenant
+spring.ai.vectorstore.chroma.database-name=&lt;your database name&gt; // default: SpringAiDatabase
+
+# Chroma Vector Store collection properties
+spring.ai.vectorstore.chroma.initialize-schema=&lt;true or false&gt;
+spring.ai.vectorstore.chroma.collection-name=&lt;your collection name&gt;
+
+# Chroma Vector Store configuration properties
+
+# OpenAI API key if the OpenAI auto-configuration is used.
+spring.ai.openai.api.key=&lt;OpenAI Api-key&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>请查看 <a href="#_configuration_properties">配置参数</a> 列表，了解 Vector Store 的默认值和配置选项。</p>
+</div>
+<div class="paragraph">
+<p>现在你可以在应用程序中自动注入 Chroma Vector Store 并使用它</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Autowired VectorStore vectorStore;
+
+// ...
+
+List &lt;Document&gt; documents = List.of(
+    new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
+    new Document("The World is Big and Salvation Lurks Around the Corner"),
+    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
+
+// Add the documents
+vectorStore.add(documents);
+
+// Retrieve documents similar to a query
+List&lt;Document&gt; results = this.vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>配置属性</h3>
+<div class="paragraph">
+<p>你可以在 Spring Boot 配置中使用以下属性来自定义 Vector Store。</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">属性</th>
+<th class="tableblock halign-left valign-top">描述</th>
+<th class="tableblock halign-left valign-top">默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.chroma.client.host</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">服务器连接主机</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="http://localhost">http://localhost</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.chroma.client.port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">服务器连接端口</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>8000</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.chroma.client.key-token</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">访问令牌（如已配置）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.chroma.client.username</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">访问用户名（如已配置）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.chroma.client.password</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">访问密码（如已配置）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.chroma.tenant-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">租户（Chroma Cloud 必需）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SpringAiTenant</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.chroma.database-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">数据库名称（Chroma Cloud 必需）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SpringAiDatabase</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.chroma.collection-name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Collection 名称</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SpringAiCollection</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.chroma.initialize-schema</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">是否初始化所需的 schema（如果租户/数据库/collection 不存在则创建）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>对于使用 <a href="https://docs.trychroma.com/usage-guide#static-api-token-authentication">静态 API 令牌认证</a> 加密的 ChromaDB，请使用 <code>ChromaApi#withKeyToken(&lt;Your Token Credentials&gt;)</code> 方法来设置凭据。请查看 <code>ChromaWhereIT</code> 了解示例。</p>
+</div>
+<div class="paragraph">
+<p>对于使用 <a href="https://docs.trychroma.com/usage-guide#basic-authentication">基本认证</a> 加密的 ChromaDB，请使用 <code>ChromaApi#withBasicAuth(&lt;your user&gt;, &lt;your password&gt;)</code> 方法来设置凭据。请查看 <code>BasicAuthChromaWhereIT</code> 了解示例。</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_chroma_cloud_configuration"><a class="anchor" href="#_chroma_cloud_configuration"></a>Chroma Cloud 配置</h3>
+<div class="paragraph">
+<p>对于 Chroma Cloud，你需要提供 Chroma Cloud 实例中的租户和数据库名称。以下是配置示例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties"># Chroma Cloud connection
+spring.ai.vectorstore.chroma.client.host=api.trychroma.com
+spring.ai.vectorstore.chroma.client.port=443
+spring.ai.vectorstore.chroma.client.key-token=&lt;your-chroma-cloud-api-key&gt;
+
+# Chroma Cloud tenant and database (required)
+spring.ai.vectorstore.chroma.tenant-name=&lt;your-tenant-id&gt;
+spring.ai.vectorstore.chroma.database-name=&lt;your-database-name&gt;
+
+# Collection configuration
+spring.ai.vectorstore.chroma.collection-name=my-collection
+spring.ai.vectorstore.chroma.initialize-schema=true</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>对于 Chroma Cloud：
+- 主机应为 <code>api.trychroma.com</code>
+- 端口应为 <code>443</code>（HTTPS）
+- 你必须通过 <code>key-token</code> 提供 API 密钥
+- 租户和数据库名称必须与你的 Chroma Cloud 配置匹配
+- 设置 <code>initialize-schema=true</code> 可以在 collection 不存在时自动创建（不会重新创建已存在的租户/数据库）</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_metadata_filtering"><a class="anchor" href="#_metadata_filtering"></a>元数据过滤</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>你也可以将通用的、可移植的 <a href="https://docs.spring.io/spring-ai/reference/api/vectordbs.html#_metadata_filters">元数据过滤器</a> 与 Chroma Vector Store 配合使用。</p>
+</div>
+<div class="paragraph">
+<p>例如，你可以使用文本表达式语言：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.similaritySearch(
+                    SearchRequest.builder()
+                            .query("The World")
+                            .topK(TOP_K)
+                            .similarityThreshold(SIMILARITY_THRESHOLD)
+                            .filterExpression("author in ['john', 'jill'] &amp;&amp; article_type == 'blog'").build());</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>或者以编程方式使用 <code>Filter.Expression</code> DSL：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">FilterExpressionBuilder b = new FilterExpressionBuilder();
+
+vectorStore.similaritySearch(SearchRequest.builder()
+                    .query("The World")
+                    .topK(TOP_K)
+                    .similarityThreshold(SIMILARITY_THRESHOLD)
+                    .filterExpression(b.and(
+                            b.in("john", "jill"),
+                            b.eq("article_type", "blog")).build()).build());</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+这些（可移植的）过滤表达式会自动转换为 Chroma 专有的 <code>where</code> <a href="https://docs.trychroma.com/usage-guide#using-where-filters">过滤表达式</a>。
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>例如，以下可移植过滤表达式：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sql hljs" data-lang="sql">author in ['john', 'jill'] &amp;&amp; article_type == 'blog'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>会被转换为 Chroma 专有格式</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"$and":[
+	{"author": {"$in": ["john", "jill"]}},
+	{"article_type":{"$eq":"blog"}}]
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"></a>手动配置</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>如果你更喜欢手动配置 Chroma Vector Store，可以在 Spring Boot 应用程序中创建一个 <code>ChromaVectorStore</code> bean 来实现。</p>
+</div>
+<div class="paragraph">
+<p>将以下依赖添加到你的项目中：
+* Chroma VectorStore。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-ai-chroma-store&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>OpenAI：用于计算嵌入向量。你也可以使用任何其他嵌入模型实现。</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+ &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+ &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+请参阅 <a href="../../getting-started.html#dependency-management" class="xref page">依赖管理</a> 章节，将 Spring AI BOM 添加到你的构建文件中。
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_sample_code"><a class="anchor" href="#_sample_code"></a>示例代码</h3>
+<div class="paragraph">
+<p>创建一个带有正确 ChromaDB 授权配置的 <code>RestClient.Builder</code> 实例，并使用它来创建 <code>ChromaApi</code> 实例：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public RestClient.Builder builder() {
+    return RestClient.builder().requestFactory(new SimpleClientHttpRequestFactory());
+}
+
+
+@Bean
+public ChromaApi chromaApi(RestClient.Builder restClientBuilder) {
+   String chromaUrl = "http://localhost:8000";
+   ChromaApi chromaApi = new ChromaApi(chromaUrl, restClientBuilder);
+   return chromaApi;
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>通过将 Spring Boot OpenAI starter 添加到你的项目中，与 OpenAI 的嵌入模型进行集成。这将为你提供 Embeddings 客户端的实现：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Bean
+public VectorStore chromaVectorStore(EmbeddingModel embeddingModel, ChromaApi chromaApi) {
+ return ChromaVectorStore.builder(chromaApi, embeddingModel)
+    .tenantName("your-tenant-name") // default: SpringAiTenant
+    .databaseName("your-database-name") // default: SpringAiDatabase
+    .collectionName("TestCollection")
+    .initializeSchema(true)
+    .build();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在主代码中，创建一些文档：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; documents = List.of(
+ new Document("Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!! Spring AI rocks!!", Map.of("meta1", "meta1")),
+ new Document("The World is Big and Salvation Lurks Around the Corner"),
+ new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>将文档添加到你的 Vector Store：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">vectorStore.add(documents);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>最后，检索与查询相似的文档：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">List&lt;Document&gt; results = vectorStore.similaritySearch("Spring");</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>如果一切顺利，你应该能检索到包含文本 "Spring AI rocks!!" 的文档。</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_run_chroma_locally"><a class="anchor" href="#_run_chroma_locally"></a>在本地运行 Chroma</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">docker run -it --rm --name chroma -p 8000:8000 ghcr.io/chroma-core/chroma:1.0.0</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>在 <a href="http://localhost:8000/api/v1" class="bare">localhost:8000/api/v1</a> 启动一个 Chroma 存储</p>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="apache-cassandra.html">Apache Cassandra Vector Store</a></span>
+  <span class="next"><a href="couchbase.html">Couchbase</a></span>
+</nav>
+</article>
